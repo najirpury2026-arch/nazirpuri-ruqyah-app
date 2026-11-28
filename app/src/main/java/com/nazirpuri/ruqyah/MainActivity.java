@@ -2450,11 +2450,13 @@ public class MainActivity extends Activity {
         }
     }
     @Override protected void onDestroy(){
+        stopAdhanPreview();
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
         if(rahmanPlayer!=null){ rahmanPlayer.release(); rahmanPlayer=null; }
         if(mulkPlayer!=null){ mulkPlayer.release(); mulkPlayer=null; }
         if(duaTextToSpeech!=null){duaTextToSpeech.stop();duaTextToSpeech.shutdown();duaTextToSpeech=null;}
-        if(webView!=null){webView.destroy();webView=null;} super.onDestroy();
+        if(webView!=null){webView.destroy();webView=null;}
+        super.onDestroy();
     }
 
     // Persistent per-URL Hadith JSON cache for full offline access.
@@ -3002,16 +3004,6 @@ public class MainActivity extends Activity {
                 return count > 0 && indexOfPdfHeader(prefix, count) >= 0;
             } catch (Exception ignored) { return false; }
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        stopAdhanPreview();
-        if (duaTextToSpeech != null) {
-            try { duaTextToSpeech.stop(); duaTextToSpeech.shutdown(); } catch (Exception ignored) { }
-            duaTextToSpeech = null;
-        }
-        super.onDestroy();
     }
 
 }
