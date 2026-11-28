@@ -82,6 +82,7 @@ public final class PrayerAlarmSystem {
             scheduleNextRefresh(app);
         } else {
             cancelAll(app);
+            app.stopService(new Intent(app, PlayerService.class));
         }
     }
 
