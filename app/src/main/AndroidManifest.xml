@@ -26,6 +26,21 @@
             android:name=".PdfReaderActivity"
             android:exported="false"
             android:screenOrientation="unspecified" />
+        <receiver android:name=".PrayerAlarmSystem$AlarmReceiver" android:enabled="true" android:exported="false" />
+        <receiver android:name=".PrayerAlarmSystem$RefreshReceiver" android:enabled="true" android:exported="false" />
+        <receiver android:name=".PrayerAlarmSystem$BootReceiver" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".PrayerAlarmSystem$PlayerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
