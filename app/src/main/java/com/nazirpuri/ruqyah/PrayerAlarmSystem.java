@@ -40,12 +40,14 @@ public final class PrayerAlarmSystem {
 
     static final String PREFS = "prayer_adhan_preferences";
     static final String KEY_ENABLED = "enabled";
+    private static final String KEY_PRAYER_ENABLED_PREFIX = "prayer_enabled_";
     static final String KEY_LAT = "latitude";
     static final String KEY_LON = "longitude";
     static final String ACTION_ALARM = "com.nazirpuri.ruqyah.PRAYER_ADHAN";
     static final String ACTION_REFRESH = "com.nazirpuri.ruqyah.PRAYER_REFRESH";
     static final String ACTION_STOP = "com.nazirpuri.ruqyah.STOP_ADHAN";
     static final String EXTRA_PRAYER = "prayer_name";
+    static final String EXTRA_PRAYER_KEY = "prayer_key";
     static final String CHANNEL_ID = "prayer_adhan_channel";
     static final int NOTIFICATION_ID = 8521;
     private static final String[] KEYS = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
@@ -56,6 +58,37 @@ public final class PrayerAlarmSystem {
 
     public static boolean isEnabled(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true);
+    }
+
+    public static boolean isPrayerEnabled(Context context, String prayerKey) {
+        if (!isValidPrayerKey(prayerKey)) return false;
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_PRAYER_ENABLED_PREFIX + prayerKey, true);
+    }
+
+    private static boolean isValidPrayerKey(String prayerKey) {
+        if (prayerKey == null) return false;
+        for (String key : KEYS) if (key.equals(prayerKey)) return true;
+        return false;
+    }
+
+    public static void setPrayerEnabled(Context context, String prayerKey, boolean enabled) {
+        if (!isValidPrayerKey(prayerKey)) return;
+        Context app = context.getApplicationContext();
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(KEY_PRAYER_ENABLED_PREFIX + prayerKey, enabled).apply();
+        SharedPreferences prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (isEnabled(app)) {
+            rescheduleSaved(app);
+            if (enabled) ensureAudioDownloaded(app);
+        } else {
+            for (String item : prefs.getAll().keySet()) {
+                if (item.startsWith("schedule_")) {
+                    String date = item.substring("schedule_".length());
+                    cancelPrayerAlarm(app, date, prayerKey);
+                }
+            }
+        }
     }
 
     public static File audioFile(Context context) {
@@ -133,6 +166,10 @@ public final class PrayerAlarmSystem {
         try {
             Calendar day = dateCalendar(date);
             for (int i = 0; i < KEYS.length; i++) {
+                if (!isPrayerEnabled(context, KEYS[i])) {
+                    cancelPrayerAlarm(context, date, KEYS[i]);
+                    continue;
+                }
                 String time = schedule.optString(KEYS[i], "");
                 Matcher matcher = Pattern.compile("(\\d{1,2}):(\\d{2})").matcher(time);
                 if (!matcher.find()) continue;
@@ -151,6 +188,7 @@ public final class PrayerAlarmSystem {
         intent.setAction(ACTION_ALARM);
         intent.setData(Uri.parse("nazirpuri://adhan/" + date + "/" + key));
         intent.putExtra(EXTRA_PRAYER, name);
+        intent.putExtra(EXTRA_PRAYER_KEY, key);
         return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -356,6 +394,8 @@ public final class PrayerAlarmSystem {
     public static class AlarmReceiver extends BroadcastReceiver {
         @Override public void onReceive(Context context, Intent intent) {
             if (!isEnabled(context)) return;
+            String prayerKey = intent == null ? null : intent.getStringExtra(EXTRA_PRAYER_KEY);
+            if (!isPrayerEnabled(context, prayerKey)) return;
             String name = intent == null ? "নামাজ" : intent.getStringExtra(EXTRA_PRAYER);
             if (!audioFile(context).isFile()) {
                 ensureAudioDownloaded(context);
