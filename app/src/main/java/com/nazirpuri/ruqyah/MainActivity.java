@@ -1781,12 +1781,13 @@ public class MainActivity extends Activity {
                 || "Maghrib".equals(prayerKey) || "Isha".equals(prayerKey))) return;
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(22), dp(18), dp(22), dp(14));
-        TextView description = text(prayerName + " ওয়াক্ত শুরু হলে পূর্ণ আজান বাজবে।", 14, Color.rgb(65, 82, 74), false);
+        panel.setPadding(dp(22), dp(16), dp(22), dp(12));
+        TextView description = text(prayerName + " ওয়াক্তের আজান কখন বাজবে তা নির্ধারণ করুন।", 14, Color.rgb(65, 82, 74), false);
         panel.addView(description);
+
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(14), 0, dp(4));
+        row.setPadding(0, dp(12), 0, dp(4));
         TextView label = text(prayerName + " এর আজান", 17, Color.rgb(28, 55, 42), true);
         row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
         TextView state = text("", 15, Color.rgb(0, 110, 75), true);
@@ -1813,6 +1814,62 @@ public class MainActivity extends Activity {
         });
         panel.addView(row);
 
+        TextView timingTitle = text("আজান কখন বাজবে?", 16, Color.rgb(28, 55, 42), true);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(-1, -2);
+        titleLp.topMargin = dp(12);
+        panel.addView(timingTitle, titleLp);
+
+        String[] timingLabels = {"ওয়াক্ত শুরু হওয়ার সঙ্গে সঙ্গে", "ওয়াক্তের কত মিনিট আগে", "ওয়াক্তের কত মিনিট পরে", "নিজে সময় নির্ধারণ করুন"};
+        String savedMode = PrayerAlarmSystem.getAlarmMode(this, prayerKey);
+        int selectedMode = "BEFORE".equals(savedMode) ? 1 : "AFTER".equals(savedMode) ? 2 : "CUSTOM".equals(savedMode) ? 3 : 0;
+        android.widget.Spinner timingSpinner = new android.widget.Spinner(this);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, timingLabels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        timingSpinner.setAdapter(adapter);
+        timingSpinner.setSelection(selectedMode);
+        LinearLayout.LayoutParams spinnerLp = new LinearLayout.LayoutParams(-1, dp(50));
+        spinnerLp.topMargin = dp(5);
+        panel.addView(timingSpinner, spinnerLp);
+
+        LinearLayout offsetRow = new LinearLayout(this);
+        offsetRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView offsetLabel = text("মিনিটের সংখ্যা", 14, Color.rgb(65, 82, 74), false);
+        offsetRow.addView(offsetLabel, new LinearLayout.LayoutParams(0, -2, 1));
+        android.widget.NumberPicker minutePicker = new android.widget.NumberPicker(this);
+        minutePicker.setMinValue(1);
+        minutePicker.setMaxValue(180);
+        minutePicker.setWrapSelectorWheel(false);
+        minutePicker.setValue(Math.max(1, Math.min(180, PrayerAlarmSystem.getAlarmOffsetMinutes(this, prayerKey) == 0 ? 5 : PrayerAlarmSystem.getAlarmOffsetMinutes(this, prayerKey))));
+        offsetRow.addView(minutePicker, new LinearLayout.LayoutParams(dp(90), dp(48)));
+        panel.addView(offsetRow);
+
+        android.widget.TimePicker customTimePicker = new android.widget.TimePicker(this);
+        customTimePicker.setIs24HourView(true);
+        String savedCustom = PrayerAlarmSystem.getCustomAlarmTime(this, prayerKey);
+        try {
+            String[] parts = savedCustom.split(":");
+            customTimePicker.setHour(Integer.parseInt(parts[0]));
+            customTimePicker.setMinute(Integer.parseInt(parts[1]));
+        } catch (Exception ignored) {
+            customTimePicker.setHour(5);
+            customTimePicker.setMinute(0);
+        }
+        panel.addView(customTimePicker);
+
+        Runnable updateTimingVisibility = () -> {
+            int mode = timingSpinner.getSelectedItemPosition();
+            offsetRow.setVisibility((mode == 1 || mode == 2) ? View.VISIBLE : View.GONE);
+            customTimePicker.setVisibility(mode == 3 ? View.VISIBLE : View.GONE);
+        };
+        timingSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                updateTimingVisibility.run();
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
+        updateTimingVisibility.run();
+
         TextView previewButton = text("▶  পূর্ণ আজান শুনুন", 16, Color.WHITE, true);
         previewButton.setGravity(Gravity.CENTER);
         previewButton.setPadding(dp(14), dp(13), dp(14), dp(13));
@@ -1821,23 +1878,34 @@ public class MainActivity extends Activity {
         previewBg.setCornerRadius(dp(14));
         previewButton.setBackground(previewBg);
         LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(-1, -2);
-        previewLp.topMargin = dp(14);
+        previewLp.topMargin = dp(12);
         panel.addView(previewButton, previewLp);
         previewButton.setOnClickListener(v -> playAdhanPreview(previewButton));
 
         String masterNote = PrayerAlarmSystem.isEnabled(this)
                 ? "এই ওয়াক্তের সেটিং অন্য ওয়াক্তের সেটিং থেকে আলাদা।"
-                : "হোম পেজের সেটিংসে সামগ্রিক আজান অ্যালার্ম বন্ধ আছে। এই ওয়াক্ত চালু করতে চাইলে আগে সামগ্রিক অ্যালার্মও চালু করুন।";
+                : "হোম পেজের সেটিংসে সামগ্রিক আজান অ্যালার্ম বন্ধ আছে। এই ওয়াক্ত চালু করতে সামগ্রিক অ্যালার্মও চালু করুন।";
         TextView note = text(masterNote, 12, Color.rgb(92, 105, 96), false);
         note.setLineSpacing(dp(2), 1.0f);
         LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(-1, -2);
         noteLp.topMargin = dp(8);
         panel.addView(note, noteLp);
-        new android.app.AlertDialog.Builder(this)
+
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
                 .setTitle(prayerName + " আজান অ্যালার্ম")
                 .setView(panel)
-                .setPositiveButton("বন্ধ করুন", (dialog, which) -> dialog.dismiss())
-                .show();
+                .setPositiveButton("সেটিং সংরক্ষণ", null)
+                .setNegativeButton("বন্ধ করুন", (d, which) -> d.dismiss())
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            int position = timingSpinner.getSelectedItemPosition();
+            String mode = position == 1 ? "BEFORE" : position == 2 ? "AFTER" : position == 3 ? "CUSTOM" : "START";
+            String custom = String.format(Locale.US, "%02d:%02d", customTimePicker.getHour(), customTimePicker.getMinute());
+            PrayerAlarmSystem.setAlarmTiming(MainActivity.this, prayerKey, mode, minutePicker.getValue(), custom);
+            android.widget.Toast.makeText(MainActivity.this, " " + prayerName + " আজান অ্যালার্মের সময় সংরক্ষণ হয়েছে।", android.widget.Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        }));
+        dialog.show();
     }
 
     private void playAdhanPreview(TextView button) {
