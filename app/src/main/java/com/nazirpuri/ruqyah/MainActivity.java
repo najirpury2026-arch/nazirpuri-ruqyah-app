@@ -1726,7 +1726,7 @@ public class MainActivity extends Activity {
         // for pages that do not bundle the selected font file.
         String arabicFace="'Noto Naskh Arabic'";
         String css="@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');html,body,body *:not(i):not([class*='icon']){font-family:"+banglaFace+",'Noto Sans Bengali',sans-serif !important;font-size:"+bSize+"px !important;}[lang='ar'],.arabic,.arabic-text,[dir='rtl'],.quran,.ayah{font-family:"+arabicFace+",serif !important;font-size:"+aSize+"px !important;}";
-        String js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css)+";document.querySelectorAll('body *').forEach(function(el){var t=el.childElementCount===0?(el.textContent||''):'';if(/[\u0600-\u06FF]/.test(t)){el.classList.add('nazirpuri-arabic-font');}});})();";
+        String js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css+" .clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;} .clock>span{font-size:inherit!important;}")+";document.querySelectorAll('body *').forEach(function(el){var t=el.childElementCount===0?(el.textContent||''):'';if(/[\u0600-\u06FF]/.test(t)){el.classList.add('nazirpuri-arabic-font');}});})();";
         js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css)+";document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&/[\\u0600-\\u06FF]/.test(el.textContent||''))el.classList.add('nazirpuri-arabic-font');});})();";
         view.evaluateJavascript(js,null);
     }
@@ -1915,8 +1915,8 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setTextZoom(100); s.setUseWideViewPort(true); s.setSupportZoom(false); s.setBuiltInZoomControls(false); s.setDisplayZoomControls(false);
-        webView.setInitialScale(100);
+        s.setTextZoom(100); boolean prayerClockPage=url!=null && url.endsWith("/prayer_times.html"); s.setUseWideViewPort(!prayerClockPage); s.setSupportZoom(false); s.setBuiltInZoomControls(false); s.setDisplayZoomControls(false);
+        webView.setInitialScale(prayerClockPage?0:100);
         s.setAllowFileAccess(true);
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(true);
