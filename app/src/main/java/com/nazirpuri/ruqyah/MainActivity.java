@@ -51,6 +51,8 @@ public class MainActivity extends Activity {
     private MediaPlayer yasinPlayer;
     private MediaPlayer rahmanPlayer;
     private MediaPlayer mulkPlayer;
+    private MediaPlayer adhanPreviewPlayer;
+    private boolean adhanPreviewWaiting = false;
     private TextToSpeech duaTextToSpeech;
     private boolean duaTtsReady = false;
     private String pendingDuaSpeech = "";
@@ -1810,6 +1812,19 @@ public class MainActivity extends Activity {
             }
         });
         panel.addView(row);
+
+        TextView previewButton = text("▶  পূর্ণ আজান শুনুন", 16, Color.WHITE, true);
+        previewButton.setGravity(Gravity.CENTER);
+        previewButton.setPadding(dp(14), dp(13), dp(14), dp(13));
+        GradientDrawable previewBg = new GradientDrawable();
+        previewBg.setColor(Color.rgb(16, 112, 78));
+        previewBg.setCornerRadius(dp(14));
+        previewButton.setBackground(previewBg);
+        LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(-1, -2);
+        previewLp.topMargin = dp(14);
+        panel.addView(previewButton, previewLp);
+        previewButton.setOnClickListener(v -> playAdhanPreview(previewButton));
+
         String masterNote = PrayerAlarmSystem.isEnabled(this)
                 ? "এই ওয়াক্তের সেটিং অন্য ওয়াক্তের সেটিং থেকে আলাদা।"
                 : "হোম পেজের সেটিংসে সামগ্রিক আজান অ্যালার্ম বন্ধ আছে। এই ওয়াক্ত চালু করতে চাইলে আগে সামগ্রিক অ্যালার্মও চালু করুন।";
@@ -1823,6 +1838,97 @@ public class MainActivity extends Activity {
                 .setView(panel)
                 .setPositiveButton("বন্ধ করুন", (dialog, which) -> dialog.dismiss())
                 .show();
+    }
+
+    private void playAdhanPreview(TextView button) {
+        if (adhanPreviewPlayer != null) {
+            try {
+                if (adhanPreviewPlayer.isPlaying()) {
+                    adhanPreviewPlayer.stop();
+                    adhanPreviewPlayer.release();
+                    adhanPreviewPlayer = null;
+                    button.setText("▶  পূর্ণ আজান শুনুন");
+                    return;
+                }
+                adhanPreviewPlayer.release();
+            } catch (Exception ignored) { }
+            adhanPreviewPlayer = null;
+        }
+        File audio = PrayerAlarmSystem.audioFile(this);
+        if (!audio.isFile() || audio.length() < 100000) {
+            if (adhanPreviewWaiting) return;
+            adhanPreviewWaiting = true;
+            button.setText("অডিও ডাউনলোড হচ্ছে…");
+            PrayerAlarmSystem.ensureAudioDownloaded(this);
+            waitForAdhanPreview(button, 0);
+            return;
+        }
+        startAdhanPreview(audio, button);
+    }
+
+    private void waitForAdhanPreview(TextView button, int attempt) {
+        mainHandler.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) {
+                adhanPreviewWaiting = false;
+                return;
+            }
+            File audio = PrayerAlarmSystem.audioFile(this);
+            if (audio.isFile() && audio.length() > 100000) {
+                adhanPreviewWaiting = false;
+                startAdhanPreview(audio, button);
+            } else if (attempt < 90) {
+                waitForAdhanPreview(button, attempt + 1);
+            } else {
+                adhanPreviewWaiting = false;
+                button.setText("▶  পূর্ণ আজান শুনুন");
+                android.widget.Toast.makeText(this, "আজানের অডিও ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", android.widget.Toast.LENGTH_LONG).show();
+            }
+        }, 700);
+    }
+
+    private void startAdhanPreview(File audio, TextView button) {
+        try {
+            adhanPreviewPlayer = new MediaPlayer();
+            if (android.os.Build.VERSION.SDK_INT >= 21) {
+                adhanPreviewPlayer.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            }
+            adhanPreviewPlayer.setDataSource(audio.getAbsolutePath());
+            adhanPreviewPlayer.setOnPreparedListener(player -> {
+                player.start();
+                button.setText("■  আজান বন্ধ করুন");
+            });
+            adhanPreviewPlayer.setOnCompletionListener(player -> {
+                try { player.release(); } catch (Exception ignored) { }
+                if (adhanPreviewPlayer == player) adhanPreviewPlayer = null;
+                button.setText("▶  পূর্ণ আজান শুনুন");
+            });
+            adhanPreviewPlayer.setOnErrorListener((player, what, extra) -> {
+                try { player.release(); } catch (Exception ignored) { }
+                if (adhanPreviewPlayer == player) adhanPreviewPlayer = null;
+                button.setText("▶  পূর্ণ আজান শুনুন");
+                android.widget.Toast.makeText(this, "আজানের অডিও চালানো যায়নি।", android.widget.Toast.LENGTH_SHORT).show();
+                return true;
+            });
+            adhanPreviewPlayer.prepareAsync();
+        } catch (Exception error) {
+            if (adhanPreviewPlayer != null) {
+                try { adhanPreviewPlayer.release(); } catch (Exception ignored) { }
+                adhanPreviewPlayer = null;
+            }
+            button.setText("▶  পূর্ণ আজান শুনুন");
+            android.widget.Toast.makeText(this, "আজানের অডিও চালু করা যায়নি।", android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void stopAdhanPreview() {
+        if (adhanPreviewPlayer != null) {
+            try { if (adhanPreviewPlayer.isPlaying()) adhanPreviewPlayer.stop(); } catch (Exception ignored) { }
+            try { adhanPreviewPlayer.release(); } catch (Exception ignored) { }
+            adhanPreviewPlayer = null;
+        }
+        adhanPreviewWaiting = false;
     }
 
     private void addPrayerAlarmToggle(LinearLayout card) {
@@ -2828,6 +2934,16 @@ public class MainActivity extends Activity {
                 return count > 0 && indexOfPdfHeader(prefix, count) >= 0;
             } catch (Exception ignored) { return false; }
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopAdhanPreview();
+        if (duaTextToSpeech != null) {
+            try { duaTextToSpeech.stop(); duaTextToSpeech.shutdown(); } catch (Exception ignored) { }
+            duaTextToSpeech = null;
+        }
+        super.onDestroy();
     }
 
 }
