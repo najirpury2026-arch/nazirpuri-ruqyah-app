@@ -2063,7 +2063,16 @@ public class MainActivity extends Activity {
     private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
     private boolean androidBackCheckPending = false;
     @Override public void onBackPressed(){
-        if (!showingWeb || webView == null) { super.onBackPressed(); return; }
+        // Native app sections (settings, compass, tasbih, institution pages, etc.)
+        // must return to the app's previous screen instead of finishing the Activity.
+        if (!showingWeb || webView == null) {
+            if (root != null && root.getParent() == null && root.getChildCount() > 0) {
+                showHome();
+                return;
+            }
+            showHome();
+            return;
+        }
         if (androidBackCheckPending) return;
         final WebView current = webView;
         androidBackCheckPending = true;
