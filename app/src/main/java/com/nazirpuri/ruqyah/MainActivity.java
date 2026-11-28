@@ -1727,8 +1727,8 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
         String selectedArabic = prefs.getString("arabic_font", "Noorehuda (Default)");
         String selectedBangla = prefs.getString("bangla_font", "Solaiman Lipi");
-        addSettingsRow(card, "ভাষা", "বাংলা", null);
         addPrayerAlarmToggle(card);
+        addSettingsRow(card, "ভাষা", "বাংলা", null);
         addSettingsRow(card, "আরবি ফন্ট", selectedArabic, () -> showFontPicker(true));
         addSettingsRow(card, "বাংলা ফন্ট", selectedBangla, () -> showFontPicker(false));
         addFontSizeControl(card, "আরবি লেখার সাইজ", "arabic_text_size", 24, 14, 40);
@@ -1771,19 +1771,44 @@ public class MainActivity extends Activity {
     private void addPrayerAlarmToggle(LinearLayout card) {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(20), dp(16), dp(20), dp(16));
+        panel.setPadding(dp(18), dp(16), dp(18), dp(16));
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setColor(Color.WHITE);
+        panelBg.setCornerRadius(dp(18));
+        panelBg.setStroke(dp(2), Color.rgb(25, 125, 91));
+        panel.setBackground(panelBg);
+
+        TextView heading = text("আজান অ্যালার্ম সেটিংস", 19, Color.rgb(0, 92, 67), true);
+        panel.addView(heading);
+
+        TextView description = text("পাঁচ ওয়াক্ত নামাজের শুরু ওয়াক্তে পূর্ণ আজান বাজানো চালু বা বন্ধ করুন।", 13, Color.rgb(66, 83, 76), false);
+        description.setLineSpacing(dp(2), 1.0f);
+        LinearLayout.LayoutParams descriptionLp = new LinearLayout.LayoutParams(-1, -2);
+        descriptionLp.topMargin = dp(6);
+        panel.addView(description, descriptionLp);
+
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView label = text("পাঁচ ওয়াক্তে পূর্ণ আজান", 18, Color.rgb(28, 42, 39), true);
+        row.setPadding(0, dp(12), 0, 0);
+        TextView label = text("আজান বাজবে", 17, Color.rgb(28, 42, 39), true);
         row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+
+        TextView state = text("", 15, Color.rgb(0, 110, 75), true);
         android.widget.Switch alarmSwitch = new android.widget.Switch(this);
-        alarmSwitch.setTextOn("চালু");
-        alarmSwitch.setTextOff("বন্ধ");
+        alarmSwitch.setTextOn("ON");
+        alarmSwitch.setTextOff("OFF");
         alarmSwitch.setShowText(true);
         android.content.SharedPreferences alarmPrefs = getSharedPreferences(PrayerAlarmSystem.PREFS, MODE_PRIVATE);
-        alarmSwitch.setChecked(alarmPrefs.getBoolean(PrayerAlarmSystem.KEY_ENABLED, true));
-        row.addView(alarmSwitch, new LinearLayout.LayoutParams(-2, -2));
+        boolean initialEnabled = alarmPrefs.getBoolean(PrayerAlarmSystem.KEY_ENABLED, true);
+        alarmSwitch.setChecked(initialEnabled);
+        state.setText(initialEnabled ? "চালু" : "বন্ধ");
+        row.addView(state, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams switchLp = new LinearLayout.LayoutParams(-2, -2);
+        switchLp.leftMargin = dp(10);
+        row.addView(alarmSwitch, switchLp);
         alarmSwitch.setOnCheckedChangeListener((button, enabled) -> {
+            state.setText(enabled ? "চালু" : "বন্ধ");
+            state.setTextColor(enabled ? Color.rgb(0, 110, 75) : Color.rgb(160, 75, 60));
             PrayerAlarmSystem.setEnabled(MainActivity.this, enabled);
             if (enabled && android.os.Build.VERSION.SDK_INT >= 31) {
                 android.app.AlarmManager manager = (android.app.AlarmManager)getSystemService(ALARM_SERVICE);
@@ -1804,15 +1829,16 @@ public class MainActivity extends Activity {
             }
         });
         panel.addView(row);
-        TextView note = text("চালু থাকলে পাঁচ ওয়াক্তের শুরুতে পূর্ণ আজান বাজবে। প্রথমবার ইন্টারনেটে অডিও ডাউনলোড হবে; এরপর অফলাইনেও বাজবে।", 13, Color.rgb(76, 105, 91), false);
-        note.setLineSpacing(dp(3), 1.0f);
+
+        TextView note = text("প্রথমবার ইন্টারনেট থাকলে অডিও ডাউনলোড হবে। এরপর ফোনে সংরক্ষিত অডিও অফলাইনেও বাজবে।", 12, Color.rgb(76, 105, 91), false);
+        note.setLineSpacing(dp(2), 1.0f);
         LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(-1, -2);
-        noteLp.topMargin = dp(7);
+        noteLp.topMargin = dp(8);
         panel.addView(note, noteLp);
-        card.addView(panel, new LinearLayout.LayoutParams(-1, -2));
-        View divider = new View(this);
-        divider.setBackgroundColor(Color.rgb(192, 225, 220));
-        card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
+
+        LinearLayout.LayoutParams panelLp = new LinearLayout.LayoutParams(-1, -2);
+        panelLp.bottomMargin = dp(18);
+        card.addView(panel, 0, panelLp);
     }
 
     private void addFontSizeControl(LinearLayout card, String label, String prefKey, int defaultSize, int min, int max) {
