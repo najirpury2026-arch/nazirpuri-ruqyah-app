@@ -1047,6 +1047,11 @@ public class MainActivity extends Activity {
             PrayerAlarmSystem.saveAndSchedule(MainActivity.this, date, latitude, longitude,
                 fajr, dhuhr, asr, maghrib, isha);
         }
+
+        @JavascriptInterface
+        public void showPrayerSettings(String prayerKey, String prayerName) {
+            runOnUiThread(() -> showIndividualPrayerAlarmDialog(prayerKey, prayerName));
+        }
     }
 
     private final class DuaTtsBridge {
@@ -1766,6 +1771,58 @@ public class MainActivity extends Activity {
         String js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css+" .clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;} .clock>span{font-size:inherit!important;}")+";document.querySelectorAll('body *').forEach(function(el){var t=el.childElementCount===0?(el.textContent||''):'';if(/[\u0600-\u06FF]/.test(t)){el.classList.add('nazirpuri-arabic-font');}});})();";
         js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css)+";document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&/[\\u0600-\\u06FF]/.test(el.textContent||''))el.classList.add('nazirpuri-arabic-font');});})();";
         view.evaluateJavascript(js,null);
+    }
+
+    private void showIndividualPrayerAlarmDialog(String prayerKey, String prayerName) {
+        if (isFinishing() || isDestroyed()) return;
+        if (!("Fajr".equals(prayerKey) || "Dhuhr".equals(prayerKey) || "Asr".equals(prayerKey)
+                || "Maghrib".equals(prayerKey) || "Isha".equals(prayerKey))) return;
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(18), dp(22), dp(14));
+        TextView description = text(prayerName + " ওয়াক্ত শুরু হলে পূর্ণ আজান বাজবে।", 14, Color.rgb(65, 82, 74), false);
+        panel.addView(description);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(14), 0, dp(4));
+        TextView label = text(prayerName + " এর আজান", 17, Color.rgb(28, 55, 42), true);
+        row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView state = text("", 15, Color.rgb(0, 110, 75), true);
+        android.widget.Switch toggle = new android.widget.Switch(this);
+        toggle.setTextOn("ON");
+        toggle.setTextOff("OFF");
+        toggle.setShowText(true);
+        boolean initial = PrayerAlarmSystem.isPrayerEnabled(this, prayerKey);
+        toggle.setChecked(initial);
+        state.setText(initial ? "চালু" : "বন্ধ");
+        state.setTextColor(initial ? Color.rgb(0, 110, 75) : Color.rgb(160, 75, 60));
+        row.addView(state);
+        LinearLayout.LayoutParams switchLp = new LinearLayout.LayoutParams(-2, -2);
+        switchLp.leftMargin = dp(10);
+        row.addView(toggle, switchLp);
+        toggle.setOnCheckedChangeListener((button, enabled) -> {
+            state.setText(enabled ? "চালু" : "বন্ধ");
+            state.setTextColor(enabled ? Color.rgb(0, 110, 75) : Color.rgb(160, 75, 60));
+            PrayerAlarmSystem.setPrayerEnabled(MainActivity.this, prayerKey, enabled);
+            if (enabled && PrayerAlarmSystem.isEnabled(MainActivity.this) && android.os.Build.VERSION.SDK_INT >= 31) {
+                android.app.AlarmManager manager = (android.app.AlarmManager)getSystemService(ALARM_SERVICE);
+                if (manager != null && !manager.canScheduleExactAlarms()) promptExactAlarmPermission();
+            }
+        });
+        panel.addView(row);
+        String masterNote = PrayerAlarmSystem.isEnabled(this)
+                ? "এই ওয়াক্তের সেটিং অন্য ওয়াক্তের সেটিং থেকে আলাদা।"
+                : "হোম পেজের সেটিংসে সামগ্রিক আজান অ্যালার্ম বন্ধ আছে। এই ওয়াক্ত চালু করতে চাইলে আগে সামগ্রিক অ্যালার্মও চালু করুন।";
+        TextView note = text(masterNote, 12, Color.rgb(92, 105, 96), false);
+        note.setLineSpacing(dp(2), 1.0f);
+        LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(-1, -2);
+        noteLp.topMargin = dp(8);
+        panel.addView(note, noteLp);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(prayerName + " আজান অ্যালার্ম")
+                .setView(panel)
+                .setPositiveButton("বন্ধ করুন", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     private void addPrayerAlarmToggle(LinearLayout card) {
