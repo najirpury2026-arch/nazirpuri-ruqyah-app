@@ -167,6 +167,7 @@ public class MainActivity extends Activity {
         showingWeb = false;
         releaseWebView();
         root = new LinearLayout(this);
+        root.setTag("NAZIRPURI_HOME_SCREEN");
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundResource(R.drawable.islamic_background); // Lightweight native drawable; no large bitmap bundled.
 
@@ -2066,11 +2067,13 @@ public class MainActivity extends Activity {
         // Native app sections (settings, compass, tasbih, institution pages, etc.)
         // must return to the app's previous screen instead of finishing the Activity.
         if (!showingWeb || webView == null) {
-            if (root != null && root.getParent() == null && root.getChildCount() > 0) {
+            // On the native home screen, Android Back should exit the Activity.
+            // From any native sub-page, return to the home screen first.
+            if (root != null && "NAZIRPURI_HOME_SCREEN".equals(root.getTag())) {
+                super.onBackPressed();
+            } else {
                 showHome();
-                return;
             }
-            showHome();
             return;
         }
         if (androidBackCheckPending) return;
