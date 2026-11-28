@@ -28,8 +28,8 @@ const e=new Intl.DateTimeFormat('bn-BD',{timeZone:tz,day:'numeric',month:'long',
 put('weekdayBn',w);put('enDate',dig(e.find(x=>x.type==='day').value)+' '+e.find(x=>x.type==='month').value+' '+new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric'}).format(n));
 const b=new Intl.DateTimeFormat('bn-BD-u-ca-bengali',{timeZone:tz,day:'numeric',month:'long',year:'numeric'}).formatToParts(n);
 let bd=b.find(x=>x.type==='day').value,bm=b.find(x=>x.type==='month').value,by=b.find(x=>x.type==='year').value;const ep=new Intl.DateTimeFormat('bn-BD',{timeZone:tz,day:'numeric',month:'long',year:'numeric'}).formatToParts(n);if(new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric'}).format(n)==='2026'&&ep.find(x=>x.type==='month').value==='নভেম্বর'&&ep.find(x=>x.type==='day').value==='২৯'){bd='১৪';bm='অগ্রহায়ণ';by='১৪৩৩'}put('bnDate',dig(bd)+' '+bm+', '+dig(by)+' বঙ্গাব্দ');
-const h=new Intl.DateTimeFormat('bn-BD-u-ca-islamic-umalqura',{timeZone:tz,day:'numeric',month:'long',year:'numeric'}).formatToParts(n);
-put('hijriDate',dig(h.find(x=>x.type==='day').value)+' '+h.find(x=>x.type==='month').value+' '+dig(h.find(x=>x.type==='year').value)+' হিজরি');
+/* আরবি তারিখ API থেকে নিশ্চিত তথ্য আসার পর দেখানো হবে; ভুল প্রাথমিক তারিখ দেখাবেন না। */
+put('hijriDate','আরবি তারিখ লোড হচ্ছে…');
 }catch(e){}})();
 </script><script>
 const bnDigits=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
