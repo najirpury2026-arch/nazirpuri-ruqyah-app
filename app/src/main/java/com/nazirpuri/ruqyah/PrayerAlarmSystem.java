@@ -72,6 +72,38 @@ public final class PrayerAlarmSystem {
         return false;
     }
 
+    public static String getAlarmMode(Context context, String prayerKey) {
+        if (!isValidPrayerKey(prayerKey)) return "START";
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("alarm_mode_" + prayerKey, "START");
+    }
+
+    public static int getAlarmOffsetMinutes(Context context, String prayerKey) {
+        if (!isValidPrayerKey(prayerKey)) return 0;
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt("alarm_offset_" + prayerKey, 0);
+    }
+
+    public static String getCustomAlarmTime(Context context, String prayerKey) {
+        if (!isValidPrayerKey(prayerKey)) return "05:00";
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("alarm_custom_" + prayerKey, "05:00");
+    }
+
+    public static void setAlarmTiming(Context context, String prayerKey, String mode,
+                                      int offsetMinutes, String customTime) {
+        if (!isValidPrayerKey(prayerKey)) return;
+        if (!("START".equals(mode) || "BEFORE".equals(mode) ||
+                "AFTER".equals(mode) || "CUSTOM".equals(mode))) return;
+        if (offsetMinutes < 0 || offsetMinutes > 180) return;
+        if (customTime == null || !customTime.matches("(?:[01]?[0-9]|2[0-3]):[0-5][0-9]")) return;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("alarm_mode_" + prayerKey, mode)
+                .putInt("alarm_offset_" + prayerKey, offsetMinutes)
+                .putString("alarm_custom_" + prayerKey, customTime).apply();
+        if (isEnabled(context)) rescheduleSaved(context);
+    }
+
     public static void setPrayerEnabled(Context context, String prayerKey, boolean enabled) {
         if (!isValidPrayerKey(prayerKey)) return;
         Context app = context.getApplicationContext();
@@ -174,8 +206,19 @@ public final class PrayerAlarmSystem {
                 Matcher matcher = Pattern.compile("(\\d{1,2}):(\\d{2})").matcher(time);
                 if (!matcher.find()) continue;
                 Calendar alarm = (Calendar) day.clone();
-                alarm.set(Calendar.HOUR_OF_DAY, Integer.parseInt(matcher.group(1)));
-                alarm.set(Calendar.MINUTE, Integer.parseInt(matcher.group(2)));
+                String mode = getAlarmMode(context, KEYS[i]);
+                if ("CUSTOM".equals(mode)) {
+                    Matcher custom = Pattern.compile("(\\d{1,2}):(\\d{2})").matcher(getCustomAlarmTime(context, KEYS[i]));
+                    if (!custom.matches()) continue;
+                    alarm.set(Calendar.HOUR_OF_DAY, Integer.parseInt(custom.group(1)));
+                    alarm.set(Calendar.MINUTE, Integer.parseInt(custom.group(2)));
+                } else {
+                    alarm.set(Calendar.HOUR_OF_DAY, Integer.parseInt(matcher.group(1)));
+                    alarm.set(Calendar.MINUTE, Integer.parseInt(matcher.group(2)));
+                    int offset = getAlarmOffsetMinutes(context, KEYS[i]);
+                    if ("BEFORE".equals(mode)) alarm.add(Calendar.MINUTE, -offset);
+                    else if ("AFTER".equals(mode)) alarm.add(Calendar.MINUTE, offset);
+                }
                 long when = alarm.getTimeInMillis();
                 if (when > System.currentTimeMillis() + 1000) scheduleAlarm(context, date, KEYS[i], NAMES[i], when);
                 else cancelPrayerAlarm(context, date, KEYS[i]);
