@@ -796,6 +796,7 @@ public class MainActivity extends Activity {
         if (index == 2) { showWeb("file:///android_asset/hadith.html"); return; }
         if (index == 1) { showWeb("file:///android_asset/tafsir.html"); return; }
         if (index == 8) { showWeb("file:///android_asset/kitab.html"); return; }
+        if (index == 9) { showWeb("file:///android_asset/quran_learning.html"); return; }
         if (index == 0) {
             showLocalQuran();
             return;
