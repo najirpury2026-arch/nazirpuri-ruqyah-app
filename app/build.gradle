@@ -7,8 +7,8 @@ tasks.register('prepareSolaimanLipiFont') {
     doLast {
         def encodedFont = file('src/main/assets/SolaimanLipi.ttf.b64')
         def fontFile = file('src/main/assets/SolaimanLipi.ttf')
-        if (!encodedFont.exists()) throw new GradleException('SolaimanLipi.ttf.b64 is missing')
         if (!fontFile.exists() || fontFile.length() == 0) {
+            if (!encodedFont.exists()) throw new GradleException('SolaimanLipi.ttf and SolaimanLipi.ttf.b64 are both missing')
             fontFile.bytes = java.util.Base64.getMimeDecoder().decode(encodedFont.getText('UTF-8'))
         }
     }
