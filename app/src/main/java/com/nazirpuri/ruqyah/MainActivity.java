@@ -2523,7 +2523,11 @@ public class MainActivity extends Activity {
             }
         }
     }
-    @Override public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {\n        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) { handleAppBack(); return true; }\n        return super.onKeyDown(keyCode, event);\n    }\n    @Override public void onBackPressed(){ handleAppBack(); }
+    @Override public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
+        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) { handleAppBack(); return true; }
+        return super.onKeyDown(keyCode, event);
+    }
+    @Override public void onBackPressed(){ handleAppBack(); }
     @Override protected void onDestroy(){
         stopAdhanPreview();
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
