@@ -22,7 +22,8 @@ tasks.register('prepareArabicFonts') {
         assetsDir.mkdirs()
         def fonts = [
             'KFGQPC.ttf': 'https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf',
-            'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf'
+            'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf',
+            'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf'
         ]
         fonts.each { name, address ->
             def target = new File(assetsDir, name)
