@@ -95,13 +95,8 @@ public class MainActivity extends Activity {
         catch (Exception ignored) { }
         showHome();
         PrayerAlarmSystem.initialize(this);
-        if (android.os.Build.VERSION.SDK_INT >= 31 && PrayerAlarmSystem.isEnabled(this)) {
-            android.content.SharedPreferences alarmPrefs = getSharedPreferences(PrayerAlarmSystem.PREFS, MODE_PRIVATE);
-            if (!alarmPrefs.getBoolean("exact_alarm_prompted", false)) {
-                alarmPrefs.edit().putBoolean("exact_alarm_prompted", true).apply();
-                mainHandler.postDelayed(this::promptExactAlarmPermission, 900);
-            }
-        }
+        // Do not open the exact-alarm special-access settings automatically on app launch.
+        // Android requires the user to enable this permission manually from system settings.
         DailyDateNotification.initialize(this);
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4407);
