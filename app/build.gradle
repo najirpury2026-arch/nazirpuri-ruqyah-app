@@ -15,6 +15,41 @@ tasks.register('prepareSolaimanLipiFont') {
 }
 tasks.named('preBuild').configure { dependsOn('prepareSolaimanLipiFont') }
 
+// Bundle the selected Arabic Quran fonts so font selection works offline in WebView.
+tasks.register('prepareArabicFonts') {
+    doLast {
+        def assetsDir = file('src/main/assets')
+        assetsDir.mkdirs()
+        def fonts = [
+            'KFGQPC.ttf': 'https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf',
+            'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf'
+        ]
+        fonts.each { name, address ->
+            def target = new File(assetsDir, name)
+            if (!target.exists() || target.length() < 10000) {
+                try {
+                    def connection = new URL(address).openConnection()
+                    connection.connectTimeout = 20000
+                    connection.readTimeout = 30000
+                    connection.setRequestProperty('User-Agent', 'NazirpuriRuqyahAndroidBuild')
+                    connection.getInputStream().withCloseable { input ->
+                        target.withOutputStream { output -> output << input }
+                    }
+                } catch (Exception ex) {
+                    target.delete()
+                    throw new GradleException("Unable to fetch required Arabic font ${name}: ${ex.message}", ex)
+                }
+            }
+            if (!target.exists() || target.length() < 10000) {
+                throw new GradleException("Arabic font file ${name} is missing or invalid")
+            }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn('prepareArabicFonts') }
+
+
+
 def ciBuildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1000').toInteger()
 def appVersionCode = 1000 + ciBuildNumber
 def appVersionName = "1.2.${ciBuildNumber}"
