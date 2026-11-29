@@ -17,25 +17,25 @@ button,input,select,textarea{font-family:inherit}
 function bn(n){return String(n).replace(/\\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);}
 function clock(ms){let sec=Math.max(0,Math.floor(ms/1000)),m=Math.floor(sec/60),ss=sec%60;return bn(m+':'+String(ss).padStart(2,'0'));}
 function setup(key){
-const rahman=key==='Rahman',cap=rahman?'Rahman':'Yasin';
-const p=document.getElementById(rahman?'rahmanPlayer':'player');
-const b=document.getElementById(rahman?'playRahmanBtn':'playBtn');
-const s=document.getElementById(rahman?'rahmanStatus':'status');
-const bar=document.getElementById(rahman?'rahmanSeekBar':'seekBar');
-const now=document.getElementById(rahman?'rahmanCurrentTime':'currentTime');
-const total=document.getElementById(rahman?'rahmanTotalTime':'totalTime');
-const toggle=document.getElementById(rahman?'rahmanToggleBtn':'toggleBtn');
+const rahman=key==='Rahman',mulk=key==='Mulk',cap=key;
+const p=document.getElementById(mulk?'mulkPlayer':rahman?'rahmanPlayer':'player');
+const b=document.getElementById(mulk?'playMulkBtn':rahman?'playRahmanBtn':'playBtn');
+const s=document.getElementById(mulk?'mulkStatus':rahman?'rahmanStatus':'status');
+const bar=document.getElementById(mulk?'mulkSeekBar':rahman?'rahmanSeekBar':'seekBar');
+const now=document.getElementById(mulk?'mulkCurrentTime':rahman?'rahmanCurrentTime':'currentTime');
+const total=document.getElementById(mulk?'mulkTotalTime':rahman?'rahmanTotalTime':'totalTime');
+const toggle=document.getElementById(mulk?'mulkToggleBtn':rahman?'rahmanToggleBtn':'toggleBtn');
 let duration=0,dragging=false,playing=false;
 const method=(name)=>' '+name;
 function refresh(){if(!window.AndroidAudio)return;try{let pos=AndroidAudio['get'+cap+'Position']();duration=AndroidAudio['get'+cap+'Duration']();if(duration>0){if(!dragging)bar.value=Math.round(pos/duration*1000);now.textContent=clock(pos);total.textContent=clock(duration);}}catch(e){}}
-window['on'+cap+'Status']=function(message){p.hidden=false;s.textContent=message;playing=message.indexOf('বিরতি')<0&&message.indexOf('শেষ হয়েছে')<0&&message.indexOf('নামানো যায়নি')<0&&message.indexOf('চালু হচ্ছে')<0&&message.indexOf('প্রস্তুত')<0;toggle.textContent=playing?'❚❚ বিরতি':'▶ চালু';b.textContent=playing?'❚❚ বিরতি':'▶ শুনুন';if(message.indexOf('শেষ হয়েছে')>=0){toggle.textContent='↻ আবার শুনুন';b.textContent='↻ আবার শুনুন';playing=false;}refresh();};
+window['on'+cap+'Status']=function(message){p.hidden=false;s.textContent=message;playing=message.indexOf('তেলাওয়াত চলছে')>=0;const downloading=message.indexOf('ডাউনলোড হচ্ছে')>=0||message.indexOf('প্রথমবার')>=0;toggle.textContent=playing?'❚❚ বিরতি':downloading?'ডাউনলোড চলছে…':'▶ চালু';b.textContent=playing?'❚❚ বিরতি':downloading?'ডাউনলোড চলছে…':'▶ শুনুন';if(message.indexOf('শেষ হয়েছে')>=0){toggle.textContent='↻ আবার শুনুন';b.textContent='↻ আবার শুনুন';playing=false;}refresh();};
 function play(){p.hidden=false;if(window.AndroidAudio&&AndroidAudio['play'+cap])AndroidAudio['play'+cap]();else s.textContent='এই সুবিধাটি অ্যাপের ভেতরে ব্যবহার করুন।';}
 b.addEventListener('click',play);
 toggle.addEventListener('click',function(){if(playing&&AndroidAudio&&AndroidAudio['pause'+cap])AndroidAudio['pause'+cap]();else play();});
 bar.addEventListener('input',function(){dragging=true;if(duration)now.textContent=clock(Number(bar.value)/1000*duration);});
 bar.addEventListener('change',function(){if(duration&&AndroidAudio)AndroidAudio['seek'+cap](Number(bar.value)/1000*duration);dragging=false;});
-document.getElementById(rahman?'rahmanBack10':'back10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()-10000);});
-document.getElementById(rahman?'rahmanForward10':'forward10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()+10000);});
+document.getElementById(mulk?'mulkBack10':rahman?'rahmanBack10':'back10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()-10000);});
+document.getElementById(mulk?'mulkForward10':rahman?'rahmanForward10':'forward10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()+10000);});
 setInterval(refresh,500);
 }
 setup('Yasin');setup('Rahman');setup('Mulk');
