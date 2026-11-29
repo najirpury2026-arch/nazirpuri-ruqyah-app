@@ -991,7 +991,7 @@ public class MainActivity extends Activity {
                     // Google Drive may report a compressed/partial response length.
             // Trust Content-Length only for identity encoding; prefer the full
             // object size from Content-Range when Drive provides it.
-            long total = connection.getContentLengthLong();
+            long total = connection.getContentLength();
             String encoding = connection.getHeaderField("Content-Encoding");
             if (encoding != null && !encoding.trim().isEmpty() &&
                     !"identity".equalsIgnoreCase(encoding.trim())) total = -1L;
@@ -1298,7 +1298,7 @@ public class MainActivity extends Activity {
             if (code < 200 || code >= 300) throw new Exception("ডাউনলোড সার্ভার সাড়া দেয়নি (" + code + ")");
             try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[262144]; int n;
-                long total = connection.getContentLengthLong(), received = 0, lastReported = 0;
+                long total = connection.getContentLength(), received = 0, lastReported = 0;
                 while ((n = in.read(buffer)) != -1) {
                     out.write(buffer, 0, n); received += n;
                     if (received - lastReported >= 524288) {
@@ -1351,7 +1351,7 @@ public class MainActivity extends Activity {
             if (code < 200 || code >= 300) throw new Exception("ডাউনলোড সার্ভার সাড়া দেয়নি (" + code + ")");
             try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[65536]; int n;
-                long total = connection.getContentLengthLong(), received = 0, lastReported = 0;
+                long total = connection.getContentLength(), received = 0, lastReported = 0;
                 while ((n = in.read(buffer)) != -1) {
                     out.write(buffer, 0, n); received += n;
                     if (received - lastReported >= 524288) {
@@ -1604,7 +1604,7 @@ public class MainActivity extends Activity {
                 if (code < 200 || code >= 300 || (type != null && (type.contains("text/html") || type.contains("application/json")))) {
                     throw new java.io.IOException("Google Drive ভিডিও ফাইল সরাসরি দেয়নি (HTTP " + code + ")। লিংকের শেয়ারিং অনুমতি পরীক্ষা করুন।");
                 }
-                long total = conn.getContentLengthLong();
+                long total = conn.getContentLength();
                 mainHandler.post(() -> {
                     progress.setIndeterminate(total <= 0);
                     if (total > 0) progress.setMax(100);
@@ -2741,7 +2741,7 @@ public class MainActivity extends Activity {
         // Stream PDF bytes directly to disk and report live progress to the book list.
         // If Drive returns HTML, keep it in memory only to parse its confirmation form.
         private byte[] readDriveResponse(HttpURLConnection connection, File temp, String name) throws Exception {
-            long total = connection.getContentLengthLong();
+            long total = connection.getContentLength();
             String contentRange = connection.getHeaderField("Content-Range");
             if (contentRange != null) {
                 java.util.regex.Matcher range = java.util.regex.Pattern.compile("(?i)bytes\\s+\\d+-\\d+/(\\d+)").matcher(contentRange);
