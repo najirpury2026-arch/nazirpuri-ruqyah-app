@@ -216,7 +216,11 @@ function hadithCard(h,n){
 }
 async function loadHadith(n){hadithPageMode='reader';if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);if(!history.state||!history.state.nazirHadithReader){history.pushState({nazirHadithReader:true},'', '#hadith-'+selectedChapter+'-'+n);}const [a,b]=parseRange(metaData[selectedChapter]?.hadis_range);chapterHadithEnd=b;hadithLoadToken++;hadithBatchBusy=false;nextHadithNumber=Number(n);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');$('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(n)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';$('hadithBack').onclick=()=>selectChapter(selectedChapter);window.scrollTo({top:0,behavior:'instant'});await loadAllFollowingHadiths(hadithLoadToken)}
 window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);});
-window.nazirHandleAndroidBack=function(){\n if(hadithPageMode==='reader'&&$('hadithList')&&$('hadithList').isConnected){hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);return true;}\n if(hadithPageMode==='chapter'){hadithLoadToken++;hadithBatchBusy=false;$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');hadithPageMode='book';renderChapters();window.scrollTo({top:0,behavior:'instant'});return true;}\n return false;\n};
+window.nazirHandleAndroidBack=function(){
+ if(hadithPageMode==='reader'&&$('hadithList')&&$('hadithList').isConnected){hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);return true;}
+ if(hadithPageMode==='chapter'){hadithLoadToken++;hadithBatchBusy=false;$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');hadithPageMode='book';renderChapters();window.scrollTo({top:0,behavior:'instant'});return true;}
+ return false;
+};
 async function loadAllFollowingHadiths(token=hadithLoadToken){
  if(hadithBatchBusy)return;hadithBatchBusy=true;
  while(nextHadithNumber<=chapterHadithEnd&&token===hadithLoadToken){
