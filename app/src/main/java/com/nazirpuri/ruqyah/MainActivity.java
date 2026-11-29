@@ -2476,8 +2476,15 @@ public class MainActivity extends Activity {
             }
             return;
         }
-        if (androidBackCheckPending) return;
         final WebView current = webView;
+        // Prefer WebView's real navigation stack first. A page-level JS back
+        // handler can otherwise consume Android Back even when a previous
+        // section/page is already available in the WebView history.
+        if (current.canGoBack()) {
+            current.goBack();
+            return;
+        }
+        if (androidBackCheckPending) return;
         androidBackCheckPending = true;
         try {
             current.evaluateJavascript(
