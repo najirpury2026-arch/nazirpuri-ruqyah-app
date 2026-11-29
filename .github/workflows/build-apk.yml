@@ -15,7 +15,9 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
       - name: Restore bundled SolaimanLipi font
-        run: base64 -d app/src/main/assets/SolaimanLipi.ttf.b64 > app/src/main/assets/SolaimanLipi.ttf
+        run: |
+          base64 -d app/src/main/assets/SolaimanLipi.ttf.b64 > app/src/main/assets/SolaimanLipi.ttf
+          rm app/src/main/assets/SolaimanLipi.ttf.b64
       - name: Install Bengali font and SVG renderer
         run: |
           sudo apt-get update
