@@ -1298,7 +1298,15 @@ public class MainActivity extends Activity {
             if (code < 200 || code >= 300) throw new Exception("ডাউনলোড সার্ভার সাড়া দেয়নি (" + code + ")");
             try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[262144]; int n;
-                while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+                long total = connection.getContentLengthLong(), received = 0, lastReported = 0;
+                while ((n = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, n); received += n;
+                    if (received - lastReported >= 524288) {
+                        lastReported = received;
+                        final String progress = total > 0 ? ("ডাউনলোড হচ্ছে… " + (int)(received * 100 / total) + "%") : ("ডাউনলোড হচ্ছে… " + (received / 1048576) + " MB");
+                        mainHandler.post(() -> audioMulkStatus(progress));
+                    }
+                }
             }
             if (temp.length() < 1000000) throw new Exception("অডিও ফাইলটি সম্পূর্ণ ডাউনলোড হয়নি।");
             if (destination.exists()) destination.delete();
@@ -1343,7 +1351,15 @@ public class MainActivity extends Activity {
             if (code < 200 || code >= 300) throw new Exception("ডাউনলোড সার্ভার সাড়া দেয়নি (" + code + ")");
             try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[65536]; int n;
-                while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+                long total = connection.getContentLengthLong(), received = 0, lastReported = 0;
+                while ((n = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, n); received += n;
+                    if (received - lastReported >= 524288) {
+                        lastReported = received;
+                        final String progress = total > 0 ? ("ডাউনলোড হচ্ছে… " + (int)(received * 100 / total) + "%") : ("ডাউনলোড হচ্ছে… " + (received / 1048576) + " MB");
+                        mainHandler.post(() -> audioRahmanStatus(progress));
+                    }
+                }
             }
             if (temp.length() < 1000000) throw new Exception("অডিও ফাইলটি সম্পূর্ণ ডাউনলোড হয়নি।");
             if (destination.exists()) destination.delete();
