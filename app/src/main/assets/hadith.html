@@ -74,7 +74,7 @@ async function fetchHadithJson(url){
   url.replace('cdn.jsdelivr.net/gh/md-rifatkhan/hadithbangla@main/','raw.githubusercontent.com/md-rifatkhan/hadithbangla/main/'),
   url.replace('cdn.jsdelivr.net/gh/md-rifatkhan/hadithbangla@main/','raw.githubusercontent.com/kafelanetwork/hadith-api/main/')
  ].filter((v,i,a)=>a.indexOf(v)===i);
- const key=url.replace(/(Meta\\/[^/]+|hadith\\/\\d+\\.json)$/,'');
+ const key=url.replace(/(Meta\/[^/]+|hadith\/\d+\.json)$/,'');
  const preferred=hadithEndpointPreference[key];
  const ordered=preferred?[preferred,...candidates.filter(v=>v!==preferred)]:candidates;
  async function request(endpoint,timeoutMs){
