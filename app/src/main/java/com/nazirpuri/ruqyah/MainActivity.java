@@ -1304,7 +1304,7 @@ public class MainActivity extends Activity {
                     out.write(buffer, 0, n); received += n;
                     if (received - lastReported >= 524288) {
                         lastReported = received;
-                        final String progress = total > 0 ? ("ডাউনলোড হচ্ছে… " + (int)(received * 100 / total) + "%") : ("ডাউনলোড হচ্ছে… " + (received / 1048576) + " MB");
+                        final String progress = total > 0 ? ("ডাউনলোড হচ্ছে… " + String.format(java.util.Locale.US, "%.2f", received / 1048576.0) + " MB / " + String.format(java.util.Locale.US, "%.2f", total / 1048576.0) + " MB (" + (int)(received * 100 / total) + "%)") : ("ডাউনলোড হচ্ছে… " + String.format(java.util.Locale.US, "%.2f", received / 1048576.0) + " MB");
                         mainHandler.post(() -> audioMulkStatus(progress));
                     }
                 }
