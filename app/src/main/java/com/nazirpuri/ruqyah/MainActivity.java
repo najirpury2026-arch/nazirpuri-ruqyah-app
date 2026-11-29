@@ -1288,7 +1288,7 @@ public class MainActivity extends Activity {
         File temp = new File(getCacheDir(), "surah-al-mulk.download");
         HttpURLConnection connection = null;
         try {
-            URL url = new URL("https://drive.usercontent.google.com/download?id=1PfD7_skRJ-_-JHkI-NlEAwBuxWA3xb7Y&export=download&confirm=t");
+            URL url = new URL("https://drive.usercontent.google.com/download?id=1mtHFqw4h3oiF1M0iB7kGkAJ62d2haAhc&export=download&confirm=t");
             connection = (HttpURLConnection) url.openConnection();
             connection.setInstanceFollowRedirects(true);
             connection.setConnectTimeout(20000);
@@ -1333,7 +1333,7 @@ public class MainActivity extends Activity {
         File temp = new File(getCacheDir(), "surah-ar-rahman.download");
         HttpURLConnection connection = null;
         try {
-            URL url = new URL("https://drive.usercontent.google.com/download?id=1rFrvXq6RNwi1pFBqXfHuBpPSq-63-FZ2&export=download&confirm=t");
+            URL url = new URL("https://drive.usercontent.google.com/download?id=1Pl2z1Y7ZYXb-Yp47tpVE3rw3qPOOL_Bt&export=download&confirm=t");
             connection = (HttpURLConnection) url.openConnection();
             connection.setInstanceFollowRedirects(true);
             connection.setConnectTimeout(20000);
@@ -1377,7 +1377,7 @@ public class MainActivity extends Activity {
         File temp = new File(getCacheDir(), "surah-yasin.download");
         HttpURLConnection connection = null;
         try {
-            URL url = new URL("https://drive.usercontent.google.com/download?id=1pWdLu1cTJ3LkyW9wGaOw1o01am9SlfLP&export=download&confirm=t");
+            URL url = new URL("https://drive.usercontent.google.com/download?id=19VhotGH-E_Zr5b8_U5wYdXHxBgwdzfos&export=download&confirm=t");
             connection = (HttpURLConnection) url.openConnection();
             connection.setInstanceFollowRedirects(true);
             connection.setConnectTimeout(20000);
