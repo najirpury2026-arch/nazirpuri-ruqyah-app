@@ -6,7 +6,7 @@
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
 button,input,select,textarea{font-family:inherit}
-#clock{font-size:70px!important}</style></head><body><main class="wrap">
+#clock{font-size:70px!important}#clock{font-size:70px!important;font-size-adjust:none;-webkit-text-size-adjust:none;text-size-adjust:none;transform:none!important;zoom:1!important}#clock .hh,#clock .mm,#clock .ss{font-size:70px!important} </style></head><body><main class="wrap">
 <header class="top"><div class="brand">🕌 নামাজের সময়সূচি • বাংলাদেশ</div><div class="clock" id="clock">--:--:--</div><div id="zone">বাংলাদেশ সময় (UTC+৬)</div>
 <div class="dategrid live-date-stack"><div class="date full">আজ রোজ <b id="weekdayBn">লোড হচ্ছে…</b> বাংলাদেশ</div><div class="date full"><b id="enDate">লোড হচ্ছে…</b> ইংরেজি</div><div class="date full"><b id="hijriDate">লোড হচ্ছে…</b></div><div class="date full"><b id="bnDate">লোড হচ্ছে…</b></div></div><div class="waqt-live" id="waqtLive"><div><small>বর্তমান ওয়াক্ত</small><strong id="currentWaqt">সময়সূচি লোড হচ্ছে…</strong><span id="currentWaqtStart">শুরু: --:--</span></div><div><small>পরবর্তী ওয়াক্ত</small><strong id="nextWaqt">--</strong><span id="nextWaqtCountdown">বাকি: --</span></div></div></header>
 <div class="picker location-picker"><label><span>জেলা</span><select id="district" aria-label="বাংলাদেশের ৬৪ জেলার তালিকা"><option value="">নির্বাচন</option></select></label><label id="thanaLabel"><span>উপজেলা</span><select id="upazila" aria-label="নির্বাচিত জেলার সব উপজেলা ও থানা"><option value="-1">ডিফল্ট</option></select></label></div><div class="location-hint" id="locationHint"></div>
