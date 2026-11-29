@@ -1810,7 +1810,7 @@ public class MainActivity extends Activity {
         String arabicFace = "KFGQPC".equals(ar) ? "KFGQPC" :
                 ("Me Quran".equals(ar) ? "MeQuran" : "'Noto Naskh Arabic'");
         String css = "@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}" +
-                "@font-face{font-family:KFGQPC;src:url('file:///android_asset/KFGQPC.ttf') format('truetype');font-weight:100 900;}" +
+                "@font-face{font-family:KFGQPC;src:url('file:///android_asset/KFGQPC.ttf') format('truetype');font-style:normal;font-weight:normal;font-display:swap;}" +
                 "@font-face{font-family:MeQuran;src:url('file:///android_asset/MeQuran.ttf') format('truetype');font-weight:100 900;}" +
                 "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
                 "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
