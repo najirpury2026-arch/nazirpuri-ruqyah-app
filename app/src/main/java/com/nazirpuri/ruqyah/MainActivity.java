@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         // hardware/gesture Back reaches this Activity instead of being ignored.
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY,
                 () -> handleAppBack()
             );
         }
@@ -2523,7 +2523,7 @@ public class MainActivity extends Activity {
             }
         }
     }
-    @Override public void onBackPressed(){ handleAppBack(); }
+    @Override public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {\n        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) { handleAppBack(); return true; }\n        return super.onKeyDown(keyCode, event);\n    }\n    @Override public void onBackPressed(){ handleAppBack(); }
     @Override protected void onDestroy(){
         stopAdhanPreview();
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
