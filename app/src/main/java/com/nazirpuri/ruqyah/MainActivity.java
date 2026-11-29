@@ -282,7 +282,8 @@ public class MainActivity extends Activity {
         content.addView(sectionTitle);
 
         GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(3);
+        // Wider two-column cards keep Bengali section names readable on phones.
+        grid.setColumnCount(2);
         grid.setPadding(dp(9),dp(2),dp(9),dp(14));
         int[][] tilePalette = {
             {235,246,239, 20,112,77}, {250,239,226, 190,112,35},
@@ -297,7 +298,7 @@ public class MainActivity extends Activity {
             LinearLayout tile = new LinearLayout(this);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(3),dp(10),dp(3),dp(9));
+            tile.setPadding(dp(5),dp(9),dp(5),dp(10));
             GradientDrawable tileBg = new GradientDrawable();
             int[] palette = tilePalette[i % tilePalette.length];
             tileBg.setColor(Color.rgb(palette[0],palette[1],palette[2]));
@@ -307,18 +308,20 @@ public class MainActivity extends Activity {
             tile.setElevation(dp(2));
 
             SectionIconView icon = new SectionIconView(i, palette);
-            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(56),dp(54));
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(50),dp(50));
             tile.addView(icon, iconLp);
 
-            TextView label = text(titles[i],12,Color.rgb(35,66,49),true);
+            TextView label = text(titles[i],14,Color.rgb(35,66,49),true);
             label.setGravity(Gravity.CENTER);
-            label.setMaxLines(2);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(34));
-            lp.topMargin = dp(7);
+            label.setMaxLines(3);
+            label.setLineSpacing(dp(1),1.04f);
+            label.setIncludeFontPadding(true);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(52));
+            lp.topMargin = dp(6);
             tile.addView(label,lp);
 
             GridLayout.LayoutParams gp = new GridLayout.LayoutParams();
-            gp.width=0; gp.height=dp(105);
+            gp.width=0; gp.height=dp(132);
             gp.columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);
             gp.setMargins(dp(4),dp(4),dp(4),dp(4));
             grid.addView(tile,gp);
@@ -762,7 +765,7 @@ public class MainActivity extends Activity {
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
         tile.setGravity(Gravity.CENTER);
-        tile.setPadding(dp(3),dp(10),dp(3),dp(9));
+        tile.setPadding(dp(5),dp(9),dp(5),dp(10));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.rgb(250,244,226));
         bg.setCornerRadius(dp(17));
@@ -771,15 +774,17 @@ public class MainActivity extends Activity {
         tile.setElevation(dp(2));
         TextView icon = text("📚",25,Color.rgb(170,126,35),true);
         icon.setGravity(Gravity.CENTER);
-        tile.addView(icon,new LinearLayout.LayoutParams(dp(56),dp(54)));
-        TextView label = text("ফাতাওয়ার কিতাব",12,Color.rgb(35,66,49),true);
+        tile.addView(icon,new LinearLayout.LayoutParams(dp(50),dp(50)));
+        TextView label = text("ফাতাওয়ার কিতাব",14,Color.rgb(35,66,49),true);
         label.setGravity(Gravity.CENTER);
-        label.setMaxLines(2);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(34));
-        lp.topMargin=dp(7);
+        label.setMaxLines(3);
+        label.setLineSpacing(dp(1),1.04f);
+        label.setIncludeFontPadding(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(52));
+        lp.topMargin=dp(6);
         tile.addView(label,lp);
         GridLayout.LayoutParams gp=new GridLayout.LayoutParams();
-        gp.width=0; gp.height=dp(105);
+        gp.width=0; gp.height=dp(132);
         gp.columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);
         gp.setMargins(dp(4),dp(4),dp(4),dp(4));
         grid.addView(tile,gp);
