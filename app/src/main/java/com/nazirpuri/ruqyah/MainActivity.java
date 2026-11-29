@@ -902,6 +902,7 @@ public class MainActivity extends Activity {
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         webView.addJavascriptInterface(new QuranBridge(), "AndroidQuran");
+        webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
