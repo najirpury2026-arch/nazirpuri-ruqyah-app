@@ -2488,27 +2488,15 @@ public class MainActivity extends Activity {
 
     private boolean androidBackCheckPending = false;
     private void handleAppBack(){
-        // Native app sections (settings, compass, tasbih, institution pages, etc.)
-        // must return to the app's previous screen instead of finishing the Activity.
+        // Handle page-specific in-page navigation first (e.g. Hadith reader ->
+        // selected chapter). This must run before WebView history or native
+        // section routing, otherwise Android Back skips the page's own state.
         if (!showingWeb || webView == null) {
-            // On the native home screen, Android Back should exit the Activity.
-            // From any native sub-page, return to the home screen first.
-            if (root != null && "NAZIRPURI_HOME_SCREEN".equals(root.getTag())) {
-                finish();
-            } else {
-                showHome();
-            }
+            if (root != null && "NAZIRPURI_HOME_SCREEN".equals(root.getTag())) finish();
+            else showHome();
             return;
         }
         final WebView current = webView;
-        // Prefer WebView's real navigation stack first. A page-level JS back
-        // handler can otherwise consume Android Back even when a previous
-        // section/page is already available in the WebView history.
-        if (current.canGoBack()) {
-            current.goBack();
-            return;
-        }
-        if (restorePreviousWebRoute()) return;
         if (androidBackCheckPending) return;
         androidBackCheckPending = true;
         try {
@@ -2518,8 +2506,13 @@ public class MainActivity extends Activity {
                     androidBackCheckPending = false;
                     if (current != webView || !showingWeb) return;
                     if ("true".equals(result)) return;
-                    if (current.canGoBack()) current.goBack();
-                    else showHome();
+                    // No page-specific handler consumed Back: use normal
+                    // WebView navigation, then app's previous-section stack.
+                    if (current.canGoBack()) {
+                        current.goBack();
+                    } else if (!restorePreviousWebRoute()) {
+                        showHome();
+                    }
                 }
             );
         } catch (Exception e) {
