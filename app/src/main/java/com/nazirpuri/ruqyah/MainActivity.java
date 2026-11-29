@@ -91,6 +91,14 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Android 13+ uses the predictive-back dispatcher; register explicitly so
+        // hardware/gesture Back reaches this Activity instead of being ignored.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                () -> handleAppBack()
+            );
+        }
         getWindow().setStatusBarColor(Color.rgb(12,73,52));
         getWindow().setNavigationBarColor(Color.rgb(8,49,36));
         // Load the native font once; WebView pages reference the bundled asset directly.
@@ -2296,7 +2304,7 @@ public class MainActivity extends Activity {
         LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(12),dp(5),dp(12),dp(5)); bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back=text("‹  বিভাগসমূহ",16,Color.WHITE,true);
-        back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v->{ if (!restorePreviousWebRoute()) showHome(); });
+        back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v->{ if (webView != null && webView.canGoBack()) { webView.goBack(); } else if (!restorePreviousWebRoute()) showHome(); });
         bar.addView(back); root.addView(bar);
         progressBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
@@ -2479,14 +2487,14 @@ public class MainActivity extends Activity {
     }
 
     private boolean androidBackCheckPending = false;
-    @Override public void onBackPressed(){
+    private void handleAppBack(){
         // Native app sections (settings, compass, tasbih, institution pages, etc.)
         // must return to the app's previous screen instead of finishing the Activity.
         if (!showingWeb || webView == null) {
             // On the native home screen, Android Back should exit the Activity.
             // From any native sub-page, return to the home screen first.
             if (root != null && "NAZIRPURI_HOME_SCREEN".equals(root.getTag())) {
-                super.onBackPressed();
+                finish();
             } else {
                 showHome();
             }
@@ -2522,6 +2530,7 @@ public class MainActivity extends Activity {
             }
         }
     }
+    @Override public void onBackPressed(){ handleAppBack(); }
     @Override protected void onDestroy(){
         stopAdhanPreview();
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
