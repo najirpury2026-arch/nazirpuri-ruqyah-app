@@ -83,9 +83,10 @@ async function fetchHadithJson(url){
  })());
  let lastError;
  while(pending.length){
-  const result=await Promise.race(pending);
-  const index=pending.indexOf(result);
+  const winner=await Promise.race(pending.map(p=>p.then(result=>({promise:p,result}))));
+  const index=pending.indexOf(winner.promise);
   if(index>=0)pending.splice(index,1);
+  const result=winner.result;
   if(result.ok){
    controllers.forEach((controller,i)=>{if(candidates[i]!==result.endpoint)try{controller.abort()}catch(e){}});
    if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(result.data))}catch(e){}}
