@@ -64,7 +64,7 @@ const books=[
 {id:'bulugh',bn:'বুলুগুল মারাম',ar:'بلوغ المرام',count:'১৫৬৮',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/bulugh-al-maram.json'},
 {id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json'}
 ];
-const $=id=>document.getElementById(id);let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';
+const $=id=>document.getElementById(id);let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
 async function fetchHadithJson(url){
@@ -117,9 +117,15 @@ function warmBookMetadata(){
 async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.count+' টি হাদীস · '+bn(current.chapters)+' টি অধ্যায়';$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
 if(current.dataset){
  try{
-  const response=await fetch(current.dataset,{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const raw=await response.json();
+  let raw=datasetJsonCache[current.id]||null;
+  if(!raw&&window.AndroidHadith){try{const saved=AndroidHadith.getCachedJson(current.dataset);if(saved)raw=JSON.parse(saved)}catch(e){}}
+  if(!raw){
+   const response=await fetch(current.dataset,{cache:'force-cache'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   raw=await response.json();
+   datasetJsonCache[current.id]=raw;
+   if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(current.dataset,JSON.stringify(raw))}catch(e){}}
+  }else datasetJsonCache[current.id]=raw;
   const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
   datasetRows=rows.map((x,i)=>({hadith_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:((x.bangla&&x.bangla.text)||x.bangla||x.bn||x.english?.text||x.translation||''),narrator:x.english?.narrator||x.narrator||'',chapter:{chapter_number:x.chapterId||x.chapter_id||1},chapterId:x.chapterId||x.chapter_id||1,native:x})).filter(x=>x.ar||x.bn);
   datasetRowsBook=current.id;
@@ -262,7 +268,7 @@ window.nazirHandleAndroidBack=function(){
 async function loadAllFollowingHadiths(token=hadithLoadToken){
  if(hadithBatchBusy)return;hadithBatchBusy=true;
  while(nextHadithNumber<=chapterHadithEnd&&token===hadithLoadToken){
-  const stop=Math.min(nextHadithNumber+19,chapterHadithEnd),first=nextHadithNumber;
+  const stop=Math.min(nextHadithNumber+29,chapterHadithEnd),first=nextHadithNumber;
   const requests=[];
   for(let n=first;n<=stop;n++)requests.push((async()=>{try{const j=await fetchHadithJson(current.api+n+'.json');return hadithCard(j.hadith||j,n)}catch(e){return '<article class="hadith"><div class="hno">হাদীস '+bn(n)+'</div><div class="hbn">এই হাদীসটি এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div></article>'}})());
   const results=await Promise.all(requests);
