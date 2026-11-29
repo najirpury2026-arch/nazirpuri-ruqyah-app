@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
     private static final int QIBLA_LOCATION_REQUEST = 741;
     private static final int MOSQUE_LOCATION_REQUEST = 742;
     private boolean pendingMosqueSearch = false;
+    private boolean waitingForExactAlarmSettings = false;
     private volatile boolean yasinDownloading = false;
     private volatile boolean rahmanDownloading = false;
     private volatile boolean mulkDownloading = false;
@@ -116,14 +117,27 @@ public class MainActivity extends Activity {
             .setTitle("আজান অ্যালার্মের অনুমতি")
             .setMessage("পাঁচ ওয়াক্তের শুরু ওয়াক্তে যথাসময়ে পূর্ণ আজান বাজানোর জন্য নির্ভুল অ্যালার্মের অনুমতি দিন।")
             .setPositiveButton("অনুমতি দিন", (dialog, which) -> {
-                try {
-                    Intent permissionIntent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        Uri.parse("package:" + getPackageName()));
-                    startActivity(permissionIntent);
-                } catch (Exception ignored) { }
+                openExactAlarmPermissionSettings();
             })
             .setNegativeButton("পরে", null)
             .show();
+    }
+
+    // Android treats exact-alarm access as a special app setting, not a runtime
+    // permission. The app cannot switch it on itself; verify it when the user returns.
+    private void openExactAlarmPermissionSettings() {
+        if (android.os.Build.VERSION.SDK_INT < 31) return;
+        waitingForExactAlarmSettings = true;
+        try {
+            Intent permissionIntent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                Uri.parse("package:" + getPackageName()));
+            startActivity(permissionIntent);
+        } catch (Exception e) {
+            waitingForExactAlarmSettings = false;
+            android.widget.Toast.makeText(this,
+                "এই ফোনে নির্ভুল অ্যালার্মের সেটিংস খোলা যায়নি। ফোনের সেটিংস থেকে অনুমতি চালু করুন।",
+                android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     private void refreshAppContent() {
@@ -523,6 +537,15 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (waitingForExactAlarmSettings && android.os.Build.VERSION.SDK_INT >= 31) {
+            waitingForExactAlarmSettings = false;
+            android.app.AlarmManager alarmManager = (android.app.AlarmManager)getSystemService(ALARM_SERVICE);
+            if (alarmManager != null && alarmManager.canScheduleExactAlarms()) {
+                android.widget.Toast.makeText(this, "আলহামদুলিল্লাহ, নির্ভুল অ্যালার্মের অনুমতি চালু হয়েছে।", android.widget.Toast.LENGTH_SHORT).show();
+            } else {
+                android.widget.Toast.makeText(this, "অনুমতি এখনো চালু হয়নি। সেটিংস পেজে ‘নির্ভুল অ্যালার্ম’ সুইচটি নিজে ON করে অ্যাপে ফিরে আসুন।", android.widget.Toast.LENGTH_LONG).show();
+            }
+        }
         PrayerAlarmSystem.rescheduleSaved(this);
         if(compassSensorManager!=null && compassSensor!=null && compassListener!=null)
             compassSensorManager.registerListener(compassListener,compassSensor,android.hardware.SensorManager.SENSOR_DELAY_UI);
@@ -2054,11 +2077,7 @@ public class MainActivity extends Activity {
                         .setTitle("নির্ভুল অ্যালার্মের অনুমতি")
                         .setMessage("নামাজের শুরু ওয়াক্তে যথাসময়ে আজান বাজানোর জন্য অ্যালার্ম অনুমতি চালু করুন।")
                         .setPositiveButton("অনুমতি দিন", (dialog, which) -> {
-                            try {
-                                Intent permissionIntent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                    Uri.parse("package:" + getPackageName()));
-                                startActivity(permissionIntent);
-                            } catch (Exception ignored) { }
+                            openExactAlarmPermissionSettings();
                         })
                         .setNegativeButton("পরে", null)
                         .show();
