@@ -24,6 +24,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.speech.tts.TextToSpeech;
 import java.util.Locale;
+import java.util.ArrayDeque;
 import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -46,6 +47,8 @@ public class MainActivity extends Activity {
     private ProgressBar progressBar;
     private LinearLayout root;
     private boolean showingWeb = false;
+    private final ArrayDeque<String> previousWebRoutes = new ArrayDeque<>();
+    private boolean restoringWebRoute = false;
     private volatile boolean hadithReaderOpen = false;
     private boolean openQuranWhenLoaded = false;
     private MediaPlayer yasinPlayer;
@@ -2282,13 +2285,18 @@ public class MainActivity extends Activity {
     }
 
     private void showWeb(String url) {
+        if (!restoringWebRoute && showingWeb && webView != null) {
+            String previousUrl = webView.getUrl();
+            if (previousUrl != null && !previousUrl.equals(url)) previousWebRoutes.push(previousUrl);
+        }
+        restoringWebRoute = false;
         releaseWebView();
         showingWeb=true; root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.WHITE);
         LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(12),dp(5),dp(12),dp(5)); bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back=text("‹  বিভাগসমূহ",16,Color.WHITE,true);
-        back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v->showHome());
+        back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v->{ if (!restorePreviousWebRoute()) showHome(); });
         bar.addView(back); root.addView(bar);
         progressBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
@@ -2462,6 +2470,14 @@ public class MainActivity extends Activity {
     }
 
     private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
+    private boolean restorePreviousWebRoute() {
+        if (previousWebRoutes.isEmpty()) return false;
+        String previousUrl = previousWebRoutes.pop();
+        restoringWebRoute = true;
+        showWeb(previousUrl);
+        return true;
+    }
+
     private boolean androidBackCheckPending = false;
     @Override public void onBackPressed(){
         // Native app sections (settings, compass, tasbih, institution pages, etc.)
@@ -2484,6 +2500,7 @@ public class MainActivity extends Activity {
             current.goBack();
             return;
         }
+        if (restorePreviousWebRoute()) return;
         if (androidBackCheckPending) return;
         androidBackCheckPending = true;
         try {
@@ -2501,7 +2518,7 @@ public class MainActivity extends Activity {
             androidBackCheckPending = false;
             if (current == webView && showingWeb) {
                 if (current.canGoBack()) current.goBack();
-                else showHome();
+                else if (!restorePreviousWebRoute()) showHome();
             }
         }
     }
