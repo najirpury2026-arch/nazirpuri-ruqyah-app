@@ -1802,18 +1802,29 @@ public class MainActivity extends Activity {
 
     private void applySelectedFonts(WebView view) {
         if (view == null) return;
-        android.content.SharedPreferences fp=getSharedPreferences("app_preferences",MODE_PRIVATE);
-        String bn=fp.getString("bangla_font","Solaiman Lipi");
-        String ar=fp.getString("arabic_font","Noorehuda (Default)");
-        int bSize=fp.getInt("bangla_text_size",18), aSize=fp.getInt("arabic_text_size",24);
-        String banglaFace="Solaiman Lipi".equals(bn)?"SolaimanLipi":"'Noto Sans Bengali'";
-        String arabicFace = "KFGQPC".equals(ar) ? "'KFGQPC'" :
-                ("Me Quran".equals(ar) ? "'MeQuran'" : "'Noto Naskh Arabic'");
-        String css="@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}@font-face{font-family:KFGQPC;src:url('file:///android_asset/KFGQPC.ttf') format('truetype');font-weight:400;}@font-face{font-family:MeQuran;src:url('file:///android_asset/MeQuran.ttf') format('truetype');font-weight:400;}@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');html,body,body *:not(i):not([class*='icon']):not(.clock):not(.clock *){font-family:"+banglaFace+",'Noto Sans Bengali',sans-serif !important;font-size:"+bSize+"px !important;}[lang='ar'],.arabic,.arabic-text,[dir='rtl'],.quran,.ayah,.nazirpuri-arabic-font{font-family:"+arabicFace+",'Noto Naskh Arabic',serif !important;font-size:"+aSize+"px !important;}";
-
-        String js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css+" .clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;} .clock>span{font-size:inherit!important;}")+";document.querySelectorAll('body *').forEach(function(el){var t=el.childElementCount===0?(el.textContent||''):'';if(/[\u0600-\u06FF]/.test(t)){el.classList.add('nazirpuri-arabic-font');}});})();";
-        js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css)+";document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&/[\\u0600-\\u06FF]/.test(el.textContent||''))el.classList.add('nazirpuri-arabic-font');});})();";
-        view.evaluateJavascript(js,null);
+        android.content.SharedPreferences fp = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        String bn = fp.getString("bangla_font", "Solaiman Lipi");
+        String ar = fp.getString("arabic_font", "Noorehuda (Default)");
+        int bSize = fp.getInt("bangla_text_size", 18), aSize = fp.getInt("arabic_text_size", 24);
+        String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
+        String arabicFace = "KFGQPC".equals(ar) ? "KFGQPC" :
+                ("Me Quran".equals(ar) ? "MeQuran" : "'Noto Naskh Arabic'");
+        String css = "@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}" +
+                "@font-face{font-family:KFGQPC;src:url('file:///android_asset/KFGQPC.ttf') format('truetype');font-weight:100 900;}" +
+                "@font-face{font-family:MeQuran;src:url('file:///android_asset/MeQuran.ttf') format('truetype');font-weight:100 900;}" +
+                "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
+                "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
+                "body .nazirpuri-arabic-font,body .nazirpuri-arabic-font *{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;}" +
+                ".clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;}.clock>span{font-size:inherit!important;}";
+        String js = "(function(){try{" +
+                "var css=" + JSONObject.quote(css) + ";" +
+                "var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';(document.head||document.documentElement).appendChild(st);}st.textContent=css;" +
+                "var face=" + JSONObject.quote(arabicFace) + ",size=" + aSize + " + 'px';" +
+                "function applyArabic(){if(!document.body)return;var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),node;" +
+                "while((node=walker.nextNode())){if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(node.nodeValue||'')){var el=node.parentElement;if(el){el.classList.add('nazirpuri-arabic-font');el.style.setProperty('font-family',face+', \'Noto Naskh Arabic\', serif','important');el.style.setProperty('font-size',size,'important');}}}}" +
+                "applyArabic();if(!window.__nazirpuriArabicFontObserver){window.__nazirpuriArabicFontObserver=true;new MutationObserver(function(){applyArabic();}).observe(document.body,{childList:true,subtree:true,characterData:true});}" +
+                "}catch(e){console.log('App font update:',e);}})();";
+        view.evaluateJavascript(js, null);
     }
 
     private void showIndividualPrayerAlarmDialog(String prayerKey, String prayerName) {
