@@ -73,10 +73,25 @@ async function fetchHadithJson(url){
   url.replace('cdn.jsdelivr.net/gh/md-rifatkhan/hadithbangla@main/','raw.githubusercontent.com/md-rifatkhan/hadithbangla/main/'),
   url.replace('cdn.jsdelivr.net/gh/md-rifatkhan/hadithbangla@main/','raw.githubusercontent.com/kafelanetwork/hadith-api/main/')
  ].filter((v,i,a)=>a.indexOf(v)===i);
+ const controllers=candidates.map(()=>new AbortController());
+ const pending=candidates.map((endpoint,i)=>(async()=>{
+  try{
+   const timer=setTimeout(()=>controllers[i].abort(),8000);
+   try{const response=await fetch(endpoint,{signal:controllers[i].signal,cache:'default'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();return {ok:true,data,endpoint}}
+   finally{clearTimeout(timer)}
+  }catch(error){return {ok:false,error}}
+ })());
  let lastError;
- for(const endpoint of candidates){
-  try{const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data))}catch(e){}}return data}
-  catch(error){lastError=error}
+ while(pending.length){
+  const result=await Promise.race(pending);
+  const index=pending.indexOf(result);
+  if(index>=0)pending.splice(index,1);
+  if(result.ok){
+   controllers.forEach((controller,i)=>{if(candidates[i]!==result.endpoint)try{controller.abort()}catch(e){}});
+   if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(result.data))}catch(e){}}
+   return result.data;
+  }
+  lastError=result.error;
  }
  throw lastError||new Error('ডেটা সার্ভার সাড়া দেয়নি');
 }
