@@ -97,7 +97,13 @@ async function fetchHadithJson(url){
  throw lastError||new Error('ডেটা সার্ভার সাড়া দেয়নি');
 }
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderBooks(){document.body.classList.remove('in-reader');$('books').innerHTML=books.map((b,i)=>'<article class="book" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.id==='muwatta'?'আরবি মূল পাঠ · ৬১টি কিতাব':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');document.querySelectorAll('.book').forEach(el=>el.onclick=()=>openBook(el.dataset.id))}
+function renderBooks(){document.body.classList.remove('in-reader');$('books').innerHTML=books.map((b,i)=>'<article class="book" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.id==='muwatta'?'আরবি মূল পাঠ · ৬১টি কিতাব':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');document.querySelectorAll('.book').forEach(el=>el.onclick=()=>openBook(el.dataset.id));warmBookMetadata()}
+const bookMetaPromises={};
+function warmBookMetadata(){
+ const list=books.filter(b=>b.meta&&!bookMetaPromises[b.id]);let index=0;
+ const worker=async()=>{while(index<list.length){const book=list[index++];bookMetaPromises[book.id]=fetchHadithJson(book.meta).catch(()=>null);await bookMetaPromises[book.id];}};
+ for(let i=0;i<3;i++)worker();
+}
 async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.count+' টি হাদীস · '+bn(current.chapters)+' টি অধ্যায়';$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
 if(current.dataset){
  try{
@@ -114,7 +120,13 @@ if(current.dataset){
  }catch(err){$('loading').textContent='এই কিতাবের পাঠ্য ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';return}
 }
 if(!current.meta){if(current.external){const isMuwatta=current.id==='muwatta';$('loading').innerHTML=(isMuwatta?'<div class="catalog-detail"><h2>মুয়াত্তা ইমাম মালিক</h2><div class="author">ইমাম মালিক ইবনে আনাস (রহ.) · ইয়াহইয়া আল-লাইসী বর্ণনা</div><p>৬১টি কিতাবের অধ্যায়ভিত্তিক আরবি মূল পাঠ। নিজস্ব সবুজ-সোনালি পাঠাগার নকশার সঙ্গে মিল রেখে এই অংশটি আলাদা করে সাজানো হয়েছে।</p><div class="notice">উৎস: Project Hadith / OpenITI corpus — CC BY-NC-SA 4.0। এই সংস্করণে আরবি মূল পাঠ উপলব্ধ। বাংলা অনুবাদের স্বত্ব ও নির্ভরযোগ্যতা যাচাই না হওয়া পর্যন্ত কোনো অননুমোদিত অনুবাদ যোগ করা হয়নি। পাঠ দেখতে ইন্টারনেট সংযোগ লাগবে।</div></div>':'এই কিতাবটি অ্যাপের ভেতরেই অনলাইনে পড়তে নিচের বোতামে চাপ দিন।')+'<button class="go" id="openExternalBook" style="display:inline-block;margin-top:12px;border:0;cursor:pointer">'+(isMuwatta?'আরবি মূল পাঠ খুলুন ↗':'অ্যাপের ভেতরে কিতাব খুলুন ↗')+'</button>';$('openExternalBook').onclick=()=>{if(window.AndroidHadith&&AndroidHadith.openExternalBook){AndroidHadith.openExternalBook(current.external)}else{$('loading').textContent='অ্যাপের সংযোগ পাওয়া যায়নি। অ্যাপটি আপডেট করুন।'}};return}$('loading').textContent='এই কিতাবের পাঠ এখনো যুক্ত করা হয়নি।';return}
-try{metaData=await fetchHadithJson(current.meta);renderChapters();if(window.AndroidHadith)preloadWholeBook(current)}catch(e){$('loading').textContent='তথ্য লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'}}
+try{
+ const cached=window.AndroidHadith?AndroidHadith.getCachedJson(current.meta):null;
+ if(cached){try{metaData=JSON.parse(cached);renderChapters();$('loading').textContent='';}catch(e){}}
+ const pending=bookMetaPromises[current.id]||(bookMetaPromises[current.id]=fetchHadithJson(current.meta));
+ const fresh=await pending;if(!fresh)throw new Error('Metadata unavailable');
+ if(current&&current.id===id){metaData=fresh;renderChapters();$('loading').textContent='';}
+}catch(e){if(!$('chapters').children.length)$('loading').textContent='তথ্য লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'}}
 let preloadRunning={};
 async function preloadWholeBook(book){
  if(!book.api||!metaData||preloadRunning[book.id])return;
