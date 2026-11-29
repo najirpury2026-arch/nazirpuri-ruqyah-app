@@ -31,7 +31,7 @@ button,input,select,textarea{font-family:inherit}
 <script>
 /* নতুন কিতাব যুক্ত করতে নিচের তালিকায় title, author, subject, cover ও সরাসরি PDF url যোগ করুন। */
 const books=[
-{title:"কুরআন শিক্ষা — সংযুক্ত কিতাব",file:"quran-learning-drive-book",author:"নাজিরপুরী রুকইয়া ও দাওয়াখানা",subject:"কুরআন শিক্ষা",cover:"",url:"https://drive.google.com/file/d/1AVGoY3B5GvwyUv8zQbX9uhqQWCohpsFY/view?usp=drivesdk",popular:true,latest:true}
+{title:"সহজ নূরানী কায়দা",file:"quran-learning-drive-book",author:"নাজিরপুরী রুকইয়া ও দাওয়াখানা",subject:"কুরআন শিক্ষা",cover:"",url:"https://drive.google.com/file/d/1AVGoY3B5GvwyUv8zQbX9uhqQWCohpsFY/view?usp=drivesdk",popular:true,latest:true}
 ];
 let tab="all";const downloadedBooks=new Set();const activeDownloads=Object.create(null);const $=id=>document.getElementById(id);
 const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
