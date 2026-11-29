@@ -266,18 +266,32 @@ window.nazirHandleAndroidBack=function(){
  return false;
 };
 async function loadAllFollowingHadiths(token=hadithLoadToken){
- if(hadithBatchBusy)return;hadithBatchBusy=true;
- while(nextHadithNumber<=chapterHadithEnd&&token===hadithLoadToken){
-  const stop=Math.min(nextHadithNumber+29,chapterHadithEnd),first=nextHadithNumber;
-  const requests=[];
-  for(let n=first;n<=stop;n++)requests.push((async()=>{try{const j=await fetchHadithJson(current.api+n+'.json');return hadithCard(j.hadith||j,n)}catch(e){return '<article class="hadith"><div class="hno">হাদীস '+bn(n)+'</div><div class="hbn">এই হাদীসটি এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div></article>'}})());
+ if(hadithBatchBusy||token!==hadithLoadToken||nextHadithNumber>chapterHadithEnd)return;
+ hadithBatchBusy=true;
+ const first=nextHadithNumber,stop=Math.min(first+29,chapterHadithEnd);
+ const requests=[];
+ for(let n=first;n<=stop;n++)requests.push((async()=>{try{const j=await fetchHadithJson(current.api+n+'.json');return hadithCard(j.hadith||j,n)}catch(e){return '<article class="hadith"><div class="hno">হাদীস '+bn(n)+'</div><div class="hbn">এই হাদীসটি এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div></article>'}})());
+ try{
   const results=await Promise.all(requests);
-  if(token!==hadithLoadToken)break;
-  const list=$('hadithList');if(!list||!list.isConnected)break;
+  if(token!==hadithLoadToken)return;
+  const list=$('hadithList');if(!list||!list.isConnected)return;
   list.insertAdjacentHTML('beforeend',results.join(''));nextHadithNumber=stop+1;
-  const status=$('moreStatus');if(status)status.textContent=nextHadithNumber<=chapterHadithEnd?'লোড হয়েছে: '+bn(stop-first+1)+'টি · পরবর্তী হাদীস লোড হচ্ছে…':'এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।';
+  const status=$('moreStatus');if(status)status.textContent=nextHadithNumber<=chapterHadithEnd?'লোড হয়েছে: '+bn(stop-first+1)+'টি · নিচে গেলে পরবর্তী হাদীস আসবে':'এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।';
+ }finally{
+  if(token===hadithLoadToken)hadithBatchBusy=false;
  }
- if(token===hadithLoadToken)hadithBatchBusy=false;
+ // If the first batch does not fill the screen, load another batch automatically.
+ if(token===hadithLoadToken&&nextHadithNumber<=chapterHadithEnd){
+  setTimeout(()=>{if(token===hadithLoadToken&&document.documentElement.scrollHeight<=window.innerHeight+350)loadAllFollowingHadiths(token)},180);
+ }
+}
+if(!window.nazirHadithLazyScrollBound){
+ window.nazirHadithLazyScrollBound=true;
+ window.addEventListener('scroll',function(){
+  if(!hadithBatchBusy&&$('hadithList')&&$('hadithList').isConnected&&nextHadithNumber<=chapterHadithEnd&&window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-850){
+   loadAllFollowingHadiths(hadithLoadToken);
+  }
+ },{passive:true});
 }
 $('back').onclick=()=>{if(!$('reader').classList.contains('hidden')){$('reader').classList.add('hidden');$('books').classList.remove('hidden');$('headtitle').textContent='হাদীসের কিতাবসমূহ';$('loading').textContent=''}else if(window.AndroidHadith&&AndroidHadith.close){AndroidHadith.close()}else history.back()};
 
