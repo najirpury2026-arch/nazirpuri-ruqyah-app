@@ -1807,10 +1807,10 @@ public class MainActivity extends Activity {
         String ar=fp.getString("arabic_font","Noorehuda (Default)");
         int bSize=fp.getInt("bangla_text_size",18), aSize=fp.getInt("arabic_text_size",24);
         String banglaFace="Solaiman Lipi".equals(bn)?"SolaimanLipi":"'Noto Sans Bengali'";
-        // Named Quran font selections remain selectable; use a dependable Arabic font fallback
-        // for pages that do not bundle the selected font file.
-        String arabicFace="'Noto Naskh Arabic'";
-        String css="@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');html,body,body *:not(i):not([class*='icon']):not(.clock):not(.clock *){font-family:"+banglaFace+",'Noto Sans Bengali',sans-serif !important;font-size:"+bSize+"px !important;}[lang='ar'],.arabic,.arabic-text,[dir='rtl'],.quran,.ayah{font-family:"+arabicFace+",serif !important;font-size:"+aSize+"px !important;}";
+        String arabicFace = "KFGQPC".equals(ar) ? "'KFGQPC'" :
+                ("Me Quran".equals(ar) ? "'MeQuran'" : "'Noto Naskh Arabic'");
+        String css="@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}@font-face{font-family:KFGQPC;src:url('file:///android_asset/KFGQPC.ttf') format('truetype');font-weight:400;}@font-face{font-family:MeQuran;src:url('file:///android_asset/MeQuran.ttf') format('truetype');font-weight:400;}@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');html,body,body *:not(i):not([class*='icon']):not(.clock):not(.clock *){font-family:"+banglaFace+",'Noto Sans Bengali',sans-serif !important;font-size:"+bSize+"px !important;}[lang='ar'],.arabic,.arabic-text,[dir='rtl'],.quran,.ayah,.nazirpuri-arabic-font{font-family:"+arabicFace+",'Noto Naskh Arabic',serif !important;font-size:"+aSize+"px !important;}";
+
         String js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css+" .clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;} .clock>span{font-size:inherit!important;}")+";document.querySelectorAll('body *').forEach(function(el){var t=el.childElementCount===0?(el.textContent||''):'';if(/[\u0600-\u06FF]/.test(t)){el.classList.add('nazirpuri-arabic-font');}});})();";
         js="(function(){var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';document.head.appendChild(st);}st.textContent="+JSONObject.quote(css)+";document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&/[\\u0600-\\u06FF]/.test(el.textContent||''))el.classList.add('nazirpuri-arabic-font');});})();";
         view.evaluateJavascript(js,null);
@@ -2159,7 +2159,7 @@ public class MainActivity extends Activity {
         card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
     }
     private void showFontPicker(boolean arabic) {
-        final String[] opts=arabic?new String[]{"Noorehuda (Default)","Al Qalam Quran Majeed","Al Qalam Kolkatta Quran Majeed","Al Mushaf Quran","Al Qalam Quran","Kitab"}:new String[]{"Solaiman Lipi","Siyam Rupali","Noto Sans Bengali"};
+        final String[] opts=arabic?new String[]{"Noorehuda (Default)","KFGQPC","Me Quran","Al Qalam Quran Majeed","Al Qalam Kolkatta Quran Majeed","Al Mushaf Quran","Al Qalam Quran","Kitab"}:new String[]{"Solaiman Lipi","Siyam Rupali","Noto Sans Bengali"};
         final String key=arabic?"arabic_font":"bangla_font";
         android.content.SharedPreferences p=getSharedPreferences("app_preferences",MODE_PRIVATE);
         String cur=p.getString(key,opts[0]); int checked=0; for(int x=0;x<opts.length;x++)if(opts[x].equals(cur))checked=x;
