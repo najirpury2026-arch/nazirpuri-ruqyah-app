@@ -1815,14 +1815,14 @@ public class MainActivity extends Activity {
                 "@font-face{font-family:Noorehuda;src:url('file:///android_asset/Noorehuda.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
                 "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
                 "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
-                "body .nazirpuri-arabic-font,body .nazirpuri-arabic-font *{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;}" +
+                "body .nazirpuri-arabic-font-run{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;}" +
                 ".clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;}.clock>span{font-size:inherit!important;}";
         String js = "(function(){try{" +
                 "var css=" + JSONObject.quote(css) + ";" +
                 "var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';(document.head||document.documentElement).appendChild(st);}st.textContent=css;" +
                 "var face=" + JSONObject.quote(arabicFace) + ",size=" + aSize + " + 'px';" +
-                "function applyArabic(){if(!document.body)return;var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),node;" +
-                "while((node=walker.nextNode())){if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(node.nodeValue||'')){var el=node.parentElement;if(el){el.classList.add('nazirpuri-arabic-font');el.style.setProperty('font-family',face+', \'Noto Naskh Arabic\', serif','important');el.style.setProperty('font-size',size,'important');}}}}" +
+                "function applyArabic(){if(!document.body)return;var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),node;var ar=/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+/g;" +
+                "while((node=walker.nextNode())){var el=node.parentElement;if(!el||el.closest('.nazirpuri-arabic-font-run')||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/i.test(el.tagName))continue;var val=node.nodeValue||'';ar.lastIndex=0;if(!ar.test(val))continue;ar.lastIndex=0;var frag=document.createDocumentFragment(),last=0,m;while((m=ar.exec(val))){if(m.index>last)frag.appendChild(document.createTextNode(val.slice(last,m.index)));var span=document.createElement('span');span.className='nazirpuri-arabic-font-run';span.textContent=m[0];span.style.setProperty('font-family',face+', \\'Noto Naskh Arabic\\', serif','important');span.style.setProperty('font-size',size,'important');frag.appendChild(span);last=ar.lastIndex;}if(last<val.length)frag.appendChild(document.createTextNode(val.slice(last)));node.parentNode.replaceChild(frag,node);}}" +
                 "applyArabic();if(!window.__nazirpuriArabicFontObserver){window.__nazirpuriArabicFontObserver=true;new MutationObserver(function(){applyArabic();}).observe(document.body,{childList:true,subtree:true,characterData:true});}" +
                 "}catch(e){console.log('App font update:',e);}})();";
         view.evaluateJavascript(js, null);
@@ -2187,8 +2187,8 @@ public class MainActivity extends Activity {
                 }
                 d.dismiss();
                 android.widget.Toast.makeText(this,opts[w]+" ফন্ট প্রয়োগ করা হচ্ছে",android.widget.Toast.LENGTH_SHORT).show();
-                if (webView != null) { applySelectedFonts(webView); webView.reload(); }
-                showHome();
+                if (webView != null) { webView.post(() -> applySelectedFonts(webView)); }
+                // Don't reload or destroy the page after font injection; retain the selected face.
             }).setNegativeButton("বন্ধ",null).show();
     }
     private Uri getInstalledApkUri() throws Exception {
