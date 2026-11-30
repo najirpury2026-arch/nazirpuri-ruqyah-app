@@ -323,7 +323,8 @@ public class MainActivity extends Activity {
         header.addView(welcomeSub, wsp);
         content.addView(header);
 
-        // Removed the section heading/hint and its extra blank space as requested.\n        GridLayout grid = new GridLayout(this);
+        // Removed the section heading/hint and its extra blank space as requested.
+        GridLayout grid = new GridLayout(this);
         // Wider two-column cards keep Bengali section names readable on phones.
         grid.setColumnCount(2);
         grid.setPadding(dp(9),dp(2),dp(9),dp(14));
