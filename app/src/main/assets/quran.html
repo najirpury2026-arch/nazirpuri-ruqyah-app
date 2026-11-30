@@ -841,19 +841,7 @@ observer.observe(root,{childList:true,subtree:true});
 
 
 
-<!-- Native Android standalone reader: reveal the Quran only in app mode. -->
-<script id="nq-native-standalone-open">
-(function(){
- try {
-  if (new URLSearchParams(window.location.search).get('native') !== '1') return;
-  function reveal(){
-   if (typeof window.openNazQuran === 'function') window.openNazQuran();
-   else { var root=document.getElementById('naz-own-quran'); if(root){root.classList.add('nq-open');root.setAttribute('aria-hidden','false');root.style.setProperty('display','block','important');root.style.setProperty('visibility','visible','important');} }
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',reveal,{once:true}); else reveal();
- } catch(e) { console.error('Native Quran startup failed',e); }
-})();
-</script>
+
 <!-- V600: unified Quran tap handler for Android WebView -->
 
 
