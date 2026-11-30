@@ -961,6 +961,7 @@ public class MainActivity extends Activity {
         back.setPadding(dp(4),dp(8),dp(14),dp(8));
         back.setOnClickListener(v -> { if(webView!=null){webView.destroy();webView=null;} showHome(); });
         bar.addView(back);
+        addReadingSettingsButton(bar);
         root.addView(bar);
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -2342,13 +2343,20 @@ public class MainActivity extends Activity {
     }
 
     private void addReadingSettingsButton(LinearLayout bar) {
-        TextView settings = text("⚙", 23, Color.WHITE, true);
+        // The toolbar is laid out below Android's status bar (time and battery).
+        // Push the gear to the far right so it remains clearly visible on every reader page.
+        View spacer = new View(this);
+        bar.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView settings = text("⚙", 24, Color.WHITE, true);
         settings.setGravity(Gravity.CENTER);
         settings.setContentDescription("আরবি ও বাংলা পড়ার সেটিংস");
         settings.setBackground(makeRoundedBackground(Color.rgb(29, 111, 83), dp(22)));
+        settings.setElevation(dp(4));
         settings.setOnClickListener(v -> showReadingSettings());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(46), dp(42));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), dp(46));
         lp.leftMargin = dp(8);
+        lp.rightMargin = dp(2);
         bar.addView(settings, lp);
     }
 
