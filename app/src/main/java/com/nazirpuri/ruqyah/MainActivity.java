@@ -982,23 +982,41 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String pageUrl) {
                 super.onPageFinished(view, pageUrl);
                 applySelectedFonts(view);
-                // The Quran HTML reader is intentionally hidden until opened.
-                // Reveal its own index after the local asset finishes loading.
-                view.evaluateJavascript(
-                    "(function(){if(typeof window.openNazQuran==='function'){window.openNazQuran();return 'opened';}return 'reader-not-ready';})();",
-                    result -> {
-                        if (view != webView || !showingWeb) return;
-                        if (result == null || result.contains("reader-not-ready")) {
-                            view.postDelayed(() -> view.evaluateJavascript(
-                                "if(typeof window.openNazQuran==='function')window.openNazQuran();", null), 250);
-                        }
-                    });
+                // The local Quran asset has several compatibility scripts. Do not
+                // depend on one global opener alone: directly reveal the reader root,
+                // then run its normal initializer so the index and controls are ready.
+                revealLocalQuranReader(view, 0);
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
         webView.loadUrl("file:///android_asset/quran.html");
+    }
+
+    private void revealLocalQuranReader(WebView view, int attempt) {
+        if (view == null || view != webView || !showingWeb || isFinishing() || isDestroyed()) return;
+        view.evaluateJavascript(
+            "(function(){"
+            + "var r=document.getElementById('naz-own-quran');"
+            + "if(!r)return 'missing-root';"
+            + "r.style.setProperty('display','block','important');"
+            + "r.style.setProperty('visibility','visible','important');"
+            + "r.classList.add('nq-open');r.setAttribute('aria-hidden','false');"
+            + "document.body.style.overflow='hidden';"
+            + "try{if(typeof window.openNazQuran==='function')window.openNazQuran();}catch(e){}"
+            + "r.style.setProperty('display','block','important');"
+            + "r.style.setProperty('visibility','visible','important');"
+            + "r.classList.add('nq-open');"
+            + "try{if(typeof window.nqShowHome==='function')window.nqShowHome();"
+            + "if(typeof window.nqReloadList==='function'&&!r.querySelector('#nq-list .nq-surah'))window.nqReloadList();}catch(e){}"
+            + "return 'reader-shown';"
+            + "})();",
+            result -> {
+                if (result != null && result.contains("missing-root") && attempt < 10) {
+                    view.postDelayed(() -> revealLocalQuranReader(view, attempt + 1), 300);
+                }
+            });
     }
 
     private volatile boolean quranAudioDownloading = false;
