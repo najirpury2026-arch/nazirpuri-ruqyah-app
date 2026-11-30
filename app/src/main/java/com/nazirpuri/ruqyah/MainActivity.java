@@ -1699,8 +1699,18 @@ public class MainActivity extends Activity {
             dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar);
             android.widget.FrameLayout videoContainer = new android.widget.FrameLayout(this);
             videoContainer.setBackgroundColor(Color.BLACK);
+
+            // Keep the video's original aspect ratio (for example, 16:9)
+            // instead of stretching it to fill the tall phone screen.
+            androidx.media3.ui.AspectRatioFrameLayout videoFrame =
+                    new androidx.media3.ui.AspectRatioFrameLayout(this);
+            videoFrame.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
+            videoFrame.setAspectRatio(16f / 9f);
             android.view.TextureView textureView = new android.view.TextureView(this);
-            videoContainer.addView(textureView, new android.widget.FrameLayout.LayoutParams(
+            videoFrame.addView(textureView, new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            videoContainer.addView(videoFrame, new android.widget.FrameLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT));
             androidx.media3.ui.PlayerControlView controls =
@@ -1732,6 +1742,16 @@ public class MainActivity extends Activity {
 
             exoPlayer = new ExoPlayer.Builder(this).build();
             exoPlayer.setVideoTextureView(textureView);
+            exoPlayer.addListener(new Player.Listener() {
+                @Override
+                public void onVideoSizeChanged(androidx.media3.common.VideoSize videoSize) {
+                    if (videoSize.width > 0 && videoSize.height > 0) {
+                        float ratio = (videoSize.width * videoSize.pixelWidthHeightRatio)
+                                / (float) videoSize.height;
+                        videoFrame.setAspectRatio(ratio);
+                    }
+                }
+            });
             controls.setPlayer(exoPlayer);
             exoPlayer.setMediaItem(MediaItem.fromUri(Uri.fromFile(videoFile)));
             exoPlayer.setRepeatMode(Player.REPEAT_MODE_OFF);
