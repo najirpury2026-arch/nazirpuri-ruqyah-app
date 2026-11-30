@@ -339,15 +339,43 @@ button,input,select,textarea{font-family:inherit}
  window.nqReloadList=function(){surahs=[];loadList()};
  window.nqShowHome=function(){if(audioEl){audioEl.pause();audioEl=null}var reader=$('nq-reader'),home=$('nq-home');reader.hidden=true;reader.style.display='none';home.hidden=false;home.style.display='block';currentSurah=0;currentData=null;root.scrollTop=0};
  window.nqOpenSurah=function(id,targetAyah){
-  /* V377: ensure metadata exists even when the visual 114-surah fallback list was rendered first. */if(!surahs||!surahs.length)surahs=localSurahIndex();var meta=surahs.filter(function(s){return Number(s.number)===Number(id)})[0]||localSurahIndex()[Number(id)-1];if(!meta)return;
-  currentSurah=id;var home=$('nq-home'),reader=$('nq-reader');home.hidden=true;home.style.display='none';reader.hidden=false;reader.style.display='block';$('nq-reader-status').textContent='লোড হচ্ছে…';$('nq-reader-content').innerHTML='<div class="nq-status">আয়াত ও অনুবাদ আনা হচ্ছে…</div>';root.scrollTop=0;
-  Promise.all([request(api+'/surah/'+id+'/quran-uthmani'),request(api+'/surah/'+id+'/'+((localStorage.getItem('nq-translation-edition'))||'bn.bengali'))]).then(function(data){
-   if(currentSurah!==id)return;
-   var ar=data[0],bn=data[1];currentData={ar:ar,bn:bn};
-   var title='<div class="nq-surah-title"><span class="nq-arname">'+esc(ar.name)+'</span><b>'+esc(ar.englishName)+' · '+(meta.revelationType==='Meccan'?'মাক্কী':'মাদানী')+'</b><span>'+bnDigits(ar.numberOfAyahs)+' আয়াত</span></div>';
-   var verses=ar.ayahs.map(function(a,i){var tr=bn.ayahs[i]||{};return '<article id="nq-ayah-'+a.number+'" class="nq-card"><div class="nq-ayah-top"><span>আয়াত '+bnDigits(a.numberInSurah)+'</span><span>পারা '+bnDigits(a.juz||'')+'</span></div><div class="nq-arabic" lang="ar">'+esc(a.text)+'</div><div class="nq-translation">'+esc(tr.text||'বাংলা অনুবাদ পাওয়া যায়নি')+'</div><div class="nq-actions"><button type="button" onclick="window.nqPlayAyah('+a.number+',this)">▶ তিলাওয়াত</button><button type="button" onclick="window.nqWordByWord('+id+','+a.numberInSurah+','+a.number+')">শব্দে শব্দে</button><button type="button" onclick="window.nqSpeakTranslation('+a.number+')">অনুবাদ শুনুন</button><button type="button" onclick="window.nqStopTranslation()">■ অনুবাদ বন্ধ</button><button type="button" onclick="window.nqOpenTafsir('+id+','+a.numberInSurah+')">তাফসির</button><button type="button" onclick="window.nqToggleBookmark('+id+','+a.numberInSurah+',this)">☆ বুকমার্ক</button><button type="button" onclick="window.nqShareAyah('+id+','+a.numberInSurah+')">শেয়ার</button></div><div id="nq-audio-'+a.number+'"></div><div id="nq-words-'+a.number+'"></div></article>'}).join('');
-   $('nq-reader-content').innerHTML=title+verses;$('nq-reader-status').textContent='';if(targetAyah){var hit=ar.ayahs.filter(function(v){return v.numberInSurah===targetAyah})[0];if(hit){var node=$('nq-ayah-'+hit.number);if(node)setTimeout(function(){node.scrollIntoView({behavior:'smooth',block:'start'})},120)}}
-  }).catch(function(){if(currentSurah===id){$('nq-reader-status').textContent='';$('nq-reader-content').innerHTML='<div class="nq-status">এই মুহূর্তে সূরাটি লোড করা যাচ্ছে না।<br/><button class="nq-primary" type="button" onclick="window.nqOpenSurah('+id+')">আবার চেষ্টা করুন</button></div>'}})
+  /* Quran-only resilience: render Arabic first; a translation API outage must not blank the reader. */
+  if(!surahs||!surahs.length)surahs=localSurahIndex();
+  var meta=surahs.filter(function(s){return Number(s.number)===Number(id)})[0]||localSurahIndex()[Number(id)-1];
+  if(!meta||Number(id)<1||Number(id)>114)return;
+  currentSurah=Number(id);
+  var home=$('nq-home'),reader=$('nq-reader'),status=$('nq-reader-status'),content=$('nq-reader-content');
+  if(home){home.hidden=true;home.style.display='none'}
+  if(reader){reader.hidden=false;reader.style.display='block'}
+  status.textContent='আরবি পাঠ লোড হচ্ছে…';
+  content.innerHTML='<div class="nq-status">আরবি আয়াত আনা হচ্ছে…</div>';
+  root.scrollTop=0;
+  var edition=localStorage.getItem('nq-translation-edition')||'bn.bengali';
+  request(api+'/surah/'+id+'/quran-uthmani').then(function(ar){
+   if(currentSurah!==Number(id))return;
+   if(!ar||!Array.isArray(ar.ayahs)||!ar.ayahs.length)throw new Error('Arabic ayah data missing');
+   return request(api+'/surah/'+id+'/'+edition).catch(function(){return {ayahs:[]} }).then(function(bn){
+    if(currentSurah!==Number(id))return;
+    if(!bn||!Array.isArray(bn.ayahs))bn={ayahs:[]};
+    currentData={ar:ar,bn:bn};
+    var title='<div class="nq-surah-title"><span class="nq-arname">'+esc(ar.name||meta.name||'')+'</span><b>'+esc(ar.englishName||meta.englishName||bnSurahNames[id-1])+' · '+(meta.revelationType==='Meccan'?'মাক্কী':'মাদানী')+'</b><span>'+bnDigits(ar.numberOfAyahs||ar.ayahs.length)+' আয়াত</span></div>';
+    var verses=ar.ayahs.map(function(a,i){
+      var tr=bn.ayahs[i]||{};
+      return '<article id="nq-ayah-'+a.number+'" class="nq-card"><div class="nq-ayah-top"><span>আয়াত '+bnDigits(a.numberInSurah)+'</span><span>পারা '+bnDigits(a.juz||'')+'</span></div><div class="nq-arabic" lang="ar">'+esc(a.text)+'</div><div class="nq-translation">'+esc(tr.text||'বাংলা অনুবাদ আপাতত লোড হয়নি। আরবি পাঠ পড়তে পারবেন; পরে অনুবাদ আবার চেষ্টা করুন।')+'</div><div class="nq-actions"><button type="button" onclick="window.nqPlayAyah('+a.number+',this)">▶ তিলাওয়াত</button><button type="button" onclick="window.nqWordByWord('+id+','+a.numberInSurah+','+a.number+')">শব্দে শব্দে</button><button type="button" onclick="window.nqSpeakTranslation('+a.number+')">অনুবাদ শুনুন</button><button type="button" onclick="window.nqStopTranslation()">■ অনুবাদ বন্ধ</button><button type="button" onclick="window.nqOpenTafsir('+id+','+a.numberInSurah+')">তাফসির</button><button type="button" onclick="window.nqToggleBookmark('+id+','+a.numberInSurah+',this)">☆ বুকমার্ক</button><button type="button" onclick="window.nqShareAyah('+id+','+a.numberInSurah+')">শেয়ার</button></div><div id="nq-audio-'+a.number+'"></div><div id="nq-words-'+a.number+'"></div></article>';
+    }).join('');
+    content.innerHTML=title+verses;
+    status.textContent='';
+    if(targetAyah){
+      var hit=ar.ayahs.filter(function(v){return Number(v.numberInSurah)===Number(targetAyah)})[0];
+      if(hit){var node=$('nq-ayah-'+hit.number);if(node)setTimeout(function(){node.scrollIntoView({behavior:'smooth',block:'start'})},120)}
+    }
+   });
+  }).catch(function(err){
+   if(currentSurah===Number(id)){
+    status.textContent='';
+    content.innerHTML='<div class="nq-status">আরবি পাঠের সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।<br/><button class="nq-primary" type="button" onclick="window.nqOpenSurah('+id+')">আবার চেষ্টা করুন</button></div>';
+   }
+  });
  };
  var nqReciterSources={
   qari_sudais:"Abdurrahmaan_As-Sudais_192kbps",
