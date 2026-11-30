@@ -107,6 +107,16 @@ public class MainActivity extends Activity {
         if (savedArabicFont == null || "Noorehuda (Default)".equals(savedArabicFont)) {
             fontPrefs.edit().putString("arabic_font", "KFGQPC").apply();
         }
+        // Set the requested app-wide reading-size defaults. Migrate only the
+        // previous untouched defaults; preserve sizes the user customized.
+        android.content.SharedPreferences.Editor sizeEditor = fontPrefs.edit();
+        if (!fontPrefs.contains("arabic_text_size") || fontPrefs.getInt("arabic_text_size", 24) == 24) {
+            sizeEditor.putInt("arabic_text_size", 22);
+        }
+        if (!fontPrefs.contains("bangla_text_size") || fontPrefs.getInt("bangla_text_size", 18) == 18) {
+            sizeEditor.putInt("bangla_text_size", 15);
+        }
+        sizeEditor.apply();
         // Load the native font once; WebView pages reference the bundled asset directly.
         try { banglaTypeface = Typeface.createFromAsset(getAssets(), "SolaimanLipi.ttf"); }
         catch (Exception ignored) { }
@@ -1809,8 +1819,8 @@ public class MainActivity extends Activity {
         addSettingsRow(card, "ভাষা", "বাংলা", null);
         addSettingsRow(card, "আরবি ফন্ট", selectedArabic, () -> showFontPicker(true));
         addSettingsRow(card, "বাংলা ফন্ট", selectedBangla, () -> showFontPicker(false));
-        addFontSizeControl(card, "আরবি লেখার সাইজ", "arabic_text_size", 24, 14, 40);
-        addFontSizeControl(card, "বাংলা লেখার সাইজ", "bangla_text_size", 18, 12, 34);
+        addFontSizeControl(card, "আরবি লেখার সাইজ", "arabic_text_size", 22, 14, 40);
+        addFontSizeControl(card, "বাংলা লেখার সাইজ", "bangla_text_size", 15, 12, 34);
 
         LinearLayout extra = new LinearLayout(this);
         extra.setOrientation(LinearLayout.VERTICAL);
@@ -1843,7 +1853,7 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences fp = getSharedPreferences("app_preferences", MODE_PRIVATE);
         String bn = fp.getString("bangla_font", "Solaiman Lipi");
         String ar = fp.getString("arabic_font", "KFGQPC");
-        int bSize = fp.getInt("bangla_text_size", 18), aSize = fp.getInt("arabic_text_size", 24);
+        int bSize = fp.getInt("bangla_text_size", 15), aSize = fp.getInt("arabic_text_size", 22);
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
         String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("Noorehuda".equals(ar) ? "Noorehuda" : "KFGQPC");
         String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
@@ -2460,8 +2470,8 @@ public class MainActivity extends Activity {
         boolean hasBangla = value.codePoints().anyMatch(c -> c >= 0x0980 && c <= 0x09FF);
         android.content.SharedPreferences prefs=getSharedPreferences("app_preferences",MODE_PRIVATE);
         int chosenSize=size;
-        if (hasArabic && !hasBangla) chosenSize=prefs.getInt("arabic_text_size",24);
-        else if (hasBangla) chosenSize=prefs.getInt("bangla_text_size",18);
+        if (hasArabic && !hasBangla) chosenSize=prefs.getInt("arabic_text_size",22);
+        else if (hasBangla) chosenSize=prefs.getInt("bangla_text_size",15);
         v.setTextSize(chosenSize); v.setTextColor(color);
         Typeface arabicFace=arabicTypeface;
         if (arabicFace != null) arabicFace=Typeface.create(arabicFace,bold?Typeface.BOLD:Typeface.NORMAL);
