@@ -914,7 +914,12 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         webView.addJavascriptInterface(new QuranBridge(), "AndroidQuran");
         webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String pageUrl) {
+                super.onPageFinished(view, pageUrl);
+                applySelectedFonts(view);
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
@@ -948,7 +953,12 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         webView.addJavascriptInterface(new QuranBridge(), "AndroidQuran");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String pageUrl) {
+                super.onPageFinished(view, pageUrl);
+                applySelectedFonts(view);
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
@@ -1811,6 +1821,14 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
+    private String loadFontDataUri(String assetName) {
+        try (InputStream in = getAssets().open(assetName); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192]; int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            return "data:font/ttf;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+        } catch (Exception e) { android.util.Log.e("NazirpuriFont", "Unable to load " + assetName, e); return ""; }
+    }
+
     private void applySelectedFonts(WebView view) {
         if (view == null) return;
         android.content.SharedPreferences fp = getSharedPreferences("app_preferences", MODE_PRIVATE);
@@ -1820,10 +1838,11 @@ public class MainActivity extends Activity {
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
         String arabicFace = "KFGQPC".equals(ar) ? "KFGQPC" :
                 ("Me Quran".equals(ar) ? "MeQuran" : "Noorehuda");
+        String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
         String css = "@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}" +
                 "@font-face{font-family:KFGQPC;src:url('file:///android_asset/KFGQPC.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
                 "@font-face{font-family:MeQuran;src:url('file:///android_asset/MeQuran.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
-                "@font-face{font-family:Noorehuda;src:url('file:///android_asset/Noorehuda.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
+                "@font-face{font-family:Noorehuda;src:url('" + noorehudaDataUri + "') format('truetype');font-style:normal;font-weight:normal;}" +
                 "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
                 "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
                 "body .nazirpuri-arabic-font-run{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;}" +
