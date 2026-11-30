@@ -781,4 +781,37 @@ var observer=new MutationObserver(function(){
 observer.observe(root,{childList:true,subtree:true});
 })();
 </script>
+
+<script id="nq-settings-click-fallback-2026">
+(function(){
+  if(window.__nqSettingsClickFallback2026)return;
+  window.__nqSettingsClickFallback2026=true;
+  document.addEventListener('click',function(e){
+    var target=e.target;
+    var openButton=target&&target.closest?target.closest('#naz-own-quran .nq-settings-open'):null;
+    if(openButton){
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      var panel=document.getElementById('nq-settings-panel');
+      if(!panel)return;
+      try{if(typeof window.nqOpenSettings==='function')window.nqOpenSettings()}catch(err){}
+      panel.hidden=false;
+      panel.removeAttribute('hidden');
+      panel.style.setProperty('display','flex','important');
+      panel.style.setProperty('z-index','2147483647','important');
+      panel.setAttribute('aria-hidden','false');
+      return;
+    }
+    var closeButton=target&&target.closest?target.closest('#nq-settings-panel .nq-settings-title button'):null;
+    if(closeButton){
+      e.preventDefault();
+      e.stopPropagation();
+      var p=document.getElementById('nq-settings-panel');
+      if(p){p.hidden=true;p.setAttribute('hidden','hidden');p.style.setProperty('display','none','important');p.setAttribute('aria-hidden','true')}
+    }
+  },true);
+})();
+</script>
+
 </body></html>
