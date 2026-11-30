@@ -731,4 +731,20 @@ window.nqPlayAyah=function(globalNo,btn){if(btn)window.nqContinuousSurah=false;
  var home=document.getElementById('nq-home');
  if(home){new MutationObserver(function(){if(!reader.hidden&&content.querySelector('.nq-surah-title'))btn.style.display='block';else btn.style.display='none';}).observe(reader,{attributes:true,attributeFilter:['hidden']});}
 })();
-</script></body></html>
+</script>
+<style id="nq-font-size-fix-2026">
+#naz-own-quran .nq-arabic{font-size:var(--nq-ar-size,20px)!important}
+#naz-own-quran .nq-translation{font-size:var(--nq-bn-size,16px)!important}
+</style>
+<script id="nq-font-size-fix-2026-js">
+(function(){'use strict';var root=document.getElementById('naz-own-quran');if(!root||window.__nqFontFix2026)return;window.__nqFontFix2026=true;
+function bn(n){return String(n).replace(/\\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[+d]})}
+function apply(kind,val){var n=kind==='ar'?Math.max(16,Math.min(42,parseInt(val,10)||20)):Math.max(13,Math.min(24,parseInt(val,10)||16));var key=kind==='ar'?'nq-font-size':'nq-bn-font',css=kind==='ar'?'--nq-ar-size':'--nq-bn-size',selector=kind==='ar'?'.nq-arabic':'.nq-translation',range=document.getElementById(kind==='ar'?'nq-font-range':'nq-bn-font-range'),label=document.getElementById(kind==='ar'?'nq-font-value':'nq-bn-font-value');root.style.setProperty(css,n+'px','important');if(range)range.value=n;if(label)label.textContent=bn(n)+' px';root.querySelectorAll(selector).forEach(function(el){el.style.setProperty('font-size',n+'px','important')});try{localStorage.setItem(key,String(n))}catch(e){} }
+root.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-font-step]'):null;if(!b||!root.contains(b))return;e.preventDefault();e.stopPropagation();var p=(b.getAttribute('data-font-step')||'').split(':'),kind=p[0],delta=parseInt(p[1],10)||1;if(kind!=='ar'&&kind!=='bn')return;var range=document.getElementById(kind==='ar'?'nq-font-range':'nq-bn-font-range'),fallback=kind==='ar'?20:16;apply(kind,(range?parseInt(range.value,10):fallback)+delta)} ,true);
+root.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='nq-font-range')apply('ar',t.value);if(t&&t.id==='nq-bn-font-range')apply('bn',t.value)},true);
+root.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='nq-font-range')apply('ar',t.value);if(t&&t.id==='nq-bn-font-range')apply('bn',t.value)},true);
+var ar=parseInt(localStorage.getItem('nq-font-size')||'20',10),bnv=parseInt(localStorage.getItem('nq-bn-font')||'16',10);apply('ar',ar);apply('bn',bnv);
+var obs=new MutationObserver(function(){var a=parseInt(localStorage.getItem('nq-font-size')||'20',10),b=parseInt(localStorage.getItem('nq-bn-font')||'16',10);root.style.setProperty('--nq-ar-size',a+'px','important');root.style.setProperty('--nq-bn-size',b+'px','important');root.querySelectorAll('.nq-arabic').forEach(function(el){el.style.setProperty('font-size',a+'px','important')});root.querySelectorAll('.nq-translation').forEach(function(el){el.style.setProperty('font-size',b+'px','important')})});obs.observe(root,{childList:true,subtree:true});
+})();
+</script>
+</body></html>
