@@ -370,13 +370,35 @@ public class MainActivity extends Activity {
             grid.addView(tile,gp);
             // Fatawa shortcut appears directly after Translation Recitation.
             if (i == 6) addFatawaHomeTile(grid);
+            // Explicit touch handling on the card and its visible children.
+            // Keep a clear press response and open the section on finger release.
+            tile.setClickable(true);
+            tile.setFocusable(true);
+            tile.setEnabled(true);
+            tile.setOnTouchListener((view, event) -> {
+                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    tile.setAlpha(0.78f);
+                    return true;
+                }
+                if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                    tile.setAlpha(1f);
+                    openSection(index);
+                    return true;
+                }
+                if (event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                    tile.setAlpha(1f);
+                    return true;
+                }
+                return true;
+            });
             tile.setOnClickListener(v -> {
                 tile.setAlpha(0.82f);
                 tile.postDelayed(() -> tile.setAlpha(1f), 90);
                 openSection(index);
             });
-            tile.setClickable(true);
-            tile.setFocusable(true);
+            // Taps directly on the icon/title use the same section action.
+            icon.setOnClickListener(v -> tile.performClick());
+            label.setOnClickListener(v -> tile.performClick());
         }
         content.addView(grid);
 
