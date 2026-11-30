@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation 'androidx.core:core:1.15.0'
 }
 
 // Decode the bundled Solaiman Lipi font before Android packages the assets.
