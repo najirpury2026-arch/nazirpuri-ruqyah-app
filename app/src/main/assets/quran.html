@@ -702,7 +702,63 @@ window.nqPlayAyah=function(globalNo,btn){if(btn)window.nqContinuousSurah=false;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){if(root.classList.contains('nq-open'))showIndex()});
  if(root.classList.contains('nq-open'))showIndex();
 })();
-</script><script>window.openNazQuran=function(){var r=document.getElementById('naz-own-quran');if(r){r.classList.add('nq-open');r.setAttribute('aria-hidden','false');}if(window.nqShowHome)window.nqShowHome();};window.closeNazQuran=function(){if(window.AndroidQuran&&window.AndroidQuran.close){window.AndroidQuran.close();}};window.openNazQuran();</script><style>#nq-print-toggle{display:none;margin:10px auto;padding:10px 18px;border:0;border-radius:22px;background:#176344;color:#fff;font:600 15px SolaimanLipi,sans-serif}#nq-print-toggle:focus{outline:2px solid #d4ad52}#naz-own-quran .nq-search-highlight{background:#ffe36a!important;color:#7b2500!important;border-radius:4px;padding:0 2px;font-weight:800;box-shadow:0 0 0 1px #f3c84b}
+</script><script id="nq-final-touch-fix-2026">
+(function(){
+ 'use strict';
+ var root=document.getElementById('naz-own-quran');
+ if(!root)return;
+ /* Do not auto-open the Quran page during WebView startup. */
+ window.openNazQuran=function(){
+   root.style.setProperty('display','block','important');
+   root.style.setProperty('visibility','visible','important');
+   root.classList.add('nq-open');
+   root.setAttribute('aria-hidden','false');
+   document.body.style.overflow='hidden';
+   try{
+     if(window.nqShowHome)window.nqShowHome();
+     if(window.nqReloadList && !document.querySelector('#nq-list .nq-surah'))window.nqReloadList();
+   }catch(err){}
+ };
+ window.closeNazQuran=function(){
+   root.classList.remove('nq-open');
+   root.setAttribute('aria-hidden','true');
+   root.style.removeProperty('display');
+   root.style.removeProperty('visibility');
+   document.body.style.overflow='';
+   try{
+     if(window.speechSynthesis)window.speechSynthesis.cancel();
+     var audios=root.querySelectorAll('audio');
+     for(var i=0;i<audios.length;i++)audios[i].pause();
+   }catch(err){}
+ };
+ /* A single capture-phase handler makes the two important controls reliable
+    even if old inline/delegated handlers in the page conflict. */
+ root.addEventListener('click',function(e){
+   var target=e.target;
+   var settings=target&&target.closest?target.closest('.nq-settings-open'):null;
+   if(settings&&root.contains(settings)){
+     e.preventDefault();e.stopPropagation();
+     if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+     if(typeof window.nqOpenSettings==='function')window.nqOpenSettings();
+     return;
+   }
+   var row=target&&target.closest?target.closest('#nq-list .nq-surah, #nq-list [data-v243], #nq-list [data-v241-surah]'):null;
+   if(row&&root.contains(row)){
+     var n=Number(row.getAttribute('data-v243')||row.getAttribute('data-v241-surah')||'');
+     if(!n){
+       var inline=row.getAttribute('onclick')||'';
+       var match=inline.match(/nqOpenSurah\s*\(\s*(\d+)/);
+       if(match)n=Number(match[1]);
+     }
+     if(n>=1&&n<=114&&typeof window.nqOpenSurah==='function'){
+       e.preventDefault();e.stopPropagation();
+       if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+       window.nqOpenSurah(n);
+     }
+   }
+ },true);
+})();
+</script><style>#nq-print-toggle{display:none;margin:10px auto;padding:10px 18px;border:0;border-radius:22px;background:#176344;color:#fff;font:600 15px SolaimanLipi,sans-serif}#nq-print-toggle:focus{outline:2px solid #d4ad52}#naz-own-quran .nq-search-highlight{background:#ffe36a!important;color:#7b2500!important;border-radius:4px;padding:0 2px;font-weight:800;box-shadow:0 0 0 1px #f3c84b}
 #naz-own-quran .nq-search-count{background:#eef8f1;border:1px solid #cce7d4;border-radius:12px;padding:11px 13px;margin:10px 4px 13px;color:#24583b;font-size:14px;line-height:1.7}
 #naz-own-quran .nq-search-count strong{color:#075d36;font-size:19px}
 </style>
