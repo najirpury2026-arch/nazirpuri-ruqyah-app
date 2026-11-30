@@ -1825,7 +1825,7 @@ public class MainActivity extends Activity {
                 "@font-face{font-family:MeQuran;src:url('file:///android_asset/MeQuran.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
                 "@font-face{font-family:Noorehuda;src:url('file:///android_asset/Noorehuda.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
                 "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
-                "body *:not(.clock):not(.clock *):not(.ar):not(.ar *):not(.dar):not(.dar *):not(.nazirpuri-arabic-font-run){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
+                "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
                 "body .nazirpuri-arabic-font-run{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;}" +
                 "body .ar,body .dar{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;direction:rtl !important;unicode-bidi:isolate !important;}" +
                 ".clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;}.clock>span{font-size:inherit!important;}";
