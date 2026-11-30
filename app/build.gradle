@@ -27,9 +27,7 @@ tasks.register('prepareArabicFonts') {
         // Noorehuda is the app-wide default and must be bundled. Other selectable fonts
         // are optional; their network failure must never block an APK build.
         def fonts = [
-            'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf',
-            'KFGQPC.ttf': 'https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf',
-            'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf'
+            'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf'
         ]
         fonts.each { name, address ->
             def target = new File(assetsDir, name)
