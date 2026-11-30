@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.net.Uri;
-import androidx.core.content.FileProvider;
 import android.media.MediaPlayer;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -1706,7 +1705,12 @@ public class MainActivity extends Activity {
                 return;
             }
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            Uri videoUri = FileProvider.getUriForFile(this, getPackageName() + ".video-files", videoFile);
+            Uri videoUri = new Uri.Builder()
+                .scheme("content")
+                .authority(getPackageName() + ".video-stream")
+                .appendPath("video")
+                .appendPath(videoFile.getName())
+                .build();
             intent.setDataAndType(videoUri, "video/mp4");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
