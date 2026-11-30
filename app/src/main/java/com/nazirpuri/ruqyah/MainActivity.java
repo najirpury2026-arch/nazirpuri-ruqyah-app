@@ -1516,9 +1516,23 @@ public class MainActivity extends Activity {
         addInfoText(page, "প্রথমবার ভিডিওতে চাপ দিলে ইন্টারনেটের মাধ্যমে ভিডিওটি ডাউনলোড হবে। ডাউনলোড শেষ হলে চালানো যাবে এবং পরবর্তীতে ইন্টারনেট ছাড়াই দেখা যাবে।");
         VideoView introVideo = new VideoView(this);
         int videoWidthDp = (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density) - dp(36);
-        LinearLayout.LayoutParams videoParams = new LinearLayout.LayoutParams(-1, Math.max(dp(180), videoWidthDp * 9 / 16));
+        int videoHeightDp = Math.max(dp(180), videoWidthDp * 9 / 16);
+        android.widget.FrameLayout videoContainer = new android.widget.FrameLayout(this);
+        videoContainer.setBackgroundColor(Color.BLACK);
+        LinearLayout.LayoutParams videoParams = new LinearLayout.LayoutParams(-1, videoHeightDp);
         videoParams.topMargin = dp(10);
-        page.addView(introVideo, videoParams);
+        videoContainer.addView(introVideo, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        TextView videoOpenOverlay = text("▶ ভিডিওটি ওপেন করুন", 18, Color.WHITE, true);
+        videoOpenOverlay.setGravity(Gravity.CENTER);
+        videoOpenOverlay.setPadding(dp(18), dp(14), dp(18), dp(14));
+        GradientDrawable videoOverlayBg = new GradientDrawable();
+        videoOverlayBg.setColor(0xCC0C6848);
+        videoOverlayBg.setCornerRadius(dp(14));
+        videoOpenOverlay.setBackground(videoOverlayBg);
+        android.widget.FrameLayout.LayoutParams overlayParams =
+                new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
+        videoContainer.addView(videoOpenOverlay, overlayParams);
+        page.addView(videoContainer, videoParams);
         TextView videoStatus = text("", 13, Color.rgb(65,78,68), false);
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1,-2);
         statusParams.topMargin = dp(8);
@@ -1527,7 +1541,7 @@ public class MainActivity extends Activity {
         videoProgress.setMax(100);
         videoProgress.setVisibility(View.GONE);
         page.addView(videoProgress, new LinearLayout.LayoutParams(-1, dp(6)));
-        TextView videoAction = text("ভিডিও ডাউনলোড / চালান", 16, Color.WHITE, true);
+        TextView videoAction = text("ভিডিও চালান", 16, Color.WHITE, true);
         videoAction.setGravity(Gravity.CENTER);
         videoAction.setPadding(dp(14), dp(14), dp(14), dp(14));
         GradientDrawable videoButtonBg = new GradientDrawable();
@@ -1540,7 +1554,7 @@ public class MainActivity extends Activity {
         File savedIntroVideo = new File(getFilesDir(), "institution_intro.mp4");
         if (savedIntroVideo.exists() && savedIntroVideo.length() > 0) {
             videoStatus.setText("ভিডিওটি এই ডিভাইসে সংরক্ষিত আছে। অফলাইনেও চালানো যাবে।");
-            videoAction.setText("▶ ভিডিও চালান");
+            videoAction.setText("ভিডিও চালান");
         }
         videoAction.setOnClickListener(v -> {
             if (savedIntroVideo.exists() && savedIntroVideo.length() > 0) {
@@ -1549,6 +1563,8 @@ public class MainActivity extends Activity {
                 downloadInstitutionVideo(savedIntroVideo, videoProgress, videoStatus, videoAction, introVideo);
             }
         });
+        // The centered prompt and the bottom button trigger the same video action.
+        videoOpenOverlay.setOnClickListener(v -> videoAction.performClick());
 
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(-1,0,1));
