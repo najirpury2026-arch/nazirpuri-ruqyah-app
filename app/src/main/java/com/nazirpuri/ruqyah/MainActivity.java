@@ -373,34 +373,22 @@ public class MainActivity extends Activity {
             grid.addView(tile,gp);
             // Fatawa shortcut appears directly after Translation Recitation.
             if (i == 6) addFatawaHomeTile(grid);
-            // Explicit touch handling on the card and its visible children.
-            // Keep a clear press response and open the section on finger release.
+            // Use exactly one navigation callback for each tap.
+            // Previously ACTION_UP and performClick() both called openSection(),
+            // which immediately destroyed/reloaded the destination WebView and
+            // made many sections appear not to open.
             tile.setClickable(true);
             tile.setFocusable(true);
             tile.setEnabled(true);
-            tile.setOnTouchListener((view, event) -> {
-                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                    tile.setAlpha(0.78f);
-                    return true;
-                }
-                if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
-                    tile.setAlpha(1f);
-                    openSection(index);
-                    return true;
-                }
-                if (event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
-                    tile.setAlpha(1f);
-                    return true;
-                }
-                return true;
-            });
             tile.setOnClickListener(v -> {
                 tile.setAlpha(0.82f);
                 tile.postDelayed(() -> tile.setAlpha(1f), 90);
                 openSection(index);
             });
-            // Taps directly on the icon/title use the same section action.
+            // Keep icon/title taps routed through the single card click.
+            icon.setClickable(true);
             icon.setOnClickListener(v -> tile.performClick());
+            label.setClickable(true);
             label.setOnClickListener(v -> tile.performClick());
         }
         content.addView(grid);
