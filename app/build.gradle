@@ -20,29 +20,33 @@ tasks.register('prepareArabicFonts') {
     doLast {
         def assetsDir = file('src/main/assets')
         assetsDir.mkdirs()
+        // Noorehuda is the app-wide default and must be bundled. Other selectable fonts
+        // are optional; their network failure must never block an APK build.
         def fonts = [
+            'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf',
             'KFGQPC.ttf': 'https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf',
-            'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf',
-            'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf'
+            'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf'
         ]
         fonts.each { name, address ->
             def target = new File(assetsDir, name)
-            if (!target.exists() || target.length() < 10000) {
-                try {
-                    def connection = new URL(address).openConnection()
-                    connection.connectTimeout = 20000
-                    connection.readTimeout = 30000
-                    connection.setRequestProperty('User-Agent', 'NazirpuriRuqyahAndroidBuild')
-                    connection.getInputStream().withCloseable { input ->
-                        target.withOutputStream { output -> output << input }
-                    }
-                } catch (Exception ex) {
+            if (target.exists() && target.length() >= 10000) return
+            try {
+                def connection = new URL(address).openConnection()
+                connection.connectTimeout = 12000
+                connection.readTimeout = 20000
+                connection.setRequestProperty('User-Agent', 'NazirpuriRuqyahAndroidBuild')
+                connection.getInputStream().withCloseable { input ->
+                    target.withOutputStream { output -> output << input }
+                }
+            } catch (Exception ex) {
+                if (name == 'Noorehuda.ttf') {
                     target.delete()
                     throw new GradleException("Unable to fetch required Arabic font ${name}: ${ex.message}", ex)
                 }
+                logger.warn("Optional Arabic font ${name} unavailable; continuing with Noorehuda: ${ex.message}")
             }
-            if (!target.exists() || target.length() < 10000) {
-                throw new GradleException("Arabic font file ${name} is missing or invalid")
+            if (name == 'Noorehuda.ttf' && (!target.exists() || target.length() < 10000)) {
+                throw new GradleException("Required Arabic font file ${name} is missing or invalid")
             }
         }
     }
