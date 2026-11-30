@@ -249,8 +249,11 @@ public class MainActivity extends Activity {
         // Add the device's actual system-bar inset to the scrollable bottom area.
         scroll.setClipToPadding(false);
         scroll.setOnApplyWindowInsetsListener((view, insets) -> {
+            // Keep the home header, menu and settings below the phone status bar
+            // (clock, network and battery icons), and the footer above navigation.
+            int topInset = insets.getSystemWindowInsetTop();
             int bottomInset = insets.getSystemWindowInsetBottom();
-            view.setPadding(0, 0, 0, bottomInset);
+            view.setPadding(0, topInset, 0, bottomInset);
             return insets;
         });
         LinearLayout content = new LinearLayout(this);
