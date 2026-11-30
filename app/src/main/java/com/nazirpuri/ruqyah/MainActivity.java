@@ -1022,25 +1022,31 @@ public class MainActivity extends Activity {
 
     private void revealLocalQuranReader(WebView view, int attempt) {
         if (view == null || view != webView || !showingWeb || isFinishing() || isDestroyed()) return;
+        // Quran-only recovery: reopen its own index and repair hidden DOM state
+        // after the layered Quran page scripts finish initializing.
         view.evaluateJavascript(
             "(function(){"
             + "var r=document.getElementById('naz-own-quran');"
             + "if(!r)return 'missing-root';"
             + "r.style.setProperty('display','block','important');"
             + "r.style.setProperty('visibility','visible','important');"
+            + "r.style.setProperty('opacity','1','important');"
+            + "r.style.setProperty('pointer-events','auto','important');"
             + "r.classList.add('nq-open');r.setAttribute('aria-hidden','false');"
             + "document.body.style.overflow='hidden';"
+            + "var h=document.getElementById('nq-home'),rd=document.getElementById('nq-reader');"
+            + "if(h){h.hidden=false;h.removeAttribute('hidden');h.style.setProperty('display','block','important');}"
+            + "if(rd){rd.hidden=true;rd.setAttribute('hidden','hidden');rd.style.setProperty('display','none','important');}"
             + "try{if(typeof window.openNazQuran==='function')window.openNazQuran();}catch(e){}"
-            + "r.style.setProperty('display','block','important');"
-            + "r.style.setProperty('visibility','visible','important');"
-            + "r.classList.add('nq-open');"
-            + "try{if(typeof window.nqShowHome==='function')window.nqShowHome();"
-            + "if(typeof window.nqReloadList==='function'&&!r.querySelector('#nq-list .nq-surah'))window.nqReloadList();}catch(e){}"
-            + "return 'reader-shown';"
+            + "if(h){h.hidden=false;h.removeAttribute('hidden');h.style.setProperty('display','block','important');}"
+            + "if(rd){rd.hidden=true;rd.setAttribute('hidden','hidden');rd.style.setProperty('display','none','important');}"
+            + "var list=document.getElementById('nq-list');"
+            + "if(list&&!list.querySelector('.nq-surah')&&typeof window.nqReloadList==='function'){try{window.nqReloadList();}catch(e){}}"
+            + "return 'quran-open';"
             + "})();",
             result -> {
-                if (result != null && result.contains("missing-root") && attempt < 10) {
-                    view.postDelayed(() -> revealLocalQuranReader(view, attempt + 1), 300);
+                if (attempt < 8 && view == webView && showingWeb && !isFinishing() && !isDestroyed()) {
+                    view.postDelayed(() -> revealLocalQuranReader(view, attempt + 1), 350);
                 }
             });
     }
