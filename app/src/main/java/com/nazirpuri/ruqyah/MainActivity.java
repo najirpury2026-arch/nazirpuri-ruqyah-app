@@ -1854,6 +1854,14 @@ public class MainActivity extends Activity {
         String bn = fp.getString("bangla_font", "Solaiman Lipi");
         String ar = fp.getString("arabic_font", "KFGQPC");
         int bSize = fp.getInt("bangla_text_size", 15), aSize = fp.getInt("arabic_text_size", 22);
+        // Do not resize the Blogger landing page; its layout and icons stay fixed.
+        boolean isWebsiteHome = false;
+        try {
+            Uri current = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
+            isWebsiteHome = "nazirpuriruqyah.blogspot.com".equalsIgnoreCase(current.getHost())
+                    && (current.getPath() == null || current.getPath().isEmpty() || "/".equals(current.getPath()))
+                    && (current.getQuery() == null || current.getQuery().isEmpty() || current.getQuery().startsWith("m="));
+        } catch (Exception ignored) { }
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
         String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("Noorehuda".equals(ar) ? "Noorehuda" : "KFGQPC");
         String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
@@ -1864,15 +1872,16 @@ public class MainActivity extends Activity {
                 "@font-face{font-family:KFGQPC;src:url('" + kfgqpcDataUri + "') format('truetype');font-style:normal;font-weight:normal;}" +
                 "@font-face{font-family:MeQuran;src:url('" + meQuranDataUri + "') format('truetype');font-style:normal;font-weight:normal;}" +
                 "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
-                "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
-                "body .nazirpuri-arabic-font-run,body .ar,body .dar,body .nq-arabic,body .nq-bism,body .nq-arname,body [lang='ar'],body [dir='rtl']{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;direction:rtl !important;unicode-bidi:isolate !important;}" +
+                "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
+                (isWebsiteHome ? "" : "body *:not(.clock):not(.clock *){font-size:" + bSize + "px !important;}") +
+                "body .nazirpuri-arabic-font-run,body .ar,body .dar,body .nq-arabic,body .nq-bism,body .nq-arname,body [lang='ar'],body [dir='rtl']{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;" + (isWebsiteHome ? "" : "font-size:" + aSize + "px !important;") + "direction:rtl !important;unicode-bidi:isolate !important;}" +
                 ".clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;}.clock>span{font-size:inherit!important;}";
         String js = "(function(){try{" +
                 "var css=" + JSONObject.quote(css) + ";" +
                 "var st=document.getElementById('nazirpuri-app-fonts');if(!st){st=document.createElement('style');st.id='nazirpuri-app-fonts';(document.head||document.documentElement).appendChild(st);}st.textContent=css;" +
-                "var face=" + JSONObject.quote(arabicFace) + ",size=" + aSize + " + 'px';" +
-                "function applyArabic(){if(!document.body)return;var fam=face+', serif';document.querySelectorAll('.ar,.dar,.nq-arabic,.nq-bism,.nq-arname,[lang=ar],[dir=rtl]').forEach(function(e){e.style.setProperty('font-family',fam,'important');e.style.setProperty('font-size',size,'important');e.style.setProperty('direction','rtl','important');});var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),node,nodes=[];var ar=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g;while((node=walker.nextNode()))nodes.push(node);" +
-                "for(var ni=0;ni<nodes.length;ni++){node=nodes[ni];var el=node.parentElement;if(!el||el.closest('.nazirpuri-arabic-font-run,.ar,.dar,.nq-arabic,.nq-bism,.nq-arname,[lang=ar],[dir=rtl]')||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/i.test(el.tagName))continue;var val=node.nodeValue||'';ar.lastIndex=0;if(!ar.test(val))continue;ar.lastIndex=0;var frag=document.createDocumentFragment(),last=0,m;while((m=ar.exec(val))){if(m.index>last)frag.appendChild(document.createTextNode(val.slice(last,m.index)));var span=document.createElement('span');span.className='nazirpuri-arabic-font-run';span.textContent=m[0];span.style.setProperty('font-family',fam,'important');span.style.setProperty('font-size',size,'important');span.style.setProperty('direction','rtl','important');frag.appendChild(span);last=ar.lastIndex;}if(last<val.length)frag.appendChild(document.createTextNode(val.slice(last)));node.parentNode.replaceChild(frag,node);}}" +
+                "var face=" + JSONObject.quote(arabicFace) + ",size=" + (isWebsiteHome ? "null" : JSONObject.quote(aSize + "px")) + ";" +
+                "function applyArabic(){if(!document.body)return;var fam=face+', serif';document.querySelectorAll('.ar,.dar,.nq-arabic,.nq-bism,.nq-arname,[lang=ar],[dir=rtl]').forEach(function(e){e.style.setProperty('font-family',fam,'important');if(size)e.style.setProperty('font-size',size,'important');else e.style.removeProperty('font-size');e.style.setProperty('direction','rtl','important');});var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),node,nodes=[];var ar=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g;while((node=walker.nextNode()))nodes.push(node);" +
+                "for(var ni=0;ni<nodes.length;ni++){node=nodes[ni];var el=node.parentElement;if(!el||el.closest('.nazirpuri-arabic-font-run,.ar,.dar,.nq-arabic,.nq-bism,.nq-arname,[lang=ar],[dir=rtl]')||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/i.test(el.tagName))continue;var val=node.nodeValue||'';ar.lastIndex=0;if(!ar.test(val))continue;ar.lastIndex=0;var frag=document.createDocumentFragment(),last=0,m;while((m=ar.exec(val))){if(m.index>last)frag.appendChild(document.createTextNode(val.slice(last,m.index)));var span=document.createElement('span');span.className='nazirpuri-arabic-font-run';span.textContent=m[0];span.style.setProperty('font-family',fam,'important');if(size)span.style.setProperty('font-size',size,'important');span.style.setProperty('direction','rtl','important');frag.appendChild(span);last=ar.lastIndex;}if(last<val.length)frag.appendChild(document.createTextNode(val.slice(last)));node.parentNode.replaceChild(frag,node);}}" +
                 "applyArabic();if(!window.__nazirpuriArabicFontObserver){window.__nazirpuriArabicFontObserver=true;new MutationObserver(function(){applyArabic();}).observe(document.body,{childList:true,subtree:true,characterData:true});}" +
                 "}catch(e){console.log('App font update:',e);}})();";
         view.evaluateJavascript(js, null);
