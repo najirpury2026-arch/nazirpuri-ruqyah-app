@@ -1693,6 +1693,9 @@ public class MainActivity extends Activity {
             Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar);
             VideoView fullScreenPlayer = new VideoView(this);
             fullScreenPlayer.setBackgroundColor(Color.BLACK);
+            // Ensure the video surface is composited above the dialog's window
+            // background; otherwise some Android devices play audio with a black screen.
+            fullScreenPlayer.setZOrderMediaOverlay(true);
             dialog.setContentView(fullScreenPlayer);
             dialog.setCancelable(true);
 
@@ -1701,6 +1704,8 @@ public class MainActivity extends Activity {
                 window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.BLACK));
                 window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+                window.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
                 window.setNavigationBarColor(Color.BLACK);
                 window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
             }
