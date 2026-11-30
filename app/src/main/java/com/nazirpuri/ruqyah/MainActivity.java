@@ -1697,12 +1697,21 @@ public class MainActivity extends Activity {
             // TextureView-based Media3 playback avoids black SurfaceView output
             // on devices where audio works but the video surface stays black.
             dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar);
-            PlayerView playerView = new PlayerView(this);
-            playerView.setUseController(true);
-            playerView.setVideoTextureView(new android.view.TextureView(this));
-            playerView.setBackgroundColor(Color.BLACK);
-            playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
-            dialog.setContentView(playerView);
+            android.widget.FrameLayout videoContainer = new android.widget.FrameLayout(this);
+            videoContainer.setBackgroundColor(Color.BLACK);
+            android.view.TextureView textureView = new android.view.TextureView(this);
+            videoContainer.addView(textureView, new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            androidx.media3.ui.PlayerControlView controls =
+                    new androidx.media3.ui.PlayerControlView(this);
+            android.widget.FrameLayout.LayoutParams controlsParams =
+                    new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM);
+            videoContainer.addView(controls, controlsParams);
+            dialog.setContentView(videoContainer);
             dialog.setCancelable(true);
 
             Window window = dialog.getWindow();
@@ -1722,7 +1731,8 @@ public class MainActivity extends Activity {
             }
 
             exoPlayer = new ExoPlayer.Builder(this).build();
-            playerView.setPlayer(exoPlayer);
+            exoPlayer.setVideoTextureView(textureView);
+            controls.setPlayer(exoPlayer);
             exoPlayer.setMediaItem(MediaItem.fromUri(Uri.fromFile(videoFile)));
             exoPlayer.setRepeatMode(Player.REPEAT_MODE_OFF);
             exoPlayer.prepare();
@@ -1731,7 +1741,8 @@ public class MainActivity extends Activity {
             final ExoPlayer activePlayer = exoPlayer;
             final Dialog activeDialog = dialog;
             dialog.setOnDismissListener(d -> {
-                playerView.setPlayer(null);
+                controls.setPlayer(null);
+                activePlayer.clearVideoTextureView(textureView);
                 activePlayer.release();
                 if (window != null) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
