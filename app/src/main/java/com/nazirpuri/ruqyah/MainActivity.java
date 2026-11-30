@@ -38,6 +38,10 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.VideoView;
 import android.widget.MediaController;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.ui.PlayerView;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://nazirpuriruqyah.blogspot.com/";
@@ -1687,16 +1691,18 @@ public class MainActivity extends Activity {
     }
 
     private void playInstitutionVideo(VideoView player, File videoFile) {
+        ExoPlayer exoPlayer = null;
+        Dialog dialog = null;
         try {
-            // Open the video in a full-size playback window while keeping the
-            // Android navigation bar visible and interactive.
-            Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar);
-            VideoView fullScreenPlayer = new VideoView(this);
-            fullScreenPlayer.setBackgroundColor(Color.BLACK);
-            // Ensure the video surface is composited above the dialog's window
-            // background; otherwise some Android devices play audio with a black screen.
-            fullScreenPlayer.setZOrderMediaOverlay(true);
-            dialog.setContentView(fullScreenPlayer);
+            // TextureView-based Media3 playback avoids black SurfaceView output
+            // on devices where audio works but the video surface stays black.
+            dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar);
+            PlayerView playerView = new PlayerView(this);
+            playerView.setUseController(true);
+            playerView.setSurfaceType(PlayerView.SURFACE_TYPE_TEXTURE_VIEW);
+            playerView.setBackgroundColor(Color.BLACK);
+            playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
+            dialog.setContentView(playerView);
             dialog.setCancelable(true);
 
             Window window = dialog.getWindow();
@@ -1704,8 +1710,6 @@ public class MainActivity extends Activity {
                 window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.BLACK));
                 window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
-                window.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
                 window.setNavigationBarColor(Color.BLACK);
                 window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
             }
@@ -1717,26 +1721,23 @@ public class MainActivity extends Activity {
                 window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
             }
 
-            MediaController controls = new MediaController(this);
-            controls.setAnchorView(fullScreenPlayer);
-            fullScreenPlayer.setMediaController(controls);
-            fullScreenPlayer.setVideoURI(Uri.fromFile(videoFile));
-            fullScreenPlayer.setOnPreparedListener(mp -> {
-                mp.setLooping(false);
-                fullScreenPlayer.start();
-                controls.show(3000);
-            });
-            fullScreenPlayer.setOnCompletionListener(mp -> dialog.dismiss());
-            fullScreenPlayer.setOnErrorListener((mp, what, extra) -> {
-                dialog.dismiss();
-                android.widget.Toast.makeText(this, "ভিডিও চালানো যায়নি। আবার ডাউনলোড করে দেখুন।", android.widget.Toast.LENGTH_LONG).show();
-                return true;
-            });
+            exoPlayer = new ExoPlayer.Builder(this).build();
+            playerView.setPlayer(exoPlayer);
+            exoPlayer.setMediaItem(MediaItem.fromUri(Uri.fromFile(videoFile)));
+            exoPlayer.setRepeatMode(Player.REPEAT_MODE_OFF);
+            exoPlayer.prepare();
+            exoPlayer.play();
+
+            final ExoPlayer activePlayer = exoPlayer;
+            final Dialog activeDialog = dialog;
             dialog.setOnDismissListener(d -> {
-                fullScreenPlayer.stopPlayback();
+                playerView.setPlayer(null);
+                activePlayer.release();
                 if (window != null) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         } catch (Exception e) {
+            if (exoPlayer != null) exoPlayer.release();
+            if (dialog != null && dialog.isShowing()) dialog.dismiss();
             android.widget.Toast.makeText(this, "ভিডিও চালানো যায়নি: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
         }
     }
