@@ -982,6 +982,17 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String pageUrl) {
                 super.onPageFinished(view, pageUrl);
                 applySelectedFonts(view);
+                // The Quran HTML reader is intentionally hidden until opened.
+                // Reveal its own index after the local asset finishes loading.
+                view.evaluateJavascript(
+                    "(function(){if(typeof window.openNazQuran==='function'){window.openNazQuran();return 'opened';}return 'reader-not-ready';})();",
+                    result -> {
+                        if (view != webView || !showingWeb) return;
+                        if (result == null || result.contains("reader-not-ready")) {
+                            view.postDelayed(() -> view.evaluateJavascript(
+                                "if(typeof window.openNazQuran==='function')window.openNazQuran();", null), 250);
+                        }
+                    });
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
