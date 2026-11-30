@@ -245,6 +245,14 @@ public class MainActivity extends Activity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        // Keep the home-page footer above Android's bottom navigation buttons.
+        // Add the device's actual system-bar inset to the scrollable bottom area.
+        scroll.setClipToPadding(false);
+        scroll.setOnApplyWindowInsetsListener((view, insets) -> {
+            int bottomInset = insets.getSystemWindowInsetBottom();
+            view.setPadding(0, 0, 0, bottomInset);
+            return insets;
+        });
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
 
