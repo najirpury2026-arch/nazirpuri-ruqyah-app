@@ -1699,7 +1699,7 @@ public class MainActivity extends Activity {
             dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar);
             PlayerView playerView = new PlayerView(this);
             playerView.setUseController(true);
-            playerView.setSurfaceType(PlayerView.SURFACE_TYPE_TEXTURE_VIEW);
+            playerView.setVideoTextureView(new android.view.TextureView(this));
             playerView.setBackgroundColor(Color.BLACK);
             playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
             dialog.setContentView(playerView);
