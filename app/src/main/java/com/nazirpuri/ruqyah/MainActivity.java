@@ -2345,8 +2345,8 @@ public class MainActivity extends Activity {
     }
 
     private void addReadingSettingsButton(LinearLayout bar) {
-        // Keep the reading control on the far right, in the first row immediately
-        // below Android's status bar (clock, signal and battery icons).
+        // Keep the reading control on the far right, noticeably lower within
+        // the toolbar so it sits farther below the Android status/battery row.
         View spacer = new View(this);
         bar.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
@@ -2363,7 +2363,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(52), dp(50));
         lp.leftMargin = dp(8);
         lp.rightMargin = dp(2);
-        lp.topMargin = dp(3);
+        lp.topMargin = dp(26);
         lp.bottomMargin = dp(3);
         bar.addView(settings, lp);
     }
