@@ -19,12 +19,10 @@
         android:enableOnBackInvokedCallback="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.video-files"
+            android:name=".VideoStreamProvider"
+            android:authorities="${applicationId}.video-stream"
             android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
-        </provider>
+            android:grantUriPermissions="true" />
         <provider
             android:name=".LocalPdfProvider"
             android:authorities="${applicationId}.files"
