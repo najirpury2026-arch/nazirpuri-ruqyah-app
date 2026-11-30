@@ -323,16 +323,7 @@ public class MainActivity extends Activity {
         header.addView(welcomeSub, wsp);
         content.addView(header);
 
-        LinearLayout sectionTitle = new LinearLayout(this);
-        sectionTitle.setGravity(Gravity.CENTER_VERTICAL);
-        sectionTitle.setPadding(dp(16),dp(18),dp(16),dp(8));
-        TextView sectionHeading = text("দ্বীনি বিভাগসমূহ",18,Color.rgb(24,62,47),true);
-        sectionTitle.addView(sectionHeading,new LinearLayout.LayoutParams(0,-2,1));
-        TextView sectionHint = text("আপনার পছন্দেরটি বেছে নিন",11,Color.rgb(112,133,119),false);
-        sectionTitle.addView(sectionHint);
-        content.addView(sectionTitle);
-
-        GridLayout grid = new GridLayout(this);
+        // Removed the section heading/hint and its extra blank space as requested.\n        GridLayout grid = new GridLayout(this);
         // Wider two-column cards keep Bengali section names readable on phones.
         grid.setColumnCount(2);
         grid.setPadding(dp(9),dp(2),dp(9),dp(14));
