@@ -1688,43 +1688,29 @@ public class MainActivity extends Activity {
 
     private void playInstitutionVideo(VideoView player, File videoFile) {
         try {
-            // Open the saved video in a dedicated full-screen player.
-            Dialog videoDialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-            VideoView fullScreenPlayer = new VideoView(this);
-            videoDialog.setContentView(fullScreenPlayer);
-            Window window = videoDialog.getWindow();
+            // Play inside the existing page-sized VideoView. Do not open a
+            // fullscreen dialog or hide Android's navigation bar; this keeps
+            // Back, Home and Recents available while the video is playing.
+            Window window = getWindow();
             if (window != null) {
-                window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
-                        WindowManager.LayoutParams.FLAG_FULLSCREEN);
-                window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
-                        WindowManager.LayoutParams.MATCH_PARENT);
-                window.getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_FULLSCREEN
-                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                window.setNavigationBarColor(Color.rgb(8,49,36));
             }
             MediaController controls = new MediaController(this);
-            controls.setAnchorView(fullScreenPlayer);
-            fullScreenPlayer.setMediaController(controls);
-            fullScreenPlayer.setVideoURI(Uri.fromFile(videoFile));
-            fullScreenPlayer.setOnPreparedListener(mp -> {
+            controls.setAnchorView(player);
+            player.setMediaController(controls);
+            player.setVideoURI(Uri.fromFile(videoFile));
+            player.setOnPreparedListener(mp -> {
                 mp.setLooping(false);
-                fullScreenPlayer.start();
+                player.start();
+                controls.show(3000);
             });
-            fullScreenPlayer.setOnCompletionListener(mp -> videoDialog.dismiss());
-            fullScreenPlayer.setOnErrorListener((mp, what, extra) -> {
-                videoDialog.dismiss();
+            player.setOnCompletionListener(mp -> controls.hide());
+            player.setOnErrorListener((mp, what, extra) -> {
                 android.widget.Toast.makeText(this, "ভিডিও চালানো যায়নি। আবার ডাউনলোড করে দেখুন।", android.widget.Toast.LENGTH_LONG).show();
                 return true;
             });
-            videoDialog.show();
-            if (window != null) {
-                window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
-                        WindowManager.LayoutParams.MATCH_PARENT);
-            }
         } catch (Exception e) {
             android.widget.Toast.makeText(this, "ভিডিও চালানো যায়নি: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
         }
