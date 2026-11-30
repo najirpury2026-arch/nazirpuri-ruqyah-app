@@ -351,7 +351,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(50),dp(50));
             tile.addView(icon, iconLp);
 
-            TextView label = text(titles[i],14,Color.rgb(35,66,49),true);
+            TextView label = text(titles[i],17,Color.rgb(35,66,49),true);
             label.setGravity(Gravity.CENTER);
             label.setMaxLines(3);
             label.setLineSpacing(dp(1),1.04f);
