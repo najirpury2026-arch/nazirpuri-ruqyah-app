@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.net.Uri;
+import androidx.core.content.FileProvider;
 import android.media.MediaPlayer;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -36,12 +37,6 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.VideoView;
-import android.widget.MediaController;
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.Player;
-import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.ui.PlayerView;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://nazirpuriruqyah.blogspot.com/";
@@ -1514,14 +1509,12 @@ public class MainActivity extends Activity {
         // Introductory video is deliberately the final section on this page.
         addInfoHeading(page, "প্রতিষ্ঠানের পরিচিতিমূলক ভিডিও");
         addInfoText(page, "প্রথমবার ভিডিওতে চাপ দিলে ইন্টারনেটের মাধ্যমে ভিডিওটি ডাউনলোড হবে। ডাউনলোড শেষ হলে চালানো যাবে এবং পরবর্তীতে ইন্টারনেট ছাড়াই দেখা যাবে।");
-        VideoView introVideo = new VideoView(this);
         int videoWidthDp = (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density) - dp(36);
         int videoHeightDp = Math.max(dp(180), videoWidthDp * 9 / 16);
         android.widget.FrameLayout videoContainer = new android.widget.FrameLayout(this);
         videoContainer.setBackgroundColor(Color.BLACK);
         LinearLayout.LayoutParams videoParams = new LinearLayout.LayoutParams(-1, videoHeightDp);
         videoParams.topMargin = dp(10);
-        videoContainer.addView(introVideo, new android.widget.FrameLayout.LayoutParams(-1, -1));
         TextView videoOpenOverlay = text("▶ ভিডিওটি ওপেন করুন", 18, Color.WHITE, true);
         videoOpenOverlay.setGravity(Gravity.CENTER);
         videoOpenOverlay.setPadding(dp(18), dp(14), dp(18), dp(14));
@@ -1558,9 +1551,9 @@ public class MainActivity extends Activity {
         }
         videoAction.setOnClickListener(v -> {
             if (savedIntroVideo.exists() && savedIntroVideo.length() > 0) {
-                playInstitutionVideo(introVideo, savedIntroVideo);
+                playInstitutionVideo(savedIntroVideo);
             } else {
-                downloadInstitutionVideo(savedIntroVideo, videoProgress, videoStatus, videoAction, introVideo);
+                downloadInstitutionVideo(savedIntroVideo, videoProgress, videoStatus, videoAction);
             }
         });
         // The centered prompt and the bottom button trigger the same video action.
@@ -1624,7 +1617,7 @@ public class MainActivity extends Activity {
     }
 
     private void downloadInstitutionVideo(File destination, ProgressBar progress, TextView status,
-                                          TextView action, VideoView player) {
+                                          TextView action) {
         if (!isNetworkAvailable()) {
             status.setText("ভিডিও ডাউনলোড করতে ইন্টারনেট সংযোগ চালু করুন।");
             return;
@@ -1689,7 +1682,7 @@ public class MainActivity extends Activity {
                     status.setText("ডাউনলোড সম্পন্ন। ভিডিওটি এখন অফলাইনেও দেখা যাবে।");
                     action.setEnabled(true);
                     action.setText("▶ ভিডিও চালান");
-                    playInstitutionVideo(player, destination);
+                    playInstitutionVideo(destination);
                 });
             } catch (Exception e) {
                 temp.delete();
@@ -1706,86 +1699,27 @@ public class MainActivity extends Activity {
         }, "institution-video-download").start();
     }
 
-    private void playInstitutionVideo(VideoView player, File videoFile) {
-        ExoPlayer exoPlayer = null;
-        Dialog dialog = null;
+    private void playInstitutionVideo(File videoFile) {
         try {
-            // TextureView-based Media3 playback avoids black SurfaceView output
-            // on devices where audio works but the video surface stays black.
-            dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar);
-            android.widget.FrameLayout videoContainer = new android.widget.FrameLayout(this);
-            videoContainer.setBackgroundColor(Color.BLACK);
-
-            // Keep the video's original aspect ratio (for example, 16:9)
-            // instead of stretching it to fill the tall phone screen.
-            androidx.media3.ui.AspectRatioFrameLayout videoFrame =
-                    new androidx.media3.ui.AspectRatioFrameLayout(this);
-            videoFrame.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
-            videoFrame.setAspectRatio(16f / 9f);
-            android.view.TextureView textureView = new android.view.TextureView(this);
-            videoFrame.addView(textureView, new android.widget.FrameLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-            videoContainer.addView(videoFrame, new android.widget.FrameLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-            androidx.media3.ui.PlayerControlView controls =
-                    new androidx.media3.ui.PlayerControlView(this);
-            android.widget.FrameLayout.LayoutParams controlsParams =
-                    new android.widget.FrameLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM);
-            videoContainer.addView(controls, controlsParams);
-            dialog.setContentView(videoContainer);
-            dialog.setCancelable(true);
-
-            Window window = dialog.getWindow();
-            if (window != null) {
-                window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.BLACK));
-                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                window.setNavigationBarColor(Color.BLACK);
-                window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            if (videoFile == null || !videoFile.exists() || videoFile.length() == 0) {
+                android.widget.Toast.makeText(this, "ভিডিও ফাইলটি পাওয়া যায়নি।", android.widget.Toast.LENGTH_LONG).show();
+                return;
             }
-            dialog.show();
-            if (window != null) {
-                window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
-                        WindowManager.LayoutParams.MATCH_PARENT);
-                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-                window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            Uri videoUri = FileProvider.getUriForFile(this, getPackageName() + ".video-files", videoFile);
+            intent.setDataAndType(videoUri, "video/mp4");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(Intent.createChooser(intent, "ভিডিও চালানোর অ্যাপ বেছে নিন"));
+            } catch (android.content.ActivityNotFoundException e) {
+                android.widget.Toast.makeText(this,
+                    "ফোনে কোনো ভিডিও প্লেয়ার পাওয়া যায়নি। একটি ভিডিও প্লেয়ার ইনস্টল করুন।",
+                    android.widget.Toast.LENGTH_LONG).show();
             }
-
-            exoPlayer = new ExoPlayer.Builder(this).build();
-            exoPlayer.setVideoTextureView(textureView);
-            exoPlayer.addListener(new Player.Listener() {
-                @Override
-                public void onVideoSizeChanged(androidx.media3.common.VideoSize videoSize) {
-                    if (videoSize.width > 0 && videoSize.height > 0) {
-                        float ratio = (videoSize.width * videoSize.pixelWidthHeightRatio)
-                                / (float) videoSize.height;
-                        videoFrame.setAspectRatio(ratio);
-                    }
-                }
-            });
-            controls.setPlayer(exoPlayer);
-            exoPlayer.setMediaItem(MediaItem.fromUri(Uri.fromFile(videoFile)));
-            exoPlayer.setRepeatMode(Player.REPEAT_MODE_OFF);
-            exoPlayer.prepare();
-            exoPlayer.play();
-
-            final ExoPlayer activePlayer = exoPlayer;
-            final Dialog activeDialog = dialog;
-            dialog.setOnDismissListener(d -> {
-                controls.setPlayer(null);
-                activePlayer.clearVideoTextureView(textureView);
-                activePlayer.release();
-                if (window != null) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            });
         } catch (Exception e) {
-            if (exoPlayer != null) exoPlayer.release();
-            if (dialog != null && dialog.isShowing()) dialog.dismiss();
-            android.widget.Toast.makeText(this, "ভিডিও চালানো যায়নি: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, "ভিডিও চালানো যায়নি: " + e.getMessage(),
+                android.widget.Toast.LENGTH_LONG).show();
         }
     }
 
