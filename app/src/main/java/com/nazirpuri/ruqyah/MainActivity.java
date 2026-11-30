@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private static final String WHATSAPP_URL = "https://wa.me/8801614776592";
     private WebView webView;
     private Typeface banglaTypeface;
+    private Typeface arabicTypeface;
     private ProgressBar progressBar;
     private LinearLayout root;
     private boolean showingWeb = false;
@@ -104,6 +105,10 @@ public class MainActivity extends Activity {
         // Load the native font once; WebView pages reference the bundled asset directly.
         try { banglaTypeface = Typeface.createFromAsset(getAssets(), "SolaimanLipi.ttf"); }
         catch (Exception ignored) { }
+        // Native Android TextViews need their own Typeface; WebView CSS alone cannot
+        // change text rendered by the Android view system.
+        try { arabicTypeface = Typeface.createFromAsset(getAssets(), "Noorehuda.ttf"); }
+        catch (Exception e) { android.util.Log.e("NazirpuriFont", "Unable to load Noorehuda.ttf for native text", e); }
         showHome();
         PrayerAlarmSystem.initialize(this);
         // Do not open the exact-alarm special-access settings automatically on app launch.
@@ -1845,8 +1850,7 @@ public class MainActivity extends Activity {
                 "@font-face{font-family:Noorehuda;src:url('" + noorehudaDataUri + "') format('truetype');font-style:normal;font-weight:normal;}" +
                 "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
                 "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
-                "body .nazirpuri-arabic-font-run{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;}" +
-                "body .ar,body .dar{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;direction:rtl !important;unicode-bidi:isolate !important;}" +
+                "body .nazirpuri-arabic-font-run,body .ar,body .dar,body .nq-arabic,body .nq-bism,body .nq-arname,body [lang='ar'],body [dir='rtl']{font-family:" + arabicFace + ",'Noto Naskh Arabic',serif !important;font-size:" + aSize + "px !important;direction:rtl !important;unicode-bidi:isolate !important;}" +
                 ".clock{font-size:300px!important;font-family:sans-serif-condensed,sans-serif!important;}.clock>span{font-size:inherit!important;}";
         String js = "(function(){try{" +
                 "var css=" + JSONObject.quote(css) + ";" +
@@ -2443,18 +2447,43 @@ public class MainActivity extends Activity {
     }
 
     private TextView text(String value,int size,int color,boolean bold){
-        TextView v=new TextView(this); v.setText(value);
-        int chosenSize=size;
-        if(value.codePoints().anyMatch(c -> c >= 0x0600 && c <= 0x06FF)) chosenSize=getSharedPreferences("app_preferences",MODE_PRIVATE).getInt("arabic_text_size",24);
-        else if(value.codePoints().anyMatch(c -> c >= 0x0980 && c <= 0x09FF)) chosenSize=getSharedPreferences("app_preferences",MODE_PRIVATE).getInt("bangla_text_size",18);
-        v.setTextSize(chosenSize); v.setTextColor(color);
+        TextView v=new TextView(this);
+        boolean hasArabic = value.codePoints().anyMatch(c ->
+                (c >= 0x0600 && c <= 0x06FF) || (c >= 0x0750 && c <= 0x077F) ||
+                (c >= 0x08A0 && c <= 0x08FF) || (c >= 0xFB50 && c <= 0xFDFF) ||
+                (c >= 0xFE70 && c <= 0xFEFF));
         boolean hasBangla = value.codePoints().anyMatch(c -> c >= 0x0980 && c <= 0x09FF);
+        android.content.SharedPreferences prefs=getSharedPreferences("app_preferences",MODE_PRIVATE);
+        int chosenSize=size;
+        if (hasArabic && !hasBangla) chosenSize=prefs.getInt("arabic_text_size",24);
+        else if (hasBangla) chosenSize=prefs.getInt("bangla_text_size",18);
+        v.setTextSize(chosenSize); v.setTextColor(color);
+        Typeface arabicFace=arabicTypeface;
+        if (arabicFace != null) arabicFace=Typeface.create(arabicFace,bold?Typeface.BOLD:Typeface.NORMAL);
         if (hasBangla) {
-            String f=getSharedPreferences("app_preferences",MODE_PRIVATE).getString("bangla_font","Solaiman Lipi");
+            String f=prefs.getString("bangla_font","Solaiman Lipi");
             Typeface face=banglaTypeface;
             if("Noto Sans Bengali".equals(f))face=Typeface.create("sans-serif",Typeface.NORMAL);
             if(face!=null)v.setTypeface(Typeface.create(face,bold?Typeface.BOLD:Typeface.NORMAL));
-        } else if(bold) v.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        } else if (hasArabic && arabicFace != null) {
+            v.setTypeface(arabicFace);
+        } else if(bold) {
+            v.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        }
+        if (hasArabic && hasBangla && arabicFace != null) {
+            android.text.SpannableString styled=new android.text.SpannableString(value);
+            java.util.regex.Matcher matcher=java.util.regex.Pattern.compile("[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+").matcher(value);
+            while(matcher.find()) {
+                final Typeface spanFace=arabicFace;
+                styled.setSpan(new android.text.style.MetricAffectingSpan() {
+                    @Override public void updateMeasureState(android.text.TextPaint paint) { paint.setTypeface(spanFace); }
+                    @Override public void updateDrawState(android.text.TextPaint paint) { paint.setTypeface(spanFace); }
+                },matcher.start(),matcher.end(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            v.setText(styled);
+        } else {
+            v.setText(value);
+        }
         v.setGravity(Gravity.CENTER); return v;
     }
     // Consistent premium icon badges: soft gradient, gold halo and distinct category pictograms.
