@@ -995,11 +995,23 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String pageUrl) {
                 super.onPageFinished(view, pageUrl);
-                applySelectedFonts(view);
-                // The local Quran asset has several compatibility scripts. Do not
-                // depend on one global opener alone: directly reveal the reader root,
-                // then run its normal initializer so the index and controls are ready.
-                revealLocalQuranReader(view, 0);
+                // The bundled Quran page manages its own fonts and has a large,
+                // layered script set. Avoid injecting the app-wide font data URIs
+                // here; if that injection fails, the Quran page used to remain
+                // hidden because its reveal callback never ran.
+                boolean localQuranPage = pageUrl != null && pageUrl.startsWith("file:///android_asset/quran.html");
+                if (!localQuranPage) {
+                    try { applySelectedFonts(view); }
+                    catch (Exception fontError) {
+                        android.util.Log.w("NazirpuriWeb", "Page font injection failed", fontError);
+                    }
+                }
+                if (localQuranPage) {
+                    // Always reveal the reader even if a compatibility initializer
+                    // or custom font operation has failed.
+                    view.setVisibility(View.VISIBLE);
+                    revealLocalQuranReader(view, 0);
+                }
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
