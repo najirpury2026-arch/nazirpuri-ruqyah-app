@@ -2305,7 +2305,7 @@ public class MainActivity extends Activity {
 
     private void showHomeMenu() {
         new android.app.AlertDialog.Builder(this).setTitle("অ্যাপ মেনু")
-            .setItems(new String[]{"অ্যাপটি শেয়ার করুন","আমাদের সম্পর্কে জানুন","যোগাযোগ"},(d,w)->{
+            .setItems(new String[]{"অ্যাপটি শেয়ার করুন","আমাদের সম্পর্কে জানুন","যোগাযোগ","সেটিংস"},(d,w)->{
                 if(w==0){
                     new android.app.AlertDialog.Builder(MainActivity.this)
                         .setTitle("অ্যাপটি শেয়ার করুন")
@@ -2314,7 +2314,9 @@ public class MainActivity extends Activity {
                             else copyInstalledApk();
                         }).setNegativeButton("বন্ধ",null).show();
                 }
-                else if(w==1)showAboutDialog();else showContactDialog();
+                else if(w==1) showAboutDialog();
+                else if(w==2) showContactDialog();
+                else if(w==3) showSettings();
             }).setNegativeButton("বন্ধ",null).show();
     }
     private void showAboutDialog() {
@@ -2343,20 +2345,26 @@ public class MainActivity extends Activity {
     }
 
     private void addReadingSettingsButton(LinearLayout bar) {
-        // The toolbar is laid out below Android's status bar (time and battery).
-        // Push the gear to the far right so it remains clearly visible on every reader page.
+        // Keep the reading control on the far right, in the first row immediately
+        // below Android's status bar (clock, signal and battery icons).
         View spacer = new View(this);
         bar.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
-        TextView settings = text("⚙", 24, Color.WHITE, true);
+        TextView settings = text("⚙", 27, Color.WHITE, true);
         settings.setGravity(Gravity.CENTER);
         settings.setContentDescription("আরবি ও বাংলা পড়ার সেটিংস");
-        settings.setBackground(makeRoundedBackground(Color.rgb(29, 111, 83), dp(22)));
-        settings.setElevation(dp(4));
+        GradientDrawable gearBg = new GradientDrawable();
+        gearBg.setColor(Color.rgb(20, 125, 88));
+        gearBg.setCornerRadius(dp(14));
+        gearBg.setStroke(dp(2), Color.rgb(244, 211, 130));
+        settings.setBackground(gearBg);
+        settings.setElevation(dp(6));
         settings.setOnClickListener(v -> showReadingSettings());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), dp(46));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(52), dp(50));
         lp.leftMargin = dp(8);
         lp.rightMargin = dp(2);
+        lp.topMargin = dp(3);
+        lp.bottomMargin = dp(3);
         bar.addView(settings, lp);
     }
 
