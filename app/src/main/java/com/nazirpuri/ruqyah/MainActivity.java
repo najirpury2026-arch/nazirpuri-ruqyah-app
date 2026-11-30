@@ -1834,12 +1834,9 @@ public class MainActivity extends Activity {
         String ar = fp.getString("arabic_font", "Noorehuda (Default)");
         int bSize = fp.getInt("bangla_text_size", 18), aSize = fp.getInt("arabic_text_size", 24);
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
-        String arabicFace = "KFGQPC".equals(ar) ? "KFGQPC" :
-                ("Me Quran".equals(ar) ? "MeQuran" : "Noorehuda");
+        String arabicFace = "Noorehuda";
         String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
         String css = "@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}" +
-                "@font-face{font-family:KFGQPC;src:url('file:///android_asset/KFGQPC.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
-                "@font-face{font-family:MeQuran;src:url('file:///android_asset/MeQuran.ttf') format('truetype');font-style:normal;font-weight:normal;}" +
                 "@font-face{font-family:Noorehuda;src:url('" + noorehudaDataUri + "') format('truetype');font-style:normal;font-weight:normal;}" +
                 "html,body{font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;}" +
                 "body *:not(.clock):not(.clock *){font-family:" + banglaFace + ",'Noto Sans Bengali',sans-serif !important;font-size:" + bSize + "px !important;}" +
@@ -2199,7 +2196,7 @@ public class MainActivity extends Activity {
         card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
     }
     private void showFontPicker(boolean arabic) {
-        final String[] opts=arabic?new String[]{"Noorehuda (Default)","KFGQPC","Me Quran"}:new String[]{"Solaiman Lipi","Siyam Rupali","Noto Sans Bengali"};
+        final String[] opts=arabic?new String[]{"Noorehuda (Default)"}:new String[]{"Solaiman Lipi","Siyam Rupali","Noto Sans Bengali"};
         final String key=arabic?"arabic_font":"bangla_font";
         android.content.SharedPreferences p=getSharedPreferences("app_preferences",MODE_PRIVATE);
         String cur=p.getString(key,opts[0]); int checked=0; for(int x=0;x<opts.length;x++)if(opts[x].equals(cur))checked=x;
