@@ -987,7 +987,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
-        webView.loadUrl("file:///android_asset/quran.html?native=1");
+        webView.loadUrl("file:///android_asset/quran.html");
     }
 
     private volatile boolean quranAudioDownloading = false;
