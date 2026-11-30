@@ -75,12 +75,13 @@ public class MainActivity extends Activity {
     private volatile boolean mulkDownloading = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    // One app-wide queue: up to 10 PDF downloads run at the same time;
-    // every additional tap is kept in the queue until a worker becomes free.
+    // Limit simultaneous PDF downloads so large books do not overwhelm memory,
+    // storage/network throughput, or make WebView section navigation feel frozen.
+    // Extra requests remain queued and are processed as workers become free.
     private static final java.util.Set<String> ACTIVE_BOOK_DOWNLOADS =
         java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.concurrent.ExecutorService BOOK_DOWNLOAD_EXECUTOR =
-        java.util.concurrent.Executors.newFixedThreadPool(10, runnable -> {
+        java.util.concurrent.Executors.newFixedThreadPool(3, runnable -> {
             Thread thread = new Thread(runnable, "kitab-pdf-download");
             thread.setPriority(Thread.NORM_PRIORITY);
             return thread;
