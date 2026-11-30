@@ -922,6 +922,7 @@ public class MainActivity extends Activity {
             showHome();
         });
         bar.addView(back);
+        addReadingSettingsButton(bar);
         root.addView(bar);
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -2340,6 +2341,86 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void addReadingSettingsButton(LinearLayout bar) {
+        TextView settings = text("⚙", 23, Color.WHITE, true);
+        settings.setGravity(Gravity.CENTER);
+        settings.setContentDescription("আরবি ও বাংলা পড়ার সেটিংস");
+        settings.setBackground(makeRoundedBackground(Color.rgb(29, 111, 83), dp(22)));
+        settings.setOnClickListener(v -> showReadingSettings());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(46), dp(42));
+        lp.leftMargin = dp(8);
+        bar.addView(settings, lp);
+    }
+
+    private android.graphics.drawable.Drawable makeRoundedBackground(int color, int radius) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(color);
+        bg.setCornerRadius(radius);
+        return bg;
+    }
+
+    private void showReadingSettings() {
+        android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(18), dp(22), dp(12));
+        panel.setBackgroundColor(Color.WHITE);
+
+        TextView title = text("পড়ার সেটিংস", 20, Color.rgb(12,73,52), true);
+        title.setGravity(Gravity.CENTER);
+        panel.addView(title, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView arabicFont = text("আরবি ফন্ট: " + prefs.getString("arabic_font", "KFGQPC") + "  ›", 16, Color.rgb(25,75,57), true);
+        arabicFont.setPadding(dp(12), dp(13), dp(12), dp(13));
+        arabicFont.setOnClickListener(v -> showFontPicker(true));
+        panel.addView(arabicFont, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView banglaFont = text("বাংলা ফন্ট: " + prefs.getString("bangla_font", "Solaiman Lipi") + "  ›", 16, Color.rgb(25,75,57), true);
+        banglaFont.setPadding(dp(12), dp(13), dp(12), dp(13));
+        banglaFont.setOnClickListener(v -> showFontPicker(false));
+        panel.addView(banglaFont, new LinearLayout.LayoutParams(-1, -2));
+
+        addReadingSizeSlider(panel, "আরবি লেখার আকার", "arabic_text_size", 22, 14, 40);
+        addReadingSizeSlider(panel, "বাংলা লেখার আকার", "bangla_text_size", 15, 12, 34);
+
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+            .setView(panel)
+            .setPositiveButton("সম্পন্ন", (d, w) -> {
+                if (webView != null) applySelectedFonts(webView);
+            })
+            .create();
+        dialog.show();
+    }
+
+    private void addReadingSizeSlider(LinearLayout panel, String label, String key, int defaultSize, int min, int max) {
+        android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        LinearLayout group = new LinearLayout(this);
+        group.setOrientation(LinearLayout.VERTICAL);
+        group.setPadding(0, dp(8), 0, dp(8));
+        TextView heading = text(label, 15, Color.rgb(45,55,50), true);
+        group.addView(heading);
+        TextView value = text(prefs.getInt(key, defaultSize) + " px", 14, Color.rgb(0,91,77), true);
+        value.setGravity(Gravity.CENTER);
+        group.addView(value, new LinearLayout.LayoutParams(-1, -2));
+        SeekBar seek = new SeekBar(this);
+        seek.setMax(max - min);
+        seek.setProgress(Math.max(0, Math.min(max - min, prefs.getInt(key, defaultSize) - min)));
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                int size = min + progress;
+                value.setText(size + " px");
+                if (fromUser) {
+                    prefs.edit().putInt(key, size).apply();
+                    if (webView != null) applySelectedFonts(webView);
+                }
+            }
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        group.addView(seek, new LinearLayout.LayoutParams(-1, dp(38)));
+        panel.addView(group, new LinearLayout.LayoutParams(-1, -2));
+    }
+
     private void showWeb(String url) {
         if (!restoringWebRoute && showingWeb && webView != null) {
             String previousUrl = webView.getUrl();
@@ -2353,7 +2434,7 @@ public class MainActivity extends Activity {
         bar.setPadding(dp(12),dp(5),dp(12),dp(5)); bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back=text("‹  বিভাগসমূহ",16,Color.WHITE,true);
         back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v->{ if (webView != null && webView.canGoBack()) { webView.goBack(); } else if (!restorePreviousWebRoute()) showHome(); });
-        bar.addView(back); root.addView(bar);
+        bar.addView(back); addReadingSettingsButton(bar); root.addView(bar);
         progressBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(190,150,55)));
