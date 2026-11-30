@@ -982,6 +982,30 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String pageUrl) {
                 super.onPageFinished(view, pageUrl);
                 applySelectedFonts(view);
+                // quran.html is also used as an embedded overlay on the website.
+                // In this native screen it is loaded as a standalone page, so explicitly
+                // reveal its hidden root after every script has finished loading.
+                if ("file:///android_asset/quran.html".equals(pageUrl)) {
+                    view.setVisibility(View.VISIBLE);
+                    view.evaluateJavascript("(function(){"
+                        + "var r=document.getElementById('naz-own-quran');"
+                        + "if(!r)return 'quran-root-missing';"
+                        + "r.style.setProperty('display','block','important');"
+                        + "r.style.setProperty('visibility','visible','important');"
+                        + "r.classList.add('nq-open');"
+                        + "r.setAttribute('aria-hidden','false');"
+                        + "document.body.style.overflow='';"
+                        + "if(typeof window.nqShowHome==='function')window.nqShowHome();"
+                        + "else if(typeof window.openNazQuran==='function')window.openNazQuran();"
+                        + "return 'quran-visible';"
+                        + "})();", result -> android.util.Log.d("NazQuran", "Standalone Quran screen: " + result));
+                }
+            }
+            @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request != null && request.isForMainFrame()) {
+                    android.util.Log.e("NazQuran", "Quran page load failed: " + error.getDescription());
+                }
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
