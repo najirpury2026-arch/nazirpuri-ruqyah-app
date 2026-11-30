@@ -100,13 +100,20 @@ public class MainActivity extends Activity {
         }
         getWindow().setStatusBarColor(Color.rgb(12,73,52));
         getWindow().setNavigationBarColor(Color.rgb(8,49,36));
+        // Make KFGQPC the default for new installs and migrate users who still
+        // have the former Noorehuda default; preserve any deliberate font choice.
+        android.content.SharedPreferences fontPrefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        String savedArabicFont = fontPrefs.getString("arabic_font", null);
+        if (savedArabicFont == null || "Noorehuda (Default)".equals(savedArabicFont)) {
+            fontPrefs.edit().putString("arabic_font", "KFGQPC").apply();
+        }
         // Load the native font once; WebView pages reference the bundled asset directly.
         try { banglaTypeface = Typeface.createFromAsset(getAssets(), "SolaimanLipi.ttf"); }
         catch (Exception ignored) { }
         // Native Android TextViews need their own Typeface; WebView CSS alone cannot
         // change text rendered by the Android view system.
-        try { arabicTypeface = Typeface.createFromAsset(getAssets(), "Noorehuda.ttf"); }
-        catch (Exception e) { android.util.Log.e("NazirpuriFont", "Unable to load Noorehuda.ttf for native text", e); }
+        try { arabicTypeface = Typeface.createFromAsset(getAssets(), "KFGQPC.ttf"); }
+        catch (Exception e) { android.util.Log.e("NazirpuriFont", "Unable to load KFGQPC.ttf for native text", e); }
         showHome();
         PrayerAlarmSystem.initialize(this);
         // Do not open the exact-alarm special-access settings automatically on app launch.
@@ -1796,7 +1803,7 @@ public class MainActivity extends Activity {
         card.setClipToOutline(true);
 
         android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
-        String selectedArabic = prefs.getString("arabic_font", "Noorehuda (Default)");
+        String selectedArabic = prefs.getString("arabic_font", "KFGQPC");
         String selectedBangla = prefs.getString("bangla_font", "Solaiman Lipi");
         addPrayerAlarmToggle(card);
         addSettingsRow(card, "ভাষা", "বাংলা", null);
@@ -1835,10 +1842,10 @@ public class MainActivity extends Activity {
         if (view == null) return;
         android.content.SharedPreferences fp = getSharedPreferences("app_preferences", MODE_PRIVATE);
         String bn = fp.getString("bangla_font", "Solaiman Lipi");
-        String ar = fp.getString("arabic_font", "Noorehuda (Default)");
+        String ar = fp.getString("arabic_font", "KFGQPC");
         int bSize = fp.getInt("bangla_text_size", 18), aSize = fp.getInt("arabic_text_size", 24);
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
-        String arabicFace = "KFGQPC".equals(ar) ? "KFGQPC" : ("Me Quran".equals(ar) ? "MeQuran" : "Noorehuda");
+        String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("Noorehuda".equals(ar) ? "Noorehuda" : "KFGQPC");
         String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
         String kfgqpcDataUri = loadFontDataUri("KFGQPC.ttf");
         String meQuranDataUri = loadFontDataUri("MeQuran.ttf");
@@ -2204,7 +2211,7 @@ public class MainActivity extends Activity {
         card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
     }
     private void showFontPicker(boolean arabic) {
-        final String[] opts=arabic?new String[]{"Noorehuda (Default)","KFGQPC","Me Quran"}:new String[]{"Solaiman Lipi","Siyam Rupali","Noto Sans Bengali"};
+        final String[] opts=arabic?new String[]{"KFGQPC (Default)","Noorehuda","Me Quran"}:new String[]{"Solaiman Lipi","Siyam Rupali","Noto Sans Bengali"};
         final String key=arabic?"arabic_font":"bangla_font";
         android.content.SharedPreferences p=getSharedPreferences("app_preferences",MODE_PRIVATE);
         String cur=p.getString(key,opts[0]); int checked=0; for(int x=0;x<opts.length;x++)if(opts[x].equals(cur))checked=x;
