@@ -915,4 +915,38 @@ observer.observe(root,{childList:true,subtree:true});
 })();
 </script>
 
+
+<script id="nq-index-recovery-final">
+(function(){
+ var tries=0, timer=null;
+ function recover(){
+  var root=document.getElementById('naz-own-quran');
+  var list=document.getElementById('nq-list');
+  if(!root||!list)return;
+  var hasRows=!!list.querySelector('.nq-surah');
+  var status=(list.textContent||'').indexOf('লোড হচ্ছে')>=0;
+  if((!hasRows||status)&&typeof window.nqHardIndexRender==='function'){
+   window.nqHardIndexRender();
+  }
+ }
+ function start(){
+  if(timer)return;
+  tries=0;
+  timer=setInterval(function(){
+   recover();
+   if(++tries>=45){clearInterval(timer);timer=null;}
+  },700);
+ }
+ document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('a,button'):null;
+  if(a&&(/কুরআন|কোরআন|আল-কুরআন/.test(a.textContent||'')||a.getAttribute('data-open-own-quran')==='true'))start();
+ });
+ document.addEventListener('DOMContentLoaded',recover);
+ var root=document.getElementById('naz-own-quran');
+ if(root&&window.MutationObserver){
+  new MutationObserver(function(){recover();}).observe(root,{attributes:true,attributeFilter:['class']});
+ }
+})();
+</script>
+
 </body></html>
