@@ -23,7 +23,7 @@ tasks.register('prepareArabicFonts') {
         // Keep all selectable Arabic fonts available offline. Noorehuda remains the default.
         def fonts = [
             'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf',
-            'KFGQPC.ttf': 'https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf',
+            'KFGQPCFresh.ttf': 'https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/main/hafs/font/hafs.18.ttf',
             'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf',
             'NotoNaskhArabic.ttf': 'https://raw.githubusercontent.com/google/fonts/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf'
         ]
