@@ -113,7 +113,7 @@ window.nqAutoScroll=function(b){b.classList.toggle('active');if(b.classList.cont
 window.nqTranslationToggle=function(b){b.classList.toggle('active');document.querySelectorAll('.nq-translation').forEach(function(x){x.style.display=b.classList.contains('active')?'none':''})};
 
 window.nqShowHome=function(){home.hidden=false;reader.hidden=true;home.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
-window.openNazQuran=function(){root.style.display='block';root.style.visibility='visible';root.setAttribute('aria-hidden','false');window.nqShowHome();loadSurahs()};
+window.openNazQuran=function(){root.style.display='block';root.style.visibility='visible';root.setAttribute('aria-hidden','false');window.nqShowHome();loadSurahs().then(renderSurahs).catch(function(){})};
 window.goBack=function(){try{if(window.AndroidQuran&&typeof AndroidQuran.closeQuran==='function'){AndroidQuran.closeQuran();return}}catch(e){}try{if(window.history.length>1)window.history.back()}catch(e){}};
 function loadSurahs(){if(surahs)return Promise.resolve(surahs);panel.innerHTML='<div class="nq-status">সূরার তালিকা লোড হচ্ছে…</div>';return api('https://api.alquran.cloud/v1/surah').then(function(d){surahs=d;panel.innerHTML='';return d}).catch(function(){panel.innerHTML='<div class="nq-status">সূরার তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';throw new Error('surah list')})}
 window.showSurahs=function(m){mode=m;panel.innerHTML='<div class="nq-status">সূরার তালিকা আনা হচ্ছে…</div>';loadSurahs().then(renderSurahs).catch(function(){})};
