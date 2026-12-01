@@ -1934,10 +1934,7 @@ public class MainActivity extends Activity {
                     && (current.getQuery() == null || current.getQuery().isEmpty() || current.getQuery().startsWith("m="));
         } catch (Exception ignored) { }
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
-        boolean isHadithAssetPage = view.getUrl() != null && view.getUrl().toLowerCase(Locale.US).contains("/hadith.html");
-        // KFGQPC's ornamental glyph rendering can produce unwanted black circular marks in hadith cards.
-        // Keep the user's KFGQPC preference for the rest of the app, but use the clean bundled
-        // Noorehuda face for hadith Arabic text only.
+        // Keep the selected Arabic typeface on hadith pages too; remove only unwanted ornament glyphs below.
         String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("KFGQPC".equals(ar) && !isHadithAssetPage ? "KFGQPC" : "Noorehuda");
         String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
         String kfgqpcDataUri = loadFontDataUri("KFGQPCFresh.ttf");
