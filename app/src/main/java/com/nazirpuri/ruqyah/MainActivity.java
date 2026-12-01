@@ -1935,7 +1935,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
         // Keep the selected Arabic typeface on hadith pages too; remove only unwanted ornament glyphs below.
-        String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("KFGQPC".equals(ar) && !isHadithAssetPage ? "KFGQPC" : "Noorehuda");
+        String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("KFGQPC".equals(ar) ? "KFGQPC" : "Noorehuda");
         String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
         String kfgqpcDataUri = loadFontDataUri("KFGQPCFresh.ttf");
         String meQuranDataUri = loadFontDataUri("MeQuran.ttf");
