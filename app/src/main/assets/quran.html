@@ -57,7 +57,7 @@ html,body{background:#edf4fb;color:#344b48}
 </head>
 <body>
 <div id="naz-own-quran" aria-hidden="false">
-<header class="nq-head"><button class="nq-back" type="button" onclick="goBack()">‹</button><div class="nq-title">আল-কুরআন</div><select id="nq-script-select" aria-label="কুরআনের লিপি" onchange="nqSetScript(this.value)" style="max-width:120px;border:1px solid #cbd9ce;border-radius:9px;background:#f8fbfe;color:#315b52;padding:7px 5px;font:inherit;font-size:12px"><option value="uthmani">মদিনা লিপি</option><option value="indopak">ইন্দো-পাক লিপি</option></select><select id="nq-font-select" aria-label="আরবি ফন্ট" onchange="nqSetArabicFont(this.value)" style="max-width:118px;border:1px solid #cbd9ce;border-radius:9px;background:#f8fbfe;color:#315b52;padding:7px 5px;font:inherit;font-size:13px"><option value="noorehuda">Noorehuda</option><option value="kfgqpc">KFGQPC</option></select><button class="nq-home" onclick="nqShowHome()">⌂</button></header>
+<header class="nq-head"><button class="nq-back" type="button" onclick="goBack()">‹</button><div class="nq-title">আল-কুরআন</div><select id="nq-script-select" aria-label="কুরআনের লিপি" onchange="nqSetScript(this.value)" style="max-width:120px;border:1px solid #cbd9ce;border-radius:9px;background:#f8fbfe;color:#315b52;padding:7px 5px;font:inherit;font-size:12px"><option value="indopak">বাংলাদেশি (ইন্দো-পাক) লিপি</option></select><select id="nq-font-select" aria-label="আরবি ফন্ট" onchange="nqSetArabicFont(this.value)" style="max-width:118px;border:1px solid #cbd9ce;border-radius:9px;background:#f8fbfe;color:#315b52;padding:7px 5px;font:inherit;font-size:13px"><option value="noorehuda">Noorehuda</option><option value="kfgqpc">KFGQPC</option></select><button class="nq-home" onclick="nqShowHome()">⌂</button></header>
 <main id="nq-home" class="nq-empty">
 <div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="সূরার নাম, নম্বর বা আয়াতের শব্দ লিখুন"><select id="nq-search-language"><option value="bn">বাংলা শব্দ</option><option value="ar">আরবি শব্দ</option></select><button onclick="nqSearchWord()">⌕</button></div><div class="nq-tabs"><button class="active" onclick="nqTabSurah(this)">সূরাসমূহ</button><button onclick="nqTabPara(this)">পারা</button><button onclick="nqTabTopic(this)">বিষয়ভিত্তিক</button><button onclick="nqTabBookmark(this)">বুকমার্ক</button></div>
 <div id="nq-home-panel"></div>
@@ -70,10 +70,10 @@ html,body{background:#edf4fb;color:#344b48}
 </div>
 <script>
 (function(){
-var root=document.getElementById('naz-own-quran'),home=document.getElementById('nq-home'),reader=document.getElementById('nq-reader'),panel=document.getElementById('nq-home-panel'),content=document.getElementById('nq-reader-content'),status=document.getElementById('nq-reader-status'),mode='full',surahs=null,scriptMode='uthmani';
+var root=document.getElementById('naz-own-quran'),home=document.getElementById('nq-home'),reader=document.getElementById('nq-reader'),panel=document.getElementById('nq-home-panel'),content=document.getElementById('nq-reader-content'),status=document.getElementById('nq-reader-status'),mode='full',surahs=null,scriptMode='indopak';
 function applyArabicFont(name){var f=name==='kfgqpc'?'KFGQPC':'NooreHuda';root.style.setProperty('--nq-arabic-font',f);var sel=document.getElementById('nq-font-select');if(sel)sel.value=name==='kfgqpc'?'kfgqpc':'noorehuda'}
-window.nqSetScript=function(name){scriptMode=name==='indopak'?'indopak':'uthmani';try{localStorage.setItem('nqQuranScript',scriptMode)}catch(e){}var sel=document.getElementById('nq-script-select');if(sel)sel.value=scriptMode;};
-try{window.nqSetScript(localStorage.getItem('nqQuranScript')||'uthmani')}catch(e){window.nqSetScript('uthmani')}
+window.nqSetScript=function(name){scriptMode='indopak';try{localStorage.setItem('nqQuranScript',scriptMode)}catch(e){}var sel=document.getElementById('nq-script-select');if(sel)sel.value=scriptMode;};
+try{window.nqSetScript('indopak')}catch(e){window.nqSetScript('indopak')}
 window.nqSetArabicFont=function(name){name=name==='kfgqpc'?'kfgqpc':'noorehuda';try{localStorage.setItem('nqArabicFont',name)}catch(e){}applyArabicFont(name)};
 try{applyArabicFont(localStorage.getItem('nqArabicFont')||'noorehuda')}catch(e){applyArabicFont('noorehuda')}
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
