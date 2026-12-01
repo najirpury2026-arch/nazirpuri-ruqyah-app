@@ -101,13 +101,10 @@ public class MainActivity extends Activity {
         }
         getWindow().setStatusBarColor(Color.rgb(12,73,52));
         getWindow().setNavigationBarColor(Color.rgb(8,49,36));
-        // Keep Noorehuda as the requested default Arabic font. Migrate the
-        // app's earlier automatically-selected KFGQPC default; retain other choices.
+        // Noorehuda is the default for first-time users only.
+        // Preserve an explicit KFGQPC or Me Quran selection across app launches.
         android.content.SharedPreferences fontPrefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
-        String savedArabicFont = fontPrefs.getString("arabic_font", null);
-        if (savedArabicFont == null || "KFGQPC".equals(savedArabicFont)
-                || "KFGQPC (Default)".equals(savedArabicFont)
-                || "Noorehuda".equals(savedArabicFont)) {
+        if (!fontPrefs.contains("arabic_font")) {
             fontPrefs.edit().putString("arabic_font", "Noorehuda (Default)").apply();
         }
         // Set the requested app-wide reading-size defaults. Migrate only the
@@ -125,8 +122,15 @@ public class MainActivity extends Activity {
         catch (Exception ignored) { }
         // Native Android TextViews need their own Typeface; WebView CSS alone cannot
         // change text rendered by the Android view system.
-        try { arabicTypeface = Typeface.createFromAsset(getAssets(), "Noorehuda.ttf"); }
-        catch (Exception e) { android.util.Log.e("NazirpuriFont", "Unable to load KFGQPC.ttf for native text", e); }
+        try {
+            String nativeArabicFont = fontPrefs.getString("arabic_font", "Noorehuda (Default)");
+            String nativeFontAsset = "KFGQPC".equals(nativeArabicFont) ? "KFGQPC.ttf"
+                    : ("Me Quran".equals(nativeArabicFont) ? "MeQuran.ttf" : "Noorehuda.ttf");
+            arabicTypeface = Typeface.createFromAsset(getAssets(), nativeFontAsset);
+        } catch (Exception e) {
+            android.util.Log.e("NazirpuriFont", "Unable to load selected Arabic font; using Noorehuda", e);
+            try { arabicTypeface = Typeface.createFromAsset(getAssets(), "Noorehuda.ttf"); } catch (Exception ignored) { }
+        }
         showHome();
         PrayerAlarmSystem.initialize(this);
         // Do not open the exact-alarm special-access settings automatically on app launch.
