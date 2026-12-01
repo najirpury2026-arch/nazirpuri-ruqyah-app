@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
         // change text rendered by the Android view system.
         try {
             String nativeArabicFont = fontPrefs.getString("arabic_font", "Noorehuda (Default)");
-            String nativeFontAsset = "KFGQPC".equals(nativeArabicFont) ? "KFGQPC.ttf"
+            String nativeFontAsset = "KFGQPC".equals(nativeArabicFont) ? "KFGQPCFresh.ttf"
                     : ("Me Quran".equals(nativeArabicFont) ? "MeQuran.ttf" : "Noorehuda.ttf");
             arabicTypeface = Typeface.createFromAsset(getAssets(), nativeFontAsset);
         } catch (Exception e) {
@@ -1936,7 +1936,7 @@ public class MainActivity extends Activity {
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
         String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("KFGQPC".equals(ar) ? "KFGQPC" : "Noorehuda");
         String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
-        String kfgqpcDataUri = loadFontDataUri("KFGQPC.ttf");
+        String kfgqpcDataUri = loadFontDataUri("KFGQPCFresh.ttf");
         String meQuranDataUri = loadFontDataUri("MeQuran.ttf");
         String css = "@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}" +
                 "@font-face{font-family:Noorehuda;src:url('" + noorehudaDataUri + "') format('truetype');font-style:normal;font-weight:normal;}" +
