@@ -881,4 +881,30 @@ observer.observe(root,{childList:true,subtree:true});
 <!-- V600: unified Quran tap handler for Android WebView -->
 
 
+
+<script id="nq-surah-index-hard-fallback">
+(function(){
+ 'use strict';
+ var names=['আল-ফাতিহা','আল-বাকারা','আলে ইমরান','আন-নিসা','আল-মায়িদাহ','আল-আনআম','আল-আরাফ','আল-আনফাল','আত-তাওবাহ','ইউনুস','হুদ','ইউসুফ','আর-রাদ','ইবরাহিম','আল-হিজর','আন-নাহল','আল-ইসরা','আল-কাহফ','মারইয়াম','ত্ব-হা','আল-আম্বিয়া','আল-হজ্জ','আল-মুমিনুন','আন-নূর','আল-ফুরকান','আশ-শুআরা','আন-নামল','আল-কাসাস','আল-আনকাবুত','আর-রূম','লুকমান','আস-সাজদাহ','আল-আহযাব','সাবা','ফাতির','ইয়াসিন','আস-সাফফাত','সাদ','আয-যুমার','গাফির','ফুসসিলাত','আশ-শূরা','আয-যুখরুফ','আদ-দুখান','আল-জাসিয়াহ','আল-আহকাফ','মুহাম্মদ','আল-ফাতহ','আল-হুজুরাত','কাফ','আয-যারিয়াত','আত-তূর','আন-নাজম','আল-কামার','আর-রহমান','আল-ওয়াকিয়াহ','আল-হাদিদ','আল-মুজাদালাহ','আল-হাশর','আল-মুমতাহিনাহ','আস-সাফ','আল-জুমুআহ','আল-মুনাফিকুন','আত-তাগাবুন','আত-তালাক','আত-তাহরিম','আল-মুলক','আল-কলম','আল-হাক্কাহ','আল-মাআরিজ','নূহ','আল-জিন','আল-মুযযাম্মিল','আল-মুদ্দাসসির','আল-কিয়ামাহ','আল-ইনসান','আল-মুরসালাত','আন-নাবা','আন-নাযিআত','আবাসা','আত-তাকভির','আল-ইনফিতার','আল-মুতাফফিফিন','আল-ইনশিকাক','আল-বুরুজ','আত-তারিক','আল-আলা','আল-গাশিয়াহ','আল-ফাজর','আল-বালাদ','আশ-শামস','আল-লাইল','আদ-দুহা','আশ-শারহ','আত-তিন','আল-আলাক','আল-কদর','আল-বাইয়্যিনাহ','আয-যিলযাল','আল-আদিয়াত','আল-কারিআহ','আত-তাকাসুর','আল-আসর','আল-হুমাযাহ','আল-ফিল','কুরাইশ','আল-মাউন','আল-কাউসার','আল-কাফিরুন','আন-নাসর','আল-মাসাদ','আল-ইখলাস','আল-ফালাক','আন-নাস'];
+ var counts=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+ function digits(v){return String(v).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(+d)})}
+ function paint(){
+  var list=document.getElementById('nq-list');if(!list)return;
+  if(list.querySelector('.nq-surah'))return;
+  list.innerHTML=names.map(function(name,i){var n=i+1;return '<button type="button" class="nq-surah" data-nq-hard-surah="'+n+'"><span class="nq-num">'+digits(n)+'</span><span class="nq-surah-main"><b>'+name+'</b><small>'+digits(counts[i])+' আয়াত · '+(n===1?'সূচনা':name+' সূরা')+'</small></span><span class="nq-chevron">›</span></button>'}).join('');
+ }
+ function open(){var r=document.getElementById('naz-own-quran');if(r){r.classList.add('nq-open');r.setAttribute('aria-hidden','false');r.style.setProperty('display','block','important');document.body.style.overflow='hidden';}paint()}
+ document.addEventListener('DOMContentLoaded',paint);
+ if(document.readyState!=='loading')paint();
+ document.addEventListener('click',function(e){
+  var row=e.target&&e.target.closest?e.target.closest('[data-nq-hard-surah]'):null;
+  if(row){var n=Number(row.getAttribute('data-nq-hard-surah'));if(window.nqOpenSurah){e.preventDefault();window.nqOpenSurah(n)}return}
+  var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;
+  var label=(a.textContent||'').replace(/[\s\u200c\u200d\u0640]+/g,'').trim();
+  if(a.getAttribute('data-open-own-quran')==='true'||a.getAttribute('href')==='#naz-own-quran'||label==='কুরআন'||label==='কোরআন'||label==='আলকুরআন'){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();open()}
+ },true);
+ window.nqHardIndexRender=paint;
+})();
+</script>
+
 </body></html>
