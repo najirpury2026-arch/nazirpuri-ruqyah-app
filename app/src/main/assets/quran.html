@@ -950,3 +950,33 @@ observer.observe(root,{childList:true,subtree:true});
 </script>
 
 </body></html>
+<!-- V602: final Android WebView blank-screen guard -->
+<script id="nq-android-blank-screen-guard">
+(function(){
+ 'use strict';
+ function restore(){
+  var root=document.getElementById('naz-own-quran');
+  if(!root)return;
+  root.style.setProperty('display','block','important');
+  root.style.setProperty('visibility','visible','important');
+  root.style.setProperty('opacity','1','important');
+  root.style.setProperty('min-height','100vh','important');
+  root.classList.add('nq-open');
+  root.setAttribute('aria-hidden','false');
+  var home=document.getElementById('nq-home');
+  var reader=document.getElementById('nq-reader');
+  if(home){home.hidden=false;home.removeAttribute('hidden');home.style.setProperty('display','block','important');}
+  if(reader){reader.hidden=true;reader.setAttribute('hidden','hidden');reader.style.setProperty('display','none','important');}
+  var list=document.getElementById('nq-list');
+  if(list&&!list.querySelector('.nq-surah')){
+   try{if(typeof window.nqHardIndexRender==='function')window.nqHardIndexRender();}catch(e){}
+  }
+  if(list&&!list.querySelector('.nq-surah')){
+   list.innerHTML='<div class="nq-status" style="display:block!important;color:#174b32!important;background:#fff!important;padding:24px!important">কুরআনের সূরার তালিকা প্রস্তুত হচ্ছে। <button type="button" onclick="location.reload()" style="display:block;margin:14px auto;padding:12px 18px;background:#176344;color:white;border:0;border-radius:12px">আবার চেষ্টা করুন</button></div>';
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore);else restore();
+ window.addEventListener('load',restore);
+ setTimeout(restore,350);setTimeout(restore,1000);setTimeout(restore,2200);
+})();
+</script>
