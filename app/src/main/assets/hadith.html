@@ -252,7 +252,7 @@ function wordByWordHtml(h){
  if(!Array.isArray(raw)||!raw.length)return '<div class="word-empty">এই হাদীসের নির্ভরযোগ্য শব্দে শব্দে অনুবাদের ডেটা এখনো যুক্ত নেই। ভুল অর্থ দেখানো এড়াতে এখানে অনুমানভিত্তিক অনুবাদ দেখানো হচ্ছে না।</div>';
  return '<div class="word-grid">'+raw.map(w=>{const ar=cleanHadithDecorations(typeof w==='string'?w:(w.ar||w.arabic||w.word||w.text||''));const bnMeaning=typeof w==='string'?'':(w.bn||w.meaning||w.translation||w.bengali||'');return '<div class="word-item"><div class="word-ar">'+esc(ar)+'</div><div class="word-bn">'+(bnMeaning?esc(bnMeaning):'অর্থ অনুপস্থিত')+'</div></div>'}).join('')+'</div>';
 }
-function cleanHadithDecorations(value){return String(value||'').normalize('NFC').replace(/[●○◉◎⬤⚫\u06DE]/gu,'').replace(/[ \t]{2,}/g,' ').trim()}
+function cleanHadithDecorations(value){return String(value||'').normalize('NFC').replace(/[●○◉◎⬤⚫\u06DD\u06DE]/gu,'').replace(/[ \t]{2,}/g,' ').trim()}
 function hadithCard(h,n){
  const ar=cleanHadithDecorations(h.ar),bnText=cleanHadithDecorations((h.narrator||'')+' '+(h.bn||''));
  const bnHtml=esc(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
