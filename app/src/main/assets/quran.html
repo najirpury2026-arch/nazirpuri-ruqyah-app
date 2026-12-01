@@ -7,44 +7,55 @@
 <title>কুরআন বিভাগ</title>
 <style>
 @font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype')}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#f5f8f5;font-family:SolaimanLipi,sans-serif;color:#214333}
-#naz-own-quran{position:fixed;inset:0;z-index:2147483646;display:block!important;overflow:auto;background:#f5f8f5}
-.nq-head{display:flex;align-items:center;gap:12px;padding:12px 15px;background:linear-gradient(110deg,#075236,#0b754b);color:#fff}
-.nq-back{border:1px solid #ffffff55;border-radius:20px;background:#ffffff18;color:#fff;padding:8px 13px;font:inherit;font-size:15px}
-.nq-title{font-size:18px;font-weight:bold}
-.nq-empty{min-height:calc(100vh - 62px);padding:18px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f4f8f5;font-family:SolaimanLipi,sans-serif;color:#203b2d}
+#naz-own-quran{position:fixed;inset:0;z-index:2147483646;display:block!important;overflow:auto;background:#f4f8f5}
+.nq-head{display:flex;align-items:center;gap:12px;padding:12px 15px;background:linear-gradient(110deg,#075236,#0b754b);color:#fff;position:sticky;top:0;z-index:5}
+.nq-back{border:1px solid #ffffff55;border-radius:20px;background:#ffffff18;color:#fff;padding:8px 13px;font:inherit;font-size:15px}.nq-title{font-size:18px;font-weight:bold}
+.nq-empty{min-height:calc(100vh - 62px);padding:14px}.nq-intro{text-align:center;padding:16px 8px}.nq-intro h2{margin:0 0 6px;color:#075236}.nq-intro p{margin:0;color:#607568}
+.nq-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.nq-menu button,.nq-primary{border:0;border-radius:13px;background:#fff;color:#075236;padding:15px 8px;box-shadow:0 2px 9px #173d2415;font:inherit;font-weight:bold;text-align:center}
+.nq-menu button:active,.nq-primary:active{transform:scale(.98)}.nq-menu small{display:block;font-weight:normal;color:#6b7b70;margin-top:4px}
+.nq-searchbox{display:flex;gap:7px;margin:12px 0}.nq-searchbox input{min-width:0;flex:1;border:1px solid #cbd9ce;border-radius:10px;padding:11px;font:inherit;background:white}.nq-searchbox button{border:0;border-radius:10px;background:#087348;color:#fff;padding:0 15px;font:inherit}
+.nq-surah-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nq-surah{display:flex;align-items:center;gap:9px;border:1px solid #e0e9e2;border-radius:11px;background:#fff;padding:10px;text-align:left;font:inherit;color:#214333}.nq-num{width:30px;height:30px;border-radius:9px;background:#e8f3eb;color:#087348;display:grid;place-items:center;flex:none}.nq-surah b{display:block}.nq-surah small{color:#728176}.nq-arname{margin-left:auto;font-size:20px;color:#075236;direction:rtl}
+#nq-reader{padding:12px}.nq-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.nq-toolbar button{border:0;border-radius:9px;padding:8px 12px;background:#e3efe6;color:#075236;font:inherit}.nq-status{padding:18px;text-align:center;background:#fff;border-radius:12px;margin:10px 0}.nq-surah-title{display:flex;justify-content:space-between;align-items:center;background:#e8f3eb;padding:12px;border-radius:10px;margin:10px 0}.nq-card{background:#fff;border:1px solid #e3ebe5;border-radius:13px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #163b2110}.nq-ayah-top{display:flex;justify-content:space-between;color:#688071;font-size:13px}.nq-arabic{font-family:serif;font-size:27px;line-height:2;text-align:right;direction:rtl;margin:12px 0;color:#142f22}.nq-translation{font-size:17px;line-height:1.8;border-top:1px solid #edf1ed;padding-top:9px}.nq-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.nq-actions button{border:0;border-radius:8px;background:#edf5ef;color:#075236;padding:7px 10px;font:inherit}.nq-word{display:inline-flex;flex-direction:column;vertical-align:top;margin:5px;padding:7px 9px;border-radius:8px;background:#eef6f0}.nq-word strong{font:24px/1.6 serif;direction:rtl}.nq-word small{font:13px SolaimanLipi,sans-serif;color:#607568}.nq-hit{background:#ffd6d6;color:#b00020;border-radius:4px;padding:0 2px}.nq-result{padding:12px;background:white;border-radius:10px;margin:9px 0}.nq-note{font-size:13px;color:#6a7b70;background:#fff8e7;border-radius:9px;padding:10px;margin:10px 0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="naz-own-quran" aria-hidden="false">
-<header class="nq-head">
-<button class="nq-back" type="button" onclick="goBack()">‹ ফিরে যান</button>
-<div class="nq-title">কুরআন বিভাগ</div>
-</header>
-<main id="nq-home" class="nq-empty"></main>
-<section id="nq-reader" hidden style="display:none">
-<div id="nq-reader-status"></div>
-<div id="nq-reader-content"></div>
+<header class="nq-head"><button class="nq-back" type="button" onclick="goBack()">‹ ফিরে যান</button><div class="nq-title">কুরআন বিভাগ</div></header>
+<main id="nq-home" class="nq-empty">
+<div class="nq-intro"><h2>পবিত্র আল-কুরআন</h2><p>আরবি পাঠ, বাংলা অনুবাদ ও শব্দ অনুসন্ধান</p></div>
+<div class="nq-menu">
+<button onclick="showSurahs('full')">📖 পূর্ণ কুরআন<small>১১৪টি সূরা</small></button>
+<button onclick="showSurahs('translation')">বাংলা অনুবাদ<small>আয়াতভিত্তিক অনুবাদ</small></button>
+<button onclick="showSurahs('word')">শব্দে শব্দে কুরআন<small>আরবি শব্দ আলাদা করে পড়ুন</small></button>
+<button onclick="showSearch()">🔎 শব্দ অনুসন্ধান<small>আরবি ও বাংলা শব্দ</small></button>
+</div>
+<div id="nq-home-panel"></div>
+</main>
+<section id="nq-reader" hidden>
+<div class="nq-toolbar"><button onclick="nqShowHome()">‹ সূরা তালিকায় ফিরুন</button><button onclick="window.scrollTo(0,0)">উপরে যান</button></div>
+<div id="nq-reader-status"></div><div id="nq-reader-content"></div>
 </section>
 </div>
 <script>
 (function(){
-var root=document.getElementById('naz-own-quran');
-window.nqShowHome=function(){
-var h=document.getElementById('nq-home'),r=document.getElementById('nq-reader');
-if(h){h.hidden=false;h.style.display='block'}
-if(r){r.hidden=true;r.style.display='none'}
-};
-window.openNazQuran=function(){
-if(root){root.style.display='block';root.style.visibility='visible';root.setAttribute('aria-hidden','false')}
-window.nqShowHome();
-};
-function goBack(){
-try{if(window.AndroidQuran&&typeof AndroidQuran.closeQuran==='function'){AndroidQuran.closeQuran();return}}catch(e){}
-try{if(window.history.length>1){window.history.back();return}}catch(e){}
-}
-window.goBack=goBack;
+var root=document.getElementById('naz-own-quran'),home=document.getElementById('nq-home'),reader=document.getElementById('nq-reader'),panel=document.getElementById('nq-home-panel'),content=document.getElementById('nq-reader-content'),status=document.getElementById('nq-reader-status'),mode='full',surahs=null;
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[Number(d)]})}
+function api(url){return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(j.code!==200||!j.data)throw new Error('Invalid data');return j.data})}
+window.nqShowHome=function(){home.hidden=false;reader.hidden=true;home.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
+window.openNazQuran=function(){root.style.display='block';root.style.visibility='visible';root.setAttribute('aria-hidden','false');window.nqShowHome();loadSurahs()};
+window.goBack=function(){try{if(window.AndroidQuran&&typeof AndroidQuran.closeQuran==='function'){AndroidQuran.closeQuran();return}}catch(e){}try{if(window.history.length>1)window.history.back()}catch(e){}};
+function loadSurahs(){if(surahs)return Promise.resolve(surahs);panel.innerHTML='<div class="nq-status">সূরার তালিকা লোড হচ্ছে…</div>';return api('https://api.alquran.cloud/v1/surah').then(function(d){surahs=d;panel.innerHTML='';return d}).catch(function(){panel.innerHTML='<div class="nq-status">সূরার তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';throw new Error('surah list')})}
+window.showSurahs=function(m){mode=m;panel.innerHTML='<div class="nq-status">সূরার তালিকা আনা হচ্ছে…</div>';loadSurahs().then(renderSurahs).catch(function(){})};
+function renderSurahs(){var intro=mode==='word'?'<div class="nq-note">প্রতিটি আয়াতের আরবি শব্দ আলাদা করে দেখানো হবে। বাংলা আয়াতের অনুবাদও সঙ্গে থাকবে।</div>':'';panel.innerHTML=intro+'<div class="nq-surah-list">'+surahs.map(function(s){return '<button class="nq-surah" onclick="nqOpenSurah('+s.number+')"><span class="nq-num">'+bn(s.number)+'</span><span><b>'+esc(s.name)+'</b><small>'+esc(s.englishName)+' · '+bn(s.numberOfAyahs)+' আয়াত</small></span><span class="nq-arname">'+esc(s.name)+'</span></button>'}).join('')+'</div>'}
+window.nqOpenSurah=function(n){home.hidden=true;reader.hidden=false;home.style.display='none';reader.style.display='block';status.innerHTML='<div class="nq-status">সূরাটি লোড হচ্ছে…</div>';content.innerHTML='';window.scrollTo(0,0);Promise.all([api('https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani'),api('https://api.alquran.cloud/v1/surah/'+n+'/bn.bengali')]).then(function(ds){var ar=ds[0],bnData=ds[1],name=ar.name||'সূরা';var html=ar.ayahs.map(function(a,i){var t=bnData.ayahs[i]||{};var wordHtml=mode==='word'?'<div class="nq-word-list">'+a.text.trim().split(/\s+/).map(function(w){return '<span class="nq-word"><strong>'+esc(w)+'</strong><small>আরবি শব্দ</small></span>'}).join('')+'</div>':'';return '<article class="nq-card"><div class="nq-ayah-top"><span>'+esc(name)+' · আয়াত '+bn(a.numberInSurah)+'</span><span>'+bn(a.juz)+' পারা</span></div><div class="nq-arabic" lang="ar">'+esc(a.text)+'</div>'+wordHtml+'<div class="nq-translation">'+esc(t.text||'বাংলা অনুবাদ পাওয়া যায়নি')+'</div></article>'}).join('');content.innerHTML='<div class="nq-surah-title"><b>'+esc(name)+' — '+esc(ar.englishName)+'</b><span>'+bn(ar.ayahs.length)+' আয়াত</span></div>'+html;status.innerHTML=''}).catch(function(){status.innerHTML='<div class="nq-status">এই সূরাটি লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। <button class="nq-primary" onclick="nqOpenSurah('+n+')">আবার চেষ্টা করুন</button></div>'})};
+window.showSearch=function(){panel.innerHTML='<h3>কুরআনের শব্দ খুঁজুন</h3><p>আরবি অথবা বাংলা শব্দ লিখে অনুসন্ধান করুন।</p><div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="যেমন: الله অথবা আল্লাহ"><button onclick="nqSearchWord()">খুঁজুন</button></div><div id="nq-search-status"></div><div id="nq-search-results"></div>'};
+function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[.,،؛:!?؟()\[\]{}"'“”]/g,' ').replace(/\s+/g,' ').trim()}
+window.nqSearchWord=function(){var input=document.getElementById('nq-search-input'),q=(input.value||'').trim(),st=document.getElementById('nq-search-status'),out=document.getElementById('nq-search-results');if(!q){st.textContent='অনুসন্ধানের জন্য একটি শব্দ লিখুন।';return}st.textContent='আরবি ও বাংলা কুরআনে অনুসন্ধান চলছে…';out.innerHTML='';var editions=[{id:'quran-uthmani',label:'আরবি'},{id:'bn.bengali',label:'বাংলা'}];Promise.all(editions.map(function(e){return api('https://api.alquran.cloud/v1/search/'+encodeURIComponent(q)+'/all/'+e.id).then(function(d){return {label:e.label,data:d}}).catch(function(){return {label:e.label,data:null}})})).then(function(results){var html='',total=0;results.forEach(function(r){if(!r.data||!r.data.matches)return;var matches=r.data.matches;total+=matches.length;html+='<h3>'+r.label+' অনুসন্ধান — '+bn(matches.length)+'টি আয়াত</h3>';matches.slice(0,100).forEach(function(m){var text=String(m.text||'');var safe=esc(text);html+='<div class="nq-result"><b>সূরা '+bn(m.surah.number)+' · আয়াত '+bn(m.numberInSurah)+'</b><div class="'+(r.label==='আরবি'?'nq-arabic':'nq-translation')+'">'+safe+'</div></div>'});if(matches.length>100)html+='<p>প্রথম ১০০টি ফলাফল দেখানো হয়েছে।</p>'});st.textContent=total?'মোট '+bn(total)+'টি আয়াত পাওয়া গেছে।':'কোনো ফলাফল পাওয়া যায়নি বা সার্চ সেবা সাময়িকভাবে অনুপলব্ধ।';out.innerHTML=html}).catch(function(){st.textContent='অনুসন্ধান করা যায়নি। পরে আবার চেষ্টা করুন।'})};
+window.addEventListener('load',function(){loadSurahs().catch(function(){})});
 })();
 </script>
 </body>
