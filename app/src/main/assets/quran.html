@@ -904,6 +904,14 @@ observer.observe(root,{childList:true,subtree:true});
   if(a.getAttribute('data-open-own-quran')==='true'||a.getAttribute('href')==='#naz-own-quran'||label==='কুরআন'||label==='কোরআন'||label==='আলকুরআন'){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();open()}
  },true);
  window.nqHardIndexRender=paint;
+ /* Persistent offline-index recovery: API scripts may replace the index with their loading placeholder after page startup. Watch the index node and restore the built-in 114-name list whenever it is empty/loading. */
+ var indexNode=document.getElementById('nq-list');
+ if(indexNode&&window.MutationObserver){
+   var repairBusy=false;
+   var repair=function(){if(repairBusy)return; if(!indexNode.querySelector('.nq-surah')){repairBusy=true;try{paint()}finally{repairBusy=false}}};
+   new MutationObserver(repair).observe(indexNode,{childList:true,subtree:false});
+   repair();
+ }
 })();
 </script>
 
