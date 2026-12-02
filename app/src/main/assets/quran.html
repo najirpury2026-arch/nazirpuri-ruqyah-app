@@ -9,7 +9,7 @@
 @font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype')}
 @font-face{font-family:NooreHuda;src:url('Noorehuda.ttf') format('truetype')}
 @font-face{font-family:KFGQPC;src:url('KFGQPC-UthmanTN1.woff2') format('woff2');font-weight:400;font-style:normal}
-.nq-arabic.nq-indopak{font-family:'Noto Naskh Arabic','Scheherazade New',NooreHuda,serif!important;line-height:2.15}
+.nq-arabic.nq-indopak{font-family:var(--nq-arabic-font,NooreHuda),serif!important;line-height:2.15}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f4f8f5;font-family:SolaimanLipi,sans-serif;color:#203b2d}
 #naz-own-quran{position:fixed;inset:0;z-index:2147483646;display:block!important;overflow:auto;background:#f4f8f5}
 .nq-head{display:flex;align-items:center;gap:12px;padding:12px 15px;background:linear-gradient(110deg,#075236,#0b754b);color:#fff;position:sticky;top:0;z-index:5}
@@ -56,7 +56,7 @@ html,body{background:#edf4fb;color:#344b48}
 
 /* Bangladesh Noorani/Hafizi printed-mushaf layout: preserve existing app colors */
 /* Juz text is continuous mushaf-style: ayahs flow inline, wrapping naturally. */
-.nq-juz-ayah{display:inline;padding:0;margin:0;border:0;white-space:normal;overflow-wrap:anywhere;font-family:NooreHuda,'Noto Naskh Arabic',serif;font-size:32px;line-height:2.35;direction:rtl;unicode-bidi:plaintext;text-align:right}
+.nq-juz-ayah{display:inline;padding:0;margin:0;border:0;white-space:normal;overflow-wrap:anywhere;font-family:var(--nq-arabic-font,NooreHuda),serif;font-size:32px;line-height:2.35;direction:rtl;unicode-bidi:plaintext;text-align:right}
 .nq-juz-surah-title{margin:16px 0 5px!important;padding:10px 12px!important;position:relative}
 #nq-reader{padding:8px 12px 110px}
 .nq-printbar{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:12px;padding:10px 12px;margin:12px 0 18px;font-size:15px}
@@ -80,7 +80,7 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-word{display:flex!important;flex-direction:column!important;align-items:center!important;direction:rtl!important;text-align:center!important}
 .nq-word strong{direction:rtl!important;text-align:center!important;unicode-bidi:plaintext!important}
 .nq-word small{direction:ltr!important;text-align:center!important}
-.nq-ayah-medallion{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.22em;height:1.22em;border:2px solid currentColor;border-radius:50%;font-family:NooreHuda,serif;font-size:.62em;color:inherit;margin:0 .12em;white-space:nowrap}
+.nq-ayah-medallion{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.22em;height:1.22em;border:2px solid currentColor;border-radius:50%;font-family:var(--nq-arabic-font,NooreHuda),serif;font-size:.62em;color:inherit;margin:0 .12em;white-space:nowrap}
 .nq-pagebreak{height:1px;margin:12px 0}
 
 .nq-basmala .nq-arabic{text-align:center!important;direction:rtl}
@@ -99,7 +99,7 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-hafizi-page{background:#fffdf5;border:3px double #8b9e70;border-radius:2px;margin:12px 0 18px;padding:12px 9px 10px;box-shadow:0 2px 7px #243b4714;direction:rtl;position:relative;}
 .nq-hafizi-pagehead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#536b43;border-bottom:1px solid #c7d1ad;padding:0 4px 8px;margin-bottom:8px;direction:rtl;}
 .nq-hafizi-lines{display:grid;grid-template-rows:repeat(15,minmax(2em,auto));direction:rtl;width:100%;border-bottom:1px solid #e5e8d8;padding-bottom:3px;}
-.nq-hafizi-line{min-height:2em;display:flex;align-items:center;justify-content:space-between;direction:rtl;text-align:justify;text-align-last:justify;white-space:normal;overflow:hidden;font-family:NooreHuda,'Noto Naskh Arabic',serif;font-size:27px;line-height:1.72;color:#172f20;unicode-bidi:plaintext;border-bottom:1px dotted #e8eadf;}
+.nq-hafizi-line{min-height:2em;display:flex;align-items:center;justify-content:space-between;direction:rtl;text-align:justify;text-align-last:justify;white-space:normal;overflow:hidden;font-family:var(--nq-arabic-font,NooreHuda),serif;font-size:27px;line-height:1.72;color:#172f20;unicode-bidi:plaintext;border-bottom:1px dotted #e8eadf;}
 .nq-hafizi-line.nq-hafizi-center{justify-content:center;text-align:center;text-align-last:center;font-size:22px;color:#3d5b35;background:#f8f8ed;}
 .nq-hafizi-line .nq-hafizi-token{white-space:nowrap;display:inline;}
 .nq-hafizi-line .nq-ayah-medallion{flex:none;font-size:.58em;}
