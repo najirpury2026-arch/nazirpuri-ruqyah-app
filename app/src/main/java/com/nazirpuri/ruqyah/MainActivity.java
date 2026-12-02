@@ -1890,12 +1890,16 @@ public class MainActivity extends Activity {
         card.setClipToOutline(true);
 
         android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        String selectedArabic = prefs.getString("arabic_font", "Noorehuda (Default)");
         String selectedQuranFont = prefs.getString("quran_arabic_font", "Noorehuda");
         String selectedBangla = prefs.getString("bangla_font", "Solaiman Lipi");
         addPrayerAlarmToggle(card);
         addSettingsRow(card, "ভাষা", "বাংলা", null);
-        addSettingsRow(card, "কুরআনের ফন্ট", "বাংলাদেশি (ইন্দো-পাক) • " + selectedQuranFont, () -> showQuranFontPicker());
+        // Keep the app-wide Arabic and Bangla font settings independent from Quran script/font.
+        addSettingsRow(card, "আরবি ফন্ট", selectedArabic, () -> showFontPicker(true));
         addSettingsRow(card, "বাংলা ফন্ট", selectedBangla, () -> showFontPicker(false));
+        // Quran-only script and font are a separate setting; script is fixed to Bangladesh (Indo-Pak).
+        addSettingsRow(card, "কুরআনের লিপি ও ফন্ট", "বাংলাদেশি (ইন্দো-পাক) • " + selectedQuranFont, () -> showQuranFontPicker());
         addFontSizeControl(card, "আরবি লেখার সাইজ", "arabic_text_size", 22, 14, 40);
         addFontSizeControl(card, "বাংলা লেখার সাইজ", "bangla_text_size", 15, 12, 34);
 
