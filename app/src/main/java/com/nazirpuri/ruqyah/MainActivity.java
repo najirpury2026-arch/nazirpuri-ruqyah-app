@@ -1892,14 +1892,16 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
         String selectedArabic = prefs.getString("arabic_font", "Noorehuda (Default)");
         String selectedQuranFont = prefs.getString("quran_arabic_font", "Noorehuda");
+        String selectedQuranScript = prefs.getString("quran_script", "indopak");
         String selectedBangla = prefs.getString("bangla_font", "Solaiman Lipi");
         addPrayerAlarmToggle(card);
         addSettingsRow(card, "ভাষা", "বাংলা", null);
         // Keep the app-wide Arabic and Bangla font settings independent from Quran script/font.
         addSettingsRow(card, "আরবি ফন্ট", selectedArabic, () -> showFontPicker(true));
         addSettingsRow(card, "বাংলা ফন্ট", selectedBangla, () -> showFontPicker(false));
-        // Quran-only script and font are a separate setting; script is fixed to Bangladesh (Indo-Pak).
-        addSettingsRow(card, "কুরআনের লিপি ও ফন্ট", "বাংলাদেশি (ইন্দো-পাক) • " + selectedQuranFont, () -> showQuranFontPicker());
+        // Quran script and Quran font are independently selectable settings.
+        addSettingsRow(card, "কুরআনের লিপি", "বাংলাদেশি (ইন্দো-পাক)", () -> showQuranScriptPicker());
+        addSettingsRow(card, "কুরআনের ফন্ট", selectedQuranFont, () -> showQuranFontPicker());
         addFontSizeControl(card, "আরবি লেখার সাইজ", "arabic_text_size", 22, 14, 40);
         addFontSizeControl(card, "বাংলা লেখার সাইজ", "bangla_text_size", 15, 12, 34);
 
@@ -2311,6 +2313,20 @@ public class MainActivity extends Activity {
         divider.setBackgroundColor(Color.rgb(192, 225, 220));
         card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
     }
+    private void showQuranScriptPicker() {
+        android.content.SharedPreferences p = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        final String[] opts = {"বাংলাদেশি (ইন্দো-পাক)"};
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("কুরআনের লিপি নির্বাচন করুন")
+            .setSingleChoiceItems(opts, 0, (d, which) -> {
+                p.edit().putString("quran_script", "indopak").apply();
+                d.dismiss();
+                if (webView != null && showingWeb) webView.evaluateJavascript("if(window.nqSetScript)window.nqSetScript('indopak');", null);
+                android.widget.Toast.makeText(this, "বাংলাদেশি (ইন্দো-পাক) লিপি নির্বাচিত হয়েছে", android.widget.Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton("বন্ধ", null).show();
+    }
+
     private void showQuranFontPicker() {
         android.content.SharedPreferences p = getSharedPreferences("app_preferences", MODE_PRIVATE);
         final String[] opts = {"Noorehuda", "KFGQPC"};
