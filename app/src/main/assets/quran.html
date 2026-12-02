@@ -110,8 +110,23 @@ window.nqTabSurah=function(b){nqTabActive(b);showSurahs('full')};
 window.nqTabPara=function(b){try{nqTabActive(b)}catch(e){};panel.innerHTML='';showJuzList();};
 function showJuzList(){panel.innerHTML='<div class="nq-surah-list">'+Array.from({length:30},function(_,i){var n=i+1;return '<button type="button" class="nq-surah" data-nq-juz="'+n+'" onclick="window.nqOpenJuz('+n+')"><span class="nq-num">'+bn(n)+'</span><span><b>পারা '+bn(n)+'</b><small>৩০ পারার মধ্যে '+bn(n)+' নম্বর পারা</small></span></button>'}).join('')+'</div>'}
 window.nqOpenJuz=function(n){home.hidden=true;reader.hidden=false;home.style.display='none';reader.style.display='block';status.innerHTML='';content.innerHTML='<div class="nq-surah-title"><b>পারা '+bn(n)+'</b><span>আয়াত</span></div>';window.scrollTo(0,0);api('https://api.alquran.cloud/v1/juz/'+n+'/quran-uthmani').then(function(j){var ayahs=j.ayahs||[],chapters=[...new Set(ayahs.map(function(a){return a.surah.number}))];return Promise.all(chapters.map(function(s){return cachedJson('https://quran-json.risanb.com/text/indopak/chapters/'+s+'.json').then(function(r){if(!r)throw new Error('Arabic data unavailable');return r}).then(function(d){return {surah:s,verses:d.verses||[]}})})).then(function(ch){var map={};ch.forEach(function(d){map[d.surah]=d.verses});var html='',lastPage=null;ayahs.forEach(function(a){var arr=map[a.surah.number]||[],v=arr.find(function(x){return Number(x.id)===a.numberInSurah});if(!v)return;var pg=a.page||lastPage||1;if(pg!==lastPage){if(lastPage!==null)html+='<div class="nq-pagebreak"></div>';html+='<div class="nq-printbar"><span>▶</span><div class="nq-printmeta"><span>পারা '+bn(a.juz||n)+'</span><span>পৃষ্ঠা '+bn(pg)+'</span></div><span>'+bn(a.surah.number)+'</span></div>';lastPage=pg}html+='<article class="nq-card"><div class="nq-arabic nq-indopak" lang="ar">'+esc(v.text)+' <span class="nq-ayah-medallion">'+arDigits(a.numberInSurah)+'</span></div></article>'});content.innerHTML='<div class="nq-surah-title"><b>পারা '+bn(n)+'</b><span>'+bn(ayahs.length)+' আয়াত</span></div>'+html;status.innerHTML=''});}).catch(function(){status.innerHTML='<div class="nq-status">পারা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। <button class="nq-primary" onclick="nqOpenJuz('+n+')">আবার চেষ্টা করুন</button></div>'})};
-/* Android WebView: delegated handler ensures tab taps render their panel. */
-document.addEventListener('click',function(ev){var tab=ev.target&&ev.target.closest?ev.target.closest('.nq-tabs button'):null;if(!tab)return;var tabs=Array.prototype.slice.call(document.querySelectorAll('.nq-tabs button')),idx=tabs.indexOf(tab);if(idx===0){ev.preventDefault();window.nqTabSurah(tab)}else if(idx===1){ev.preventDefault();window.nqTabPara(tab)}},true);
+/* Android WebView: capture taps on tabs and surah rows before inline handlers. */
+document.addEventListener('click',function(ev){
+ var target=ev.target;
+ var surahButton=target&&target.closest?target.closest('.nq-surah[data-open-surah]'):null;
+ if(surahButton){
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  var number=parseInt(surahButton.getAttribute('data-open-surah'),10);
+  if(number>=1&&number<=114&&typeof window.nqOpenSurah==='function')window.nqOpenSurah(number);
+  return;
+ }
+ var tab=target&&target.closest?target.closest('.nq-tabs button'):null;
+ if(!tab)return;
+ var tabs=Array.prototype.slice.call(document.querySelectorAll('.nq-tabs button')),idx=tabs.indexOf(tab);
+ if(idx===0){ev.preventDefault();ev.stopImmediatePropagation();window.nqTabSurah(tab)}
+ else if(idx===1){ev.preventDefault();ev.stopImmediatePropagation();window.nqTabPara(tab)}
+},true);
 window.nqTabTopic=function(b){nqTabActive(b);panel.innerHTML='<div class="nq-note">বিষয়ভিত্তিক সূচি প্রস্তুত করা হচ্ছে।</div>'};
 window.nqTabBookmark=function(b){nqTabActive(b);panel.innerHTML='<div class="nq-status">বুকমার্ক করা আয়াত এখানে দেখানো হবে।</div>'};
 function nqTabActive(b){document.querySelectorAll('.nq-tabs button').forEach(function(x){x.classList.remove('active')});b.classList.add('active')}
