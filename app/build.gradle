@@ -20,7 +20,6 @@ tasks.register('prepareArabicFonts') {
     doLast {
         def assetsDir = file('src/main/assets')
         assetsDir.mkdirs()
-        // Keep all selectable Arabic fonts available offline. Noorehuda remains the default.
         def fonts = [
             'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf',
             'KFGQPCFresh.ttf': 'https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/main/hafs/font/hafs.18.ttf',
@@ -50,19 +49,14 @@ tasks.register('prepareArabicFonts') {
 }
 tasks.named('preBuild').configure { dependsOn('prepareArabicFonts') }
 
-
-
 def ciBuildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1000').toInteger()
 def appVersionCode = 1000 + ciBuildNumber
 def appVersionName = "1.2.${ciBuildNumber}"
 
 android {
-    // The Base64 font is only a build-time source; package the decoded TTF once.
     sourceSets {
         main {
-            assets {
-                exclude 'SolaimanLipi.ttf.b64'
-            }
+            assets { exclude 'SolaimanLipi.ttf.b64' }
         }
     }
     namespace 'com.nazirpuri.ruqyah'
@@ -76,15 +70,19 @@ android {
         }
     }
     defaultConfig {
-        // Separate application ID lets this build install beside the original app.
         applicationId 'com.nazirpuri.ruqyah.standalone'
-        minSdk 23
+        minSdk 21
         targetSdk 35
         versionCode appVersionCode
         versionName appVersionName
     }
+    // This app uses no native shared libraries; the APK is architecture-independent.
     buildTypes {
         debug { signingConfig signingConfigs.debug }
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
     }
 }
-
