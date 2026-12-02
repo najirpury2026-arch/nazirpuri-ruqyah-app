@@ -1032,7 +1032,7 @@ public class MainActivity extends Activity {
             "(function(){"
             + "var r=document.getElementById('naz-own-quran');"
             + "if(!r)return 'missing-root';"
-            + "if(typeof window.openNazQuran!=='function')return 'waiting-for-quran-script';"
+            + "/* Render native fallback list even if the Quran page's initializer failed. */"
             + "if(r.getAttribute('data-nq-native-ready')==='1')return 'already-ready';"
             + "r.setAttribute('data-nq-native-ready','1');"
             + "r.style.setProperty('display','block','important');"
