@@ -1011,6 +1011,9 @@ public class MainActivity extends Activity {
                     }
                 }
                 if (localQuranPage) {
+                    android.content.SharedPreferences qPrefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+                    String qFont = qPrefs.getString("quran_arabic_font", "Noorehuda").toLowerCase();
+                    view.evaluateJavascript("(function(){try{localStorage.setItem('nqQuranScript','indopak');localStorage.setItem('nqArabicFont','" + qFont + "')}catch(e){}if(window.nqSetScript)window.nqSetScript('indopak');if(window.nqSetArabicFont)window.nqSetArabicFont('" + qFont + "');})();", null);
                     // Always reveal the reader even if a compatibility initializer
                     // or custom font operation has failed.
                     view.setVisibility(View.VISIBLE);
@@ -1887,11 +1890,11 @@ public class MainActivity extends Activity {
         card.setClipToOutline(true);
 
         android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
-        String selectedArabic = prefs.getString("arabic_font", "Noorehuda (Default)");
+        String selectedQuranFont = prefs.getString("quran_arabic_font", "Noorehuda");
         String selectedBangla = prefs.getString("bangla_font", "Solaiman Lipi");
         addPrayerAlarmToggle(card);
         addSettingsRow(card, "ভাষা", "বাংলা", null);
-        addSettingsRow(card, "আরবি ফন্ট", selectedArabic, () -> showFontPicker(true));
+        addSettingsRow(card, "কুরআনের ফন্ট", "বাংলাদেশি (ইন্দো-পাক) • " + selectedQuranFont, () -> showQuranFontPicker());
         addSettingsRow(card, "বাংলা ফন্ট", selectedBangla, () -> showFontPicker(false));
         addFontSizeControl(card, "আরবি লেখার সাইজ", "arabic_text_size", 22, 14, 40);
         addFontSizeControl(card, "বাংলা লেখার সাইজ", "bangla_text_size", 15, 12, 34);
@@ -2304,6 +2307,27 @@ public class MainActivity extends Activity {
         divider.setBackgroundColor(Color.rgb(192, 225, 220));
         card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
     }
+    private void showQuranFontPicker() {
+        android.content.SharedPreferences p = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        final String[] opts = {"Noorehuda", "KFGQPC"};
+        String current = p.getString("quran_arabic_font", "Noorehuda");
+        int checked = "KFGQPC".equals(current) ? 1 : 0;
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("কুরআনের ফন্ট নির্বাচন")
+            .setSingleChoiceItems(opts, checked, (d, which) -> {
+                String selected = opts[which];
+                p.edit().putString("quran_arabic_font", selected)
+                    .putString("quran_script", "indopak").apply();
+                d.dismiss();
+                android.widget.Toast.makeText(this, selected + " ফন্ট নির্বাচিত হয়েছে", android.widget.Toast.LENGTH_SHORT).show();
+                if (webView != null && showingWeb) {
+                    webView.evaluateJavascript("(function(){try{localStorage.setItem('nqQuranScript','indopak');localStorage.setItem('nqArabicFont','" + selected.toLowerCase() + "')}catch(e){}if(window.nqSetScript)window.nqSetScript('indopak');if(window.nqSetArabicFont)window.nqSetArabicFont('" + selected.toLowerCase() + "');})();", null);
+                }
+            })
+            .setNegativeButton("বন্ধ", null)
+            .show();
+    }
+
     private void showFontPicker(boolean arabic) {
         final String[] opts=arabic?new String[]{"Noorehuda (Default)","KFGQPC","Me Quran"}:new String[]{"Solaiman Lipi","Siyam Rupali","Noto Sans Bengali"};
         final String key=arabic?"arabic_font":"bangla_font";
