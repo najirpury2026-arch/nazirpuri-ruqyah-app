@@ -94,6 +94,16 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-ayah-detail .nq-word-grid{justify-content:center!important}
 .nq-ayah-detail> b{display:block;text-align:center!important;margin:5px auto 10px}
 .nq-ayah-detail .nq-detail-note{text-align:center!important}
+
+/* 15-line Imdadia Hafizi page rendering. Layout verse ranges sourced from Sany655/quran-hafezi-imdadia (data/imdadia_page_verse_map.json). */
+.nq-hafizi-page{background:#fbfdff;border:1px solid #d8e4ea;border-radius:14px;margin:16px 0 22px;padding:10px 9px 12px;box-shadow:0 2px 9px #243b4710;direction:rtl;}
+.nq-hafizi-pagehead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#748985;border-bottom:1px solid #e5edf0;padding:0 4px 7px;margin-bottom:6px;direction:rtl}
+.nq-hafizi-lines{display:grid;grid-template-rows:repeat(15,minmax(1.9em,auto));direction:rtl;width:100%;}
+.nq-hafizi-line{min-height:1.9em;display:flex;align-items:center;justify-content:space-between;direction:rtl;text-align:justify;text-align-last:justify;white-space:normal;overflow:hidden;font-family:NooreHuda,'Noto Naskh Arabic',serif;font-size:27px;line-height:1.9;color:#142f22;unicode-bidi:plaintext;}
+.nq-hafizi-line.nq-hafizi-center{justify-content:center;text-align:center;text-align-last:center;font-size:22px;color:#315b52;}
+.nq-hafizi-line .nq-hafizi-token{white-space:nowrap;display:inline;}
+.nq-hafizi-line .nq-ayah-medallion{flex:none;font-size:.58em;}
+.nq-hafizi-page .nq-hafizi-pagenum{text-align:center;color:#78908a;font-size:12px;padding-top:8px}
 </style>
 </head>
 <body>
@@ -126,7 +136,35 @@ function api(url){return cachedJson(url).then(function(j){if(j.code!==200||!j.da
 window.nqTabSurah=function(b){nqTabActive(b);showSurahs('full')};
 window.nqTabPara=function(b){try{nqTabActive(b)}catch(e){};panel.innerHTML='';showJuzList();};
 function showJuzList(){panel.innerHTML='<div class="nq-surah-list">'+Array.from({length:30},function(_,i){var n=i+1;return '<button type="button" class="nq-surah" data-nq-juz="'+n+'" onclick="window.nqOpenJuz('+n+')"><span class="nq-num">'+bn(n)+'</span><span><b>পারা '+bn(n)+'</b><small>৩০ পারার মধ্যে '+bn(n)+' নম্বর পারা</small></span></button>'}).join('')+'</div>'}
-window.nqOpenJuz=function(n){content.classList.add('nq-juz-flow');content.setAttribute('dir','rtl');content.style.direction='rtl';content.style.textAlign='right';home.hidden=true;reader.hidden=false;home.style.display='none';reader.style.display='block';status.innerHTML='';content.innerHTML='<div class="nq-surah-title"><b>পারা '+bn(n)+'</b><span>আয়াত</span></div>';window.scrollTo(0,0);api('https://api.alquran.cloud/v1/juz/'+n+'/quran-uthmani').then(function(j){var ayahs=j.ayahs||[],chapters=[...new Set(ayahs.map(function(a){return a.surah.number}))];return Promise.all(chapters.map(function(s){return cachedJson('https://quran-json.risanb.com/text/indopak/chapters/'+s+'.json').then(function(r){if(!r)throw new Error('Arabic data unavailable');return r}).then(function(d){return {surah:s,verses:d.verses||[]}})})).then(function(ch){var map={};ch.forEach(function(d){map[d.surah]=d.verses});var html='',lastSurah=null,openedLine=false;ayahs.forEach(function(a){var arr=map[a.surah.number]||[],v=arr.find(function(x){return Number(x.id)===a.numberInSurah});if(!v)return;if(lastSurah!==a.surah.number){if(openedLine)html+='</div>';html+='<div class="nq-surah-title nq-juz-surah-title"><b>সূরা '+esc(nqBnSurahNames[a.surah.number-1]||a.surah.name||a.surah.englishName||a.surah.number)+'</b><span>'+bn(a.surah.number)+'</span></div><div class="nq-juz-lines" dir="rtl">';openedLine=true;lastSurah=a.surah.number}html+='<span class="nq-juz-ayah" lang="ar" dir="rtl">'+esc(v.text)+' <span class="nq-ayah-medallion">'+arDigits(a.numberInSurah)+'</span> </span>'});if(openedLine)html+='</div>';content.innerHTML='<div class="nq-surah-title"><b>পারা '+bn(n)+'</b><span>'+bn(ayahs.length)+' আয়াত</span></div>'+html;status.innerHTML=''});}).catch(function(){status.innerHTML='<div class="nq-status">পারা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। <button class="nq-primary" onclick="nqOpenJuz('+n+')">আবার চেষ্টা করুন</button></div>'})};
+
+/* Render the Juz using the Imdadia 15-line page/ayah map. */
+var nqHafiziMapPromise=null;
+function nqLoadHafiziMap(){if(!nqHafiziMapPromise)nqHafiziMapPromise=fetch('imdadia_page_verse_map.json').then(function(r){if(!r.ok)throw Error('Imdadia page map unavailable');return r.json()});return nqHafiziMapPromise}
+function nqRenderHafiziPages(juzNo,apiAyahs){
+ nqLoadHafiziMap().then(function(layout){
+  var versePage={},seenPages={};
+  Object.keys(layout).map(Number).sort(function(a,b){return a-b}).forEach(function(p){var info=layout[String(p)]||{},verses=info.all_verses||[],sig=verses.join('|');if(!verses.length||seenPages[sig])return;seenPages[sig]=true;verses.forEach(function(k){if(!versePage[k])versePage[k]=p})});
+  var old=Array.prototype.slice.call(content.querySelectorAll('.nq-juz-ayah')),byPage={};
+  old.forEach(function(el){var a=el.getAttribute('data-ayah-key');if(!a)return;var p=versePage[a]||0;if(!byPage[p])byPage[p]=[];byPage[p].push(el)});
+  var ordered=Object.keys(byPage).sort(function(a,b){return (Number(a)||9999)-(Number(b)||9999)});
+  if(!ordered.length)throw Error('No page mapping for this Juz');
+  content.innerHTML='';
+  ordered.forEach(function(p){var items=byPage[p],page=document.createElement('section');page.className='nq-hafizi-page';
+   var head=document.createElement('div');head.className='nq-hafizi-pagehead';head.innerHTML='<span>পারা '+bn(juzNo)+'</span><span>পৃষ্ঠা '+bn(p||'—')+'</span>';page.appendChild(head);
+   var grid=document.createElement('div');grid.className='nq-hafizi-lines';page.appendChild(grid);
+   var words=[],first=items[0],firstKey=first&&first.getAttribute('data-ayah-key')||'',firstParts=firstKey.split(':');
+   if(firstParts.length===2&&Number(firstParts[1])===1){var sn=Number(firstParts[0]),title=document.createElement('div');title.className='nq-hafizi-line nq-hafizi-center';title.textContent='سُورَةُ '+(nqBnSurahNames[sn-1]||'');words.push({special:title});var bas=document.createElement('div');bas.className='nq-hafizi-line nq-hafizi-center';bas.textContent='بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';words.push({special:bas})}
+   items.forEach(function(el){var text='';Array.prototype.forEach.call(el.childNodes,function(node){if(node.nodeType===3)text+=node.nodeValue||''});text.trim().split(/\\s+/).filter(Boolean).forEach(function(w){words.push({text:w})});var medal=el.querySelector('.nq-ayah-medallion');if(medal)words.push({medal:medal.textContent})});
+   var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),fontSize=27,lineWidth=Math.max(250,grid.clientWidth||window.innerWidth-50),line=[],lineMeasure=0,rows=[];
+   function makeRows(size){ctx.font=size+'px NooreHuda';var out=[],cur=[],w=0;words.forEach(function(t){if(t.special){if(cur.length){out.push(cur);cur=[];w=0}out.push([t]);return}var measure=ctx.measureText(t.text||'').width+ctx.measureText(' ').width;if(cur.length&&w+measure>lineWidth){out.push(cur);cur=[];w=0}cur.push(t);w+=measure});if(cur.length)out.push(cur);return out}
+   rows=makeRows(fontSize);while(rows.length>15&&fontSize>20){fontSize--;rows=makeRows(fontSize)}
+   for(var i=0;i<15;i++){var row=document.createElement('div');row.className='nq-hafizi-line';row.style.fontSize=fontSize+'px';(rows[i]||[]).forEach(function(t){if(t.special){row.className+=' nq-hafizi-center';row.textContent=t.special.textContent;return}if(t.medal){var m=document.createElement('span');m.className='nq-ayah-medallion';m.textContent=t.medal;row.appendChild(m);return}var sp=document.createElement('span');sp.className='nq-hafizi-token';sp.textContent=t.text+' ';row.appendChild(sp)});grid.appendChild(row)}
+   var foot=document.createElement('div');foot.className='nq-hafizi-pagenum';foot.textContent='— '+bn(p||'')+' —';page.appendChild(foot);content.appendChild(page)
+  });
+ }).catch(function(){/* keep the continuous RTL text as a safe fallback */});
+}
+
+window.nqOpenJuz=function(n){content.classList.add('nq-juz-flow');content.setAttribute('dir','rtl');content.style.direction='rtl';content.style.textAlign='right';home.hidden=true;reader.hidden=false;home.style.display='none';reader.style.display='block';status.innerHTML='';content.innerHTML='<div class="nq-surah-title"><b>পারা '+bn(n)+'</b><span>আয়াত</span></div>';window.scrollTo(0,0);api('https://api.alquran.cloud/v1/juz/'+n+'/quran-uthmani').then(function(j){var ayahs=j.ayahs||[],chapters=[...new Set(ayahs.map(function(a){return a.surah.number}))];return Promise.all(chapters.map(function(s){return cachedJson('https://quran-json.risanb.com/text/indopak/chapters/'+s+'.json').then(function(r){if(!r)throw new Error('Arabic data unavailable');return r}).then(function(d){return {surah:s,verses:d.verses||[]}})})).then(function(ch){var map={};ch.forEach(function(d){map[d.surah]=d.verses});var html='',lastSurah=null,openedLine=false;ayahs.forEach(function(a){var arr=map[a.surah.number]||[],v=arr.find(function(x){return Number(x.id)===a.numberInSurah});if(!v)return;if(lastSurah!==a.surah.number){if(openedLine)html+='</div>';html+='<div class="nq-surah-title nq-juz-surah-title"><b>সূরা '+esc(nqBnSurahNames[a.surah.number-1]||a.surah.name||a.surah.englishName||a.surah.number)+'</b><span>'+bn(a.surah.number)+'</span></div><div class="nq-juz-lines" dir="rtl">';openedLine=true;lastSurah=a.surah.number}html+='<span class="nq-juz-ayah" data-ayah-key="'+a.surah.number+':'+a.numberInSurah+'" lang="ar" dir="rtl">'+esc(v.text)+' <span class="nq-ayah-medallion">'+arDigits(a.numberInSurah)+'</span> </span>'});if(openedLine)html+='</div>';content.innerHTML='<div class="nq-surah-title"><b>পারা '+bn(n)+'</b><span>'+bn(ayahs.length)+' আয়াত · ১৫ ছতরী</span></div>'+html;nqRenderHafiziPages(n,ayahs);status.innerHTML=''});}).catch(function(){status.innerHTML='<div class="nq-status">পারা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। <button class="nq-primary" onclick="nqOpenJuz('+n+')">আবার চেষ্টা করুন</button></div>'})};
 /* Android WebView: capture taps on tabs and surah rows before inline handlers. */
 document.addEventListener('click',function(ev){
  var target=ev.target;
