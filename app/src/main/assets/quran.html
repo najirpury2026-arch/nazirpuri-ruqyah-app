@@ -159,6 +159,22 @@ function nqRenderHafiziPages(juzNo,apiAyahs){
    function makeRows(size){ctx.font=size+'px NooreHuda';var out=[],cur=[],w=0;words.forEach(function(t){if(t.special){if(cur.length){out.push(cur);cur=[];w=0}out.push([t]);return}var measure=ctx.measureText(t.text||'').width+ctx.measureText(' ').width;if(cur.length&&w+measure>lineWidth){out.push(cur);cur=[];w=0}cur.push(t);w+=measure});if(cur.length)out.push(cur);return out}
    rows=makeRows(fontSize);while(rows.length>15&&fontSize>20){fontSize--;rows=makeRows(fontSize)}
    for(var i=0;i<15;i++){var row=document.createElement('div');row.className='nq-hafizi-line';row.style.fontSize=fontSize+'px';(rows[i]||[]).forEach(function(t){if(t.special){row.className+=' nq-hafizi-center';row.textContent=t.special.textContent;return}if(t.medal){var m=document.createElement('span');m.className='nq-ayah-medallion';m.textContent=t.medal;row.appendChild(m);return}var sp=document.createElement('span');sp.className='nq-hafizi-token';sp.textContent=t.text+' ';row.appendChild(sp)});grid.appendChild(row)}
+   /* Never silently truncate Quran text if dynamic wrapping needs more than 15 rows.
+      Keep each rendered continuation sheet at 15 lines; label it as an overflow page. */
+   if(rows.length>15){
+    for(var offset=15,extra=1;offset<rows.length;offset+=15,extra++){
+     var cont=document.createElement('section');cont.className='nq-hafizi-page';
+     var ch=document.createElement('div');ch.className='nq-hafizi-pagehead';
+     ch.innerHTML='<span>পারা '+bn(juzNo)+'</span><span>পৃষ্ঠা '+bn(p||'')+' · অতিরিক্ত '+bn(extra)+'</span>';cont.appendChild(ch);
+     var cg=document.createElement('div');cg.className='nq-hafizi-lines';cont.appendChild(cg);
+     for(var ri=offset;ri<Math.min(offset+15,rows.length);ri++){
+      var cr=document.createElement('div');cr.className='nq-hafizi-line';cr.style.fontSize=fontSize+'px';
+      (rows[ri]||[]).forEach(function(t){if(t.special){cr.className+=' nq-hafizi-center';cr.textContent=t.special.textContent;return}if(t.medal){var cm=document.createElement('span');cm.className='nq-ayah-medallion';cm.textContent=t.medal;cr.appendChild(cm);return}var cs=document.createElement('span');cs.className='nq-hafizi-token';cs.textContent=t.text+' ';cr.appendChild(cs)});
+      cg.appendChild(cr);
+     }
+     var cf=document.createElement('div');cf.className='nq-hafizi-pagenum';cf.textContent='— '+bn(p||'')+' · '+bn(extra)+' —';cont.appendChild(cf);content.appendChild(cont);
+    }
+   }
    var foot=document.createElement('div');foot.className='nq-hafizi-pagenum';foot.textContent='— '+bn(p||'')+' —';page.appendChild(foot);content.appendChild(page)
   });
  }).catch(function(){/* keep the continuous RTL text as a safe fallback */});
