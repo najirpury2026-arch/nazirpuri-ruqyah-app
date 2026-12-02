@@ -119,7 +119,7 @@ html,body{background:#edf4fb;color:#344b48}
 </head>
 <body>
 <div id="naz-own-quran" aria-hidden="false">
-<header class="nq-head"><button class="nq-back" type="button" onclick="goBack()">‹</button><div class="nq-title">আল-কুরআন</div><select id="nq-script-select" aria-label="কুরআনের লিপি" onchange="nqSetScript(this.value)" style="max-width:120px;border:1px solid #cbd9ce;border-radius:9px;background:#f8fbfe;color:#315b52;padding:7px 5px;font:inherit;font-size:12px"><option value="indopak">বাংলাদেশি (ইন্দো-পাক) লিপি</option></select><select id="nq-font-select" aria-label="আরবি ফন্ট" onchange="nqSetArabicFont(this.value)" style="max-width:118px;border:1px solid #cbd9ce;border-radius:9px;background:#f8fbfe;color:#315b52;padding:7px 5px;font:inherit;font-size:13px"><option value="noorehuda">Noorehuda</option><option value="kfgqpc">KFGQPC</option></select><button class="nq-home" onclick="nqShowHome()">⌂</button></header>
+<header class="nq-head"><button class="nq-back" type="button" onclick="goBack()">‹</button><div class="nq-title">আল-কুরআন</div><button class="nq-home" onclick="nqShowHome()">⌂</button></header>
 <main id="nq-home" class="nq-empty">
 <div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="সূরার নাম, নম্বর বা আয়াতের শব্দ লিখুন"><select id="nq-search-language"><option value="bn">বাংলা শব্দ</option><option value="ar">আরবি শব্দ</option></select><button onclick="nqSearchWord()">⌕</button></div><div class="nq-tabs"><button class="active" onclick="nqTabSurah(this)">সূরাসমূহ</button><button onclick="nqTabPara(this)">পারা</button><button onclick="nqTabTopic(this)">বিষয়ভিত্তিক</button><button onclick="nqTabBookmark(this)">বুকমার্ক</button></div>
 <div id="nq-home-panel"></div>
