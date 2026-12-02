@@ -2317,7 +2317,7 @@ public class MainActivity extends Activity {
         String current = p.getString("quran_arabic_font", "Noorehuda");
         int checked = "KFGQPC".equals(current) ? 1 : 0;
         new android.app.AlertDialog.Builder(this)
-            .setTitle("কুরআনের ফন্ট নির্বাচন")
+            .setTitle("কুরআনের লিপি: বাংলাদেশি (ইন্দো-পাক)\nফন্ট নির্বাচন করুন")
             .setSingleChoiceItems(opts, checked, (d, which) -> {
                 String selected = opts[which];
                 p.edit().putString("quran_arabic_font", selected)
