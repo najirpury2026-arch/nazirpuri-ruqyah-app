@@ -68,6 +68,9 @@ html,body{background:#edf4fb;color:#344b48}
 /* Juz continuous Arabic line starts at the right edge and wraps right-to-left. */
 #nq-reader-content.nq-juz-flow{direction:rtl!important;text-align:right!important;unicode-bidi:plaintext!important}
 #nq-reader-content.nq-juz-flow .nq-juz-ayah{direction:rtl!important;unicode-bidi:plaintext!important;text-align:right!important}
+/* Surah headings centered, while the ayah stream remains RTL/right-aligned. */
+#nq-reader-content .nq-juz-surah-title{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important;gap:12px!important}
+#nq-reader-content .nq-juz-surah-title b,#nq-reader-content .nq-juz-surah-title span{ text-align:center!important }
 /* General Quran ayah + Bengali translation stay centered. Word-by-word alone follows RTL word order. */
 .nq-arabic{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:32px!important;line-height:2.25!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:center!important;text-align-last:center!important;margin:10px 0 18px!important}
 .nq-arabic.nq-indopak{direction:rtl!important;unicode-bidi:plaintext!important;text-align:center!important;text-align-last:center!important}
