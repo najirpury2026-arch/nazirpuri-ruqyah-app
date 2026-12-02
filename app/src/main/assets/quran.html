@@ -196,10 +196,15 @@ var nqImdadiaJuzStarts=[2,23,43,63,83,103,123,143,163,183,203,223,243,263,283,30
 var nqImdadiaCurrentJuz=1,nqImdadiaCurrentPage=2,nqImdadiaLastPage=22;
 function nqImdadiaPageUrl(page){return 'https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(page).padStart(3,'0')+'.jpg'}
 function nqImdadiaShowPage(){
- var p=nqImdadiaCurrentPage, n=nqImdadiaCurrentJuz;
- content.innerHTML='<div class="nq-imdadia-reader"><div class="nq-imdadia-caption"><b>পারা '+bn(n)+'</b><span>পৃষ্ঠা '+bn(p)+'</span></div><div class="nq-imdadia-paper"><img class="nq-imdadia-scan" alt="নূরানী হাফেজি কুরআন শরীফের ছাপা পৃষ্ঠা '+p+'" src="'+nqImdadiaPageUrl(p)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="nq-imdadia-error" style="display:none">পৃষ্ঠা আনতে ইন্টারনেট সংযোগ প্রয়োজন। সংযোগ চালু করে আবার চেষ্টা করুন।</div></div><div class="nq-imdadia-nav"><button type="button" onclick="nqImdadiaTurn(-1)" '+(p<=nqImdadiaJuzStarts[n-1]?'disabled':'')+'>‹ আগের পৃষ্ঠা</button><span>'+bn(p-nqImdadiaJuzStarts[n-1]+1)+' / '+bn(nqImdadiaLastPage-nqImdadiaJuzStarts[n-1]+1)+'</span><button type="button" onclick="nqImdadiaTurn(1)" '+(p>=nqImdadiaLastPage?'disabled':'')+'>পরের পৃষ্ঠা ›</button></div><div class="nq-imdadia-switch"><button type="button" onclick="nqOpenJuz('+Math.max(1,n-1)+')" '+(n===1?'disabled':'')+'>‹ আগের পারা</button><button type="button" onclick="nqOpenJuz('+Math.min(30,n+1)+')" '+(n===30?'disabled':'')+'>পরের পারা ›</button></div><small class="nq-imdadia-credit">ছাপা পৃষ্ঠার চিত্র · Hafezi Imdadia</small></div>';
+ var first=nqImdadiaJuzStarts[nqImdadiaCurrentJuz-1],last=nqImdadiaLastPage,n=nqImdadiaCurrentJuz,html='<div class="nq-imdadia-reader">';
+ for(var p=first;p<=last;p++){
+  html+='<section class="nq-imdadia-sheet"><div class="nq-imdadia-caption"><b>পারা '+bn(n)+'</b><span>পৃষ্ঠা '+bn(p)+'</span></div><div class="nq-imdadia-paper"><img class="nq-imdadia-scan" '+(p===first?'':'loading="lazy" ')+'alt="নূরানী হাফেজি কুরআন শরীফের ছাপা পৃষ্ঠা '+p+'" src="'+nqImdadiaPageUrl(p)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="nq-imdadia-error" style="display:none">পৃষ্ঠা আনতে ইন্টারনেট সংযোগ প্রয়োজন। সংযোগ চালু করে আবার চেষ্টা করুন।</div></div></section>';
+ }
+ html+='<div class="nq-imdadia-switch"><button type="button" onclick="nqOpenJuz('+Math.max(1,n-1)+')" '+(n===1?'disabled':'')+'>‹ আগের পারা</button><button type="button" onclick="nqOpenJuz('+Math.min(30,n+1)+')" '+(n===30?'disabled':'')+'>পরের পারা ›</button></div><small class="nq-imdadia-credit">ছাপা পৃষ্ঠার চিত্র · Hafezi Imdadia</small></div>';
+ content.innerHTML=html;
 }
-window.nqImdadiaTurn=function(delta){var next=nqImdadiaCurrentPage+delta;if(next<nqImdadiaJuzStarts[nqImdadiaCurrentJuz-1]||next>nqImdadiaLastPage)return;nqImdadiaCurrentPage=next;nqImdadiaShowPage();window.scrollTo(0,0)};
+
+
 window.nqOpenJuz=function(n){
  n=Math.max(1,Math.min(30,Number(n)||1));nqImdadiaCurrentJuz=n;nqImdadiaCurrentPage=nqImdadiaJuzStarts[n-1];nqImdadiaLastPage=n===30?612:nqImdadiaJuzStarts[n]-1;
  content.classList.remove('nq-juz-flow');content.removeAttribute('dir');content.style.direction='';content.style.textAlign='';
