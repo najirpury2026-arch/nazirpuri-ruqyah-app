@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
           rsvg-convert -w 512 -h 512 app/src/main/assets/ic_launcher.svg -o app/src/main/res/drawable-nodpi/ic_launcher.png
-      - name: Restore stable debug signing key
+      - name: Restore stable signing key
         run: base64 -d debug.keystore.b64 > debug.keystore
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -37,29 +37,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload APK artifact
+      - name: Build signed release APK for direct installation
+        run: gradle assembleRelease
+      - name: Verify APK archive
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          unzip -t "$APK"
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Nazirpuri-Ruqyah-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Prepare versioned APK
-        run: |
-          VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
-          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
-          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/nazirpuri-$VERSION_CODE.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/nazirpuri.apk
+          name: Nazirpuri-Ruqyah-installable-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+      - name: Prepare direct download
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/nazirpuri.apk
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: Latest Nazirpuri Ruqyah APK
+          name: Latest Nazirpuri Ruqyah installable APK
           make_latest: true
-          files: |
-            app/build/outputs/apk/debug/nazirpuri-${{ env.VERSION_CODE }}.apk
-            app/build/outputs/apk/debug/nazirpuri.apk
+          files: app/build/outputs/apk/release/nazirpuri.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-# Trigger a fresh build after updating the tafsir volume links.
