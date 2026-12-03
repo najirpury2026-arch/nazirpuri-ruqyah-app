@@ -157,7 +157,7 @@ async function preloadGlobalSuggestionDatasets(q,token){
   if(!globalSuggestionLoadPromise){
    globalSuggestionLoadPromise=(async()=>{
     await restoreGlobalHadithCorpus();
-    if(globalHadithCorpusReady)return;
+    // A restored IndexedDB corpus may be only a partial cache; still load missing dataset books.
     for(const book of books.filter(b=>b.dataset)){
      try{
       let raw=datasetJsonCache[book.id]||null;
@@ -169,6 +169,8 @@ async function preloadGlobalSuggestionDatasets(q,token){
        const bangla=x.bangla,translation=(typeof bangla==='string'?bangla:(bangla?.text||bangla?.translation||bangla?.bn||bangla?.meaning||''))||x.bn||x.translation?.text||x.translation?.bn||x.translation||x.english?.text||'';
        const h={hadith_id:id,ar:x.arabic||x.ar||x.text_ar||x.arabic_text||'',bn:translation,narrator:x.narrator||x.bangla?.narrator||x.english?.narrator||'',note:x.note||x.footnote||''};
        if(h.ar||h.bn)globalHadithCorpus.set(book.id+':'+id,{book,id,h});
+       // Yield periodically so large Bengali datasets do not freeze scrolling or typing.
+       if(i>0&&i%250===0){if(token!==globalHadithSearchToken)return;await yieldHadithUi();}
       }
      }catch(e){}
      await yieldHadithUi();
@@ -250,7 +252,7 @@ async function showGlobalHadithSearch(){
   if(count)bookCounts.set(book.bn,(bookCounts.get(book.bn)||0)+count);
   renderGlobalWordSuggestions();updateCounts();
  };
- globalHadithCorpusComplete=true;
+ globalHadithCorpusComplete=false;
  const datasetBooks=books.filter(b=>b.dataset);
  for(const book of datasetBooks){
   if(token!==globalHadithSearchToken)return;
@@ -282,7 +284,7 @@ async function showGlobalHadithSearch(){
   }catch(e){globalHadithCorpusComplete=false;progress.textContent=book.bn+' ডেটা পাওয়া যায়নি; পরবর্তী কিতাবে অনুসন্ধান চলছে…';}
  }
  if(token!==globalHadithSearchToken)return;
- if(globalHadithCorpusComplete&&globalHadithCorpus.size>0){globalHadithCorpusReady=true;persistGlobalHadithCorpus().catch(()=>{});}
+ if(globalHadithCorpus.size>0&&globalHadithCorpusComplete){globalHadithCorpusReady=true;persistGlobalHadithCorpus().catch(()=>{});}
  if(!totalMatches)output.innerHTML='<div class="status">কোনো মিল পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';
  progress.textContent='অনুসন্ধান সম্পন্ন · পরীক্ষা: '+bn(totalChecked)+' · মোট মিল: '+bn(totalMatches)+(totalMatches>100?' · প্রথম ১০০টি হাদীস দেখানো হয়েছে':'');
  if(totalMatches>100)output.insertAdjacentHTML('beforeend','<div class="status">মোট '+bn(totalMatches)+'টি মিলের মধ্যে প্রথম ১০০টি হাদীস দেখানো হয়েছে। কিতাবভিত্তিক সংখ্যা সম্পূর্ণ গণনা করা হয়েছে।</div>');
