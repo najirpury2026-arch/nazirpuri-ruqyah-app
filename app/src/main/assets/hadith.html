@@ -148,6 +148,48 @@ async function updateGlobalSuggestionsFromCache(q,token){
  }
  if(token===globalHadithSearchToken)renderGlobalWordSuggestions();
 }
+let globalSuggestionLoadPromise=null,globalSuggestionDatasetsLoaded=false;
+async function preloadGlobalSuggestionDatasets(q,token){
+ if(token!==globalHadithSearchToken)return;
+ if(globalHadithCorpusReady){await updateGlobalSuggestionsFromCache(q,token);return;}
+ if(!globalSuggestionDatasetsLoaded){
+  if(!globalSuggestionLoadPromise){
+   globalSuggestionLoadPromise=(async()=>{
+    await restoreGlobalHadithCorpus();
+    if(globalHadithCorpusReady)return;
+    for(const book of books.filter(b=>b.dataset)){
+     try{
+      let raw=datasetJsonCache[book.id]||null;
+      if(!raw&&window.AndroidHadith){try{const saved=AndroidHadith.getCachedJson(book.dataset);if(saved)raw=JSON.parse(saved)}catch(e){}}
+      if(!raw){const response=await fetch(book.dataset,{cache:'force-cache'});if(!response.ok)continue;raw=await response.json();datasetJsonCache[book.id]=raw;if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(book.dataset,JSON.stringify(raw))}catch(e){}}}
+      const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
+      for(let i=0;i<rows.length;i++){
+       const x=rows[i],id=x.id||x.hadith_id||i+1;
+       const h={hadith_id:id,ar:x.arabic||x.ar||x.text_ar||'',bn:((x.bangla&&x.bangla.text)||x.bangla||x.bn||x.english?.text||x.translation||''),narrator:x.english?.narrator||x.narrator||'',note:x.note||''};
+       if(h.ar||h.bn)globalHadithCorpus.set(book.id+':'+id,{book,id,h});
+      }
+     }catch(e){}
+     await yieldHadithUi();
+    }
+    globalSuggestionDatasetsLoaded=true;
+   })().finally(()=>{globalSuggestionLoadPromise=null;});
+  }
+  await globalSuggestionLoadPromise;
+ }
+ if(token!==globalHadithSearchToken)return;
+ globalSuggestWords.clear();
+ let checked=0;
+ for(const item of globalHadithCorpus.values()){
+  if(token!==globalHadithSearchToken)return;
+  collectGlobalWordSuggestions(item.h,q);
+  if(++checked%500===0)await yieldHadithUi();
+  if(globalSuggestWords.size>=30)break;
+ }
+ if(token===globalHadithSearchToken){
+  renderGlobalWordSuggestions();
+  if(!globalSuggestWords.size){const box=$('globalWordSuggestions');box.classList.remove('hidden');box.innerHTML='<div class="suggest-title">এই শব্দের কাছাকাছি কোনো শব্দ পাওয়া যায়নি। আরও কিতাবের ফল দেখতে Enter চাপুন।</div>';}
+ }
+}
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
  if(!q){$('globalSearchResults').classList.add('hidden');$('globalWordSuggestions').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
@@ -227,9 +269,9 @@ async function showGlobalHadithSearch(){
    if(!meta)continue;
    const ids=[...new Set(Object.values(meta).flatMap(v=>{const [a,b]=parseRange(v.hadis_range);return a>0&&b>=a?Array.from({length:Math.min(b-a+1,8000)},(_,i)=>a+i):[]}))];
    let bookChecked=0;
-   for(let i=0;i<ids.length;i+=3);
+   for(let i=0;i<ids.length;i+=3){
     if(token!==globalHadithSearchToken)return;
-    const batch=ids.slice(i,i+12);
+    const batch=ids.slice(i,i+3);
     const rows=await Promise.all(batch.map(async id=>{try{const j=await fetchHadithJson(book.api+id+'.json');return {id,h:j.hadith||j}}catch(e){return null}}));
     const valid=rows.filter(Boolean);bookChecked+=batch.length;totalChecked+=batch.length;await addMatches(book,valid);
     progress.textContent=book.bn+' · পরীক্ষা: '+bn(bookChecked)+' / '+bn(ids.length)+' · সব কিতাবে মিল: '+bn(totalMatches);
@@ -273,8 +315,10 @@ $('globalHadithQ').addEventListener('input',()=>{
  }
  // Typing never starts a full-book/network scan. Suggestions use only the already downloaded local corpus.
  $('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');
- if(value.length>=2&&globalHadithCorpusReady){
-  globalSuggestTimer=setTimeout(()=>updateGlobalSuggestionsFromCache(value,token),250);
+ if(value.length>=2){
+  const box=$('globalWordSuggestions');box.classList.remove('hidden');
+  box.innerHTML='<div class="suggest-title">মিল থাকা শব্দ খোঁজা হচ্ছে…</div>';
+  globalSuggestTimer=setTimeout(()=>preloadGlobalSuggestionDatasets(value,token),180);
  }else{
   $('globalWordSuggestions').classList.add('hidden');
  }
