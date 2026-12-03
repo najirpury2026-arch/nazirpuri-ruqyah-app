@@ -312,8 +312,16 @@ function nqGetMorphology(){
  }).catch(function(e){nqMorphologyPromise=null;throw e});
  return nqMorphologyPromise;
 }
-function nqMorphWordMatches(group,needle){
- if(norm(group.surface).replace(/[ـ۞۩]/g,'')===needle)return true;
+function nqMorphWordMatches(group,needle,actualToken){
+ var actual=norm(actualToken).replace(/[ـ۞۩]/g,'');
+ if(!actual)return false;
+ // First require that the visible Indo-Pak token itself matches the query.
+ if(actual===needle)return true;
+ // Lemma matching is safe only when the morphology record belongs to this
+ // exact displayed token; this prevents verse/word-number offsets (notably
+ // Al-Fatiha basmala numbering) from highlighting a neighboring word.
+ var surface=norm(group.surface).replace(/[ـ۞۩]/g,'');
+ if(!surface||surface!==actual)return false;
  return group.lemmas.indexOf(needle)>=0;
 }
 window.nqSearchWord=function(){
@@ -332,7 +340,7 @@ window.nqSearchWord=function(){
   chapters.forEach(function(ch){(ch.data.verses||[]).forEach(function(v,i){
    var verseNo=i+1,tokens=String(v.text||'').split(/(\s+)/),wordTokens=[],hitIndexes=[];
    tokens.forEach(function(t,ti){if(!/^\s+$/.test(t))wordTokens.push({token:t,tokenIndex:ti})});
-   for(var wi=1;wi<=wordTokens.length;wi++){var g=morph[ch.number+':'+verseNo+':'+wi];if(g&&nqMorphWordMatches(g,needle))hitIndexes.push(wi-1)}
+   for(var wi=1;wi<=wordTokens.length;wi++){var g=morph[ch.number+':'+verseNo+':'+wi];if(nqMorphWordMatches(g,needle,wordTokens[wi-1].token))hitIndexes.push(wi-1)}
    if(hitIndexes.length){occ+=hitIndexes.length;var hitSet=Object.create(null);hitIndexes.forEach(function(x){hitSet[x]=1});var wordNo=-1,html=tokens.map(function(t){if(/^\s+$/.test(t))return t;wordNo++;return hitSet[wordNo]?'<mark class="nq-hit">'+esc(t)+'</mark>':esc(t)}).join('');matches.push({surah:ch.number,ayah:verseNo,text:html})}
   })});
   if(!matches.length){st.textContent='পূর্ণ কুরআনের ইন্দো-পাক আরবি পাঠে “'+q+'” শব্দটির হুবহু রূপ বা করপাসে নথিভুক্ত লেমা পাওয়া যায়নি।';return}
