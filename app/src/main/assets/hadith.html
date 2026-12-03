@@ -521,8 +521,7 @@ let activeGlobalHighlightQuery='';
 function highlightHadithSearchText(value){
  const source=String(value||''),q=normalizeHadithSearch(activeGlobalHighlightQuery);
  if(!q)return esc(source);
- const escaped=q.replace(/[.*+?^${}()|[\]\\]/g,'\\function hadithCard(h,n){
- const ar=cleanHadithDecorations(h.ar),bnText=cleanHadithDecorations((h.narrator||'')+' '+(h.bn||''));');
+ const escaped=q.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&');
  const pattern=escaped.split('').join('[\\u064B-\\u065F\\u0670]*');
  try{return esc(source).replace(new RegExp(pattern,'giu'),m=>'<mark class="search-hit">'+m+'</mark>')}catch(e){return esc(source)}
 }
