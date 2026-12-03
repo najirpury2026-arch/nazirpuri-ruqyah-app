@@ -484,7 +484,7 @@ window.nqSearchWord=function(){
   if(!matches.length){st.textContent='পূর্ণ কুরআনের বাংলা অনুবাদে “'+q+'” শব্দটি পাওয়া যায়নি।';return}
   st.textContent='পূর্ণ কুরআনে '+bn(matches.length)+'টি আয়াতে শব্দটি মোট '+bn(occ)+' বার পাওয়া গেছে।';
   window.nqSearchMatches=matches.map(function(m){var sn=Number(m.surah.number),an=Number(m.ayah.numberInSurah);return {surah:sn,ayah:sn===1?an-1:an}});
-  out.innerHTML=matches.map(function(m,i){return '<div class="nq-result"><b>সূরা '+bn(m.surah.number)+' — '+esc(m.surah.name)+' · আয়াত '+bn(Number(m.ayah.numberInSurah)-(Number(m.surah.number)===1?1:0))+'</b><div class="nq-translation">'+m.text+'</div><button type="button" class="nq-primary" onclick="nqShowSearchAyah('+i+')">আয়াত ও অনুবাদ দেখুন</button><div id="nq-search-ayah-detail-'+i+'" hidden></div></div>'}).join('');
+  out.innerHTML=matches.map(function(m,i){return '<div class="nq-result"><b>সূরা '+bn(m.surah.number)+' — '+esc(nqBnSurahNames[Number(m.surah.number)-1]||m.surah.englishName||'')+' · আয়াত '+bn(Number(m.ayah.numberInSurah)-(Number(m.surah.number)===1?1:0))+'</b><div class="nq-translation">'+m.text+'</div><button type="button" class="nq-primary" onclick="nqShowSearchAyah('+i+')">আয়াত ও অনুবাদ দেখুন</button><div id="nq-search-ayah-detail-'+i+'" hidden></div></div>'}).join('');
  }).catch(function(){st.textContent='কুরআনের তথ্য আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'});
 };
 /* Disable multi-touch and browser gesture zoom only inside this Quran page. */
