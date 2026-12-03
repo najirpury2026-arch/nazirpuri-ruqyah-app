@@ -80,7 +80,7 @@ function renderGlobalWordSuggestions(){
  box.querySelectorAll('button[data-suggest-index]').forEach((b,i)=>b.onclick=()=>{const word=words[i];$('globalHadithQ').value=word;box.classList.add('hidden');showGlobalHadithSearch();});
 }
 function collectGlobalWordSuggestions(h,q){
- const parts=[h.ar||'',h.bn||'',h.narrator||''].join(' ').split(/[\\s،؛,.!?؟:;()\\[\\]{}"'“”‘’]+/);
+ const parts=[h.ar||'',h.bn||'',h.narrator||''].join(' ').split(/[\s،؛,.!?؟:;()\[\]{}"'“”‘’]+/);
  for(const raw of parts){
   const word=String(raw||'').replace(/^[^\u0600-\u06FF\u0980-\u09FF]+|[^\u0600-\u06FF\u0980-\u09FF]+$/gu,'').trim();
   const norm=normalizeHadithSearch(word);
