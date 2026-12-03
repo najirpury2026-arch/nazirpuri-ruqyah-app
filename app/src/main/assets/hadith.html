@@ -482,7 +482,7 @@ async function searchWholeBookText(){
  if(!matches)output.innerHTML='<div class="status">এই কিতাবে শব্দটির কোনো মিল পাওয়া যায়নি।</div>';
  $('loading').textContent=matches?'মিল পাওয়া গেছে: '+bn(matches)+(matches>=100?' (প্রথম ১০০টি দেখানো হয়েছে)':''):'অনুসন্ধান সম্পন্ন।';
 }
-function normalizeHadithSearch(value){return String(value||'').normalize('NFC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim()}
+function normalizeHadithSearch(value){return String(value||'').normalize('NFC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[ী]/g,'ি').replace(/[ূ]/g,'ু').replace(/\s+/g,' ').trim()}
 async function searchHadithText(){
  if(current?.dataset){
   const q=normalizeHadithSearch($('hadithTextQ')?.value);const found=datasetRows.filter(h=>String(h.chapterId||1)===String(selectedChapter)&&normalizeHadithSearch([h.ar,h.bn,h.narrator].join(' ')).includes(q)).slice(0,100);
