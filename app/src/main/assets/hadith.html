@@ -64,7 +64,7 @@ function openCatalogBook(i){const b=catalogBooks[i];$('catalog').classList.add('
 $('bookSearch').onclick=searchWholeBookText;$('bookTextQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchWholeBookText()});
 renderBooks();document.body.classList.remove('in-reader');$('headtitle').textContent='হাদীসের কিতাবসমূহ';window.scrollTo({top:0,behavior:'smooth'});};}
 let globalHadithSearchToken=0;
-function showGlobalHadithSearch(){
+async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
  if(!q){$('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
  const token=++globalHadithSearchToken,section=$('globalSearchResults');
