@@ -347,10 +347,14 @@ async function loadTopicDirectoryBook(book,onProgress){
  if(topicBookCache[book.id])return topicBookCache[book.id];
  const task=(async()=>{
   const revision=book.sourceRevision||'1ef8f97ac41cd04845081de79529d879966c6fbc';
-  const listingUrl='https://api.github.com/repos/CheeseWithSauce/HadithsJSONFormat/contents/'+book.topicDir+'?ref='+revision;
-  const listing=await fetchHadithJson(listingUrl);
-  if(!Array.isArray(listing))throw new Error('কিতাবের অধ্যায় তালিকা সঠিক নয়');
-  const files=listing.filter(f=>f&&f.type==='file'&&String(f.name||'').toLowerCase().endsWith('.json')).sort((a,b)=>a.name.localeCompare(b.name));
+  const manifest={
+   malik:["001_the_times_of_prayer.json","002_purity.json","003_prayer.json","004_forgetfulness_in_prayer.json","005_jumua.json","006_prayer_in_ramadan.json","007_tahajjud.json","008_prayer_in_congregation.json","009_shortening_the_prayer.json","010_the_two_ids.json","011_the_fear_prayer.json","012_the_eclipse_prayer.json","013_asking_for_rain.json","014_the_qibla.json","015_the_quran.json","016_burials.json","017_zakat.json","018_fasting.json","019_itikaf_in_ramadan.json","020_hajj.json","021_jihad.json","022_vows_and_oaths.json","023_sacrificial_animals.json","024_slaughtering_animals.json","025_game.json","026_the_aqiqa.json","027_faraid.json","028_marriage.json","029_divorce.json","030_suckling.json","031_business_transactions.json","032_qirad.json","033_sharecropping.json","034_renting_land.json","035_pre-emption_in_property.json","036_judgements.json","037_wills_and_testaments.json","038_setting_free_and_wala.json","039_the_mukatab.json","040_the_mudabbar.json","041_hudud.json","042_drinks.json","043_blood-money.json","044_the_oath_of_qasama.json","045_madina.json","046_the_decree.json","047_good_character.json","048_dress.json","049_the_description_of_the_prophet_may_allah_bless_him_and_grant_him_peace.json","050_the_evil_eye.json","051_hair.json","052_visions.json","053_greetings.json","054_general_subjects.json","055_the_oath_of_allegiance.json","056_speech.json","057_jahannam.json","058_sadaqa.json","059_knowledge.json","060_the_supplication_of_the_unjustly_wronged.json","061_the_names_of_the_prophet_may_allah_bless_him_and_grant_him_peace.json"],
+   riyadussalihin:["001_the_book_of_good_manners.json","002_the_book_about_the_etiquette_of_eating.json","003_the_book_of_dress.json","004_the_book_of_the_etiquette_of_sleeping_lying_and_sitting_etc.json","005_the_book_of_greetings.json","006_the_book_of_visiting_the_sick.json","007_the_book_of_etiquette_of_traveling.json","008_the_book_of_virtues.json","009_the_book_of_itikaf.json","010_the_book_of_hajj.json","011_the_book_of_jihad.json","012_the_book_of_knowledge.json","013_the_book_of_praise_and_gratitude_to_allah.json","014_the_book_of_supplicating_allah_to_exalt_the_mention_of_allahs_messenger.json","015_the_book_of_the_remembrance_of_allah.json","016_the_book_of_dua_supplications.json","017_the_book_of_the_prohibited_actions.json","018_the_book_of_miscellaneous_ahadith_of_significant_values.json","019_the_book_of_forgiveness.json","the_book_of_miscellany.json"]
+  };
+  const manifestKey=book.topicDir.split('/').pop();
+  const fileNames=manifest[manifestKey];
+  if(!fileNames)throw new Error('এই কিতাবের অধ্যায় তালিকা নেই');
+  const files=fileNames.map(name=>({name,path:book.topicDir+'/'+name,type:'file'}));
   if(!files.length)throw new Error('কোনো অধ্যায়ের ডেটা পাওয়া যায়নি');
   const rows=[],meta={};let done=0;
   for(let start=0;start<files.length;start+=4){
@@ -381,28 +385,7 @@ async function loadTopicDirectoryBook(book,onProgress){
    done+=batch.length;
    if(onProgress)onProgress(done,files.length);
   }
-  if(book.id==='muwatta'){
-   // Arabic and English editions from the public hadith-api dataset.
-   const editionBase='https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/';
-   const [arabicEdition,englishEdition]=await Promise.all([
-    fetchHadithJson(editionBase+'ara-malik.json'),
-    fetchHadithJson(editionBase+'eng-malik.json')
-   ]);
-   const getEditionRows=json=>Array.isArray(json)?json:(Array.isArray(json?.hadiths)?json.hadiths:Array.isArray(json?.data)?json.data:Array.isArray(json?.items)?json.items:[]);
-   const byNumber=new Map(),bySectionLocal=new Map();
-   getEditionRows(arabicEdition).forEach(item=>{const n=Number(item.hadithnumber||item.hadithNumber||item.id);if(n)byNumber.set(n,{ar:String(item.text||item.arabic||'').trim(),item});const ref=item.reference||{};if(ref.book!=null&&ref.hadith!=null)bySectionLocal.set(String(ref.book)+':'+String(ref.hadith),{ar:String(item.text||item.arabic||'').trim(),item});});
-   const englishByNumber=new Map(),englishBySectionLocal=new Map();
-   getEditionRows(englishEdition).forEach(item=>{const n=Number(item.hadithnumber||item.hadithNumber||item.id);if(n)englishByNumber.set(n,item);const ref=item.reference||{};if(ref.book!=null&&ref.hadith!=null)englishBySectionLocal.set(String(ref.book)+':'+String(ref.hadith),item);});
-   rows.forEach(h=>{
-    const refNumber=Number((String(h.reference||'').match(/Muwatta Malik\s+(\d+)/i)||[])[1])||Number(h.hadith_id)||0;
-    const sectionKey=String(h.chapterId)+':'+String(h.local_id);
-    const arabic=bySectionLocal.get(sectionKey)||byNumber.get(refNumber),english=englishBySectionLocal.get(sectionKey)||englishByNumber.get(refNumber);
-    if(refNumber)h.hadith_id=refNumber;
-    if(arabic&&arabic.ar)h.ar=arabic.ar;
-    if(english)h.en=String(english.text||english.translation||english.english||'').trim();
-    if(h.ar||h.en)h.source='Arabic and English: hadith-api editions';
-   });
-  }
+  // Both books already include Arabic matn and English translation in each chapter JSON.
   rows.sort((a,b)=>a.chapterId-b.chapterId||a.local_id-b.local_id);
   if(!rows.length)throw new Error('কিতাবের কোনো হাদীস পাওয়া যায়নি');
   return {rows,metaData:meta};
