@@ -8,6 +8,8 @@ header button{border:0;background:none;color:inherit;font-size:31px;min-width:36
 header .global-search{display:flex;align-items:center;gap:5px;flex:1;min-width:0;max-width:650px;margin-left:auto}.global-search input{width:100%;min-width:0;border:1px solid #8dc7b7;border-radius:20px;background:#f3fffb;color:#173b36;padding:10px 13px;font:inherit;font-size:15px;outline:none}.global-search button{border:0;border-radius:50%;width:40px;height:40px;flex:0 0 40px;background:#d9f4eb;color:#07584e;font-size:24px}.global-search input::placeholder{color:#638c80}body.in-reader header .global-search{display:none}
 body.in-reader header .global-search{display:none}body:not(.in-reader) header h1{display:none}
 .wrap{padding:14px 14px 34px;max-width:850px;margin:auto}
+/* Full-width book reader in Android WebView */
+html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader .wrap{width:100%;max-width:none;margin:0;padding:12px 12px 30px}body.in-reader #reader,body.in-reader #detailPanel,body.in-reader #chapters,body.in-reader #hadiths,body.in-reader #loading{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0}body.in-reader .detail{width:100%;padding-left:4px;padding-right:4px}body.in-reader .hadith{width:100%;max-width:100%;margin-left:0;margin-right:0}body.in-reader .chapter{width:100%}
 .global-word-suggestions{background:#f3fffb;border:1px solid #9ccfc2;border-radius:15px;padding:10px;margin:0 0 12px;box-shadow:0 5px 16px #164c4320}
 .global-word-suggestions .suggest-title{font-size:14px;color:#527a71;margin:0 4px 7px}
 .global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
