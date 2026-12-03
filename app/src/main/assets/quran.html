@@ -296,7 +296,7 @@ window.nqSearchWord=function(){
  var input=document.getElementById('nq-search-input'),q=(input&&input.value||'').trim(),st=document.getElementById('nq-search-status'),out=document.getElementById('nq-search-results');
  if(!st||!out)return;
  if(!q){st.textContent='অনুসন্ধানের জন্য একটি শব্দ লিখুন।';return}
- var langEl=document.getElementById('nq-search-language'),lang=(/[\\u0600-\\u06FF]/.test(q)?'ar':(langEl?langEl.value:'bn')),needle=norm(q);
+ var langEl=document.getElementById('nq-search-language'),lang=(/[\u0600-\u06FF]/.test(q)?'ar':(langEl?langEl.value:'bn')),needle=norm(q);
  st.textContent=(lang==='ar'?'বাংলাদেশি ইন্দো-পাক লিপিতে আরবি আয়াত':'বাংলা অনুবাদে')+' পূর্ণ কুরআনে অনুসন্ধান চলছে…';out.innerHTML='';
  if(lang==='ar'){
   var nums=[];for(var n=1;n<=114;n++)nums.push(n);
@@ -312,8 +312,8 @@ window.nqSearchWord=function(){
    chapters.forEach(function(ch){
     var verses=ch.data&&ch.data.verses||[];
     verses.forEach(function(v,i){
-     var verseText=String(v.text||''),tokens=verseText.split(/(\\s+)/),count=0;
-     tokens.forEach(function(t){if(!/^\\s+$/.test(t)&&norm(t)===needle)count++});
+     var verseText=String(v.text||''),tokens=verseText.split(/(\s+)/),count=0;
+     tokens.forEach(function(t){if(!/^\s+$/.test(t)&&norm(t)===needle)count++});
      if(count){occ+=count;matches.push({surah:ch.number,ayah:i+1,text:tokens.map(function(t){return norm(t)===needle?'<mark class="nq-hit">'+esc(t)+'</mark>':esc(t)}).join('')})}
     });
    });
@@ -327,8 +327,8 @@ window.nqSearchWord=function(){
   var surahList=data&&data.surahs?data.surahs:[],matches=[],occ=0;
   if(!surahList.length)throw new Error('Quran dataset unavailable');
   surahList.forEach(function(s){(s.ayahs||[]).forEach(function(a){
-   var textValue=String(a.text||''),tokens=textValue.split(/(\\s+)/),count=0;
-   tokens.forEach(function(t){if(!/^\\s+$/.test(t)&&norm(t)===needle)count++});
+   var textValue=String(a.text||''),tokens=textValue.split(/(\s+)/),count=0;
+   tokens.forEach(function(t){if(!/^\s+$/.test(t)&&norm(t)===needle)count++});
    if(count){occ+=count;matches.push({surah:s,ayah:a,text:tokens.map(function(t){return norm(t)===needle?'<mark class="nq-hit">'+esc(t)+'</mark>':esc(t)}).join('')})}
   })});
   if(!matches.length){st.textContent='পূর্ণ কুরআনের বাংলা অনুবাদে “'+q+'” শব্দটি পাওয়া যায়নি।';return}
