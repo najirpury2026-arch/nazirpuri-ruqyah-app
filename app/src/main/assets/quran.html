@@ -294,29 +294,47 @@ window.showSearch=function(){panel.innerHTML='<h3>কুরআনের শব�
 function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[.,،؛:!?؟()\[\]{}"'“”]/g,' ').replace(/\s+/g,' ').trim()}
 window.nqSearchWord=function(){
  var input=document.getElementById('nq-search-input'),q=(input&&input.value||'').trim(),st=document.getElementById('nq-search-status'),out=document.getElementById('nq-search-results');
+ if(!st||!out)return;
  if(!q){st.textContent='অনুসন্ধানের জন্য একটি শব্দ লিখুন।';return}
- var langEl=document.getElementById('nq-search-language'),lang=(/[\u0600-\u06FF]/.test(q)?'ar':(langEl?langEl.value:'bn'));
- var edition=lang==='ar'?'quran-uthmani':'bn.bengali',needle=norm(q);
- st.textContent=(lang==='ar'?'আরবি':'বাংলা')+' পূর্ণ কুরআনে অনুসন্ধান চলছে…';out.innerHTML='';
- api('https://api.alquran.cloud/v1/quran/'+edition).then(function(data){
+ var langEl=document.getElementById('nq-search-language'),lang=(/[\\u0600-\\u06FF]/.test(q)?'ar':(langEl?langEl.value:'bn')),needle=norm(q);
+ st.textContent=(lang==='ar'?'বাংলাদেশি ইন্দো-পাক লিপিতে আরবি আয়াত':'বাংলা অনুবাদে')+' পূর্ণ কুরআনে অনুসন্ধান চলছে…';out.innerHTML='';
+ if(lang==='ar'){
+  var nums=[];for(var n=1;n<=114;n++)nums.push(n);
+  function loadBatch(offset){
+   var batch=nums.slice(offset,offset+10);
+   if(!batch.length)return Promise.resolve([]);
+   return Promise.all(batch.map(function(n){return cachedJson('https://quran-json.risanb.com/text/indopak/chapters/'+n+'.json').then(function(d){return {number:n,data:d}})})).then(function(rows){return rows.concat([])});
+  }
+  var all=[],offset=0;
+  function nextBatch(){return loadBatch(offset).then(function(rows){all=all.concat(rows);offset+=10;if(offset<114)return nextBatch();return all})}
+  nextBatch().then(function(chapters){
+   var matches=[],occ=0;
+   chapters.forEach(function(ch){
+    var verses=ch.data&&ch.data.verses||[];
+    verses.forEach(function(v,i){
+     var verseText=String(v.text||''),tokens=verseText.split(/(\\s+)/),count=0;
+     tokens.forEach(function(t){if(!/^\\s+$/.test(t)&&norm(t)===needle)count++});
+     if(count){occ+=count;matches.push({surah:ch.number,ayah:i+1,text:tokens.map(function(t){return norm(t)===needle?'<mark class="nq-hit">'+esc(t)+'</mark>':esc(t)}).join('')})}
+    });
+   });
+   if(!matches.length){st.textContent='পূর্ণ কুরআনের বাংলাদেশি ইন্দো-পাক আরবি পাঠে “'+q+'” শব্দটি পাওয়া যায়নি।';return}
+   st.textContent='পূর্ণ কুরআনে '+bn(matches.length)+'টি আয়াতে শব্দটি মোট '+bn(occ)+' বার পাওয়া গেছে। নিচে বাংলাদেশি ইন্দো-পাক লিপিতে আরবি আয়াত দেওয়া হলো।';
+   out.innerHTML=matches.map(function(m){return '<div class="nq-result"><b>সূরা '+bn(m.surah)+' — '+esc(nqBnSurahNames[m.surah-1]||'')+' · আয়াত '+bn(m.ayah)+'</b><div class="nq-arabic nq-indopak" lang="ar" dir="rtl">'+m.text+'</div></div>'}).join('');
+  }).catch(function(){st.textContent='ইন্দো-পাক আরবি কুরআনের তথ্য আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'});
+  return;
+ }
+ api('https://api.alquran.cloud/v1/quran/bn.bengali').then(function(data){
   var surahList=data&&data.surahs?data.surahs:[],matches=[],occ=0;
   if(!surahList.length)throw new Error('Quran dataset unavailable');
-  surahList.forEach(function(s){
-   (s.ayahs||[]).forEach(function(a){
-    var textValue=String(a.text||''),tokens=textValue.split(/(\s+)/),count=0;
-    tokens.forEach(function(t){if(!/^\s+$/.test(t)&&norm(t)===needle)count++});
-    if(count){
-     occ+=count;
-     matches.push({surah:s,ayah:a,text:tokens.map(function(t){return norm(t)===needle?'<mark class="nq-hit">'+esc(t)+'</mark>':esc(t)}).join('')});
-    }
-   });
-  });
-  if(!matches.length){st.textContent='পূর্ণ কুরআনে “'+q+'” শব্দটি পাওয়া যায়নি।';return}
+  surahList.forEach(function(s){(s.ayahs||[]).forEach(function(a){
+   var textValue=String(a.text||''),tokens=textValue.split(/(\\s+)/),count=0;
+   tokens.forEach(function(t){if(!/^\\s+$/.test(t)&&norm(t)===needle)count++});
+   if(count){occ+=count;matches.push({surah:s,ayah:a,text:tokens.map(function(t){return norm(t)===needle?'<mark class="nq-hit">'+esc(t)+'</mark>':esc(t)}).join('')})}
+  })});
+  if(!matches.length){st.textContent='পূর্ণ কুরআনের বাংলা অনুবাদে “'+q+'” শব্দটি পাওয়া যায়নি।';return}
   st.textContent='পূর্ণ কুরআনে '+bn(matches.length)+'টি আয়াতে শব্দটি মোট '+bn(occ)+' বার পাওয়া গেছে।';
-  out.innerHTML=matches.map(function(m){return '<div class="nq-result"><b>সূরা '+bn(m.surah.number)+' — '+esc(m.surah.name)+' · আয়াত '+bn(m.ayah.numberInSurah)+'</b><div class="'+(lang==='ar'?'nq-arabic':'nq-translation')+'">'+m.text+'</div></div>'}).join('');
- }).catch(function(err){
-  st.textContent='কুরআনের তথ্য আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
- });
+  out.innerHTML=matches.map(function(m){return '<div class="nq-result"><b>সূরা '+bn(m.surah.number)+' — '+esc(m.surah.name)+' · আয়াত '+bn(m.ayah.numberInSurah)+'</b><div class="nq-translation">'+m.text+'</div></div>'}).join('');
+ }).catch(function(){st.textContent='কুরআনের তথ্য আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'});
 };
 /* Disable multi-touch and browser gesture zoom only inside this Quran page. */
 root.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
