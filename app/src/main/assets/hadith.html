@@ -72,7 +72,7 @@ $('bookSearch').onclick=searchWholeBookText;$('bookTextQ').addEventListener('key
 renderBooks();document.body.classList.remove('in-reader');$('headtitle').textContent='হাদীসের কিতাবসমূহ';window.scrollTo({top:0,behavior:'smooth'});};}
 let globalHadithSearchToken=0,globalSuggestTimer=null,globalSuggestWords=new Map();
 // Keep the downloaded corpus in memory so tapping a suggested word never repeats network scans.
-const globalHadithCorpus=new Map();let globalHadithCorpusReady=false,globalHadithCorpusComplete=true,globalHadithDbPromise=null;
+const globalHadithCorpus=new Map();let globalHadithCorpusReady=false,globalHadithCorpusComplete=false,globalHadithDbPromise=null;
 function openGlobalHadithDb(){
  if(!window.indexedDB)return Promise.resolve(null);
  if(globalHadithDbPromise)return globalHadithDbPromise;
@@ -166,7 +166,8 @@ async function preloadGlobalSuggestionDatasets(q,token){
       const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
       for(let i=0;i<rows.length;i++){
        const x=rows[i],id=x.id||x.hadith_id||i+1;
-       const h={hadith_id:id,ar:x.arabic||x.ar||x.text_ar||'',bn:((x.bangla&&x.bangla.text)||x.bangla||x.bn||x.english?.text||x.translation||''),narrator:x.english?.narrator||x.narrator||'',note:x.note||''};
+       const bangla=x.bangla,translation=(typeof bangla==='string'?bangla:(bangla?.text||bangla?.translation||bangla?.bn||bangla?.meaning||''))||x.bn||x.translation?.text||x.translation?.bn||x.translation||x.english?.text||'';
+       const h={hadith_id:id,ar:x.arabic||x.ar||x.text_ar||x.arabic_text||'',bn:translation,narrator:x.narrator||x.bangla?.narrator||x.english?.narrator||'',note:x.note||x.footnote||''};
        if(h.ar||h.bn)globalHadithCorpus.set(book.id+':'+id,{book,id,h});
       }
      }catch(e){}
@@ -258,7 +259,7 @@ async function showGlobalHadithSearch(){
    if(!raw&&window.AndroidHadith){try{const saved=AndroidHadith.getCachedJson(book.dataset);if(saved)raw=JSON.parse(saved)}catch(e){}}
    if(!raw){const response=await fetch(book.dataset,{cache:'force-cache'});if(!response.ok)throw new Error('HTTP '+response.status);raw=await response.json();datasetJsonCache[book.id]=raw;if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(book.dataset,JSON.stringify(raw))}catch(e){}}}
    const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
-   const mapped=rows.map((x,i)=>({id:x.id||x.hadith_id||i+1,h:{hadith_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:((x.bangla&&x.bangla.text)||x.bangla||x.bn||x.english?.text||x.translation||''),narrator:x.english?.narrator||x.narrator||'',note:x.note||''}})).filter(x=>x.h.ar||x.h.bn);
+   const mapped=rows.map((x,i)=>({id:x.id||x.hadith_id||i+1,h:{hadith_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||x.arabic_text||'',bn:((typeof x.bangla==='string'?x.bangla:(x.bangla?.text||x.bangla?.translation||x.bangla?.bn||x.bangla?.meaning||''))||x.bn||x.translation?.text||x.translation?.bn||x.translation||x.english?.text||''),narrator:x.narrator||x.bangla?.narrator||x.english?.narrator||'',note:x.note||x.footnote||''}})).filter(x=>x.h.ar||x.h.bn);
    totalChecked+=mapped.length;await addMatches(book,mapped);
    progress.textContent=book.bn+' পরীক্ষা সম্পন্ন · মোট পরীক্ষা: '+bn(totalChecked)+' · মিল: '+bn(totalMatches);
   }catch(e){globalHadithCorpusComplete=false;progress.textContent=book.bn+' ডেটা লোড হয়নি; অন্য কিতাবগুলোতে অনুসন্ধান চলছে…';}
