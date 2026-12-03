@@ -71,6 +71,8 @@ function openCatalogBook(i){const b=catalogBooks[i];$('catalog').classList.add('
 $('bookSearch').onclick=searchWholeBookText;$('bookTextQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchWholeBookText()});
 renderBooks();document.body.classList.remove('in-reader');$('headtitle').textContent='হাদীসের কিতাবসমূহ';window.scrollTo({top:0,behavior:'smooth'});};}
 let globalHadithSearchToken=0,globalSuggestTimer=null,globalSuggestWords=new Map();
+// Keep the downloaded corpus in memory so tapping a suggested word never repeats network scans.
+const globalHadithCorpus=new Map();let globalHadithCorpusReady=false,globalHadithCorpusComplete=true;
 function renderGlobalWordSuggestions(){
  const box=$('globalWordSuggestions');if(!box)return;
  const words=[...globalSuggestWords.values()].slice(0,30);
@@ -103,10 +105,26 @@ async function showGlobalHadithSearch(){
  const updateCounts=()=>{
   countsBox.innerHTML=[...bookCounts.entries()].map(([name,count])=>'<div class="global-book-count"><span>'+esc(name)+'</span><strong>'+bn(count)+' বার</strong></div>').join('');
  };
+ // Once the first complete download has finished, later word taps are local-only and instant.
+ if(globalHadithCorpusReady){
+  let matches=0;
+  for(const item of globalHadithCorpus.values()){
+   const h=item.h;
+   if(!normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))continue;
+   matches++;bookCounts.set(item.book.bn,(bookCounts.get(item.book.bn)||0)+1);
+   if(matches<=100){h._globalBookName=item.book.bn;collectGlobalWordSuggestions(h,q);output.insertAdjacentHTML('beforeend',hadithCard(h,item.id));}
+  }
+  updateCounts();
+  progress.textContent='অফলাইন সংরক্ষিত পাঠ থেকে দ্রুত অনুসন্ধান · মোট মিল: '+bn(matches);
+  if(!matches)output.innerHTML='<div class="status">কোনো মিল পাওয়া যায়নি।</div>';
+  if(matches>100)output.insertAdjacentHTML('beforeend','<div class="status">মোট '+bn(matches)+'টি মিলের মধ্যে প্রথম ১০০টি দেখানো হয়েছে।</div>');
+  return;
+ }
  const addMatches=(book,rows)=>{
   let count=0;
   for(const item of rows){
    const h=item.h;
+   globalHadithCorpus.set(book.id+':'+item.id,{book,id:item.id,h});
    if(!normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))continue;
    count++;totalMatches++;
    h._globalBookName=book.bn;
@@ -127,7 +145,7 @@ async function showGlobalHadithSearch(){
    const mapped=rows.map((x,i)=>({id:x.id||x.hadith_id||i+1,h:{hadith_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:((x.bangla&&x.bangla.text)||x.bangla||x.bn||x.english?.text||x.translation||''),narrator:x.english?.narrator||x.narrator||'',note:x.note||''}})).filter(x=>x.h.ar||x.h.bn);
    totalChecked+=mapped.length;addMatches(book,mapped);
    progress.textContent=book.bn+' পরীক্ষা সম্পন্ন · মোট পরীক্ষা: '+bn(totalChecked)+' · মিল: '+bn(totalMatches);
-  }catch(e){progress.textContent=book.bn+' ডেটা লোড হয়নি; অন্য কিতাবগুলোতে অনুসন্ধান চলছে…';}
+  }catch(e){globalHadithCorpusComplete=false;progress.textContent=book.bn+' ডেটা লোড হয়নি; অন্য কিতাবগুলোতে অনুসন্ধান চলছে…';}
  }
  const apiBooks=books.filter(b=>b.api);
  for(const book of apiBooks){
@@ -144,9 +162,10 @@ async function showGlobalHadithSearch(){
     const valid=rows.filter(Boolean);bookChecked+=batch.length;totalChecked+=batch.length;addMatches(book,valid);
     progress.textContent=book.bn+' · পরীক্ষা: '+bn(bookChecked)+' / '+bn(ids.length)+' · সব কিতাবে মিল: '+bn(totalMatches);
    }
-  }catch(e){progress.textContent=book.bn+' ডেটা পাওয়া যায়নি; পরবর্তী কিতাবে অনুসন্ধান চলছে…';}
+  }catch(e){globalHadithCorpusComplete=false;progress.textContent=book.bn+' ডেটা পাওয়া যায়নি; পরবর্তী কিতাবে অনুসন্ধান চলছে…';}
  }
  if(token!==globalHadithSearchToken)return;
+ if(globalHadithCorpusComplete&&globalHadithCorpus.size>0)globalHadithCorpusReady=true;
  if(!totalMatches)output.innerHTML='<div class="status">কোনো মিল পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';
  progress.textContent='অনুসন্ধান সম্পন্ন · পরীক্ষা: '+bn(totalChecked)+' · মোট মিল: '+bn(totalMatches)+(totalMatches>100?' · প্রথম ১০০টি হাদীস দেখানো হয়েছে':'');
  if(totalMatches>100)output.insertAdjacentHTML('beforeend','<div class="status">মোট '+bn(totalMatches)+'টি মিলের মধ্যে প্রথম ১০০টি হাদীস দেখানো হয়েছে। কিতাবভিত্তিক সংখ্যা সম্পূর্ণ গণনা করা হয়েছে।</div>');
