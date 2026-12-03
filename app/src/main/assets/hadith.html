@@ -170,6 +170,7 @@ async function showGlobalHadithSearch(){
   if(count)bookCounts.set(book.bn,(bookCounts.get(book.bn)||0)+count);
   updateCounts();
  };
+ globalHadithCorpusComplete=true;
  const datasetBooks=books.filter(b=>b.dataset);
  for(const book of datasetBooks){
   if(token!==globalHadithSearchToken)return;
