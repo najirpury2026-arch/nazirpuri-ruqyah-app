@@ -490,11 +490,26 @@ function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
  .replace(/[ \t]{2,}/g,' ').trim()}
 let activeGlobalHighlightQuery='';
 function highlightHadithSearchText(value){
- const source=String(value||''),q=normalizeHadithSearch(activeGlobalHighlightQuery);
- if(!q)return esc(source);
- const escaped=q.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&');
- const pattern=escaped.split('').join('[\\u064B-\\u065F\\u0670]*');
- try{return esc(source).replace(new RegExp(pattern,'giu'),m=>'<mark class="search-hit">'+m+'</mark>')}catch(e){return esc(source)}
+ const source=String(value||''),query=normalizeHadithSearch(activeGlobalHighlightQuery);
+ if(!query)return esc(source);
+ const chars=Array.from(source),points=[];let offset=0;
+ for(const ch of chars){points.push({ch,start:offset,end:offset+ch.length});offset+=ch.length;}
+ const out=[];let plain='',i=0;
+ while(i<points.length){
+  let found=0;
+  for(let size=Math.max(1,Array.from(query).length-3);size<=Array.from(query).length+4&&i+size<=points.length;size++){
+   const candidate=points.slice(i,i+size).map(p=>p.ch).join('');
+   if(normalizeHadithSearch(candidate)===query){found=size;break;}
+  }
+  if(found){
+   if(plain){out.push(esc(plain));plain='';}
+   const match=points.slice(i,i+found).map(p=>p.ch).join('');
+   out.push('<mark class="search-hit">'+esc(match)+'</mark>');
+   i+=found;
+  }else{plain+=points[i].ch;i++;}
+ }
+ if(plain)out.push(esc(plain));
+ return out.join('');
 }
 function hadithCard(h,n){
  const ar=cleanHadithDecorations(h.ar),bnText=cleanHadithDecorations((h.narrator||'')+' '+(h.bn||''));
