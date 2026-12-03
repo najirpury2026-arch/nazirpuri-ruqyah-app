@@ -124,9 +124,9 @@ function renderGlobalWordSuggestions(){
 }
 function collectGlobalWordSuggestions(h,q){
  if(globalSuggestWords.size>=30)return;
- const parts=[h.ar||'',h.bn||'',h.narrator||''].join(' ').split(/[\\s،؛,.!?؟:;()\\[\\]{}"'“”‘’]+/);
+ const parts=[h.ar||'',h.bn||'',h.narrator||''].join(' ').split(/[\s،؛,.!?؟:;()\[\]{}"'“”‘’]+/);
  for(const raw of parts){
-  const word=String(raw||'').replace(/^[^\\u0600-\\u06FF\\u0980-\\u09FF]+|[^\\u0600-\\u06FF\\u0980-\\u09FF]+$/gu,'').trim();
+  const word=String(raw||'').replace(/^[^\u0600-\u06FF\u0980-\u09FF]+|[^\u0600-\u06FF\u0980-\u09FF]+$/gu,'').trim();
   const norm=normalizeHadithSearch(word);
   if(word.length<2||!norm.includes(q))continue;
   if(!globalSuggestWords.has(norm))globalSuggestWords.set(norm,word);
