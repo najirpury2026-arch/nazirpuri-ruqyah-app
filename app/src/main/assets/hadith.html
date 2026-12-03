@@ -8,6 +8,12 @@ header button{border:0;background:none;color:inherit;font-size:31px;min-width:36
 header .global-search{display:flex;align-items:center;gap:5px;flex:1;min-width:0;max-width:650px;margin-left:auto}.global-search input{width:100%;min-width:0;border:1px solid #8dc7b7;border-radius:20px;background:#f3fffb;color:#173b36;padding:10px 13px;font:inherit;font-size:15px;outline:none}.global-search button{border:0;border-radius:50%;width:40px;height:40px;flex:0 0 40px;background:#d9f4eb;color:#07584e;font-size:24px}.global-search input::placeholder{color:#638c80}body.in-reader header .global-search{display:none}
 body.in-reader header .global-search{display:none}body:not(.in-reader) header h1{display:none}
 .wrap{padding:14px 14px 34px;max-width:850px;margin:auto}
+.global-word-suggestions{background:#f3fffb;border:1px solid #9ccfc2;border-radius:15px;padding:10px;margin:0 0 12px;box-shadow:0 5px 16px #164c4320}
+.global-word-suggestions .suggest-title{font-size:14px;color:#527a71;margin:0 4px 7px}
+.global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
+.global-word-suggestions button{border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
+.global-word-suggestions button.ar-suggest{font-family:'Noorehuda','Noto Naskh Arabic',serif;font-size:20px}
+
 #books:not(.hidden){display:block;min-height:20px}#books:before{content:"হাদীসের নির্ভরযোগ্য কিতাবসমূহ";display:block;font-size:21px;font-weight:700;color:#164c43;padding:8px 4px 2px}#books:after{content:"কিতাব নির্বাচন করে অধ্যায় ও হাদীস পড়ুন";display:block;font-size:14px;color:#527a71;padding:0 4px 9px}
 .book{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,#e8faf7,#d9f2ed);border:1px solid #b9e2d9;border-radius:22px;padding:15px 14px;margin:11px 0 14px;min-height:119px;box-shadow:0 5px 14px #397c6b12;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .book:active{transform:scale(.985);box-shadow:0 2px 6px #397c6b20}
@@ -27,6 +33,7 @@ button,input,select,textarea{font-family:inherit}
 </style></head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
+<section id="globalWordSuggestions" class="global-word-suggestions hidden" aria-live="polite"></section>
 <section id="books">
 <article class="book" data-id="bukhari" onclick="openBook('bukhari')"><div class="num">সহীহ বুখারী</div><div class="info"><div class="bn">সহীহ বুখারী</div><div class="ar">صحيح البخاري</div><div class="stats">৭৫৬৩ টি হাদীস · ৯৭ টি অধ্যায়</div></div><div class="act">↓</div></article>
 <article class="book" data-id="muslim" onclick="openBook('muslim')"><div class="num">সহীহ মুসলিম</div><div class="info"><div class="bn">সহীহ মুসলিম</div><div class="ar">صحيح مسلم</div><div class="stats">৭৪৫৩ টি হাদীস · ৫৬ টি অধ্যায়</div></div><div class="act">↓</div></article>
@@ -63,11 +70,31 @@ function openCatalogBook(i){const b=catalogBooks[i];$('catalog').classList.add('
 });
 $('bookSearch').onclick=searchWholeBookText;$('bookTextQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchWholeBookText()});
 renderBooks();document.body.classList.remove('in-reader');$('headtitle').textContent='হাদীসের কিতাবসমূহ';window.scrollTo({top:0,behavior:'smooth'});};}
-let globalHadithSearchToken=0;
+let globalHadithSearchToken=0,globalSuggestTimer=null,globalSuggestWords=new Map();
+function renderGlobalWordSuggestions(){
+ const box=$('globalWordSuggestions');if(!box)return;
+ const words=[...globalSuggestWords.values()].slice(0,30);
+ if(!words.length){box.classList.add('hidden');box.innerHTML='';return}
+ box.classList.remove('hidden');
+ box.innerHTML='<div class="suggest-title">মিল থাকা শব্দে চাপ দিন — অনুবাদসহ হাদীস খুলবে</div><div class="suggest-list">'+words.map((w,i)=>'<button type="button" data-suggest-index="'+i+'" class="'+(/[\\u0600-\\u06FF]/.test(w)?'ar-suggest':'')+'">'+esc(w)+'</button>').join('')+'</div>';
+ box.querySelectorAll('button[data-suggest-index]').forEach((b,i)=>b.onclick=()=>{const word=words[i];$('globalHadithQ').value=word;box.classList.add('hidden');showGlobalHadithSearch();});
+}
+function collectGlobalWordSuggestions(h,q){
+ const parts=[h.ar||'',h.bn||'',h.narrator||''].join(' ').split(/[\\s،؛,.!?؟:;()\\[\\]{}"'“”‘’]+/);
+ for(const raw of parts){
+  const word=String(raw||'').replace(/^[^\\u0600-\\u06FF\\u0980-\\u09FF]+|[^\\u0600-\\u06FF\\u0980-\\u09FF]+$/gu,'').trim();
+  const norm=normalizeHadithSearch(word);
+  if(word.length<2||!norm.includes(q))continue;
+  if(!globalSuggestWords.has(norm))globalSuggestWords.set(norm,word);
+  if(globalSuggestWords.size>=30)break;
+ }
+ renderGlobalWordSuggestions();
+}
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
  if(!q){$('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
  const token=++globalHadithSearchToken,section=$('globalSearchResults');
+ globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
  $('books').classList.add('hidden');section.classList.remove('hidden');
  section.innerHTML='<div class="detail"><div class="dtitle">“'+esc(q)+'” — সব হাদীসের কিতাবে অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">অনুসন্ধান প্রস্তুত হচ্ছে…</div></div><div id="globalSearchCards"></div>';
  const output=$('globalSearchCards'),progress=$('globalSearchProgress');
@@ -79,6 +106,7 @@ async function showGlobalHadithSearch(){
    if(normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))found.push({h,id:item.id});
   }
   if(found.length){
+   for(const item of found)collectGlobalWordSuggestions(item.h,q);
    current=book;
    for(const item of found){
     if(totalMatches>=100)break;
@@ -143,7 +171,12 @@ const books=[
 const $=id=>document.getElementById(id);
 $('globalHadithGo').onclick=showGlobalHadithSearch;
 $('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter')showGlobalHadithSearch()});
-$('globalHadithQ').addEventListener('input',()=>{if(!$('globalHadithQ').value.trim()){globalHadithSearchToken++;$('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');}});let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
+$('globalHadithQ').addEventListener('input',()=>{
+ const value=$('globalHadithQ').value.trim();
+ if(globalSuggestTimer)clearTimeout(globalSuggestTimer);
+ if(!value){globalHadithSearchToken++;globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';$('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');return;}
+ if(value.length>=2)globalSuggestTimer=setTimeout(()=>showGlobalHadithSearch(),650);
+});let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
 async function fetchHadithJson(url){
