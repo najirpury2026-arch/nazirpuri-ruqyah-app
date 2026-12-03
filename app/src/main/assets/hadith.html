@@ -89,13 +89,14 @@ async function restoreGlobalHadithCorpus(){
  const db=await openGlobalHadithDb();if(!db)return false;
  return new Promise(resolve=>{
   try{
-   const tx=db.transaction('corpus','readonly'),req=tx.objectStore('corpus').openCursor();
+   const tx=db.transaction('corpus','readwrite'),store=tx.objectStore('corpus'),req=store.openCursor();
    const byId=new Map(books.map(b=>[b.id,b]));
    req.onsuccess=()=>{
     const cursor=req.result;
     if(!cursor){if(globalHadithCorpus.size){globalHadithCorpusReady=true;globalHadithCorpusComplete=false;resolve(true);}else resolve(false);return;}
     const row=cursor.value,book=byId.get(row.bookId);
-    if(book&&row.h)globalHadithCorpus.set(row.key,{book,id:row.id,h:row.h});
+    if(book&&(book.id==='muwatta'||book.id==='riyad'))cursor.delete();
+    else if(book&&row.h)globalHadithCorpus.set(row.key,{book,id:row.id,h:row.h});
     cursor.continue();
    };
    req.onerror=()=>resolve(false);
