@@ -93,7 +93,7 @@ async function restoreGlobalHadithCorpus(){
    const byId=new Map(books.map(b=>[b.id,b]));
    req.onsuccess=()=>{
     const cursor=req.result;
-    if(!cursor){if(globalHadithCorpus.size){globalHadithCorpusReady=true;globalHadithCorpusComplete=true;resolve(true);}else resolve(false);return;}
+    if(!cursor){if(globalHadithCorpus.size){globalHadithCorpusReady=true;globalHadithCorpusComplete=false;resolve(true);}else resolve(false);return;}
     const row=cursor.value,book=byId.get(row.bookId);
     if(book&&row.h)globalHadithCorpus.set(row.key,{book,id:row.id,h:row.h});
     cursor.continue();
@@ -151,7 +151,8 @@ async function updateGlobalSuggestionsFromCache(q,token){
 let globalSuggestionLoadPromise=null,globalSuggestionDatasetsLoaded=false;
 async function preloadGlobalSuggestionDatasets(q,token){
  if(token!==globalHadithSearchToken)return;
- if(globalHadithCorpusReady){await updateGlobalSuggestionsFromCache(q,token);return;}
+ if(globalHadithCorpusReady)await updateGlobalSuggestionsFromCache(q,token);
+ if(globalHadithCorpusComplete)return;
  if(!globalSuggestionDatasetsLoaded){
   if(!globalSuggestionLoadPromise){
    globalSuggestionLoadPromise=(async()=>{
@@ -205,7 +206,7 @@ async function showGlobalHadithSearch(){
   countsBox.innerHTML=[...bookCounts.entries()].map(([name,count])=>'<div class="global-book-count"><span>'+esc(name)+'</span><strong>'+bn(count)+' বার</strong></div>').join('');
  };
  await restoreGlobalHadithCorpus();
- if(globalHadithCorpusReady){
+ if(globalHadithCorpusReady&&globalHadithCorpusComplete){
   let matches=0;
   const totalCached=globalHadithCorpus.size,iterator=globalHadithCorpus.values();
   let checked=0;
@@ -478,7 +479,7 @@ async function searchWholeBookText(){
  if(!matches)output.innerHTML='<div class="status">এই কিতাবে শব্দটির কোনো মিল পাওয়া যায়নি।</div>';
  $('loading').textContent=matches?'মিল পাওয়া গেছে: '+bn(matches)+(matches>=100?' (প্রথম ১০০টি দেখানো হয়েছে)':''):'অনুসন্ধান সম্পন্ন।';
 }
-function normalizeHadithSearch(value){return String(value||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim()}
+function normalizeHadithSearch(value){return String(value||'').normalize('NFC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim()}
 async function searchHadithText(){
  if(current?.dataset){
   const q=normalizeHadithSearch($('hadithTextQ')?.value);const found=datasetRows.filter(h=>String(h.chapterId||1)===String(selectedChapter)&&normalizeHadithSearch([h.ar,h.bn,h.narrator].join(' ')).includes(q)).slice(0,100);
