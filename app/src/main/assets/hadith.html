@@ -12,7 +12,7 @@ body.in-reader header .global-search{display:none}body:not(.in-reader) header h1
 .global-word-suggestions .suggest-title{font-size:14px;color:#527a71;margin:0 4px 7px}
 .global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
 .global-word-suggestions button{border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
-.global-word-suggestions button.ar-suggest{font-family:'Noorehuda','Noto Naskh Arabic',serif;font-size:20px}
+.global-word-suggestions button.ar-suggest{font-family:'Noorehuda','Noto Naskh Arabic',serif;font-size:20px}\n.global-book-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:12px 0}.global-book-count{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#e4f5f0;border:1px solid #b8ded7;border-radius:10px;padding:9px 11px;font-size:14px}.global-book-count strong{color:#07584e;white-space:nowrap}
 
 #books:not(.hidden){display:block;min-height:20px}#books:before{content:"হাদীসের নির্ভরযোগ্য কিতাবসমূহ";display:block;font-size:21px;font-weight:700;color:#164c43;padding:8px 4px 2px}#books:after{content:"কিতাব নির্বাচন করে অধ্যায় ও হাদীস পড়ুন";display:block;font-size:14px;color:#527a71;padding:0 4px 9px}
 .book{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,#e8faf7,#d9f2ed);border:1px solid #b9e2d9;border-radius:22px;padding:15px 14px;margin:11px 0 14px;min-height:119px;box-shadow:0 5px 14px #397c6b12;cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -92,28 +92,29 @@ function collectGlobalWordSuggestions(h,q){
 }
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
- if(!q){$('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
+ if(!q){$('globalSearchResults').classList.add('hidden');$('globalWordSuggestions').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
  const token=++globalHadithSearchToken,section=$('globalSearchResults');
  globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
  $('books').classList.add('hidden');section.classList.remove('hidden');
- section.innerHTML='<div class="detail"><div class="dtitle">“'+esc(q)+'” — সব হাদীসের কিতাবে অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">অনুসন্ধান প্রস্তুত হচ্ছে…</div></div><div id="globalSearchCards"></div>';
- const output=$('globalSearchCards'),progress=$('globalSearchProgress');
- let totalChecked=0,totalMatches=0;
+ section.innerHTML='<div class="detail"><div class="dtitle">“'+esc(q)+'” — সব হাদীসের কিতাবে অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">অনুসন্ধান প্রস্তুত হচ্ছে…</div><div id="globalBookCounts" class="global-book-counts"></div></div><div id="globalSearchCards"></div>';
+ const output=$('globalSearchCards'),progress=$('globalSearchProgress'),countsBox=$('globalBookCounts');
+ let totalChecked=0,totalMatches=0,shownMatches=0;
+ const bookCounts=new Map();
+ const updateCounts=()=>{
+  countsBox.innerHTML=[...bookCounts.entries()].map(([name,count])=>'<div class="global-book-count"><span>'+esc(name)+'</span><strong>'+bn(count)+' বার</strong></div>').join('');
+ };
  const addMatches=(book,rows)=>{
-  const found=[];
+  let count=0;
   for(const item of rows){
    const h=item.h;
-   if(normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))found.push({h,id:item.id});
+   if(!normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))continue;
+   count++;totalMatches++;
+   h._globalBookName=book.bn;
+   collectGlobalWordSuggestions(h,q);
+   if(shownMatches<100){output.insertAdjacentHTML('beforeend',hadithCard(h,item.id));shownMatches++;}
   }
-  if(found.length){
-   for(const item of found)collectGlobalWordSuggestions(item.h,q);
-   current=book;
-   for(const item of found){
-    if(totalMatches>=100)break;
-    output.insertAdjacentHTML('beforeend',hadithCard(item.h,item.id));
-    totalMatches++;
-   }
-  }
+  if(count)bookCounts.set(book.bn,(bookCounts.get(book.bn)||0)+count);
+  updateCounts();
  };
  const datasetBooks=books.filter(b=>b.dataset);
  for(const book of datasetBooks){
@@ -127,31 +128,30 @@ async function showGlobalHadithSearch(){
    totalChecked+=mapped.length;addMatches(book,mapped);
    progress.textContent=book.bn+' পরীক্ষা সম্পন্ন · মোট পরীক্ষা: '+bn(totalChecked)+' · মিল: '+bn(totalMatches);
   }catch(e){progress.textContent=book.bn+' ডেটা লোড হয়নি; অন্য কিতাবগুলোতে অনুসন্ধান চলছে…';}
-  if(totalMatches>=100)break;
  }
  const apiBooks=books.filter(b=>b.api);
  for(const book of apiBooks){
-  if(token!==globalHadithSearchToken||totalMatches>=100)break;
+  if(token!==globalHadithSearchToken)return;
   try{
    const meta=await (bookMetaPromises[book.id]||(bookMetaPromises[book.id]=fetchHadithJson(book.meta)));
    if(!meta)continue;
    const ids=[...new Set(Object.values(meta).flatMap(v=>{const [a,b]=parseRange(v.hadis_range);return a>0&&b>=a?Array.from({length:Math.min(b-a+1,8000)},(_,i)=>a+i):[]}))];
-   for(let i=0;i<ids.length&&totalMatches<100;i+=12){
+   let bookChecked=0;
+   for(let i=0;i<ids.length;i+=12){
     if(token!==globalHadithSearchToken)return;
     const batch=ids.slice(i,i+12);
     const rows=await Promise.all(batch.map(async id=>{try{const j=await fetchHadithJson(book.api+id+'.json');return {id,h:j.hadith||j}}catch(e){return null}}));
-    const valid=rows.filter(Boolean);totalChecked+=batch.length;addMatches(book,valid);
-    progress.textContent=book.bn+' · পরীক্ষা: '+bn(totalChecked)+' · মিল: '+bn(totalMatches);
-    if(totalMatches>=100)break;
+    const valid=rows.filter(Boolean);bookChecked+=batch.length;totalChecked+=batch.length;addMatches(book,valid);
+    progress.textContent=book.bn+' · পরীক্ষা: '+bn(bookChecked)+' / '+bn(ids.length)+' · সব কিতাবে মিল: '+bn(totalMatches);
    }
   }catch(e){progress.textContent=book.bn+' ডেটা পাওয়া যায়নি; পরবর্তী কিতাবে অনুসন্ধান চলছে…';}
  }
  if(token!==globalHadithSearchToken)return;
  if(!totalMatches)output.innerHTML='<div class="status">কোনো মিল পাওয়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';
- progress.textContent='অনুসন্ধান সম্পন্ন · পরীক্ষা করা হয়েছে: '+bn(totalChecked)+' · ফলাফল: '+bn(totalMatches)+(totalMatches>=100?' · প্রথম ১০০টি দেখানো হয়েছে':'');
+ progress.textContent='অনুসন্ধান সম্পন্ন · পরীক্ষা: '+bn(totalChecked)+' · মোট মিল: '+bn(totalMatches)+(totalMatches>100?' · প্রথম ১০০টি হাদীস দেখানো হয়েছে':'');
+ if(totalMatches>100)output.insertAdjacentHTML('beforeend','<div class="status">মোট '+bn(totalMatches)+'টি মিলের মধ্যে প্রথম ১০০টি হাদীস দেখানো হয়েছে। কিতাবভিত্তিক সংখ্যা সম্পূর্ণ গণনা করা হয়েছে।</div>');
  window.scrollTo({top:0,behavior:'smooth'});
 }
-
 
 
 const books=[
@@ -374,7 +374,7 @@ function hadithCard(h,n){
  const ar=cleanHadithDecorations(h.ar),bnText=cleanHadithDecorations((h.narrator||'')+' '+(h.bn||''));
  const bnHtml=esc(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
  const footnote=h.note?'<div class="footnote"><div class="footnote-label">ফুটনোট:</div><div class="footnote-text">'+esc(cleanHadithDecorations(h.note))+'</div></div>':'';
- return '<article class="hadith"><div class="hadith-head"><div class="hno">'+esc(current?.bn||'হাদীস')+' হাদীস '+bn(h.hadith_id||n)+'</div><div class="hadith-grade">সহীহ হাদীস</div><div class="hadith-menu-wrap"><button class="hadith-menu-btn" type="button" aria-label="হাদীসের মেনু" aria-expanded="false">⋮</button><div class="hadith-menu hidden"><button type="button" data-haction="arabic"><span class="mi">ع</span><span>আরবি কপি</span></button><button type="button" data-haction="translation"><span class="mi">文</span><span>অনুবাদ কপি</span></button><button type="button" data-haction="all"><span class="mi">▤</span><span>হাদীস কপি</span></button><button type="button" data-haction="share"><span class="mi">↗</span><span>টেক্সট শেয়ার</span></button><button type="button" data-haction="screenshot"><span class="mi">▣</span><span>স্ক্রিনশট</span></button><button type="button" data-haction="comment"><span class="mi">✎</span><span>মন্তব্য</span></button></div></div></div><div class="hadith-tabs"><button class="hadith-tab active" data-tab="combined">আরবি ও বাংলা</button><button class="hadith-tab" data-tab="words">শব্দে শব্দে</button></div><div class="hadith-panel" data-panel="combined"><div class="har">'+esc(ar)+'</div><div class="hbn">'+bnHtml+'</div>'+footnote+'</div><div class="hadith-panel hidden" data-panel="words">'+wordByWordHtml(h)+'</div></article>';
+ return '<article class="hadith"><div class="hadith-head"><div class="hno">'+esc(h._globalBookName||current?.bn||'হাদীস')+' হাদীস '+bn(h.hadith_id||n)+'</div><div class="hadith-grade">সহীহ হাদীস</div><div class="hadith-menu-wrap"><button class="hadith-menu-btn" type="button" aria-label="হাদীসের মেনু" aria-expanded="false">⋮</button><div class="hadith-menu hidden"><button type="button" data-haction="arabic"><span class="mi">ع</span><span>আরবি কপি</span></button><button type="button" data-haction="translation"><span class="mi">文</span><span>অনুবাদ কপি</span></button><button type="button" data-haction="all"><span class="mi">▤</span><span>হাদীস কপি</span></button><button type="button" data-haction="share"><span class="mi">↗</span><span>টেক্সট শেয়ার</span></button><button type="button" data-haction="screenshot"><span class="mi">▣</span><span>স্ক্রিনশট</span></button><button type="button" data-haction="comment"><span class="mi">✎</span><span>মন্তব্য</span></button></div></div></div><div class="hadith-tabs"><button class="hadith-tab active" data-tab="combined">আরবি ও বাংলা</button><button class="hadith-tab" data-tab="words">শব্দে শব্দে</button></div><div class="hadith-panel" data-panel="combined"><div class="har">'+esc(ar)+'</div><div class="hbn">'+bnHtml+'</div>'+footnote+'</div><div class="hadith-panel hidden" data-panel="words">'+wordByWordHtml(h)+'</div></article>';
 }
 async function loadHadith(n){hadithPageMode='reader';if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);if(!history.state||!history.state.nazirHadithReader){history.pushState({nazirHadithReader:true},'', '#hadith-'+selectedChapter+'-'+n);}const [a,b]=parseRange(metaData[selectedChapter]?.hadis_range);chapterHadithEnd=b;hadithLoadToken++;hadithBatchBusy=false;nextHadithNumber=Number(n);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');$('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(n)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';$('hadithBack').onclick=()=>selectChapter(selectedChapter);window.scrollTo({top:0,behavior:'instant'});await loadAllFollowingHadiths(hadithLoadToken)}
 window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);});
