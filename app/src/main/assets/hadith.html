@@ -89,9 +89,13 @@ async function restoreGlobalHadithCorpus(){
  const db=await openGlobalHadithDb();if(!db)return false;
  return new Promise(resolve=>{
   try{const tx=db.transaction('corpus','readonly'),req=tx.objectStore('corpus').getAll();
-   req.onsuccess=()=>{
-    const byId=new Map(books.map(b=>[b.id,b]));
-    for(const row of (req.result||[])){const book=byId.get(row.bookId);if(book&&row.h)globalHadithCorpus.set(row.key,{book,id:row.id,h:row.h});}
+   req.onsuccess=async()=>{
+    const byId=new Map(books.map(b=>[b.id,b])),rows=req.result||[];
+    for(let i=0;i<rows.length;i+=250){
+     const end=Math.min(i+250,rows.length);
+     for(let j=i;j<end;j++){const row=rows[j],book=byId.get(row.bookId);if(book&&row.h)globalHadithCorpus.set(row.key,{book,id:row.id,h:row.h});}
+     if(end<rows.length)await yieldHadithUi();
+    }
     if(globalHadithCorpus.size){globalHadithCorpusReady=true;globalHadithCorpusComplete=true;resolve(true);}else resolve(false);
    };
    req.onerror=()=>resolve(false);
@@ -119,16 +123,17 @@ function renderGlobalWordSuggestions(){
  box.querySelectorAll('button[data-suggest-index]').forEach((b,i)=>b.onclick=()=>{const word=words[i];$('globalHadithQ').value=word;box.classList.add('hidden');showGlobalHadithSearch();});
 }
 function collectGlobalWordSuggestions(h,q){
- const parts=[h.ar||'',h.bn||'',h.narrator||''].join(' ').split(/[\s،؛,.!?؟:;()\[\]{}"'“”‘’]+/);
+ if(globalSuggestWords.size>=30)return;
+ const parts=[h.ar||'',h.bn||'',h.narrator||''].join(' ').split(/[\\s،؛,.!?؟:;()\\[\\]{}"'“”‘’]+/);
  for(const raw of parts){
-  const word=String(raw||'').replace(/^[^\u0600-\u06FF\u0980-\u09FF]+|[^\u0600-\u06FF\u0980-\u09FF]+$/gu,'').trim();
+  const word=String(raw||'').replace(/^[^\\u0600-\\u06FF\\u0980-\\u09FF]+|[^\\u0600-\\u06FF\\u0980-\\u09FF]+$/gu,'').trim();
   const norm=normalizeHadithSearch(word);
   if(word.length<2||!norm.includes(q))continue;
   if(!globalSuggestWords.has(norm))globalSuggestWords.set(norm,word);
   if(globalSuggestWords.size>=30)break;
  }
- renderGlobalWordSuggestions();
 }
+const yieldHadithUi=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
  if(!q){$('globalSearchResults').classList.add('hidden');$('globalWordSuggestions').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
@@ -145,30 +150,40 @@ async function showGlobalHadithSearch(){
  await restoreGlobalHadithCorpus();
  if(globalHadithCorpusReady){
   let matches=0;
-  for(const item of globalHadithCorpus.values()){
-   const h=item.h;
-   if(!normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))continue;
-   matches++;bookCounts.set(item.book.bn,(bookCounts.get(item.book.bn)||0)+1);
-   if(matches<=100){h._globalBookName=item.book.bn;collectGlobalWordSuggestions(h,q);output.insertAdjacentHTML('beforeend',hadithCard(h,item.id));}
+  const cachedRows=[...globalHadithCorpus.values()];
+  for(let i=0;i<cachedRows.length;i+=250){
+   if(token!==globalHadithSearchToken)return;
+   const limit=Math.min(i+250,cachedRows.length);
+   for(let j=i;j<limit;j++){
+    const item=cachedRows[j],h=item.h;
+    if(!normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))continue;
+    matches++;bookCounts.set(item.book.bn,(bookCounts.get(item.book.bn)||0)+1);
+    if(matches<=100){h._globalBookName=item.book.bn;collectGlobalWordSuggestions(h,q);output.insertAdjacentHTML('beforeend',hadithCard(h,item.id));}
+   }
+   progress.textContent='সংরক্ষিত হাদীস পরীক্ষা: '+bn(limit)+' / '+bn(cachedRows.length);
+   if(limit<cachedRows.length)await yieldHadithUi();
   }
-  updateCounts();progress.textContent='ফোনে সংরক্ষিত পাঠ থেকে দ্রুত অনুসন্ধান · মোট মিল: '+bn(matches);
+  renderGlobalWordSuggestions();updateCounts();progress.textContent='ফোনে সংরক্ষিত পাঠ থেকে অনুসন্ধান · মোট মিল: '+bn(matches);
   if(!matches)output.innerHTML='<div class="status">কোনো মিল পাওয়া যায়নি।</div>';
   if(matches>100)output.insertAdjacentHTML('beforeend','<div class="status">মোট '+bn(matches)+'টি মিলের মধ্যে প্রথম ১০০টি দেখানো হয়েছে।</div>');
   return;
  }
- const addMatches=(book,rows)=>{
+ const addMatches=async(book,rows)=>{
   let count=0;
-  for(const item of rows){
-   const h=item.h;
-   globalHadithCorpus.set(book.id+':'+item.id,{book,id:item.id,h});
-   if(!normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))continue;
-   count++;totalMatches++;
-   h._globalBookName=book.bn;
-   collectGlobalWordSuggestions(h,q);
-   if(shownMatches<100){output.insertAdjacentHTML('beforeend',hadithCard(h,item.id));shownMatches++;}
+  for(let i=0;i<rows.length;i+=250){
+   if(token!==globalHadithSearchToken)return;
+   const limit=Math.min(i+250,rows.length);
+   for(let j=i;j<limit;j++){
+    const item=rows[j],h=item.h;
+    globalHadithCorpus.set(book.id+':'+item.id,{book,id:item.id,h});
+    if(!normalizeHadithSearch([h.ar,h.bn,h.narrator,h.note].join(' ')).includes(q))continue;
+    count++;totalMatches++;h._globalBookName=book.bn;collectGlobalWordSuggestions(h,q);
+    if(shownMatches<100){output.insertAdjacentHTML('beforeend',hadithCard(h,item.id));shownMatches++;}
+   }
+   if(limit<rows.length)await yieldHadithUi();
   }
   if(count)bookCounts.set(book.bn,(bookCounts.get(book.bn)||0)+count);
-  updateCounts();
+  renderGlobalWordSuggestions();updateCounts();
  };
  globalHadithCorpusComplete=true;
  const datasetBooks=books.filter(b=>b.dataset);
@@ -180,7 +195,7 @@ async function showGlobalHadithSearch(){
    if(!raw){const response=await fetch(book.dataset,{cache:'force-cache'});if(!response.ok)throw new Error('HTTP '+response.status);raw=await response.json();datasetJsonCache[book.id]=raw;if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(book.dataset,JSON.stringify(raw))}catch(e){}}}
    const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
    const mapped=rows.map((x,i)=>({id:x.id||x.hadith_id||i+1,h:{hadith_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:((x.bangla&&x.bangla.text)||x.bangla||x.bn||x.english?.text||x.translation||''),narrator:x.english?.narrator||x.narrator||'',note:x.note||''}})).filter(x=>x.h.ar||x.h.bn);
-   totalChecked+=mapped.length;addMatches(book,mapped);
+   totalChecked+=mapped.length;await addMatches(book,mapped);
    progress.textContent=book.bn+' পরীক্ষা সম্পন্ন · মোট পরীক্ষা: '+bn(totalChecked)+' · মিল: '+bn(totalMatches);
   }catch(e){globalHadithCorpusComplete=false;progress.textContent=book.bn+' ডেটা লোড হয়নি; অন্য কিতাবগুলোতে অনুসন্ধান চলছে…';}
  }
@@ -196,7 +211,7 @@ async function showGlobalHadithSearch(){
     if(token!==globalHadithSearchToken)return;
     const batch=ids.slice(i,i+12);
     const rows=await Promise.all(batch.map(async id=>{try{const j=await fetchHadithJson(book.api+id+'.json');return {id,h:j.hadith||j}}catch(e){return null}}));
-    const valid=rows.filter(Boolean);bookChecked+=batch.length;totalChecked+=batch.length;addMatches(book,valid);
+    const valid=rows.filter(Boolean);bookChecked+=batch.length;totalChecked+=batch.length;await addMatches(book,valid);
     progress.textContent=book.bn+' · পরীক্ষা: '+bn(bookChecked)+' / '+bn(ids.length)+' · সব কিতাবে মিল: '+bn(totalMatches);
    }
   }catch(e){globalHadithCorpusComplete=false;progress.textContent=book.bn+' ডেটা পাওয়া যায়নি; পরবর্তী কিতাবে অনুসন্ধান চলছে…';}
