@@ -365,6 +365,12 @@ function warmBookMetadata(){
  for(let i=0;i<3;i++)worker();
 }
 async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ');const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
+if(current.id==='riyad'){
+ $('loading').textContent='রিয়াদুস সালেহীনের বাংলা অনুবাদসহ পাঠ খোলা হচ্ছে…';
+ const source='https://www.hadithbd.com/hadith/sections/?book=3';
+ if(window.AndroidHadith&&AndroidHadith.openExternalBook){AndroidHadith.openExternalBook(source);return;}
+ $('loading').innerHTML='বাংলা অনুবাদসহ পড়তে <a href="'+source+'" target="_self">এখানে চাপ দিন</a>।';return;
+}
 if(current.banglaApiKey){
  try{
   const chapters=await fetchHadithJson('https://alquranbd.com/api/hadith/'+current.banglaApiKey);
