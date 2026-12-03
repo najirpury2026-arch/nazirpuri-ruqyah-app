@@ -110,9 +110,7 @@ function showGlobalHadithSearch(){
  progress.textContent='অনুসন্ধান সম্পন্ন · পরীক্ষা করা হয়েছে: '+bn(totalChecked)+' · ফলাফল: '+bn(totalMatches)+(totalMatches>=100?' · প্রথম ১০০টি দেখানো হয়েছে':'');
  window.scrollTo({top:0,behavior:'smooth'});
 }
-$('globalHadithGo').onclick=showGlobalHadithSearch;
-$('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter')showGlobalHadithSearch()});
-$('globalHadithQ').addEventListener('input',()=>{if(!$('globalHadithQ').value.trim()){globalHadithSearchToken++;$('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');}});
+
 
 
 const books=[
@@ -129,7 +127,10 @@ const books=[
 {id:'bulugh',bn:'বুলুগুল মারাম',ar:'بلوغ المرام',count:'১৫৬৮',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/bulugh-al-maram.json'},
 {id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json'}
 ];
-const $=id=>document.getElementById(id);let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
+const $=id=>document.getElementById(id);
+$('globalHadithGo').onclick=showGlobalHadithSearch;
+$('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter')showGlobalHadithSearch()});
+$('globalHadithQ').addEventListener('input',()=>{if(!$('globalHadithQ').value.trim()){globalHadithSearchToken++;$('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');}});let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
 async function fetchHadithJson(url){
