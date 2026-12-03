@@ -330,7 +330,7 @@ window.nqShowSearchAyah=function(index){
  var box=document.getElementById('nq-search-ayah-detail-'+index);if(!box)return;
  box.hidden=false;box.innerHTML='<div class="nq-status">আয়াতের আরবি ও বাংলা অনুবাদ আনা হচ্ছে…</div>';
  Promise.all([cachedJson('https://quran-json.risanb.com/text/indopak/chapters/'+m.surah+'.json').catch(function(){return cachedJson('https://risan.workers.dev/text/indopak/chapters/'+m.surah+'.json')}),api('https://api.alquran.cloud/v1/surah/'+m.surah+'/bn.bengali')]).then(function(ds){
-  var verses=ds[0]&&ds[0].verses||[],translations=ds[1]&&ds[1].ayahs||[],v=verses.find(function(x,i){return (Number(x.id)||i+1)===Number(m.ayah)}),t=translations.find(function(x){return Number(x.numberInSurah)===Number(m.ayah)});
+  var localAyah=Number(m.ayah),translationAyah=Number(m.surah)===1?localAyah+1:localAyah,verses=ds[0]&&ds[0].verses||[],translations=ds[1]&&ds[1].ayahs||[],v=verses.find(function(x,i){return (Number(x.id)||i+1)===localAyah}),t=translations.find(function(x){return Number(x.numberInSurah)===translationAyah});
   if(!v||!t)throw new Error('Ayah data missing');
   box.innerHTML='<div class="nq-surah-title"><b>সূরা '+bn(m.surah)+' — '+esc(nqBnSurahNames[m.surah-1]||'')+'</b><span>আয়াত '+bn(m.ayah)+'</span></div><div class="nq-arabic nq-indopak" lang="ar" dir="rtl">'+esc(v.text)+'</div><div class="nq-translation">'+esc(t.text)+'</div>';
  }).catch(function(){box.innerHTML='<div class="nq-note">এই আয়াতের অনুবাদ এখন আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>'});
@@ -413,8 +413,8 @@ window.nqSearchWord=function(){
   })});
   if(!matches.length){st.textContent='পূর্ণ কুরআনের বাংলা অনুবাদে “'+q+'” শব্দটি পাওয়া যায়নি।';return}
   st.textContent='পূর্ণ কুরআনে '+bn(matches.length)+'টি আয়াতে শব্দটি মোট '+bn(occ)+' বার পাওয়া গেছে।';
-  window.nqSearchMatches=matches.map(function(m){return {surah:Number(m.surah.number),ayah:Number(m.ayah.numberInSurah)}});
-  out.innerHTML=matches.map(function(m,i){return '<div class="nq-result"><b>সূরা '+bn(m.surah.number)+' — '+esc(m.surah.name)+' · আয়াত '+bn(m.ayah.numberInSurah)+'</b><div class="nq-translation">'+m.text+'</div><button type="button" class="nq-primary" onclick="nqShowSearchAyah('+i+')">আয়াত ও অনুবাদ দেখুন</button><div id="nq-search-ayah-detail-'+i+'" hidden></div></div>'}).join('');
+  window.nqSearchMatches=matches.map(function(m){var sn=Number(m.surah.number),an=Number(m.ayah.numberInSurah);return {surah:sn,ayah:sn===1?an-1:an}});
+  out.innerHTML=matches.map(function(m,i){return '<div class="nq-result"><b>সূরা '+bn(m.surah.number)+' — '+esc(m.surah.name)+' · আয়াত '+bn(Number(m.ayah.numberInSurah)-(Number(m.surah.number)===1?1:0))+'</b><div class="nq-translation">'+m.text+'</div><button type="button" class="nq-primary" onclick="nqShowSearchAyah('+i+')">আয়াত ও অনুবাদ দেখুন</button><div id="nq-search-ayah-detail-'+i+'" hidden></div></div>'}).join('');
  }).catch(function(){st.textContent='কুরআনের তথ্য আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'});
 };
 /* Disable multi-touch and browser gesture zoom only inside this Quran page. */
