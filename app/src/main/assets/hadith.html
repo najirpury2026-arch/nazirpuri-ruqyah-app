@@ -499,6 +499,28 @@ async function preloadWholeBook(book){
 }
 function renderChapters(){const q=$('chapterQ').value.trim().toLowerCase();const entries=Object.entries(metaData).filter(([k,v])=>(String(v.title||'')+' '+String(v.hadis_range||'')).toLowerCase().includes(q));$('chapters').innerHTML=entries.map(([k,v])=>{const active=String(k)===String(selectedChapter);return '<div class="chapter '+(active?'selected':'')+'" data-ch="'+esc(k)+'"><div class="chno">'+bn(k)+'</div><div><div class="chtitle">'+esc(v.title||'অধ্যায়')+'</div><div class="range">হাদীস '+esc(v.hadis_range||'')+'</div></div></div>'}).join('');$('loading').textContent=entries.length?'':'কোনো অধ্যায় পাওয়া যায়নি';document.querySelectorAll('.chapter').forEach(el=>el.onclick=()=>selectChapter(el.dataset.ch))}
 function parseRange(s){const nums=(String(s||'').match(/[0-9০-৯]+/g)||[]).map(x=>parseInt(x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),10));return nums.length>=2?[nums[0],nums[1]]:nums.length?[nums[0],nums[0]]:[0,0]}
+async let datasetChapterLoadToken=0;
+async function enrichRiyadChapterWithVocalizedArabic(rows,onProgress){
+ const sequenceByRow=new Map(datasetRows.map((h,i)=>[h,i+1]));
+ let cursor=0,done=0,failed=0;
+ const worker=async()=>{
+  while(cursor<rows.length){
+   const h=rows[cursor++],sequence=sequenceByRow.get(h);
+   if(!sequence)continue;
+   const url='https://raw.githubusercontent.com/tarekeldeeb/majlis/main/content/books/riyad_assalihin/hadith/'+String(sequence).padStart(4,'0')+'.json';
+   try{
+    const item=await fetchHadithJson(url);
+    const vocalized=String(item?.matn?.diacritized||'').trim();
+    if(vocalized)h.ar=vocalized;else failed++;
+    h.source='Arabic vocalization: Majlis (Waqf General Public License 2.0); English translation: HadithsJSONFormat';
+   }catch(error){failed++}
+   done++;
+   if(onProgress)onProgress(done,rows.length,failed);
+  }
+ };
+ await Promise.all(Array.from({length:Math.min(8,rows.length)},()=>worker()));
+ return {done,failed};
+}
 async function selectChapter(k){
  hadithPageMode='chapter';
  if(current?.banglaApiKey){
@@ -521,10 +543,21 @@ async function selectChapter(k){
  }
  if(current?.dataset||current?.topicDir){
   selectedChapter=String(k);const rows=datasetRows.filter(h=>String(h.chapterId||1)===selectedChapter);
+  const loadToken=++datasetChapterLoadToken;
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
-  $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:12px">'+esc(metaData[k]?.title||'অধ্যায়')+'</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="hadithList"></div>';
-  $('datasetBack').onclick=()=>{hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');};
-  $('hadithList').innerHTML=rows.map(h=>hadithCard(h,h.hadith_id)).join('');
+  $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:12px">'+esc(metaData[k]?.title||'অধ্যায়')+'</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="riyadVocalizeStatus" class="status">'+(current.id==='riyad'?'হরকতযুক্ত আরবি পাঠ প্রথমবার ডাউনলোড হচ্ছে…':'')+'</div><div id="hadithList"></div>';
+  $('datasetBack').onclick=()=>{datasetChapterLoadToken++;hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');};
+  if(current.id==='riyad'){
+   const status=$('riyadVocalizeStatus');
+   const result=await enrichRiyadChapterWithVocalizedArabic(rows,(done,total,failed)=>{
+    if(loadToken===datasetChapterLoadToken&&status)status.textContent='হরকতযুক্ত আরবি পাঠ: '+bn(done)+' / '+bn(total)+' · সমস্যা: '+bn(failed);
+   });
+   if(loadToken!==datasetChapterLoadToken||current?.id!=='riyad')return;
+   if(status)status.textContent=result.failed?'কিছু হাদীসের হরকতযুক্ত পাঠ পাওয়া যায়নি; মূল আরবি পাঠ দেখানো হচ্ছে।':'হরকতযুক্ত আরবি পাঠ প্রস্তুত।';
+  }
+  const list=$('hadithList');
+  if(!list||loadToken!==datasetChapterLoadToken)return;
+  list.innerHTML=rows.map(h=>hadithCard(h,h.hadith_id)).join('');
   $('hadithSearch').onclick=()=>{const q=normalizeHadithSearch($('hadithTextQ').value);const found=rows.filter(h=>normalizeHadithSearch([h.ar,h.bn,h.en,h.narrator].join(' ')).includes(q));$('hadithList').innerHTML=found.map(h=>hadithCard(h,h.hadith_id)).join('')||'<div class="status">কোনো মিল পাওয়া যায়নি</div>';};
   $('hadithTextQ').addEventListener('keydown',e=>{if(e.key==='Enter') $('hadithSearch').click()});
   $('loading').textContent='অধ্যায়ে '+bn(rows.length)+'টি হাদীস';return;
@@ -639,7 +672,8 @@ function hadithCard(h,n){
  const arHtml=highlightHadithSearchText(ar);
  const bnHtml=highlightHadithSearchText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
  const enHtml=highlightHadithSearchText(enText),urHtml=highlightHadithSearchText(urText);
- const translationHtml=enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>');
+ const englishOnlyBook=current&&['muwatta','riyad'].includes(current.id);
+ const translationHtml=enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'));
  const footnotes=[h.reference?'<div class="footnote-text">Reference: '+esc(h.reference)+'</div>':'',h.grade?'<div class="footnote-text">Grade: '+esc(h.grade)+'</div>':'',h.note?'<div class="footnote-text">ফুটনোট: '+esc(cleanHadithDecorations(h.note))+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':'',h.source?'<div class="footnote-text">Data source: '+esc(h.source)+'</div>':''].filter(Boolean).join('');
  const footnote=footnotes?'<div class="footnote">'+footnotes+'</div>':'';
  const tabTitle=enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা');
