@@ -389,13 +389,14 @@ async function loadTopicDirectoryBook(book,onProgress){
     fetchHadithJson(editionBase+'urd-malik.json')
    ]);
    const getEditionRows=json=>Array.isArray(json)?json:(Array.isArray(json?.hadiths)?json.hadiths:Array.isArray(json?.data)?json.data:Array.isArray(json?.items)?json.items:[]);
-   const byNumber=new Map();
-   getEditionRows(arabicEdition).forEach(item=>{const n=Number(item.hadithnumber||item.hadithNumber||item.id);if(n)byNumber.set(n,{ar:String(item.text||item.arabic||'').trim(),item});});
-   const urduByNumber=new Map();
-   getEditionRows(urduEdition).forEach(item=>{const n=Number(item.hadithnumber||item.hadithNumber||item.id);if(n)urduByNumber.set(n,item);});
+   const byNumber=new Map(),bySectionLocal=new Map();
+   getEditionRows(arabicEdition).forEach(item=>{const n=Number(item.hadithnumber||item.hadithNumber||item.id);if(n)byNumber.set(n,{ar:String(item.text||item.arabic||'').trim(),item});const ref=item.reference||{};if(ref.book!=null&&ref.hadith!=null)bySectionLocal.set(String(ref.book)+':'+String(ref.hadith),{ar:String(item.text||item.arabic||'').trim(),item});});
+   const urduByNumber=new Map(),urduBySectionLocal=new Map();
+   getEditionRows(urduEdition).forEach(item=>{const n=Number(item.hadithnumber||item.hadithNumber||item.id);if(n)urduByNumber.set(n,item);const ref=item.reference||{};if(ref.book!=null&&ref.hadith!=null)urduBySectionLocal.set(String(ref.book)+':'+String(ref.hadith),item);});
    rows.forEach(h=>{
-    const refNumber=Number((String(h.reference||'').match(/Muwatta Malik\\s+(\\d+)/i)||[])[1])||Number(h.hadith_id)||0;
-    const arabic=byNumber.get(refNumber),urdu=urduByNumber.get(refNumber);
+    const refNumber=Number((String(h.reference||'').match(/Muwatta Malik\s+(\d+)/i)||[])[1])||Number(h.hadith_id)||0;
+    const sectionKey=String(h.chapterId)+':'+String(h.local_id);
+    const arabic=bySectionLocal.get(sectionKey)||byNumber.get(refNumber),urdu=urduBySectionLocal.get(sectionKey)||urduByNumber.get(refNumber);
     if(arabic&&arabic.ar)h.ar=arabic.ar;
     if(urdu){
      h.ur=String(urdu.text||urdu.translation||urdu.urdu||'').trim();
