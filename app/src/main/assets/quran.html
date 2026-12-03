@@ -359,9 +359,9 @@ window.nqSearchWord=function(){
    all.forEach(function(ch){
     (ch.data.verses||[]).forEach(function(v,i){
      var verseNo=Number(v.id)||i+1;
-     var tokens=String(v.text||'').split(/(\\s+)/),hitIndexes=[],wordNo=-1;
+     var tokens=String(v.text||'').split(/(\s+)/),hitIndexes=[],wordNo=-1;
      tokens.forEach(function(t){
-      if(/^\\s+$/.test(t))return;
+      if(/^\s+$/.test(t))return;
       wordNo++;
       if(norm(t).replace(/[ـ۞۩]/g,'')===needle)hitIndexes.push(wordNo);
      });
@@ -370,7 +370,7 @@ window.nqSearchWord=function(){
       var hitSet=Object.create(null);hitIndexes.forEach(function(x){hitSet[x]=1});
       wordNo=-1;
       var html=tokens.map(function(t){
-       if(/^\\s+$/.test(t))return t;
+       if(/^\s+$/.test(t))return t;
        wordNo++;
        return hitSet[wordNo]?'<mark class="nq-hit">'+esc(t)+'</mark>':esc(t);
       }).join('');
