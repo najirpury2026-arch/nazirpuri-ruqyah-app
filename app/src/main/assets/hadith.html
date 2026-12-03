@@ -338,7 +338,9 @@ async function fetchHadithJson(url){
 }
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
 function pickBanglaTranslation(...values){for(const value of values){if(typeof value==='string'&&/[\u0980-\u09FF]/.test(value)&&value.trim())return value.trim()}return ''}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderBooks(){document.body.classList.remove('in-reader');$('books').innerHTML=books.map((b,i)=>'<article class="book" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.id==='muwatta'?'আরবি মূল পাঠ · ৬১টি কিতাব':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');document.querySelectorAll('.book').forEach(el=>el.onclick=()=>openBook(el.dataset.id));warmBookMetadata()}
+function renderBooks(){document.body.classList.remove('in-reader');$('books').innerHTML=books.map((b,i)=>'<article class="book" role="button" tabindex="0" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.id==='muwatta'?'আরবি মূল পাঠ · ৬১টি কিতাব':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');warmBookMetadata()}
+$('books').addEventListener('click',event=>{const card=event.target.closest('.book[data-id]');if(card&&$('books').contains(card))openBook(card.dataset.id)});
+$('books').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const card=event.target.closest('.book[data-id]');if(card&&$('books').contains(card)){event.preventDefault();openBook(card.dataset.id)}}});
 const bookMetaPromises={};
 function warmBookMetadata(){
  const list=books.filter(b=>b.meta&&!bookMetaPromises[b.id]);let index=0;
