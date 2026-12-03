@@ -50,7 +50,7 @@ button,input,select,textarea{font-family:inherit}
 </section>
 <section id="globalSearchResults" class="hidden"></section>
 <section id="reader" class="hidden">
-<div class="detail" id="detailPanel"><div class="dtitle" id="bookbn"></div><div class="dar" id="bookar"></div><div class="dmeta" id="bookstats"></div>
+<div class="detail" id="detailPanel"><div class="dtitle" id="bookbn"></div><div class="dar" id="bookar"></div><div class="dmeta" id="bookstats"></div><button class="go" id="banglaSourceBtn" type="button" style="display:none;margin:0 0 12px">বাংলা অনুবাদ পড়ুন ↗</button>
 <div class="searchrow"><input id="hadithNo" class="field" inputmode="numeric" placeholder="হাদীস নম্বর"><button class="go" id="jump">যান</button></div>
 <div class="searchrow"><input id="bookTextQ" class="field" placeholder="পুরো কিতাবে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="bookSearch">খুঁজুন</button></div>
 <input id="chapterQ" class="field chapter-search" placeholder="অধ্যায় খুঁজুন">
@@ -163,7 +163,7 @@ async function loadGlobalDatasetBook(book){
  const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
  for(let i=0;i<rows.length;i++){
   const x=rows[i],id=x.id||x.hadith_id||i+1,bangla=x.bangla;
-  const translation=(typeof bangla==='string'?bangla:(bangla?.text||bangla?.translation||bangla?.bn||bangla?.meaning||''))||x.bn||x.translation?.text||x.translation?.bn||x.translation||x.english?.text||'';
+  const translation=pickBanglaTranslation(typeof bangla==='string'?bangla:'',bangla?.text,bangla?.translation,bangla?.bn,bangla?.meaning,x.bn,x.translation?.text,x.translation?.bn,typeof x.translation==='string'?x.translation:'');
   const h={hadith_id:id,ar:x.arabic||x.ar||x.text_ar||x.arabic_text||'',bn:translation,narrator:x.narrator||bangla?.narrator||x.english?.narrator||'',note:x.note||x.footnote||''};
   if(h.ar||h.bn)globalHadithCorpus.set(book.id+':'+id,{book,id,h});
   if(i>0&&i%300===0)await yieldHadithUi();
@@ -288,12 +288,12 @@ const books=[
 {id:'abudawud',bn:'সুনানে আবু দাউদ',ar:'سنن أبي داود',count:'৫২৭৪',chapters:43,base:'AbuDaud',meta:'https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/AbuDaud/Meta/abudaud.json',api:'https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/AbuDaud/hadith/'},
 {id:'tirmidhi',bn:'জামে আর তিরমিযী',ar:'جامع الترمذي',count:'৩৯৫৬',chapters:46,base:'At-tirmizi',meta:'https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/At-tirmizi/Meta/at-tirmizi.json',api:'https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/At-tirmizi/hadith/'},
 {id:'ibnmajah',bn:'সুনানে ইবনে মাজাহ',ar:'سنن ابن ماجه',count:'৪৩৪১',chapters:37,base:'Ibne-Mazah',meta:'https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/Ibne-Mazah/Meta/ibnemajah.json',api:'https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/Ibne-Mazah/hadith/'},
-{id:'muwatta',bn:'মুয়াত্তা ইমাম মালিক',ar:'موطأ الإمام مالك',count:'১৮৮৯',chapters:61,dataset:'https://uthumany.github.io/all-hadith-books/api/malik.json'},
-{id:'shamail',bn:'শামায়েলে তিরমিযি',ar:'الشمائل المحمدية',count:'৪১৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/shamail-al-muhammadiyah.json'},
-{id:'mishkat',bn:'মিশকাতুল মাসাবীহ',ar:'مشكاة المصابيح',count:'৬২৯২',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/mishkat-al-masabih.json'},
-{id:'riyad',bn:'রিয়াদুস সালেহীন',ar:'رياض الصالحين',count:'১৯০৫',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/riyad-al-salihin.json'},
-{id:'bulugh',bn:'বুলুগুল মারাম',ar:'بلوغ المرام',count:'১৫৬৮',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/bulugh-al-maram.json'},
-{id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json'}
+{id:'muwatta',bn:'মুয়াত্তা ইমাম মালিক',ar:'موطأ الإمام مالك',count:'১৮৮৯',chapters:61,dataset:'https://uthumany.github.io/all-hadith-books/api/malik.json',banglaSource:'https://www.hadithbd.com/hadith/muwatta-malik'},
+{id:'shamail',bn:'শামায়েলে তিরমিযি',ar:'الشمائل المحمدية',count:'৪১৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/shamail-al-muhammadiyah.json',banglaSource:'https://www.hadithbd.com/hadith/shamail-tirmidhi-wahidiya'},
+{id:'mishkat',bn:'মিশকাতুল মাসাবীহ',ar:'مشكاة المصابيح',count:'৬২৯২',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/mishkat-al-masabih.json',banglaSource:'https://www.hadithbd.com/hadith/mishkat'},
+{id:'riyad',bn:'রিয়াদুস সালেহীন',ar:'رياض الصالحين',count:'১৯০৫',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/riyad-al-salihin.json',banglaSource:'https://www.hadithbd.com/hadith/riyad-as-salihin'},
+{id:'bulugh',bn:'বুলুগুল মারাম',ar:'بلوغ المرام',count:'১৫৬৮',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/bulugh-al-maram.json',banglaSource:'https://www.hadithbd.com/hadith/bulugh-al-maram'},
+{id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json',banglaSource:'https://www.hadithbd.com/hadith/adab-al-mufrad'},
 ];
 const $=id=>document.getElementById(id);
 $('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
@@ -336,7 +336,8 @@ async function fetchHadithJson(url){
  }
  throw lastError||new Error('ডেটা সার্ভার সাড়া দেয়নি');
 }
-const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
+function pickBanglaTranslation(...values){for(const value of values){if(typeof value==='string'&&/[\u0980-\u09FF]/.test(value)&&value.trim())return value.trim()}return ''}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderBooks(){document.body.classList.remove('in-reader');$('books').innerHTML=books.map((b,i)=>'<article class="book" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.id==='muwatta'?'আরবি মূল পাঠ · ৬১টি কিতাব':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');document.querySelectorAll('.book').forEach(el=>el.onclick=()=>openBook(el.dataset.id));warmBookMetadata()}
 const bookMetaPromises={};
 function warmBookMetadata(){
@@ -344,7 +345,7 @@ function warmBookMetadata(){
  const worker=async()=>{while(index<list.length){const book=list[index++];bookMetaPromises[book.id]=fetchHadithJson(book.meta).catch(()=>null);await bookMetaPromises[book.id];}};
  for(let i=0;i<3;i++)worker();
 }
-async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.count+' টি হাদীস · '+bn(current.chapters)+' টি অধ্যায়';$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
+async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ');const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
 if(current.dataset){
  try{
   let raw=datasetJsonCache[current.id]||null;
@@ -357,11 +358,11 @@ if(current.dataset){
    if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(current.dataset,JSON.stringify(raw))}catch(e){}}
   }else datasetJsonCache[current.id]=raw;
   const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
-  datasetRows=rows.map((x,i)=>({hadith_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:((x.bangla&&x.bangla.text)||x.bangla||x.bn||x.english?.text||x.translation||''),narrator:x.english?.narrator||x.narrator||'',chapter:{chapter_number:x.chapterId||x.chapter_id||1},chapterId:x.chapterId||x.chapter_id||1,native:x})).filter(x=>x.ar||x.bn);
+  datasetRows=rows.map((x,i)=>({hadith_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:pickBanglaTranslation(x.bangla?.text,typeof x.bangla==='string'?x.bangla:'',x.bangla?.translation,x.bangla?.bn,x.bn,x.translation?.bn,x.translation?.text,typeof x.translation==='string'?x.translation:''),narrator:x.english?.narrator||x.narrator||'',chapter:{chapter_number:x.chapterId||x.chapter_id||1},chapterId:x.chapterId||x.chapter_id||1,native:x})).filter(x=>x.ar||x.bn);
   datasetRowsBook=current.id;
   const groups={};datasetRows.forEach(h=>{const k=String(h.chapterId||1);(groups[k]||(groups[k]=[])).push(h)});
   metaData={};Object.entries(groups).forEach(([k,arr])=>{const first=arr[0],last=arr[arr.length-1];metaData[k]={title:'باب / فصل '+bn(k),hadis_range:String(first.hadith_id)+'-'+String(last.hadith_id)}});
-  $('loading').textContent='متن ডেটা লোড হয়েছে। এই উৎসে আরবি ও ইংরেজি অনুবাদ রয়েছে; বাংলা অনুবাদ যেখানে আছে সেটিও খোঁজা হবে।';
+  $('loading').textContent='متن ডেটা লোড হয়েছে। ইংরেজি অনুবাদকে বাংলা হিসেবে দেখানো হবে না; বাংলা অনুবাদ পড়তে উপরের বোতাম ব্যবহার করুন।';
   renderChapters();return;
  }catch(err){$('loading').textContent='এই কিতাবের পাঠ্য ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';return}
 }
