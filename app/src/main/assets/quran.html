@@ -283,7 +283,21 @@ nqOfflineJson(primary).then(function(j){try{return getWords(j)}catch(e){return n
 return}if(kind==='tafsir'){nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs?language=bn').then(function(j){var list=j.tafsirs||j.data&&j.data.tafsirs||[],item=list.find(function(x){return String(x.language_name||'').toLowerCase().indexOf('bengali')>=0||String(x.language_name||'').toLowerCase().indexOf('bangla')>=0});if(!item)item=list[0];if(!item)throw new Error('no tafsir');var slug=item.slug||item.id;return nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs/'+encodeURIComponent(slug)+'/by_ayah/'+sura+':'+aya+'?locale=bn').then(function(j){var t=j.tafsir||j.verse&&j.verse.tafsirs&&j.verse.tafsirs[0]||j.data&&j.data.tafsir;if(!t||!t.text)throw new Error('no text');box.innerHTML='<b>'+esc(item.name||'তাফসীর')+'</b><div>'+t.text+'</div><div class="nq-detail-note">তাফসীরের উৎস: Quran.com</div>'})}).catch(function(){var r=window.nqFootnotes&&window.nqFootnotes[sura]&&window.nqFootnotes[sura][aya];box.innerHTML='<b>তাফসীর / ব্যাখ্যা</b>'+(r?'<div>'+esc(r)+'</div><div class="nq-detail-note">অনুবাদকের টীকা: QuranEnc · এটি পূর্ণ তাফসীর নয়</div>':'<p>এই আয়াতের তাফসীর অনলাইনে আনতে সমস্যা হয়েছে।</p>')+'<a class="nq-detail-link" href="https://quran.com/'+sura+':'+aya+'/tafsirs" target="_blank">অনলাইনে তাফসীর দেখুন</a>'});return}};
 window.nqShowHome=function(){home.hidden=false;reader.hidden=true;home.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
 window.openNazQuran=function(){root.style.display='block';root.style.visibility='visible';root.setAttribute('aria-hidden','false');window.nqShowHome();loadSurahs().then(renderSurahs).catch(function(){})};
-window.nazirHandleAndroidBack=function(){try{if(reader&&!reader.hidden){window.nqShowHome();return true}}catch(e){}return false};
+window.nazirHandleAndroidBack=function(){
+ try{
+  // First return from an opened Surah/Juz reader to the Quran section's own list.
+  if(reader&&!reader.hidden){window.nqShowHome();return true;}
+  // Search, Juz list, topic/bookmark panels and other tabs are nested Quran
+  // screens. Restore the Surah list before allowing Android to leave the section.
+  var firstTab=document.querySelector('.nq-tabs button');
+  var activeTab=document.querySelector('.nq-tabs button.active');
+  var searchBox=document.getElementById('nq-search-input');
+  var juzList=panel&&panel.querySelector('[data-nq-juz]');
+  var nestedPanel=!!(searchBox||juzList||(activeTab&&firstTab&&activeTab!==firstTab));
+  if(nestedPanel&&firstTab){window.nqTabSurah(firstTab);window.scrollTo(0,0);return true;}
+ }catch(e){}
+ return false;
+};
 window.goBack=function(){try{if(reader&&!reader.hidden){window.nqShowHome();return}}catch(e){}try{if(window.AndroidQuran&&typeof AndroidQuran.closeQuran==='function'){AndroidQuran.closeQuran();return}}catch(e){}try{if(window.history.length>1)window.history.back()}catch(e){}};
 function loadSurahs(){if(surahs&&surahs.length===114)return Promise.resolve(surahs);surahs=nqBnSurahNames.map(function(name,i){return {number:i+1,englishName:'Surah '+(i+1),name:name,numberOfAyahs:0}});renderSurahs();return api('https://api.alquran.cloud/v1/surah').then(function(d){if(Array.isArray(d)&&d.length===114){surahs=d;renderSurahs()}return surahs}).catch(function(){renderSurahs();return surahs})}
 window.showSurahs=function(m){mode=m;panel.innerHTML='<div class="nq-status">সূরার তালিকা আনা হচ্ছে…</div>';loadSurahs().then(renderSurahs).catch(function(){})};
