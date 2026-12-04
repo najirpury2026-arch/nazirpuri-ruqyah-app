@@ -63,7 +63,7 @@ function applyReciterCatalogPayload(raw){
   if(q.style==='mujawwad')read=normalized.find(m=>/mujawwad|mojawwad|mujawad/.test(normalizeName(m.name)));
   if(!read)read=normalized.find(m=>Number(m.total)===114)||normalized.find(m=>String(m.list).split(',').filter(Boolean).length>=100)||normalized.find(m=>!!m.server);
   if(read&&read.server){
-   let server=String(read.server).trim().replace(/\\/$/,'');
+   let server=String(read.server).trim().replace(/\/$/,'');
    if(server.startsWith('http://'))server='https://'+server.substring(7);
    q.server=server+'/';q.surahList=String(read.list||'').split(',').map(Number).filter(Boolean);q.apiReciterName=found.name;
   }else{q.server='';q.surahList=[];q.apiReciterName=found.name;}
