@@ -896,6 +896,10 @@ public class MainActivity extends Activity {
             showWeb("file:///android_asset/prayer_times.html");
             return;
         }
+        if (index == 4) {
+            showWeb("file:///android_asset/tilawat.html");
+            return;
+        }
         if (index == 5) {
             showAudioTilawat();
             return;
