@@ -960,7 +960,7 @@ public class MainActivity extends Activity {
         back.setPadding(dp(4),dp(8),dp(14),dp(8));
         back.setOnClickListener(v -> handleAppBack());
         bar.addView(back);
-        addReadingSettingsButton(bar);
+
         root.addView(bar);
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -999,7 +999,7 @@ public class MainActivity extends Activity {
         back.setPadding(dp(4),dp(8),dp(14),dp(8));
         back.setOnClickListener(v -> handleAppBack());
         bar.addView(back);
-        addReadingSettingsButton(bar);
+
         root.addView(bar);
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -2675,7 +2675,7 @@ public class MainActivity extends Activity {
         bar.setPadding(dp(12),dp(5),dp(12),dp(5)); bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back=text("‹  বিভাগসমূহ",16,Color.WHITE,true);
         back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v -> handleAppBack());
-        bar.addView(back); addReadingSettingsButton(bar); root.addView(bar);
+        bar.addView(back); root.addView(bar);
         progressBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(190,150,55)));
