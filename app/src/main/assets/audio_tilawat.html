@@ -24,14 +24,14 @@ const reciters=[
 {id:'qari_abdulbasit_mujawwad',name:'কারি আব্দুল বাসিত — মুজাওয়াদ',short:'আব্দুল বাসিত (মুজাওয়াদ)',match:['abdulbasit','abdulbasith','abdulbasitabdulsamad','abdulbasithabdulshamad'],style:'mujawwad',path:'Abdul_Basit_Mujawwad_128kbps'},
 {id:'qari_mishary',name:'মিশারী রাশিদ আল-আফাসি',short:'মিশারী আল-আফাসি',match:['afasy','afasiy','mishary'],path:'Mishary_Rashid_Alafasy_128kbps'},
 {id:'qari_maher',name:'মাহের আল-মুয়াইকলি',short:'মাহের আল-মুয়াইকলি',match:['muaiqly','muaiqiliy','muayqili','mahiralmuaiqly','mahiralmuaiqiliy'],path:'Maher_AlMuaiqly_64kbps'},
-{id:'qari_shaatree',name:'আবু বকর আশ-শাত্রী',short:'আবু বকর আশ-শাত্রী',match:['shatri','shathiriy','abubakr'],path:'Abu_Bakr_Ash-Shaatree_128kbps'},
+{id:'qari_shaatree',name:'আবু বকর আশ-শাত্রী',short:'আবু বকর আশ-শাত্রী',match:['shatri','shaatree','shaathree','shathiriy','abubakr'],path:'Abu_Bakr_Ash-Shaatree_128kbps'},
 {id:'qari_ghamdi',name:'সাদ আল-গামিদি',short:'সাদ আল-গামিদি',match:['ghamdi','ghamidiy','saad'],path:'Saad_Al-Ghamdi_40kbps'}
 ];
 let selected=reciters[0],surahs=[],currentSurah=null,index=0,playing=false,waiting=false,currentAudioName='',currentAudioUrl='',reciterCatalog=[];
 const audio=new Audio();audio.preload='none';
 const $=id=>document.getElementById(id);
 function setStatus(t){$('status').textContent=t}
-function renderReciters(){const box=$('reciters');box.innerHTML='';reciters.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='reciter'+(r.id===selected.id?' active':'');const serial=document.createElement('span');serial.className='serial';serial.textContent=bn(i+1);const label=document.createElement('span');label.className='reciter-name';const name=document.createElement('span');name.textContent=r.name;const hint=document.createElement('small');hint.textContent=r.id===selected.id?'✓ নির্বাচিত':'তেলাওয়াতের জন্য নির্বাচন করুন';label.append(name,hint);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';b.append(serial,label,arrow);b.onclick=async()=>{selected=r;renderReciters();if(!selected.server){setStatus('ক্বারীর অডিও তালিকা লোড হচ্ছে…');await loadReciterCatalog();}showSurahPage();};box.appendChild(b);});}
+function renderReciters(){const box=$('reciters');box.innerHTML='';reciters.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='reciter'+(r.id===selected.id?' active':'');const serial=document.createElement('span');serial.className='serial';serial.textContent=bn(i+1);const label=document.createElement('span');label.className='reciter-name';const name=document.createElement('span');name.textContent=r.name;const hint=document.createElement('small');hint.textContent=r.id===selected.id?'✓ নির্বাচিত':'তেলাওয়াতের জন্য নির্বাচন করুন';label.append(name,hint);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';b.append(serial,label,arrow);b.onclick=async()=>{selected=r;renderReciters();if(!selected.server){setStatus('ক্বারীর অডিও তালিকা লোড হচ্ছে…');await loadReciterCatalog();}if(selected.server){showSurahPage();}else{showSurahPage();setStatus('এই ক্বারীর অডিও সার্ভার পাওয়া যায়নি। আবার চেষ্টা করুন।');}};box.appendChild(b);});}
 function playMulkAudio(){try{if(window.AndroidAudio){AndroidAudio.playMulk();$("mulkStatus").textContent="অডিও চালু/ডাউনলোড হচ্ছে…";}else{$("mulkStatus").textContent="এই অ্যাপের আপডেট ইনস্টল করুন।";}}catch(e){$("mulkStatus").textContent="অডিও চালু করা যায়নি; আবার চেষ্টা করুন।";}}
 window.onMulkStatus=function(message){$("mulkStatus").textContent=message||"অডিও অবস্থা আপডেট হয়েছে";};
 function bn(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d])}
@@ -40,7 +40,25 @@ async function loadSurahs(){try{let r=await fetch('https://api.alquran.cloud/v1/
 function showSurahPage(){ $('reciterPanel').style.display='none'; $('surahPanel').style.display='block'; $('qariTitle').textContent='নির্বাচিত ক্বারী: '+selected.name; $('search').value=''; renderSurahs(); $('surahPanel').scrollIntoView({behavior:'smooth',block:'start'}); setStatus(selected.short+' — সূরা নির্বাচন করুন।'); }
 function backToReciters(){audio.pause();playing=false;waiting=false;currentSurah=null;$('surahPanel').style.display='none';$('reciterPanel').style.display='block';$('now').textContent='কোনো সূরা নির্বাচন করা হয়নি';$('ayahLabel').textContent='তিলাওয়াত প্রস্তুত';$('toggle').textContent='▶ চালু করুন';setStatus('একজন ক্বারী নির্বাচন করুন।');}
 function normalizeName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,'');}
-async function loadReciterCatalog(){try{const r=await fetch('https://mp3quran.net/api/v3/reciters?language=eng');if(!r.ok)throw new Error('catalog');const j=await r.json();reciterCatalog=j.reciters||[];reciters.forEach(q=>{const keys=q.match||[];const found=reciterCatalog.find(item=>keys.some(k=>normalizeName(item.name).includes(normalizeName(k))));if(found){const reads=(found.moshaf||[]);let read=reads.find(m=>q.style&&normalizeName(m.name).includes(normalizeName(q.style)))||reads.find(m=>String(m.surah_total)==='114')||reads[0];if(read&&read.server){q.server=read.server.endsWith('/')?read.server:read.server+'/';q.surahList=(read.surah_list||'').split(',').map(Number);}}});}catch(e){reciterCatalog=[];}}
+async function loadReciterCatalog(){
+ let data=null,lastError=null;
+ for(const endpoint of ['https://www.mp3quran.net/api/v3/reciters?language=eng','https://mp3quran.net/api/v3/reciters?language=eng']){
+  try{const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const json=await response.json();if(!Array.isArray(json.reciters))throw new Error('Invalid reciter catalog');data=json.reciters;break;}catch(error){lastError=error;}
+ }
+ if(!data){reciterCatalog=[];reciters.forEach(q=>{q.server='';q.surahList=[];});setStatus('ক্বারীর তালিকা ইন্টারনেট থেকে আনা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');return false;}
+ reciterCatalog=data;
+ reciters.forEach(q=>{
+  const keys=(q.match||[]).map(normalizeName).filter(Boolean);
+  const found=reciterCatalog.find(item=>{const name=normalizeName(item.name);return keys.some(key=>name.includes(key)||key.includes(name));});
+  if(!found){q.server='';q.surahList=[];return;}
+  const reads=Array.isArray(found.moshaf)?found.moshaf:[];
+  let read=q.style?reads.find(m=>normalizeName(m.name).includes(normalizeName(q.style))):null;
+  if(!read)read=reads.find(m=>Number(m.surah_total)===114)||reads.find(m=>(m.surah_list||'').split(',').length>=100)||reads[0];
+  if(read&&read.server){q.server=read.server.replace(/\/$/,'')+'/';q.surahList=String(read.surah_list||'').split(',').map(Number).filter(Boolean);q.apiReciterName=found.name;}
+  else{q.server='';q.surahList=[];}
+ });
+ return true;
+}
 function audioName(no){return 'full_surah_'+selected.id+'_'+String(no).padStart(3,'0')+'.mp3'}
 function audioUrl(no){if(!selected.server)return '';return selected.server+String(no).padStart(3,'0')+'.mp3'}
 function cached(name){try{return window.AndroidQuran&&AndroidQuran.getCachedAudioPath(name)||''}catch(e){return ''}}
