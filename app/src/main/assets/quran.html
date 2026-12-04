@@ -76,8 +76,8 @@ html,body{background:#edf4fb;color:#344b48}
 #nq-reader-content .nq-juz-surah-title{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important;gap:12px!important}
 #nq-reader-content .nq-juz-surah-title b,#nq-reader-content .nq-juz-surah-title span{ text-align:center!important }
 /* General Quran ayah + Bengali translation stay centered. Word-by-word alone follows RTL word order. */
-.nq-arabic{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:32px!important;line-height:2.25!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:center!important;text-align-last:center!important;margin:10px 0 18px!important}
-.nq-arabic.nq-indopak{direction:rtl!important;unicode-bidi:plaintext!important;text-align:center!important;text-align-last:center!important}
+.nq-arabic{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:32px!important;line-height:2.4!important;direction:rtl!important;unicode-bidi:embed!important;text-align:center!important;text-align-last:center!important;text-rendering:optimizeLegibility!important;font-kerning:normal!important;font-feature-settings:"kern" 1,"liga" 1!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;box-sizing:border-box!important;margin:10px 0 18px!important}
+.nq-arabic.nq-indopak{direction:rtl!important;unicode-bidi:embed!important;text-align:center!important;text-align-last:center!important;word-break:normal!important;overflow-wrap:normal!important}
 .nq-translation{text-align:center!important}
 .nq-word-grid{display:flex!important;flex-flow:row wrap!important;justify-content:flex-start!important;gap:5px!important;direction:rtl!important;text-align:right!important;unicode-bidi:plaintext!important}
 .nq-word{display:flex!important;flex-direction:column!important;align-items:center!important;direction:rtl!important;text-align:center!important}
@@ -119,7 +119,7 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-imdadia-credit{display:block!important;text-align:center!important;padding:4px!important;}
 @media(max-width:420px){#nq-reader{padding:4px 5px 110px!important}.nq-imdadia-reader{padding-left:0!important;padding-right:0!important}.nq-imdadia-caption{font-size:14px!important;padding:7px 8px!important}.nq-imdadia-nav button,.nq-imdadia-switch button{font-size:13px!important;padding:7px 9px!important;}}
 /* Prevent Quran glyphs/diacritics at line ends from being clipped in Android WebView. */
-.nq-arabic{overflow:visible!important;line-height:2.4!important;padding:.06em .12em .22em!important}
+.nq-arabic{display:block!important;max-width:100%!important;overflow:visible!important;line-height:2.4!important;padding:.08em .28em .24em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}.nq-arabic .nq-ayah-medallion{margin-inline:.18em!important;flex-shrink:0!important}
 .nq-hafizi-lines{grid-template-rows:repeat(15,minmax(2.45em,auto))!important;overflow:visible!important}
 .nq-hafizi-line{overflow:visible!important;min-height:2.45em!important;line-height:2.05!important;padding:.08em 0 .2em!important;box-sizing:border-box!important}
 .nq-hafizi-line .nq-hafizi-token{overflow:visible!important}
