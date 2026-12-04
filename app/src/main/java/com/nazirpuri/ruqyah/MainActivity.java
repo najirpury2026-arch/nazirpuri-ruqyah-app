@@ -1073,6 +1073,59 @@ public class MainActivity extends Activity {
         private String safeAudioName(String name) {
             return name != null && name.matches("[A-Za-z0-9_-]{1,90}\\.mp3") ? name : null;
         }
+        private volatile boolean reciterCatalogLoading = false;
+
+        @JavascriptInterface
+        public void loadReciterCatalog() {
+            synchronized (this) {
+                if (reciterCatalogLoading) return;
+                reciterCatalogLoading = true;
+            }
+            new Thread(() -> {
+                String payload = null;
+                String[] endpoints = {
+                    "https://mp3quran.net/api/v3/reciters?language=eng",
+                    "https://www.mp3quran.net/api/v3/reciters?language=eng",
+                    "https://api.mp3quran.net/api_2/reads?language=en"
+                };
+                for (String endpoint : endpoints) {
+                    HttpURLConnection connection = null;
+                    try {
+                        connection = (HttpURLConnection) new URL(endpoint).openConnection();
+                        connection.setConnectTimeout(15000);
+                        connection.setReadTimeout(20000);
+                        connection.setInstanceFollowRedirects(true);
+                        connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroid/1.0");
+                        connection.setRequestProperty("Accept", "application/json");
+                        if (connection.getResponseCode() != 200) continue;
+                        try (InputStream input = connection.getInputStream();
+                             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                            byte[] buffer = new byte[16384];
+                            int count;
+                            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                            String candidate = output.toString("UTF-8");
+                            JSONObject parsed = new JSONObject(candidate);
+                            if (parsed.optJSONArray("reciters") != null || parsed.optJSONArray("reads") != null) {
+                                payload = candidate;
+                                break;
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (connection != null) connection.disconnect();
+                    }
+                }
+                final String result = payload;
+                mainHandler.post(() -> {
+                    synchronized (QuranBridge.this) { reciterCatalogLoading = false; }
+                    if (webView != null) {
+                        webView.evaluateJavascript("window.nqReciterCatalogLoaded && window.nqReciterCatalogLoaded(" +
+                            JSONObject.quote(result == null ? "" : result) + ");", null);
+                    }
+                });
+            }).start();
+        }
+
         @JavascriptInterface
         public String getCachedAudioPath(String name) {
             String safe = safeAudioName(name);
