@@ -119,6 +119,9 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-imdadia-credit{display:block!important;text-align:center!important;padding:4px!important;}
 @media(max-width:420px){#nq-reader{padding:4px 5px 110px!important}.nq-imdadia-reader{padding-left:0!important;padding-right:0!important}.nq-imdadia-caption{font-size:14px!important;padding:7px 8px!important}.nq-imdadia-nav button,.nq-imdadia-switch button{font-size:13px!important;padding:7px 9px!important;}}
 /* Prevent Quran glyphs/diacritics at line ends from being clipped in Android WebView. */
+/* Indo-Pak DigitalKhatt text needs a font with matching Arabic shaping and extended marks. Keep NooreHuda as the app default; use Android's Noto Naskh Arabic for this script to avoid isolated/broken final forms. */
+.nq-arabic.nq-indopak{font-family:'Noto Naskh Arabic','Noto Sans Arabic',NooreHuda,serif!important;font-feature-settings:normal!important;font-variant-ligatures:normal!important;font-kerning:auto!important;letter-spacing:normal!important;word-break:normal!important;overflow-wrap:normal!important;}
+
 .nq-arabic{display:block!important;max-width:100%!important;overflow:visible!important;line-height:2.4!important;padding:.08em .28em .24em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}.nq-arabic .nq-ayah-medallion{margin-inline:.18em!important;flex-shrink:0!important}
 .nq-hafizi-lines{grid-template-rows:repeat(15,minmax(2.45em,auto))!important;overflow:visible!important}
 .nq-hafizi-line{overflow:visible!important;min-height:2.45em!important;line-height:2.05!important;padding:.08em 0 .2em!important;box-sizing:border-box!important}
@@ -137,8 +140,7 @@ html,body{background:#edf4fb;color:#344b48}
 <div class="nq-toolbar"><button onclick="nqShowHome()">‹ সূরা তালিকায় ফিরুন</button><button onclick="window.scrollTo(0,0)">উপরে যান</button></div>
 <div id="nq-reader-status"></div><div id="nq-reader-content"></div>
 </section>
-</div>
-<script>
+</div><script>
 (function(){
 var root=document.getElementById('naz-own-quran'),home=document.getElementById('nq-home'),reader=document.getElementById('nq-reader'),panel=document.getElementById('nq-home-panel'),content=document.getElementById('nq-reader-content'),status=document.getElementById('nq-reader-status'),mode='full',surahs=null,scriptMode='indopak';
 function applyArabicFont(name){var f=name==='kfgqpc'?'KFGQPC':'NooreHuda';root.style.setProperty('--nq-arabic-font',f);var sel=document.getElementById('nq-font-select');if(sel)sel.value=name==='kfgqpc'?'kfgqpc':'noorehuda'}
@@ -277,8 +279,7 @@ if(!ar)return;
 arabicCount++;
 var tr=x.translation&&typeof x.translation==='object'?(x.translation.text||x.translation.name||''):typeof x.translation==='string'?x.translation:'';
 if(tr&&String(tr).trim())translatedCount++;
-rows.push('<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(tr&&String(tr).trim()?tr:'অর্থ পাওয়া যায়নি')+'</small></span>');
-});
+rows.push('<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(tr&&String(tr).trim()?tr:'অর্থ পাওয়া যায়নি')+'</small></span>');});
 if(!arabicCount||!translatedCount||translatedCount<Math.ceil(arabicCount*0.8))throw new Error('insufficient Bengali word meanings');
 return '<b>আয়াত '+bn(aya)+'-এর শব্দে শব্দে অর্থ</b><div class="nq-word-grid">'+rows.join('')+'</div><div class="nq-detail-note">শব্দের ক্রম কুরআনের মূল আরবি পাঠ অনুযায়ী · উৎস: Quran.com</div>';
 }
@@ -417,8 +418,7 @@ function nqMorphWordMatches(group,needle,actualToken){
  var actual=norm(actualToken).replace(/[ـ۞۩]/g,'');
  if(!actual)return false;
  // First require that the visible Indo-Pak token itself matches the query.
- if(actual===needle)return true;
- // Lemma matching is safe only when the morphology record belongs to this
+ if(actual===needle)return true; // Lemma matching is safe only when the morphology record belongs to this
  // exact displayed token; this prevents verse/word-number offsets (notably
  // Al-Fatiha basmala numbering) from highlighting a neighboring word.
  var surface=norm(group.surface).replace(/[ـ۞۩]/g,'');
