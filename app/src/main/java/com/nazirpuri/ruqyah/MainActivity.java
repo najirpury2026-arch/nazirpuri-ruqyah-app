@@ -2827,9 +2827,6 @@ public class MainActivity extends Activity {
 
     private boolean androidBackCheckPending = false;
     private void handleAppBack(){
-        // Handle page-specific in-page navigation first (e.g. Hadith reader ->
-        // selected chapter). This must run before WebView history or native
-        // section routing, otherwise Android Back skips the page's own state.
         if (!showingWeb || webView == null) {
             if (root != null && "NAZIRPURI_HOME_SCREEN".equals(root.getTag())) finish();
             else showHome();
@@ -2837,6 +2834,19 @@ public class MainActivity extends Activity {
         }
         final WebView current = webView;
         if (androidBackCheckPending) return;
+
+        // First consume genuine page-to-page navigation. The previous
+        // implementation called the page handler first; several pages'
+        // handlers returned to their section landing page, skipping WebView
+        // history and causing Back to jump directly to Home.
+        if (current.canGoBack()) {
+            current.goBack();
+            return;
+        }
+
+        // Some sections are single-page interfaces whose internal state does
+        // not create URL history. Ask their page handler only when WebView has
+        // no earlier page to restore.
         androidBackCheckPending = true;
         try {
             current.evaluateJavascript(
@@ -2845,20 +2855,13 @@ public class MainActivity extends Activity {
                     androidBackCheckPending = false;
                     if (current != webView || !showingWeb) return;
                     if ("true".equals(result)) return;
-                    // No page-specific handler consumed Back: use normal
-                    // WebView navigation, then app's previous-section stack.
-                    if (current.canGoBack()) {
-                        current.goBack();
-                    } else if (!restorePreviousWebRoute()) {
-                        showHome();
-                    }
+                    if (!restorePreviousWebRoute()) showHome();
                 }
             );
         } catch (Exception e) {
             androidBackCheckPending = false;
             if (current == webView && showingWeb) {
-                if (current.canGoBack()) current.goBack();
-                else if (!restorePreviousWebRoute()) showHome();
+                if (!restorePreviousWebRoute()) showHome();
             }
         }
     }
