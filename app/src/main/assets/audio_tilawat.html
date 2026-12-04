@@ -19,19 +19,19 @@ button,input,select,textarea{font-family:inherit}
 <footer class="player"><strong id="now">কোনো সূরা নির্বাচন করা হয়নি</strong><div class="controls"><button id="toggle" onclick="togglePlay()">▶ চালু করুন</button><span id="ayahLabel">তিলাওয়াত প্রস্তুত</span></div><div class="status" id="status">প্রথমবার শুনলে অডিও ডাউনলোড হবে; পরে অফলাইনে চলবে।</div></footer>
 <script>
 const reciters=[
-{id:'qari_sudais',name:'শায়খ আবদুর রহমান সুদাইস',short:'আবদুর রহমান সুদাইস',path:'Abdurrahmaan_As-Sudais_192kbps'},
-{id:'qari_abdulbasit_murattal',name:'কারি আব্দুল বাসিত — মুরাত্তাল',short:'আব্দুল বাসিত (মুরাত্তাল)',path:'Abdul_Basit_Murattal_192kbps'},
-{id:'qari_abdulbasit_mujawwad',name:'কারি আব্দুল বাসিত — মুজাওয়াদ',short:'আব্দুল বাসিত (মুজাওয়াদ)',path:'Abdul_Basit_Mujawwad_128kbps'},
-{id:'qari_mishary',name:'মিশারী রাশিদ আল-আফাসি',short:'মিশারী আল-আফাসি',path:'Mishary_Rashid_Alafasy_128kbps'},
-{id:'qari_maher',name:'মাহের আল-মুয়াইকলি',short:'মাহের আল-মুয়াইকলি',path:'Maher_AlMuaiqly_64kbps'},
-{id:'qari_shaatree',name:'আবু বকর আশ-শাত্রী',short:'আবু বকর আশ-শাত্রী',path:'Abu_Bakr_Ash-Shaatree_128kbps'},
-{id:'qari_ghamdi',name:'সাদ আল-গামিদি',short:'সাদ আল-গামিদি',path:'Saad_Al-Ghamdi_40kbps'}
+{id:'qari_sudais',name:'শায়খ আবদুর রহমান সুদাইস',short:'আবদুর রহমান সুদাইস',match:['sudais','sudays'],path:'Abdurrahmaan_As-Sudais_192kbps'},
+{id:'qari_abdulbasit_murattal',name:'কারি আব্দুল বাসিত — মুরাত্তাল',short:'আব্দুল বাসিত (মুরাত্তাল)',match:['abdulbasit','abdulbasitabdulsamad','abdulbasitabdulsamad'],style:'murattal',path:'Abdul_Basit_Murattal_192kbps'},
+{id:'qari_abdulbasit_mujawwad',name:'কারি আব্দুল বাসিত — মুজাওয়াদ',short:'আব্দুল বাসিত (মুজাওয়াদ)',match:['abdulbasit','abdulbasitabdulsamad'],style:'mujawwad',path:'Abdul_Basit_Mujawwad_128kbps'},
+{id:'qari_mishary',name:'মিশারী রাশিদ আল-আফাসি',short:'মিশারী আল-আফাসি',match:['afasy','afasiy','mishary'],path:'Mishary_Rashid_Alafasy_128kbps'},
+{id:'qari_maher',name:'মাহের আল-মুয়াইকলি',short:'মাহের আল-মুয়াইকলি',match:['muaiqly','muayqili','mahiralmuaiqly'],path:'Maher_AlMuaiqly_64kbps'},
+{id:'qari_shaatree',name:'আবু বকর আশ-শাত্রী',short:'আবু বকর আশ-শাত্রী',match:['shatri','shathiriy','abubakr'],path:'Abu_Bakr_Ash-Shaatree_128kbps'},
+{id:'qari_ghamdi',name:'সাদ আল-গামিদি',short:'সাদ আল-গামিদি',match:['ghamdi','ghamidiy','saad'],path:'Saad_Al-Ghamdi_40kbps'}
 ];
 let selected=reciters[0],surahs=[],currentSurah=null,index=0,playing=false,waiting=false,currentAudioName='',currentAudioUrl='',reciterCatalog=[];
 const audio=new Audio();audio.preload='none';
 const $=id=>document.getElementById(id);
 function setStatus(t){$('status').textContent=t}
-function renderReciters(){const box=$('reciters');box.innerHTML='';reciters.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='reciter'+(r.id===selected.id?' active':'');const serial=document.createElement('span');serial.className='serial';serial.textContent=bn(i+1);const label=document.createElement('span');label.className='reciter-name';const name=document.createElement('span');name.textContent=r.name;const hint=document.createElement('small');hint.textContent=r.id===selected.id?'✓ নির্বাচিত':'তেলাওয়াতের জন্য নির্বাচন করুন';label.append(name,hint);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';b.append(serial,label,arrow);b.onclick=()=>{selected=r;renderReciters();showSurahPage();};box.appendChild(b);});}
+function renderReciters(){const box=$('reciters');box.innerHTML='';reciters.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='reciter'+(r.id===selected.id?' active':'');const serial=document.createElement('span');serial.className='serial';serial.textContent=bn(i+1);const label=document.createElement('span');label.className='reciter-name';const name=document.createElement('span');name.textContent=r.name;const hint=document.createElement('small');hint.textContent=r.id===selected.id?'✓ নির্বাচিত':'তেলাওয়াতের জন্য নির্বাচন করুন';label.append(name,hint);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';b.append(serial,label,arrow);b.onclick=async()=>{selected=r;renderReciters();if(!selected.server){setStatus('ক্বারীর অডিও তালিকা লোড হচ্ছে…');await loadReciterCatalog();}showSurahPage();};box.appendChild(b);});}
 function playMulkAudio(){try{if(window.AndroidAudio){AndroidAudio.playMulk();$("mulkStatus").textContent="অডিও চালু/ডাউনলোড হচ্ছে…";}else{$("mulkStatus").textContent="এই অ্যাপের আপডেট ইনস্টল করুন।";}}catch(e){$("mulkStatus").textContent="অডিও চালু করা যায়নি; আবার চেষ্টা করুন।";}}
 window.onMulkStatus=function(message){$("mulkStatus").textContent=message||"অডিও অবস্থা আপডেট হয়েছে";};
 function bn(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d])}
