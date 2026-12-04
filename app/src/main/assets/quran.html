@@ -287,14 +287,26 @@ window.nazirHandleAndroidBack=function(){
  try{
   // First return from an opened Surah/Juz reader to the Quran section's own list.
   if(reader&&!reader.hidden){window.nqShowHome();return true;}
-  // Search, Juz list, topic/bookmark panels and other tabs are nested Quran
-  // screens. Restore the Surah list before allowing Android to leave the section.
   var firstTab=document.querySelector('.nq-tabs button');
   var activeTab=document.querySelector('.nq-tabs button.active');
   var searchBox=document.getElementById('nq-search-input');
+  var searchResults=document.getElementById('nq-search-results');
+  var searchStatus=document.getElementById('nq-search-status');
+  var hasSearch=(!!(searchBox&&String(searchBox.value||'').trim()))||
+    !!(searchResults&&searchResults.children.length)||
+    !!(searchStatus&&String(searchStatus.textContent||'').trim());
   var juzList=panel&&panel.querySelector('[data-nq-juz]');
-  var nestedPanel=!!(searchBox||juzList||(activeTab&&firstTab&&activeTab!==firstTab));
-  if(nestedPanel&&firstTab){window.nqTabSurah(firstTab);window.scrollTo(0,0);return true;}
+  // The search input exists even on the normal Surah index. Do not treat
+  // its mere presence as a nested screen, or Back becomes trapped forever.
+  var nestedPanel=!!(juzList||(activeTab&&firstTab&&activeTab!==firstTab)||hasSearch);
+  if(nestedPanel&&firstTab){
+   window.nqTabSurah(firstTab);
+   if(searchBox)searchBox.value='';
+   if(searchResults)searchResults.innerHTML='';
+   if(searchStatus)searchStatus.textContent='';
+   window.scrollTo(0,0);
+   return true;
+  }
  }catch(e){}
  return false;
 };
