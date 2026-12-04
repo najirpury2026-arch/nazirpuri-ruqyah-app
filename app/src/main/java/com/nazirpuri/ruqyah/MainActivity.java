@@ -2864,11 +2864,14 @@ public class MainActivity extends Activity {
             }
         }
     }
-    @Override public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
-        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) { handleAppBack(); return true; }
-        return super.onKeyDown(keyCode, event);
+    // Android 13+ is handled exclusively by the registered OnBackInvokedCallback.
+    // Older Android versions use the legacy onBackPressed callback. Do not also
+    // intercept KEYCODE_BACK in onKeyDown: that can dispatch the same physical
+    // Back action through two independent paths and skip an intermediate page.
+    @Override public void onBackPressed(){
+        if (android.os.Build.VERSION.SDK_INT < 33) handleAppBack();
+        else super.onBackPressed();
     }
-    @Override public void onBackPressed(){ handleAppBack(); }
     @Override protected void onDestroy(){
         stopAdhanPreview();
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
