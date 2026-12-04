@@ -2659,17 +2659,15 @@ public class MainActivity extends Activity {
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(true);
         webView.setWebViewClient(new WebViewClient(){
-            // Route both modern and legacy navigation callbacks into this WebView.
+            // Let WebView perform in-app navigation itself. Calling loadUrl()
+            // from shouldOverrideUrlLoading() and returning true can replace or
+            // restart navigations instead of reliably adding them to WebView's
+            // back/forward list. Returning false preserves each page in history.
             private boolean openInside(WebView view, String url) {
                 if (url == null) return true;
-                if (url.startsWith("file:///android_asset/")) {
-                    // Explicitly navigate bundled HTML pages in the same WebView.
-                    view.loadUrl(url);
-                    return true;
-                }
-                if (url.startsWith("https://") || url.startsWith("http://")) {
-                    view.loadUrl(url);
-                    return true;
+                if (url.startsWith("file:///android_asset/") ||
+                    url.startsWith("https://") || url.startsWith("http://")) {
+                    return false;
                 }
                 return true;
             }
