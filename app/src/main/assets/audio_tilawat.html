@@ -19,7 +19,7 @@ button,input,select,textarea{font-family:inherit}
 .juz-row .juz-label{flex:1;font-weight:700}
 .juz-row small{display:block;color:#78867a;font-size:11px;margin-top:3px;font-weight:400}
 .juz-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
-.juz-toolbar button,.juz-switch button{border:0;border-radius:10px;background:#edf5ef;color:#0c4934;padding:10px 12px;font-weight:700}
+.juz-toolbar button{border:0;border-radius:10px;background:#edf5ef;color:#0c4934;padding:10px 12px;font-weight:700}
 .juz-scan-page{background:#fff;border:1px solid #e1eae2;border-radius:12px;padding:8px;margin:0 0 14px}
 .juz-scan-caption{display:flex;justify-content:space-between;color:#0c4934;font-size:13px;font-weight:700;padding:5px 4px 9px}
 .juz-scan-page img{display:block;width:100%;height:auto;object-fit:contain}
@@ -42,7 +42,6 @@ button,input,select,textarea{font-family:inherit}
 <section class="panel juz-page" id="juzReaderPage">
  <div class="juz-toolbar"><button type="button" onclick="backToJuzList()">‹ পারার তালিকায় ফিরুন</button><b id="juzReaderTitle">পারা</b></div>
  <div id="juzScanPages"></div>
- <div class="juz-switch"><button type="button" id="juzPrev" onclick="openJuzScan(currentJuzNo-1)">‹ আগের পারা</button><button type="button" id="juzNext" onclick="openJuzScan(currentJuzNo+1)">পরের পারা ›</button></div>
  <small class="juz-credit">নূরানী হাফেজি কুরআন শরীফ · এমদাদিয়া পৃষ্ঠা স্ক্যান</small>
 </section>
 <section class="panel" id="reciterPanel"><div class="label">১. তিলাওয়াতের ক্বারী নির্বাচন</div><div class="reciters" id="reciters"></div></section>
