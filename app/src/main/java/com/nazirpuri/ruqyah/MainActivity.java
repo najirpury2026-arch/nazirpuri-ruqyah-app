@@ -2628,7 +2628,8 @@ public class MainActivity extends Activity {
             if (previousUrl != null && !previousUrl.equals(url)) previousWebRoutes.push(previousUrl);
         }
         restoringWebRoute = false;
-        releaseWebView();
+        // Keep the same WebView while moving between in-app web sections.
+        // Destroying it here erased its page history on every section change.
         showingWeb=true; root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.WHITE);
         LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -2640,13 +2641,14 @@ public class MainActivity extends Activity {
         progressBar.setMax(100);
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(190,150,55)));
         root.addView(progressBar,new LinearLayout.LayoutParams(-1,dp(3)));
-        webView=new WebView(this);
-        webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
-        webView.addJavascriptInterface(new DuaTtsBridge(), "AndroidDuaTts");
-        webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
-        if (url != null && url.endsWith("/prayer_times.html"))
+        if (webView == null) {
+            webView=new WebView(this);
+            webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
+            webView.addJavascriptInterface(new DuaTtsBridge(), "AndroidDuaTts");
+            webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
             webView.addJavascriptInterface(new PrayerAlarmBridge(), "AndroidPrayerAlarm");
-        if (url != null && url.endsWith("/hadith.html")) webView.addJavascriptInterface(new HadithBridge(), "AndroidHadith");
+            webView.addJavascriptInterface(new HadithBridge(), "AndroidHadith");
+        }
         if (openQuranWhenLoaded) webView.setVisibility(View.INVISIBLE);
         WebSettings s=webView.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setLoadsImagesAutomatically(true);
@@ -2658,6 +2660,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(true);
+        if (webView.getWebViewClient() == null) {
         webView.setWebViewClient(new WebViewClient(){
             // Let WebView perform in-app navigation itself. Calling loadUrl()
             // from shouldOverrideUrlLoading() and returning true can replace or
@@ -2692,11 +2695,20 @@ public class MainActivity extends Activity {
         });
         webView.setWebChromeClient(new WebChromeClient(){
             @Override public void onProgressChanged(WebView v,int p){
-                progressBar.setProgress(p); progressBar.setVisibility(p>=100?View.GONE:View.VISIBLE);
+                if (progressBar != null) {
+                    progressBar.setProgress(p);
+                    progressBar.setVisibility(p>=100?View.GONE:View.VISIBLE);
+                }
             }
         });
+        }
+        // A View can have only one parent. Detach it from the previous screen
+        // without destroying its navigation history, then attach to this screen.
+        if (webView.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) webView.getParent()).removeView(webView);
+        }
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1)); setContentView(root);
-        webView.loadUrl(url);
+        if (url != null && !url.equals(webView.getUrl())) webView.loadUrl(url);
     }
 
     private void tryOpenOwnQuran(WebView view, int attempt) {
