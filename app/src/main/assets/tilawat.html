@@ -38,10 +38,19 @@ window.openPara=function(n){
  n=Math.max(1,Math.min(30,Number(n)||1));const first=starts[n-1],last=n===30?612:starts[n]-1,box=document.getElementById('pages');let out='';
  for(let p=first;p<=last;p++){
   const src='https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(p).padStart(3,'0')+'.jpg';
-  out+='<section class="scan-page"><div class="caption"><b>'+ord[n-1]+' পারা</b><span>পৃষ্ঠা '+bn(p)+'</span></div><img '+(p===first?'':'loading="lazy" ')+'alt="হাফেজি কুরআনের পৃষ্ঠা '+bn(p)+'" src="'+src+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="error">পৃষ্ঠা আনতে ইন্টারনেট সংযোগ প্রয়োজন। সংযোগ চালু করে আবার চেষ্টা করুন।</div></section>';
+  out+='<section class="scan-page"><div class="caption"><b>'+ord[n-1]+' পারা</b><span>পৃষ্ঠা '+bn(p)+'</span></div><img '+(p===first?'':'loading="lazy" ')+'alt="হাফেজি কুরআনের পৃষ্ঠা '+bn(p)+'" src="'+src+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="error">প্রথমবার ইন্টারনেট সংযোগ প্রয়োজন।<br>পরবর্তীতে অফলাইনে পড়া যাবে।</div></section>';
  }
- box.innerHTML=out;home.style.display='none';list.style.display='none';reader.style.display='block';window.scrollTo(0,0);
+ box.innerHTML=out;box.querySelectorAll('img').forEach(img=>{img.dataset.src=img.getAttribute('src');img.removeAttribute('src');loadScan(img);});home.style.display='none';list.style.display='none';reader.style.display='block';window.scrollTo(0,0);
 };
-document.getElementById('juzList').innerHTML=ord.map((label,i)=>'<button class="juz-row" onclick="openPara('+(i+1)+')"><span class="serial">'+bn(i+1)+'</span><span class="juz-label">'+label+' পারা তেলাওয়াত করুন<small>সম্পূর্ণ পারা ধারাবাহিকভাবে পড়ুন</small></span><span>›</span></button>').join('');
+
+// প্রথমবার লোড হওয়া কুরআনের পৃষ্ঠা IndexedDB-তে রেখে পরবর্তীতে অফলাইনে দেখানো
+const DB_NAME='nazirpuri-quran-pages-v1', STORE='pages';
+function openPageDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return;}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function cachedPage(url){const db=await openPageDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),q=tx.objectStore(STORE).get(url);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});}
+async function savePage(url,blob){const db=await openPageDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(blob,url);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+async function loadScan(img){const url=img.dataset.src;try{const saved=await cachedPage(url);if(saved){img.src=URL.createObjectURL(saved);return;}}catch(e){}
+ try{const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);const blob=await response.blob();try{await savePage(url,blob);}catch(e){}img.src=URL.createObjectURL(blob);
+ }catch(e){img.style.display='none';img.nextElementSibling.style.display='block';}}
+\ndocument.getElementById('juzList').innerHTML=ord.map((label,i)=>'<button class="juz-row" onclick="openPara('+(i+1)+')"><span class="serial">'+bn(i+1)+'</span><span class="juz-label">'+label+' পারা তেলাওয়াত করুন<small>সম্পূর্ণ পারা ধারাবাহিকভাবে পড়ুন</small></span><span>›</span></button>').join('');
 })();
 </script></body></html>
