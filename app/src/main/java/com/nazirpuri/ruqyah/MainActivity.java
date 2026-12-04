@@ -446,7 +446,7 @@ public class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(4),dp(8),dp(4),dp(12));
         TextView back = text("‹  বিভাগসমূহ",16,Color.rgb(12,73,52),true);
-        back.setOnClickListener(v -> { stopQiblaSensors(); showHome(); });
+        back.setOnClickListener(v -> { stopQiblaSensors(); handleAppBack(); });
         bar.addView(back);
         root.addView(bar,new LinearLayout.LayoutParams(-1,-2));
 
@@ -675,7 +675,7 @@ public class MainActivity extends Activity {
         TextView back = text("‹  হোম পেজে ফিরে যান",16,Color.rgb(12,73,52),true);
         back.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
         back.setPadding(0,dp(9),dp(12),dp(9));
-        back.setOnClickListener(v -> showHome());
+        back.setOnClickListener(v -> handleAppBack());
         bar.addView(back);
         LinearLayout.LayoutParams backBarLp = new LinearLayout.LayoutParams(-1,-2);
         backBarLp.topMargin = dp(16);
@@ -938,10 +938,7 @@ public class MainActivity extends Activity {
         bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back = text("‹  বিভাগসমূহ",16,Color.WHITE,true);
         back.setPadding(dp(4),dp(8),dp(14),dp(8));
-        back.setOnClickListener(v -> {
-            if (webView != null) { webView.destroy(); webView = null; }
-            showHome();
-        });
+        back.setOnClickListener(v -> handleAppBack());
         bar.addView(back);
         addReadingSettingsButton(bar);
         root.addView(bar);
@@ -980,7 +977,7 @@ public class MainActivity extends Activity {
         bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back = text("‹  বিভাগসমূহ",16,Color.WHITE,true);
         back.setPadding(dp(4),dp(8),dp(14),dp(8));
-        back.setOnClickListener(v -> { if(webView!=null){webView.destroy();webView=null;} showHome(); });
+        back.setOnClickListener(v -> handleAppBack());
         bar.addView(back);
         addReadingSettingsButton(bar);
         root.addView(bar);
@@ -1640,7 +1637,7 @@ public class MainActivity extends Activity {
         bar.setPadding(dp(14), dp(8), dp(14), dp(8));
         bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back = text("‹  বিভাগসমূহ", 16, Color.WHITE, true);
-        back.setOnClickListener(v -> showHome());
+        back.setOnClickListener(v -> handleAppBack());
         bar.addView(back);
         root.addView(bar);
 
@@ -1928,7 +1925,7 @@ public class MainActivity extends Activity {
         toolbar.setBackgroundColor(Color.rgb(0, 77, 66));
         TextView back = text("←", 30, Color.rgb(160, 220, 205), true);
         back.setGravity(Gravity.CENTER);
-        back.setOnClickListener(v -> showHome());
+        back.setOnClickListener(v -> handleAppBack());
         toolbar.addView(back, new LinearLayout.LayoutParams(dp(52), dp(48)));
         TextView heading = text("সেটিংস", 25, Color.WHITE, true);
         heading.setGravity(Gravity.CENTER);
@@ -2637,7 +2634,7 @@ public class MainActivity extends Activity {
         LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(12),dp(5),dp(12),dp(5)); bar.setBackgroundColor(Color.rgb(12,73,52));
         TextView back=text("‹  বিভাগসমূহ",16,Color.WHITE,true);
-        back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v->{ if (webView != null && webView.canGoBack()) { webView.goBack(); } else if (!restorePreviousWebRoute()) showHome(); });
+        back.setPadding(dp(4),dp(8),dp(14),dp(8)); back.setOnClickListener(v -> handleAppBack());
         bar.addView(back); addReadingSettingsButton(bar); root.addView(bar);
         progressBar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
