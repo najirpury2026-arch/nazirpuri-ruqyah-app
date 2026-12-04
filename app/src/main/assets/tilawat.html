@@ -38,7 +38,7 @@ window.openPara=function(n){
  n=Math.max(1,Math.min(30,Number(n)||1));const first=starts[n-1],last=n===30?612:starts[n]-1,box=document.getElementById('pages');let out='';
  for(let p=first;p<=last;p++){
   const src='https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(p).padStart(3,'0')+'.jpg';
-  out+='<section class="scan-page"><div class="caption"><b>'+ord[n-1]+' পারা</b><span>পৃষ্ঠা '+bn(p)+'</span></div><img '+(p===first?'':'loading="lazy" ')+'alt="হাফেজি কুরআনের পৃষ্ঠা '+bn(p)+'" src="'+src+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="error">প্রথমবার ইন্টারনেট সংযোগ প্রয়োজন।<br>পরবর্তীতে অফলাইনে পড়া যাবে।</div></section>';
+  out+='<section class="scan-page"><div class="caption"><b>'+ord[n-1]+' পারা</b><span>পৃষ্ঠা '+bn(p)+'</span></div><img '+(p===first?'':'loading="lazy" ')+'alt="হাফেজি কুরআনের পৃষ্ঠা '+bn(p)+'" src="'+src+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="error">প্রথমবার ইন্টারনেট সংযোগ প্রয়োজন<br>পরবর্তীতে অফলাইনে পড়া যাবে</div></section>';
  }
  box.innerHTML=out;box.querySelectorAll('img').forEach(img=>{img.dataset.src=img.getAttribute('src');img.removeAttribute('src');loadScan(img);});home.style.display='none';list.style.display='none';reader.style.display='block';window.scrollTo(0,0);
 };
@@ -51,6 +51,7 @@ async function savePage(url,blob){const db=await openPageDB();return new Promise
 async function loadScan(img){const url=img.dataset.src;try{const saved=await cachedPage(url);if(saved){img.src=URL.createObjectURL(saved);return;}}catch(e){}
  try{const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);const blob=await response.blob();try{await savePage(url,blob);}catch(e){}img.src=URL.createObjectURL(blob);
  }catch(e){img.style.display='none';img.nextElementSibling.style.display='block';}}
-\ndocument.getElementById('juzList').innerHTML=ord.map((label,i)=>'<button class="juz-row" onclick="openPara('+(i+1)+')"><span class="serial">'+bn(i+1)+'</span><span class="juz-label">'+label+' পারা তেলাওয়াত করুন<small>সম্পূর্ণ পারা ধারাবাহিকভাবে পড়ুন</small></span><span>›</span></button>').join('');
+
+document.getElementById('juzList').innerHTML=ord.map((label,i)=>'<button class="juz-row" onclick="openPara('+(i+1)+')"><span class="serial">'+bn(i+1)+'</span><span class="juz-label">'+label+' পারা তেলাওয়াত করুন<small>সম্পূর্ণ পারা ধারাবাহিকভাবে পড়ুন</small></span><span>›</span></button>').join('');
 })();
 </script></body></html>
