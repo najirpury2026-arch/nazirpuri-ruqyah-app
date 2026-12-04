@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>তেলাওয়াত</title>
+<style>
+@font-face{font-family:SolaimanLipi;src:url('SolaimanLipi.ttf') format('truetype')}*{box-sizing:border-box}
+body{margin:0;background:#f3f7f3;color:#203b2c;font-family:SolaimanLipi, sans-serif}
+header{background:linear-gradient(135deg,#073629,#176e4d);color:#fff;padding:18px 16px 20px;border-radius:0 0 20px 20px}
+header h1{font-size:22px;margin:0 0 5px}header p{font-size:13px;color:#e7d8ad;margin:0}
+.wrap{max-width:720px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid #e1eae2;border-radius:15px;padding:14px;margin:0 0 12px;box-shadow:0 3px 12px #163d2410}
+.entry{width:100%;border:1px solid #d8e6da;background:#f7fbf7;border-radius:13px;padding:15px;text-align:left;color:#174832;font-weight:700;font-size:16px}
+.entry small{display:block;color:#708276;font-weight:400;font-size:12px;margin-top:5px}
+.juz-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;text-align:left;color:#23412e;font:inherit}
+.juz-row:last-child{border-bottom:0}.serial{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#edf5ef;color:#0c4934;font-weight:800}
+.juz-label{flex:1;font-weight:700}.juz-row small{display:block;color:#78867a;font-size:11px;margin-top:3px;font-weight:400}
+.back{border:0;border-radius:10px;background:#edf5ef;color:#0c4934;padding:10px 13px;font:700 14px SolaimanLipi,sans-serif;margin:0 0 12px}
+.scan-page{background:#fff;border:1px solid #dce5d5;border-radius:12px;padding:8px;margin:0 0 14px}
+.caption{display:flex;justify-content:space-between;color:#536b43;font-size:13px;font-weight:700;padding:5px 4px 9px}
+.scan-page img{display:block;width:100%;height:auto;object-fit:contain}
+.error{display:none;padding:22px 10px;text-align:center;color:#8b5c36;font-size:13px}
+#reader{display:none}.credit{display:block;text-align:center;color:#68796d;font-size:12px;padding:5px}
+</style></head><body>
+<header><h1>তেলাওয়াত</h1><p>নূরানী হাফেজি কুরআন শরীফ · এমদাদিয়া লাইব্রেরী</p></header>
+<main class="wrap">
+<section id="home"><div class="card"><button class="entry" onclick="showList()">পারা অনুযায়ী তেলাওয়াত করুন<small>সম্পূর্ণ কুরআনের ৩০ পারা থেকে পছন্দের পারা নির্বাচন করুন</small></button></div></section>
+<section id="list" style="display:none"><button class="back" onclick="showHome()">‹ তেলাওয়াত বিভাগে ফিরুন</button><div class="card" id="juzList"></div></section>
+<section id="reader"><button class="back" onclick="showList()">‹ পারা তালিকায় ফিরুন</button><div id="pages"></div><small class="credit">ছাপা পৃষ্ঠার চিত্র · Hafezi Imdadia</small></section>
+</main>
+<script>
+(function(){
+const starts=[2,23,43,63,83,103,123,143,163,183,203,223,243,263,283,303,323,343,363,383,403,423,443,463,483,503,523,543,563,587];
+const ord=['১ম','২য়','৩য়','৪র্থ','৫ম','৬ষ্ঠ','৭ম','৮ম','৯ম','১০ম','১১তম','১২তম','১৩তম','১৪তম','১৫তম','১৬তম','১৭তম','১৮তম','১৯তম','২০তম','২১তম','২২তম','২৩তম','২৪তম','২৫তম','২৬তম','২৭তম','২৮তম','২৯তম','৩০তম'];
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
+const home=document.getElementById('home'),list=document.getElementById('list'),reader=document.getElementById('reader');
+window.showHome=function(){home.style.display='block';list.style.display='none';reader.style.display='none';window.scrollTo(0,0)};
+window.showList=function(){home.style.display='none';list.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
+window.openPara=function(n){
+ n=Math.max(1,Math.min(30,Number(n)||1));const first=starts[n-1],last=n===30?612:starts[n]-1,box=document.getElementById('pages');let out='';
+ for(let p=first;p<=last;p++){
+  const src='https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(p).padStart(3,'0')+'.jpg';
+  out+='<section class="scan-page"><div class="caption"><b>'+ord[n-1]+' পারা</b><span>পৃষ্ঠা '+bn(p)+'</span></div><img '+(p===first?'':'loading="lazy" ')+'alt="হাফেজি কুরআনের পৃষ্ঠা '+bn(p)+'" src="'+src+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="error">পৃষ্ঠা আনতে ইন্টারনেট সংযোগ প্রয়োজন। সংযোগ চালু করে আবার চেষ্টা করুন।</div></section>';
+ }
+ box.innerHTML=out;home.style.display='none';list.style.display='none';reader.style.display='block';window.scrollTo(0,0);
+};
+document.getElementById('juzList').innerHTML=ord.map((label,i)=>'<button class="juz-row" onclick="openPara('+(i+1)+')"><span class="serial">'+bn(i+1)+'</span><span class="juz-label">'+label+' পারা তেলাওয়াত করুন<small>সম্পূর্ণ পারা ধারাবাহিকভাবে পড়ুন</small></span><span>›</span></button>').join('');
+})();
+</script></body></html>
