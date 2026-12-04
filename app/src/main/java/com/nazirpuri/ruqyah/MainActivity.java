@@ -56,6 +56,10 @@ public class MainActivity extends Activity {
     }
     private final ArrayDeque<ScreenEntry> screenBackStack = new ArrayDeque<>();
     private View displayedRoot;
+    // Keep the WebView belonging to the currently displayed root. The field
+    // 'webView' may be replaced while constructing a different web section;
+    // using it to snapshot the previous screen can then save the new page URL.
+    private WebView displayedWebView;
     private boolean displayedScreenIsWeb = false;
     private String displayedWebUrl = null;
     private boolean restoringScreen = false;
@@ -2028,7 +2032,7 @@ public class MainActivity extends Activity {
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
         // Keep the selected Arabic typeface on hadith pages too; remove only unwanted ornament glyphs below.
         String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("KFGQPC".equals(ar) ? "KFGQPC" : "Noorehuda");
-        String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
+        String noorehudaDataUri = "file:///android_asset/Noorehuda.ttf";
         String kfgqpcDataUri = loadFontDataUri("KFGQPCFresh.ttf");
         String meQuranDataUri = loadFontDataUri("MeQuran.ttf");
         String css = "@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}" +
@@ -2689,7 +2693,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageFinished(WebView view, String pageUrl){
                 super.onPageFinished(view, pageUrl);
-                if (view == webView && pageUrl != null) displayedWebUrl = pageUrl;
+                if ((view == webView || view == displayedWebView) && pageUrl != null) displayedWebUrl = pageUrl;
                 // Some book pages use target=_blank or window.open; force those links
                 // to navigate the current WebView instead of creating an unhandled window.
                 view.evaluateJavascript("(function(){if(window.__nazirInAppLinks)return;window.__nazirInAppLinks=true;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a&&/^https?:/i.test(a.href)&&!a.hasAttribute('onclick')){e.preventDefault();e.stopPropagation();window.location.href=a.href;}},true);var oldOpen=window.open;window.open=function(u){if(u&&/^https?:/i.test(String(u))){window.location.href=String(u);return window;}return oldOpen?oldOpen.apply(window,arguments):null;};})();", null);
@@ -2844,7 +2848,8 @@ public class MainActivity extends Activity {
                 screenBackStack.clear();
             } else if (!(displayedScreenIsWeb && nextIsWeb)) {
                 String previousUrl = displayedScreenIsWeb
-                    ? (webView != null && webView.getUrl() != null ? webView.getUrl() : displayedWebUrl)
+                    ? (displayedWebView != null && displayedWebView.getUrl() != null
+                        ? displayedWebView.getUrl() : displayedWebUrl)
                     : null;
                 screenBackStack.push(new ScreenEntry(displayedRoot, displayedScreenIsWeb, previousUrl));
             }
@@ -2852,7 +2857,9 @@ public class MainActivity extends Activity {
         setContentView(nextRoot);
         displayedRoot = nextRoot;
         displayedScreenIsWeb = nextIsWeb;
-        if (nextIsWeb && webView != null && webView.getUrl() != null) displayedWebUrl = webView.getUrl();
+        displayedWebView = nextIsWeb ? webView : null;
+        if (nextIsWeb && displayedWebView != null && displayedWebView.getUrl() != null)
+            displayedWebUrl = displayedWebView.getUrl();
         if (!nextIsWeb) displayedWebUrl = null;
         if (nextRoot instanceof LinearLayout) root = (LinearLayout) nextRoot;
     }
@@ -2871,6 +2878,7 @@ public class MainActivity extends Activity {
                 setContentView(previous.view);
                 displayedRoot = previous.view;
                 displayedScreenIsWeb = false;
+                displayedWebView = null;
                 displayedWebUrl = null;
             }
             return true;
