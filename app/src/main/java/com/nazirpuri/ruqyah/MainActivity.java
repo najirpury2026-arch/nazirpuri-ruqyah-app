@@ -2639,8 +2639,14 @@ public class MainActivity extends Activity {
     }
 
     private void showWeb(String url) {
-        // Keep the same WebView while moving between in-app web sections.
-        // Destroying it here erased its page history on every section change.
+        // Give each top-level section its own WebView history. Reusing one
+        // WebView across unrelated sections makes canGoBack() consume stale
+        // pages from an earlier visit instead of returning to the previous
+        // native screen in the app's navigation stack.
+        if (displayedScreenIsWeb && webView != null && webView.getUrl() != null) {
+            displayedWebUrl = webView.getUrl();
+        }
+        releaseWebView();
         showingWeb=true; root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.WHITE);
         LinearLayout bar=new LinearLayout(this); bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -2652,14 +2658,12 @@ public class MainActivity extends Activity {
         progressBar.setMax(100);
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(190,150,55)));
         root.addView(progressBar,new LinearLayout.LayoutParams(-1,dp(3)));
-        if (webView == null) {
-            webView=new WebView(this);
-            webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
-            webView.addJavascriptInterface(new DuaTtsBridge(), "AndroidDuaTts");
-            webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
-            webView.addJavascriptInterface(new PrayerAlarmBridge(), "AndroidPrayerAlarm");
-            webView.addJavascriptInterface(new HadithBridge(), "AndroidHadith");
-        }
+        webView=new WebView(this);
+        webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
+        webView.addJavascriptInterface(new DuaTtsBridge(), "AndroidDuaTts");
+        webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
+        webView.addJavascriptInterface(new PrayerAlarmBridge(), "AndroidPrayerAlarm");
+        webView.addJavascriptInterface(new HadithBridge(), "AndroidHadith");
         if (openQuranWhenLoaded) webView.setVisibility(View.INVISIBLE);
         WebSettings s=webView.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setLoadsImagesAutomatically(true);
@@ -2846,7 +2850,7 @@ public class MainActivity extends Activity {
             boolean nextIsHome = "NAZIRPURI_HOME_SCREEN".equals(nextRoot.getTag());
             if (nextIsHome) {
                 screenBackStack.clear();
-            } else if (!(displayedScreenIsWeb && nextIsWeb)) {
+            } else {
                 String previousUrl = displayedScreenIsWeb
                     ? (displayedWebView != null && displayedWebView.getUrl() != null
                         ? displayedWebView.getUrl() : displayedWebUrl)
