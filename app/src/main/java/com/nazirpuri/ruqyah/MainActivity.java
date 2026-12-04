@@ -2922,18 +2922,11 @@ public class MainActivity extends Activity {
         final WebView current = webView;
         if (androidBackCheckPending) return;
 
-        // First consume genuine page-to-page navigation. The previous
-        // implementation called the page handler first; several pages'
-        // handlers returned to their section landing page, skipping WebView
-        // history and causing Back to jump directly to Home.
-        if (current.canGoBack()) {
-            current.goBack();
-            return;
-        }
-
-        // Some sections are single-page interfaces whose internal state does
-        // not create URL history. Ask their page handler only when WebView has
-        // no earlier page to restore.
+        // Give the currently displayed section first chance to unwind its
+        // own UI state (reader -> chapter -> book, tabs, dialogs, etc.).
+        // WebView URL history can contain redirects and hash entries that are
+        // not actual app screens; consuming those first made Back appear to
+        // skip the previous screen and jump to Home on the next press.
         androidBackCheckPending = true;
         try {
             current.evaluateJavascript(
@@ -2942,13 +2935,21 @@ public class MainActivity extends Activity {
                     androidBackCheckPending = false;
                     if (current != webView || !showingWeb) return;
                     if ("true".equals(result)) return;
+
+                    // Only use browser history after the page confirms it has
+                    // no app-specific inner state left to restore.
+                    if (current.canGoBack()) {
+                        current.goBack();
+                        return;
+                    }
                     if (!restorePreviousScreen()) showHome();
                 }
             );
         } catch (Exception e) {
             androidBackCheckPending = false;
             if (current == webView && showingWeb) {
-                if (!restorePreviousScreen()) showHome();
+                if (current.canGoBack()) current.goBack();
+                else if (!restorePreviousScreen()) showHome();
             }
         }
     }
