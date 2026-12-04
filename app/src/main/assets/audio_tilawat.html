@@ -9,41 +9,10 @@
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
 button,input,select,textarea{font-family:inherit}
-</style>
-<style>
-.juz-entry{width:100%;border:1px solid #d8e6da;background:#f7fbf7;border-radius:13px;padding:14px;text-align:left;color:#174832;font-weight:700;font-size:15px;margin-bottom:12px}
-.juz-entry small{display:block;color:#708276;font-weight:400;font-size:12px;margin-top:5px}
-.juz-page{display:none}
-.juz-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;text-align:left;color:#23412e}
-.juz-row .serial{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#edf5ef;color:#0c4934;font-weight:800}
-.juz-row .juz-label{flex:1;font-weight:700}
-.juz-row small{display:block;color:#78867a;font-size:11px;margin-top:3px;font-weight:400}
-.juz-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
-.juz-toolbar button{border:0;border-radius:10px;background:#edf5ef;color:#0c4934;padding:10px 12px;font-weight:700}
-.juz-scan-page{background:#fff;border:1px solid #e1eae2;border-radius:12px;padding:8px;margin:0 0 14px}
-.juz-scan-caption{display:flex;justify-content:space-between;color:#0c4934;font-size:13px;font-weight:700;padding:5px 4px 9px}
-.juz-scan-page img{display:block;width:100%;height:auto;object-fit:contain}
-.juz-scan-error{display:none;padding:25px 10px;text-align:center;color:#8b5c36;font-size:13px}
-.juz-switch{display:flex;justify-content:space-between;gap:10px;margin:12px 0}
-.juz-switch button{flex:1}
-.juz-switch button:disabled{opacity:.4}
-.juz-credit{display:block;text-align:center;color:#718174;font-size:11px;margin:10px 0 18px}
 </style></head>
 <body>
 <header class="hero"><h1>🔊 অডিও তেলাওয়াত</h1><p>ক্বারী নির্বাচন করুন, সূরা বেছে নিয়ে তিলাওয়াত শুনুন</p></header>
 <main class="wrap">
-<section class="panel" id="juzEntryPanel">
- <button class="juz-entry" type="button" onclick="openJuzListPage()">📖 পারা অনুযায়ী তেলাওয়াত করুন <small>নূরানী হাফেজি কুরআন শরীফ · ১ম–৩০তম পারা</small></button>
-</section>
-<section class="panel juz-page" id="juzListPage">
- <div class="juz-toolbar"><button type="button" onclick="backFromJuzList()">‹ তেলাওয়াত বিভাগে ফিরুন</button><b>পারা নির্বাচন করুন</b></div>
- <div id="juzRows"></div>
-</section>
-<section class="panel juz-page" id="juzReaderPage">
- <div class="juz-toolbar"><button type="button" onclick="backToJuzList()">‹ পারার তালিকায় ফিরুন</button><b id="juzReaderTitle">পারা</b></div>
- <div id="juzScanPages"></div>
- <small class="juz-credit">নূরানী হাফেজি কুরআন শরীফ · এমদাদিয়া পৃষ্ঠা স্ক্যান</small>
-</section>
 <section class="panel" id="reciterPanel"><div class="label">১. তিলাওয়াতের ক্বারী নির্বাচন</div><div class="reciters" id="reciters"></div></section>
 <section class="panel surah-panel" id="surahPanel"><button class="page-back" type="button" onclick="backToReciters()">‹ ক্বারী তালিকায় ফিরে যান</button><div class="qari-title" id="qariTitle"></div><div class="label">সূরা নির্বাচন করুন</div><input id="search" placeholder="সূরার নাম লিখে খুঁজুন…" style="width:100%;padding:11px;border:1px solid #d6e2d8;border-radius:10px;margin-bottom:10px;font-size:14px"><div id="surahs" class="empty">সূরার তালিকা লোড হচ্ছে…</div></section>
 </main>
@@ -154,41 +123,4 @@ window.nazirHandleAndroidBack=function(){
 };
 $('search').addEventListener('input',e=>renderSurahs(e.target.value));
 renderReciters();loadSurahs();loadReciterCatalog();
-
-const juzStarts=[2,23,43,63,83,103,123,143,163,183,203,223,243,263,283,303,323,343,363,383,403,423,443,463,483,503,523,543,563,587];
-let currentJuzNo=1;
-function openJuzListPage(){
- $('juzEntryPanel').style.display='none';$('reciterPanel').style.display='none';$('surahPanel').style.display='none';
- $('juzReaderPage').style.display='none';$('juzListPage').style.display='block';
- const box=$('juzRows');box.innerHTML='';
- for(let n=1;n<=30;n++){
-  const b=document.createElement('button');b.type='button';b.className='juz-row';
-  const ord=['১ম','২য়','৩য়','৪র্থ','৫ম','৬ষ্ঠ','৭ম','৮ম','৯ম','১০ম','১১তম','১২তম','১৩তম','১৪তম','১৫তম','১৬তম','১৭তম','১৮তম','১৯তম','২০তম','২১তম','২২তম','২৩তম','২৪তম','২৫তম','২৬তম','২৭তম','২৮তম','২৯তম','৩০তম']; b.innerHTML='<span class="serial">'+bn(n)+'</span><span class="juz-label">'+ord[n-1]+' পারা তেলাওয়াত করুন<small>নূরানী হাফেজি কুরআন শরীফ · এমদাদিয়া</small></span><span>›</span>';
-  b.onclick=()=>openJuzScan(n);box.appendChild(b);
- }
- window.scrollTo(0,0);
-}
-function backFromJuzList(){
- $('juzListPage').style.display='none';$('juzEntryPanel').style.display='block';$('reciterPanel').style.display='block';
- window.scrollTo(0,0);
-}
-function backToJuzList(){
- $('juzReaderPage').style.display='none';$('juzListPage').style.display='block';window.scrollTo(0,0);
-}
-function imdadiaScanUrl(page){return 'https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(page).padStart(3,'0')+'.jpg'}
-function openJuzScan(n){
- if(n<1||n>30)return;currentJuzNo=n;
- const first=juzStarts[n-1],last=n===30?612:juzStarts[n]-1,box=$('juzScanPages');box.innerHTML='';
- $('juzReaderTitle').textContent=bn(n)+'ম পারা';
- for(let p=first;p<=last;p++){
-  const section=document.createElement('section');section.className='juz-scan-page';
-  const cap=document.createElement('div');cap.className='juz-scan-caption';cap.innerHTML='<span>পারা '+bn(n)+'</span><span>পৃষ্ঠা '+bn(p)+'</span>';
-  const img=document.createElement('img');img.alt='এমদাদিয়া হাফেজি কুরআন পৃষ্ঠা '+p;img.loading=p===first?'eager':'lazy';img.src=imdadiaScanUrl(p);
-  const err=document.createElement('div');err.className='juz-scan-error';err.textContent='পৃষ্ঠা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
-  img.onerror=()=>{img.style.display='none';err.style.display='block'};
-  section.append(cap,img,err);box.appendChild(section);
- }
- $('juzPrev').disabled=n===1;$('juzNext').disabled=n===30;
- $('juzListPage').style.display='none';$('juzReaderPage').style.display='block';window.scrollTo(0,0);
-}
 </script></body></html>
