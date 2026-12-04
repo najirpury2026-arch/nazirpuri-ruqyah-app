@@ -1083,7 +1083,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void downloadAudio(String audioUrl, String name) {
             final String safe = safeAudioName(name);
-            if (safe == null || audioUrl == null || !audioUrl.startsWith("https://everyayah.com/data/")) {
+            if (safe == null || audioUrl == null || !(audioUrl.startsWith("https://everyayah.com/data/") || audioUrl.matches("https://server[0-9]+\\.mp3quran\\.net/[A-Za-z0-9_./-]+"))) {
                 notifyQuranAudio("nqAudioDownloadError", name, "অডিও ঠিকানা গ্রহণযোগ্য নয়");
                 return;
             }
