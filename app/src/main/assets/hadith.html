@@ -668,6 +668,7 @@ function hadithCard(h,n){
 async function loadHadith(n){hadithPageMode='reader';if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);if(!history.state||!history.state.nazirHadithReader){history.pushState({nazirHadithReader:true},'', '#hadith-'+selectedChapter+'-'+n);}const [a,b]=parseRange(metaData[selectedChapter]?.hadis_range);chapterHadithEnd=b;hadithLoadToken++;hadithBatchBusy=false;nextHadithNumber=Number(n);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');$('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(n)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';$('hadithBack').onclick=()=>selectChapter(selectedChapter);window.scrollTo({top:0,behavior:'instant'});await loadAllFollowingHadiths(hadithLoadToken)}
 window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);});
 window.nazirHandleAndroidBack=function(){
+ // Step 1: individual Hadith reader -> chapter list.
  if(hadithPageMode==='reader'&&$('hadithList')&&$('hadithList').isConnected){
   hadithLoadToken++;hadithBatchBusy=false;
   // The reader added one browser-history marker. Pop it as we return to the
@@ -676,10 +677,21 @@ window.nazirHandleAndroidBack=function(){
   else selectChapter(selectedChapter);
   return true;
  }
+ // Step 2: chapter list -> selected book's chapter/details page.
  if(hadithPageMode==='chapter'){
-  hadithLoadToken++;hadithBatchBusy=false;$('hadiths').innerHTML='';
+  hadithLoadToken++;hadithBatchBusy=false;datasetChapterLoadToken++;
+  $('hadiths').innerHTML='';
   $('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');
   hadithPageMode='book';renderChapters();window.scrollTo({top:0,behavior:'instant'});return true;
+ }
+ // Step 3: selected book -> complete Hadith book catalogue (do not jump to app home).
+ if(hadithPageMode==='book' && $('reader') && !$('reader').classList.contains('hidden')){
+  hadithLoadToken++;hadithBatchBusy=false;datasetChapterLoadToken++;
+  $('reader').classList.add('hidden');$('books').classList.remove('hidden');
+  document.body.classList.remove('in-reader');
+  $('headtitle').textContent='হাদীসের কিতাবসমূহ';
+  current=null;selectedChapter=null;hadithPageMode='books';
+  window.scrollTo({top:0,behavior:'instant'});return true;
  }
  return false;
 };
