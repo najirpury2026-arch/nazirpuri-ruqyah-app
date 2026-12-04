@@ -1092,8 +1092,8 @@ public class MainActivity extends Activity {
                     HttpURLConnection connection = null;
                     try {
                         connection = (HttpURLConnection) new URL(endpoint).openConnection();
-                        connection.setConnectTimeout(15000);
-                        connection.setReadTimeout(20000);
+                        connection.setConnectTimeout(8000);
+                        connection.setReadTimeout(12000);
                         connection.setInstanceFollowRedirects(true);
                         connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroid/1.0");
                         connection.setRequestProperty("Accept", "application/json");
