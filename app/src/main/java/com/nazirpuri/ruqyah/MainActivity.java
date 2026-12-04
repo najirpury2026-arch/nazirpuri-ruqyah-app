@@ -2032,7 +2032,7 @@ public class MainActivity extends Activity {
         String banglaFace = "Solaiman Lipi".equals(bn) ? "SolaimanLipi" : "'Noto Sans Bengali'";
         // Keep the selected Arabic typeface on hadith pages too; remove only unwanted ornament glyphs below.
         String arabicFace = "Me Quran".equals(ar) ? "MeQuran" : ("KFGQPC".equals(ar) ? "KFGQPC" : "Noorehuda");
-        String noorehudaDataUri = "file:///android_asset/Noorehuda.ttf";
+        String noorehudaDataUri = loadFontDataUri("Noorehuda.ttf");
         String kfgqpcDataUri = loadFontDataUri("KFGQPCFresh.ttf");
         String meQuranDataUri = loadFontDataUri("MeQuran.ttf");
         String css = "@font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype');}" +
@@ -2910,6 +2910,9 @@ public class MainActivity extends Activity {
     }
 
     private boolean androidBackCheckPending = false;
+    // Android 13+ predictive-back dispatch and legacy callbacks can arrive very close together.
+    // Ignore duplicate dispatches so one physical gesture cannot consume two navigation levels.
+    private long lastAndroidBackDispatchMs = 0L;
     private void handleAppBack(){
         if (displayedRoot != null && "NAZIRPURI_HOME_SCREEN".equals(displayedRoot.getTag())) {
             finish();
@@ -2920,7 +2923,9 @@ public class MainActivity extends Activity {
             return;
         }
         final WebView current = webView;
-        if (androidBackCheckPending) return;
+        long backNow = android.os.SystemClock.elapsedRealtime();
+        if (androidBackCheckPending || backNow - lastAndroidBackDispatchMs < 450L) return;
+        lastAndroidBackDispatchMs = backNow;
 
         // Give the currently displayed section first chance to unwind its
         // own UI state (reader -> chapter -> book, tabs, dialogs, etc.).
