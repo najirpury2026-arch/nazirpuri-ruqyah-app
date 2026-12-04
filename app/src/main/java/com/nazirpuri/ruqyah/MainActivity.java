@@ -2869,8 +2869,8 @@ public class MainActivity extends Activity {
     // intercept KEYCODE_BACK in onKeyDown: that can dispatch the same physical
     // Back action through two independent paths and skip an intermediate page.
     @Override public void onBackPressed(){
-        // Legacy Android dispatches Back here. Android 13+ is handled by the
-        // registered OnBackInvokedCallback when the manifest flag is enabled.
+        // Legacy Android dispatches Back here. Android 13+ uses the registered
+        // OnBackInvokedCallback; the manifest explicitly enables that dispatcher.
         handleAppBack();
     }
     @Override protected void onDestroy(){
