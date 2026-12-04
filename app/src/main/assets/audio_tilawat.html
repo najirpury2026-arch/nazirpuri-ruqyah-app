@@ -50,7 +50,7 @@ function applyReciterCatalogPayload(raw){
   const keys=(q.match||[]).map(normalizeName).filter(Boolean);
   const found=reciterCatalog.find(item=>{const name=normalizeName(item.name);return name&&keys.some(key=>name.includes(key)||key.includes(name));});
   if(!found){q.server='';q.surahList=[];return;}
-  const reads=Array.isArray(found.moshaf)?found.moshaf:[];
+  const reads=Array.isArray(found.moshaf)?found.moshaf:(Array.isArray(found.moshaf_list)?found.moshaf_list:[]);
   const normalized=reads.map(m=>({name:m.name||'',server:m.server||m.Server||'',total:m.surah_total||m.count||0,list:m.surah_list||m.suras||''}));
   let read=q.style?normalized.find(m=>normalizeName(m.name).includes(normalizeName(q.style))):null;
   if(!read)read=normalized.find(m=>Number(m.total)===114)||normalized.find(m=>String(m.list).split(',').filter(Boolean).length>=100)||normalized.find(m=>m.server);
@@ -75,7 +75,7 @@ async function loadReciterCatalog(){
     const finish=value=>{if(settled)return;settled=true;window.__nqCatalogResolve=null;resolve(!!value);};
     window.__nqCatalogResolve=finish;
     try{AndroidQuran.loadReciterCatalog();}catch(e){finish(false);}
-    setTimeout(()=>finish(false),25000);
+    setTimeout(()=>finish(false),70000);
    });
   }else{
    try{
@@ -84,7 +84,7 @@ async function loadReciterCatalog(){
     ok=applyReciterCatalogPayload(await response.json());
    }catch(e){ok=false;}
   }
-  if(!ok){catalogPromise=null;setStatus('ক্বারীর তালিকা পাওয়া যায়নি। আবার ক্বারী নির্বাচন করে চেষ্টা করুন।');}
+  if(!ok){catalogPromise=null;const matched=reciters.filter(q=>!!q.server).length;setStatus(matched?'ক্বারীর সার্ভার আংশিক পাওয়া গেছে।':'সার্ভার থেকে ক্বারীর তালিকা বা মিল পাওয়া যায়নি।');}
   return ok;
  })();
  return catalogPromise;
