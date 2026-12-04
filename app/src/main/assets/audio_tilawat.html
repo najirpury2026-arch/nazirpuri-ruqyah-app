@@ -19,13 +19,13 @@ button,input,select,textarea{font-family:inherit}
 <footer class="player"><strong id="now">কোনো সূরা নির্বাচন করা হয়নি</strong><div class="controls"><button id="toggle" onclick="togglePlay()">▶ চালু করুন</button><span id="ayahLabel">তিলাওয়াত প্রস্তুত</span></div><div class="status" id="status">প্রথমবার শুনলে অডিও ডাউনলোড হবে; পরে অফলাইনে চলবে।</div></footer>
 <script>
 const reciters=[
-{id:'qari_sudais',name:'শায়খ আবদুর রহমান সুদাইস',short:'আবদুর রহমান সুদাইস',match:['sudais','sudays'],path:'Abdurrahmaan_As-Sudais_192kbps'},
-{id:'qari_abdulbasit_murattal',name:'কারি আব্দুল বাসিত — মুরাত্তাল',short:'আব্দুল বাসিত (মুরাত্তাল)',match:['abdulbasit','abdulbasith','abdulbasitabdulsamad','abdulbasithabdulshamad'],style:'murattal',path:'Abdul_Basit_Murattal_192kbps'},
-{id:'qari_abdulbasit_mujawwad',name:'কারি আব্দুল বাসিত — মুজাওয়াদ',short:'আব্দুল বাসিত (মুজাওয়াদ)',match:['abdulbasit','abdulbasith','abdulbasitabdulsamad','abdulbasithabdulshamad'],style:'mujawwad',path:'Abdul_Basit_Mujawwad_128kbps'},
-{id:'qari_mishary',name:'মিশারী রাশিদ আল-আফাসি',short:'মিশারী আল-আফাসি',match:['afasy','afasiy','mishary'],path:'Mishary_Rashid_Alafasy_128kbps'},
-{id:'qari_maher',name:'মাহের আল-মুয়াইকলি',short:'মাহের আল-মুয়াইকলি',match:['muaiqly','muaiqiliy','muayqili','mahiralmuaiqly','mahiralmuaiqiliy'],path:'Maher_AlMuaiqly_64kbps'},
-{id:'qari_shaatree',name:'আবু বকর আশ-শাত্রী',short:'আবু বকর আশ-শাত্রী',match:['shatri','shaatree','shaathree','shathiriy','abubakr'],path:'Abu_Bakr_Ash-Shaatree_128kbps'},
-{id:'qari_ghamdi',name:'সাদ আল-গামিদি',short:'সাদ আল-গামিদি',match:['ghamdi','ghamidiy','saad'],path:'Saad_Al-Ghamdi_40kbps'}
+{id:'qari_sudais',name:'শায়খ আবদুর রহমান সুদাইস',short:'আবদুর রহমান সুদাইস',match:['sudais','sudays','alsudaes','alsudais','abdurrahmanalsudaes','abdurrahmanalsudais','abdulrahmanalsudaes','abdulrahmanalsudais'],path:'Abdurrahmaan_As-Sudais_192kbps'},
+{id:'qari_abdulbasit_murattal',name:'কারি আব্দুল বাসিত — মুরাত্তাল',short:'আব্দুল বাসিত (মুরাত্তাল)',match:['abdulbasit','abdulbasith','abdulbasitabdulsamad','abdulbasithabdulshamad','basitabdulsamad'],style:'murattal',path:'Abdul_Basit_Murattal_192kbps'},
+{id:'qari_abdulbasit_mujawwad',name:'কারি আব্দুল বাসিত — মুজাওয়াদ',short:'আব্দুল বাসিত (মুজাওয়াদ)',match:['abdulbasit','abdulbasith','abdulbasitabdulsamad','abdulbasithabdulshamad','basitabdulsamad'],style:'mujawwad',path:'Abdul_Basit_Mujawwad_128kbps'},
+{id:'qari_mishary',name:'মিশারী রাশিদ আল-আফাসি',short:'মিশারী আল-আফাসি',match:['afasy','afasiy','alafasy','mishary','rashid'],path:'Mishary_Rashid_Alafasy_128kbps'},
+{id:'qari_maher',name:'মাহের আল-মুয়াইকলি',short:'মাহের আল-মুয়াইকলি',match:['muaiqly','muaiqiliy','muayqili','maher','mahir','maheralmuaiqly','mahiralmuaiqly','mahiralmuaiqiliy'],path:'Maher_AlMuaiqly_64kbps'},
+{id:'qari_shaatree',name:'আবু বকর আশ-শাত্রী',short:'আবু বকর আশ-শাত্রী',match:['shatri','shaatree','shaathree','shathiriy','abubakr','abubakrshatri'],path:'Abu_Bakr_Ash-Shaatree_128kbps'},
+{id:'qari_ghamdi',name:'সাদ আল-গামিদি',short:'সাদ আল-গামিদি',match:['ghamdi','ghamidiy','ghamidi','alghamdi','saad','saadghamdi'],path:'Saad_Al-Ghamdi_40kbps'}
 ];
 let selected=reciters[0],surahs=[],currentSurah=null,index=0,playing=false,waiting=false,currentAudioName='',currentAudioUrl='',reciterCatalog=[];
 const audio=new Audio();audio.preload='none';
@@ -43,19 +43,30 @@ function normalizeName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]+
 let catalogPromise=null;
 function applyReciterCatalogPayload(raw){
  let json;try{json=typeof raw==='string'?JSON.parse(raw):raw;}catch(e){return false;}
- const data=Array.isArray(json.reciters)?json.reciters:(Array.isArray(json.reads)?json.reads:null);
+ const data=Array.isArray(json.reciters)&&json.reciters.length?json.reciters:(Array.isArray(json.reads)?json.reads:null);
  if(!data)return false;
  reciterCatalog=data;
  reciters.forEach(q=>{
   const keys=(q.match||[]).map(normalizeName).filter(Boolean);
-  const found=reciterCatalog.find(item=>{const name=normalizeName(item.name);return name&&keys.some(key=>name.includes(key)||key.includes(name));});
-  if(!found){q.server='';q.surahList=[];return;}
+  const scored=reciterCatalog.map(item=>{
+   const name=normalizeName(item.name);
+   let score=0;
+   keys.forEach(key=>{if(name===key)score=Math.max(score,100);else if(name.includes(key))score=Math.max(score,70+Math.min(key.length,20));else if(key.includes(name)&&name.length>5)score=Math.max(score,55+Math.min(name.length,20));});
+   return {item,score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const found=scored.length?scored[0].item:null;
+  if(!found){q.server='';q.surahList=[];q.apiReciterName='';return;}
   const reads=Array.isArray(found.moshaf)?found.moshaf:(Array.isArray(found.moshaf_list)?found.moshaf_list:[]);
   const normalized=reads.map(m=>({name:m.name||'',server:m.server||m.Server||'',total:m.surah_total||m.count||0,list:m.surah_list||m.suras||''}));
-  let read=q.style?normalized.find(m=>normalizeName(m.name).includes(normalizeName(q.style))):null;
-  if(!read)read=normalized.find(m=>Number(m.total)===114)||normalized.find(m=>String(m.list).split(',').filter(Boolean).length>=100)||normalized.find(m=>m.server);
-  if(read&&read.server){q.server=read.server.replace(/\/$/,'')+'/';q.surahList=String(read.list||'').split(',').map(Number).filter(Boolean);q.apiReciterName=found.name;}
-  else{q.server='';q.surahList=[];}
+  let read=null;
+  if(q.style==='murattal')read=normalized.find(m=>/murattal/.test(normalizeName(m.name)));
+  if(q.style==='mujawwad')read=normalized.find(m=>/mujawwad|mojawwad|mujawad/.test(normalizeName(m.name)));
+  if(!read)read=normalized.find(m=>Number(m.total)===114)||normalized.find(m=>String(m.list).split(',').filter(Boolean).length>=100)||normalized.find(m=>!!m.server);
+  if(read&&read.server){
+   let server=String(read.server).trim().replace(/\\/$/,'');
+   if(server.startsWith('http://'))server='https://'+server.substring(7);
+   q.server=server+'/';q.surahList=String(read.list||'').split(',').map(Number).filter(Boolean);q.apiReciterName=found.name;
+  }else{q.server='';q.surahList=[];q.apiReciterName=found.name;}
  });
  return reciters.some(q=>!!q.server);
 }
