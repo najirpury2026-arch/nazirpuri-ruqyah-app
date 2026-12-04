@@ -6,7 +6,9 @@
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
 button,input,select,textarea{font-family:inherit}
-#clock{font-size:70px!important}#clock{font-size:70px!important;font-size-adjust:none;-webkit-text-size-adjust:none;text-size-adjust:none;transform:none!important;zoom:1!important}#clock .hh,#clock .mm,#clock .ss{font-size:70px!important} </style><style id="clock-font-size-70">#clock.clock{font-size:70px!important}#clock.clock .hh,#clock.clock .mm,#clock.clock .ss{font-size:70px!important}</style></head><body><main class="wrap">
+#clock{font-size:70px!important}#clock{font-size:70px!important;font-size-adjust:none;-webkit-text-size-adjust:none;text-size-adjust:none;transform:none!important;zoom:1!important}#clock .hh,#clock .mm,#clock .ss{font-size:70px!important} </style><style>
+.knowledge-panel{margin:14px 0 8px}.knowledge-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 2px 9px}.knowledge-tab{border:1px solid #c7ddce;border-radius:11px;background:#fff;color:#176044;padding:10px 8px;font:700 15px 'SolaimanLipi',Solaiman,sans-serif;cursor:pointer;min-height:43px}.knowledge-tab.active{background:#0c6948;color:#fff;border-color:#0c6948;box-shadow:0 3px 8px #0c694833}.knowledge-tab:focus-visible{outline:2px solid #0c4934;outline-offset:2px}.knowledge-content{background:#fff;border:1px solid #dce9df;border-radius:14px;padding:12px 13px;color:#284b38;font-size:13px;line-height:1.8;box-shadow:0 3px 10px #183b2a12}.knowledge-content[hidden]{display:none}.knowledge-content h3{font-size:15px;color:#0c6948;margin:0 0 7px}.knowledge-content ul{padding:0 19px 0 0;margin:0 0 9px}.knowledge-content li{margin:0 0 6px}.knowledge-content p{margin:8px 0 0}.knowledge-content .dalil{background:#f0f7f1;border-right:3px solid #23865a;padding:8px 9px;border-radius:7px}.knowledge-content .caution{font-size:12px;color:#795a23;background:#fff8e5;border-radius:8px;padding:8px 9px}
+</style><style id="clock-font-size-70">#clock.clock{font-size:70px!important}#clock.clock .hh,#clock.clock .mm,#clock.clock .ss{font-size:70px!important}</style></head><body><main class="wrap">
 <header class="top"><div class="brand">🕌 নামাজের সময়সূচি • বাংলাদেশ</div><div class="clock" id="clock">--:--:--</div><div id="zone">বাংলাদেশ সময় (UTC+৬)</div>
 <div class="dategrid live-date-stack"><div class="date full">আজ রোজ <b id="weekdayBn">লোড হচ্ছে…</b> বাংলাদেশ</div><div class="date full"><b id="enDate">লোড হচ্ছে…</b> ইংরেজি</div><div class="date full"><b id="hijriDate">লোড হচ্ছে…</b></div><div class="date full"><b id="bnDate">লোড হচ্ছে…</b> বঙ্গাব্দ</div></div><div class="waqt-live" id="waqtLive"><div><small>বর্তমান ওয়াক্ত</small><strong id="currentWaqt">সময়সূচি লোড হচ্ছে…</strong><span id="currentWaqtStart">শুরু: --:--</span></div><div><small>পরবর্তী ওয়াক্ত</small><strong id="nextWaqt">--</strong><span id="nextWaqtCountdown">বাকি: --</span></div></div></header>
 <div class="picker location-picker"><label><span>জেলা</span><select id="district" aria-label="বাংলাদেশের ৬৪ জেলার তালিকা"><option value="">নির্বাচন</option></select></label><label id="thanaLabel"><span>উপজেলা</span><select id="upazila" aria-label="নির্বাচিত জেলার সব উপজেলা ও থানা"><option value="-1">ডিফল্ট</option></select></label></div><div class="location-hint" id="locationHint"></div>
@@ -17,7 +19,36 @@ button,input,select,textarea{font-family:inherit}
 <div class="card" style="--c:#2479a8"><div class="name">সাহরির শেষ সময়</div><div class="time">--:--</div><small>ফজরের শুরুতে সাহরি শেষ</small></div><div class="card" style="--c:#198d65"><div class="name">ইফতারের সময়</div><div class="time">--:--</div><small>মাগরিবের শুরু</small></div>
 <div class="card" style="--c:#7353b8"><div class="name">তাহাজ্জুদের উত্তম সময় শুরু</div><div class="time">--:--</div><small>রাতের শেষ এক-তৃতীয়াংশ</small></div><div class="card" style="--c:#bd6d9b"><div class="name">চাশতের সময় শুরু</div><div class="time">--:--</div><small>সূর্যোদয়ের প্রায় ২০ মিনিট পর</small></div></div>
 <div class="section">⛔ নামাজের নিষিদ্ধ সময়</div><div class="extra" id="haram"><div class="card" style="--c:#d04d45"><div class="name">সূর্যোদয়ের সময়</div><div class="time">--:--</div><small>সূর্যোদয়ের পর প্রায় ১৫ মিনিট পর্যন্ত</small></div><div class="card" style="--c:#d04d45"><div class="name">দ্বিপ্রহর / যাওয়াল</div><div class="time">--:--</div><small>যোহরের প্রায় ১০ মিনিট আগে</small></div><div class="card full" style="--c:#d04d45"><div class="name">সূর্যাস্তের সময়</div><div class="time">--:--</div><small>সূর্যাস্তের প্রায় ১৫ মিনিট আগে থেকে সূর্যাস্ত পর্যন্ত</small></div></div>
-<div class="next" id="next">নামাজের সময়সূচি লোড হচ্ছে…</div><div class="note">সময়গুলো নির্বাচিত শহরের জন্য পদ্ধতি ১ (করাচি) ও হানাফি আসর হিসাব অনুযায়ী দেখানো হয়। ফজরের ওয়াক্ত সূর্যোদয়ে, যোহরের ওয়াক্ত আসর শুরুতে, আসরের ওয়াক্ত মাগরিবে এবং মাগরিবের ওয়াক্ত ইশা শুরুতে শেষ হয়। ইশার ওয়াক্ত পরবর্তী দিনের সুবহে সাদিক (ফজর) শুরু হলে শেষ হয়। সাহরির শেষ সময় ফজরের শুরু এবং ইফতারের সময় মাগরিবের শুরু ধরে দেখানো হয়েছে। চাশত ও নিষিদ্ধ সময়ের কিছু সীমা আনুমানিক; স্থানীয় মসজিদ/ইসলামিক ফাউন্ডেশনের সময়সূচির সঙ্গে মিলিয়ে নিন।</div><div class="status" id="status">সময়সূচি আনা হচ্ছে…</div><div class="foot">নাজিরপুরী রুকইয়া ও দাওয়াখানা</div>
+<div class="next" id="next">নামাজের সময়সূচি লোড হচ্ছে…</div><section class="knowledge-panel" aria-label="গুরুত্বপূর্ণ মাসায়েল ও ফাজায়েল">
+<div class="section">📖 গুরুত্বপূর্ণ মাসায়েল ও ফাজায়েল</div>
+<div class="knowledge-tabs" role="tablist" aria-label="ওয়াক্ত ও ফাজায়েল">
+<button type="button" class="knowledge-tab active" id="waqtTab" role="tab" aria-selected="true" aria-controls="waqtPanel">ওয়াক্ত</button>
+<button type="button" class="knowledge-tab" id="fazailTab" role="tab" aria-selected="false" aria-controls="fazailPanel">ফাজায়েল</button>
+</div>
+<div class="knowledge-content" id="waqtPanel" role="tabpanel" aria-labelledby="waqtTab">
+<h3>পাঁচ ওয়াক্ত নামাজের সময়</h3>
+<ul>
+<li><b>ফজর:</b> সুবহে সাদিক থেকে সূর্যোদয়ের আগ পর্যন্ত।</li>
+<li><b>যোহর:</b> সূর্য ঢলে যাওয়ার পর থেকে আসরের ওয়াক্ত শুরু হওয়া পর্যন্ত।</li>
+<li><b>আসর:</b> আসরের নির্ধারিত সময় শুরু থেকে সূর্যাস্তের আগ পর্যন্ত। এখানে হানাফি হিসাব অনুসরণ করা হয়েছে।</li>
+<li><b>মাগরিব:</b> সূর্যাস্তের পর থেকে পশ্চিম আকাশের লাল আভা/শাফাক মিলিয়ে যাওয়া পর্যন্ত।</li>
+<li><b>ইশা:</b> শাফাক মিলিয়ে যাওয়ার পর থেকে শরয়ি সুবহে সাদিক শুরু হওয়া পর্যন্ত।</li>
+</ul>
+<p class="dalil"><b>দলিল:</b> আল্লাহ তাআলা বলেন, “নিশ্চয়ই নামাজ মুমিনদের ওপর নির্ধারিত সময়ে ফরজ।” — <b>সূরা আন-নিসা, ৪:১০৩</b></p>
+<p class="dalil">জিবরীল (আ.) রাসুলুল্লাহ ﷺ-কে দুই দিন নামাজের সময় শিক্ষা দেন; প্রথম দিন শুরুতে এবং দ্বিতীয় দিন শেষ সীমায় নামাজ পড়ান। — <b>সুনান আবু দাউদ, হাদিস ৩৯৩; জামে তিরমিজি, হাদিস ১৪৯</b></p>
+<p class="caution">নোট: এখানে প্রদর্শিত সময় নির্বাচিত স্থান, পদ্ধতি ১ (করাচি) ও হানাফি আসর হিসাবের ভিত্তিতে গণনা করা হয়। স্থানীয় নির্ভরযোগ্য মসজিদ বা ইসলামিক ফাউন্ডেশনের সময়সূচির সঙ্গে মিলিয়ে নিন।</p>
+</div>
+<div class="knowledge-content" id="fazailPanel" role="tabpanel" aria-labelledby="fazailTab" hidden>
+<h3>নামাজের গুরুত্ব ও ফজিলত</h3>
+<ul>
+<li>নামাজ আল্লাহর স্মরণ প্রতিষ্ঠা করে। — <b>সূরা ত্ব-হা, ২০:১৪</b></li>
+<li>নামাজ অশ্লীলতা ও মন্দ কাজ থেকে বিরত রাখে। — <b>সূরা আল-আনকাবুত, ২৯:৪৫</b></li>
+<li>রাসুলুল্লাহ ﷺ-এর কাছে সময়মতো নামাজ আদায় করা অন্যতম প্রিয় আমল ছিল। — <b>সহিহ বুখারি, হাদিস ৫২৭; সহিহ মুসলিম, হাদিস ৮৫</b></li>
+<li>পাঁচ ওয়াক্ত নামাজের মাধ্যমে আল্লাহ বান্দার গুনাহসমূহ মুছে দেন, যদি সে বড় গুনাহ থেকে বেঁচে থাকে। — <b>সহিহ মুসলিম, হাদিস ২৩৩</b></li>
+</ul>
+<p class="dalil"><b>স্মরণীয়:</b> নামাজের ওয়াক্ত হলে অযথা দেরি না করে যথাসময়ে আদায়ের চেষ্টা করুন এবং খুশু-খুজু বজায় রাখুন।</p>
+</div>
+</section><div class="status" id="status">সময়সূচি আনা হচ্ছে…</div><div class="foot">নাজিরপুরী রুকইয়া ও দাওয়াখানা</div>
 </main><script>
 /* দ্রুত প্রাথমিক তারিখ: নামাজের API আসার আগেই হেডারে তারিখ দেখান */
 (()=>{try{
@@ -88,4 +119,6 @@ if(applyDhakaDefaultOnce){localStorage.setItem('naz-prayer-dhaka-default-v1','1'
 const savedDistrict=localStorage.getItem('naz-prayer-district'),savedThana=localStorage.getItem('naz-prayer-upazila');
 if(savedDistrict&&LOCATION_DATA.some(d=>d.id===savedDistrict)){districtSelect.value=savedDistrict;const d=LOCATION_DATA.find(d=>d.id===savedDistrict);fillThanas(d);if(savedThana!==null&&Number(savedThana)<d.u.length+(d.id==='55'?1:0)){upazilaSelect.value=savedThana;load()}else if(d.id==='55'){upazilaSelect.value='-1';load()}}else{const defaultDistrict=LOCATION_DATA.find(d=>d.id==='55');districtSelect.value='55';fillThanas(defaultDistrict);upazilaSelect.value='-1';load()}
 districtSelect.addEventListener('change',()=>{const d=LOCATION_DATA.find(d=>d.id===districtSelect.value);if(d){fillThanas(d);upazilaSelect.value='-1';load()}else{thanaLabel.classList.add('hidden')}});
-upazilaSelect.addEventListener('change',load);</script></body></html>
+upazilaSelect.addEventListener('change',load);</script><script>
+(()=>{const a=document.getElementById('waqtTab'),b=document.getElementById('fazailTab'),p=document.getElementById('waqtPanel'),q=document.getElementById('fazailPanel');if(!a||!b||!p||!q)return;function show(which){const isW=which==='waqt';p.hidden=!isW;q.hidden=isW;a.classList.toggle('active',isW);b.classList.toggle('active',!isW);a.setAttribute('aria-selected',String(isW));b.setAttribute('aria-selected',String(!isW))}a.addEventListener('click',()=>show('waqt'));b.addEventListener('click',()=>show('fazail'))})();
+</script></body></html>
