@@ -46,8 +46,19 @@ public class MainActivity extends Activity {
     private ProgressBar progressBar;
     private LinearLayout root;
     private boolean showingWeb = false;
-    private final ArrayDeque<String> previousWebRoutes = new ArrayDeque<>();
-    private boolean restoringWebRoute = false;
+    private static final class ScreenEntry {
+        final View view;
+        final boolean web;
+        final String url;
+        ScreenEntry(View view, boolean web, String url) {
+            this.view = view; this.web = web; this.url = url;
+        }
+    }
+    private final ArrayDeque<ScreenEntry> screenBackStack = new ArrayDeque<>();
+    private View displayedRoot;
+    private boolean displayedScreenIsWeb = false;
+    private String displayedWebUrl = null;
+    private boolean restoringScreen = false;
     private volatile boolean hadithReaderOpen = false;
     private boolean openQuranWhenLoaded = false;
     private MediaPlayer yasinPlayer;
@@ -245,6 +256,7 @@ public class MainActivity extends Activity {
 
     private void showHome() {
         showingWeb = false;
+        screenBackStack.clear();
         releaseWebView();
         root = new LinearLayout(this);
         root.setTag("NAZIRPURI_HOME_SCREEN");
@@ -428,7 +440,7 @@ public class MainActivity extends Activity {
 
         scroll.addView(content);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
+        setAppContentView(root, false);
     }
 
 
@@ -478,7 +490,7 @@ public class MainActivity extends Activity {
         tip.setPadding(dp(12),dp(12),dp(12),dp(12));
         GradientDrawable tipBg=new GradientDrawable(); tipBg.setColor(Color.rgb(255,248,225)); tipBg.setCornerRadius(dp(14)); tip.setBackground(tipBg);
         LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2); tp.topMargin=dp(16); root.addView(tip,tp);
-        setContentView(root);
+        setAppContentView(root, false);
         startQiblaSensors();
         obtainQiblaLocation();
     }
@@ -745,7 +757,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(-1,-2);
         noteLp.topMargin = dp(18);
         root.addView(note,noteLp);
-        setContentView(root);
+        setAppContentView(root, false);
     }
 
     // Find mosques around the phone's current GPS position and open the map results.
@@ -961,7 +973,7 @@ public class MainActivity extends Activity {
         });
         webView.setWebChromeClient(new WebChromeClient());
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
+        setAppContentView(root, true);
         webView.loadUrl("file:///android_asset/audio_tilawat.html");
     }
 
@@ -1020,7 +1032,7 @@ public class MainActivity extends Activity {
         });
         webView.setWebChromeClient(new WebChromeClient());
         root.addView(webView,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
+        setAppContentView(root, true);
         webView.loadUrl("file:///android_asset/quran.html");
     }
 
@@ -1722,7 +1734,7 @@ public class MainActivity extends Activity {
 
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
+        setAppContentView(root, false);
     }
 
     private void showInstitutionServices() {
@@ -1774,7 +1786,7 @@ public class MainActivity extends Activity {
 
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
+        setAppContentView(root, false);
     }
 
     private void downloadInstitutionVideo(File destination, ProgressBar progress, TextView status,
@@ -1988,7 +2000,7 @@ public class MainActivity extends Activity {
         outer.addView(card, new LinearLayout.LayoutParams(-1, -2));
         scroll.addView(outer);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        setContentView(root);
+        setAppContentView(root, false);
     }
 
     private String loadFontDataUri(String assetName) {
@@ -2623,11 +2635,6 @@ public class MainActivity extends Activity {
     }
 
     private void showWeb(String url) {
-        if (!restoringWebRoute && showingWeb && webView != null) {
-            String previousUrl = webView.getUrl();
-            if (previousUrl != null && !previousUrl.equals(url)) previousWebRoutes.push(previousUrl);
-        }
-        restoringWebRoute = false;
         // Keep the same WebView while moving between in-app web sections.
         // Destroying it here erased its page history on every section change.
         showingWeb=true; root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
@@ -2682,6 +2689,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageFinished(WebView view, String pageUrl){
                 super.onPageFinished(view, pageUrl);
+                if (view == webView && pageUrl != null) displayedWebUrl = pageUrl;
                 // Some book pages use target=_blank or window.open; force those links
                 // to navigate the current WebView instead of creating an unhandled window.
                 view.evaluateJavascript("(function(){if(window.__nazirInAppLinks)return;window.__nazirInAppLinks=true;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a&&/^https?:/i.test(a.href)&&!a.hasAttribute('onclick')){e.preventDefault();e.stopPropagation();window.location.href=a.href;}},true);var oldOpen=window.open;window.open=function(u){if(u&&/^https?:/i.test(String(u))){window.location.href=String(u);return window;}return oldOpen?oldOpen.apply(window,arguments):null;};})();", null);
@@ -2707,7 +2715,7 @@ public class MainActivity extends Activity {
         if (webView.getParent() instanceof android.view.ViewGroup) {
             ((android.view.ViewGroup) webView.getParent()).removeView(webView);
         }
-        root.addView(webView,new LinearLayout.LayoutParams(-1,0,1)); setContentView(root);
+        root.addView(webView,new LinearLayout.LayoutParams(-1,0,1)); setAppContentView(root, true);
         if (url != null && !url.equals(webView.getUrl())) webView.loadUrl(url);
     }
 
@@ -2829,19 +2837,56 @@ public class MainActivity extends Activity {
     }
 
     private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
-    private boolean restorePreviousWebRoute() {
-        if (previousWebRoutes.isEmpty()) return false;
-        String previousUrl = previousWebRoutes.pop();
-        restoringWebRoute = true;
-        showWeb(previousUrl);
-        return true;
+    private void setAppContentView(View nextRoot, boolean nextIsWeb) {
+        if (!restoringScreen && displayedRoot != null && displayedRoot != nextRoot) {
+            boolean nextIsHome = "NAZIRPURI_HOME_SCREEN".equals(nextRoot.getTag());
+            if (nextIsHome) {
+                screenBackStack.clear();
+            } else if (!(displayedScreenIsWeb && nextIsWeb)) {
+                String previousUrl = displayedScreenIsWeb
+                    ? (webView != null && webView.getUrl() != null ? webView.getUrl() : displayedWebUrl)
+                    : null;
+                screenBackStack.push(new ScreenEntry(displayedRoot, displayedScreenIsWeb, previousUrl));
+            }
+        }
+        setContentView(nextRoot);
+        displayedRoot = nextRoot;
+        displayedScreenIsWeb = nextIsWeb;
+        if (nextIsWeb && webView != null && webView.getUrl() != null) displayedWebUrl = webView.getUrl();
+        if (!nextIsWeb) displayedWebUrl = null;
+        if (nextRoot instanceof LinearLayout) root = (LinearLayout) nextRoot;
+    }
+
+    private boolean restorePreviousScreen() {
+        if (screenBackStack.isEmpty()) return false;
+        ScreenEntry previous = screenBackStack.pop();
+        restoringScreen = true;
+        try {
+            if (previous.web) {
+                if (previous.url == null || previous.url.trim().isEmpty()) return false;
+                showWeb(previous.url);
+            } else {
+                showingWeb = false;
+                root = (previous.view instanceof LinearLayout) ? (LinearLayout) previous.view : root;
+                setContentView(previous.view);
+                displayedRoot = previous.view;
+                displayedScreenIsWeb = false;
+                displayedWebUrl = null;
+            }
+            return true;
+        } finally {
+            restoringScreen = false;
+        }
     }
 
     private boolean androidBackCheckPending = false;
     private void handleAppBack(){
+        if (displayedRoot != null && "NAZIRPURI_HOME_SCREEN".equals(displayedRoot.getTag())) {
+            finish();
+            return;
+        }
         if (!showingWeb || webView == null) {
-            if (root != null && "NAZIRPURI_HOME_SCREEN".equals(root.getTag())) finish();
-            else showHome();
+            if (!restorePreviousScreen()) showHome();
             return;
         }
         final WebView current = webView;
@@ -2867,13 +2912,13 @@ public class MainActivity extends Activity {
                     androidBackCheckPending = false;
                     if (current != webView || !showingWeb) return;
                     if ("true".equals(result)) return;
-                    if (!restorePreviousWebRoute()) showHome();
+                    if (!restorePreviousScreen()) showHome();
                 }
             );
         } catch (Exception e) {
             androidBackCheckPending = false;
             if (current == webView && showingWeb) {
-                if (!restorePreviousWebRoute()) showHome();
+                if (!restorePreviousScreen()) showHome();
             }
         }
     }
