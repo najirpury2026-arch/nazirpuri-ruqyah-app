@@ -50,8 +50,9 @@ public class MainActivity extends Activity {
         final View view;
         final boolean web;
         final String url;
-        ScreenEntry(View view, boolean web, String url) {
-            this.view = view; this.web = web; this.url = url;
+        final WebView webView;
+        ScreenEntry(View view, boolean web, String url, WebView webView) {
+            this.view = view; this.web = web; this.url = url; this.webView = webView;
         }
     }
     private final ArrayDeque<ScreenEntry> screenBackStack = new ArrayDeque<>();
@@ -260,8 +261,7 @@ public class MainActivity extends Activity {
 
     private void showHome() {
         showingWeb = false;
-        screenBackStack.clear();
-        releaseWebView();
+        destroyAllScreenWebViews();
         root = new LinearLayout(this);
         root.setTag("NAZIRPURI_HOME_SCREEN");
         root.setOrientation(LinearLayout.VERTICAL);
@@ -451,7 +451,7 @@ public class MainActivity extends Activity {
     // Live Qibla compass using the phone's rotation-vector sensor and current location.
     private void showQiblaCompass() {
         showingWeb = false;
-        if (webView != null) { webView.destroy(); webView = null; }
+        releaseWebView();
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -676,7 +676,7 @@ public class MainActivity extends Activity {
     // Persistent digital tasbih counter for the home-page Tasbih tile.
     private void showTasbihCounter() {
         showingWeb = false;
-        if (webView != null) { webView.destroy(); webView = null; }
+        releaseWebView();
         final android.content.SharedPreferences prefs = getSharedPreferences("tasbih_counter", MODE_PRIVATE);
         final int[] count = {prefs.getInt("count", 0)};
         root = new LinearLayout(this);
@@ -1261,7 +1261,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void close() {
             mainHandler.post(() -> {
-                if (webView != null) { webView.destroy(); webView = null; }
+                releaseWebView();
                 showHome();
             });
         }
@@ -2531,18 +2531,36 @@ public class MainActivity extends Activity {
             .setNegativeButton("বন্ধ",null).show();
     }
 
+    // Keep inactive section WebViews alive: their JavaScript state and
+    // WebView back/forward history belong to the saved screen entry.
     private void releaseWebView() {
-        WebView old = webView;
         webView = null;
-        if (old != null) {
-            try {
-                old.stopLoading();
-                old.setWebChromeClient(null);
-                old.setWebViewClient(null);
-                old.removeAllViews();
-                old.destroy();
-            } catch (Exception ignored) { }
-        }
+    }
+
+    private void destroyWebViewInstance(WebView view) {
+        if (view == null) return;
+        try {
+            if (view.getParent() instanceof android.view.ViewGroup)
+                ((android.view.ViewGroup)view.getParent()).removeView(view);
+            view.stopLoading();
+            view.setWebChromeClient(null);
+            view.setWebViewClient(null);
+            view.removeAllViews();
+            view.destroy();
+        } catch (Exception ignored) { }
+    }
+
+    private void destroyAllScreenWebViews() {
+        java.util.Set<WebView> views = java.util.Collections.newSetFromMap(
+            new java.util.IdentityHashMap<WebView, Boolean>());
+        if (webView != null) views.add(webView);
+        if (displayedWebView != null) views.add(displayedWebView);
+        for (ScreenEntry entry : screenBackStack)
+            if (entry.webView != null) views.add(entry.webView);
+        screenBackStack.clear();
+        webView = null;
+        displayedWebView = null;
+        for (WebView view : views) destroyWebViewInstance(view);
     }
 
     private void addReadingSettingsButton(LinearLayout bar) {
@@ -2849,13 +2867,14 @@ public class MainActivity extends Activity {
         if (!restoringScreen && displayedRoot != null && displayedRoot != nextRoot) {
             boolean nextIsHome = "NAZIRPURI_HOME_SCREEN".equals(nextRoot.getTag());
             if (nextIsHome) {
-                screenBackStack.clear();
+                destroyAllScreenWebViews();
             } else {
                 String previousUrl = displayedScreenIsWeb
                     ? (displayedWebView != null && displayedWebView.getUrl() != null
                         ? displayedWebView.getUrl() : displayedWebUrl)
                     : null;
-                screenBackStack.push(new ScreenEntry(displayedRoot, displayedScreenIsWeb, previousUrl));
+                screenBackStack.push(new ScreenEntry(displayedRoot, displayedScreenIsWeb,
+                    previousUrl, displayedScreenIsWeb ? displayedWebView : null));
             }
         }
         setContentView(nextRoot);
@@ -2871,20 +2890,19 @@ public class MainActivity extends Activity {
     private boolean restorePreviousScreen() {
         if (screenBackStack.isEmpty()) return false;
         ScreenEntry previous = screenBackStack.pop();
+        WebView leaving = webView;
+        if (leaving != null && leaving != previous.webView)
+            destroyWebViewInstance(leaving);
         restoringScreen = true;
         try {
-            if (previous.web) {
-                if (previous.url == null || previous.url.trim().isEmpty()) return false;
-                showWeb(previous.url);
-            } else {
-                showingWeb = false;
-                root = (previous.view instanceof LinearLayout) ? (LinearLayout) previous.view : root;
-                setContentView(previous.view);
-                displayedRoot = previous.view;
-                displayedScreenIsWeb = false;
-                displayedWebView = null;
-                displayedWebUrl = null;
-            }
+            setContentView(previous.view);
+            displayedRoot = previous.view;
+            displayedScreenIsWeb = previous.web;
+            displayedWebView = previous.web ? previous.webView : null;
+            displayedWebUrl = previous.url;
+            webView = previous.web ? previous.webView : null;
+            showingWeb = previous.web;
+            if (previous.view instanceof LinearLayout) root = (LinearLayout) previous.view;
             return true;
         } finally {
             restoringScreen = false;
@@ -2949,7 +2967,7 @@ public class MainActivity extends Activity {
         if(rahmanPlayer!=null){ rahmanPlayer.release(); rahmanPlayer=null; }
         if(mulkPlayer!=null){ mulkPlayer.release(); mulkPlayer=null; }
         if(duaTextToSpeech!=null){duaTextToSpeech.stop();duaTextToSpeech.shutdown();duaTextToSpeech=null;}
-        if(webView!=null){webView.destroy();webView=null;}
+        destroyAllScreenWebViews();
         super.onDestroy();
     }
 
