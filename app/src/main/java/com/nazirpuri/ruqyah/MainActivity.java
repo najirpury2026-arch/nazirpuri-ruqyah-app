@@ -1136,8 +1136,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void downloadAudio(String audioUrl, String name) {
             final String safe = safeAudioName(name);
-            if (safe == null || audioUrl == null || !(audioUrl.startsWith("https://everyayah.com/data/") || audioUrl.matches("https://server[0-9]+\\.mp3quran\\.net/[A-Za-z0-9_./-]+"))) {
-                notifyQuranAudio("nqAudioDownloadError", name, "অডিও ঠিকানা গ্রহণযোগ্য নয়");
+            boolean trustedAudioHost = false;
+            try {
+                java.net.URI uri = audioUrl == null ? null : java.net.URI.create(audioUrl);
+                String host = uri == null ? "" : uri.getHost();
+                trustedAudioHost = uri != null && "https".equalsIgnoreCase(uri.getScheme()) &&
+                    host != null && (host.equalsIgnoreCase("everyayah.com") ||
+                    host.toLowerCase(java.util.Locale.US).endsWith(".everyayah.com") ||
+                    host.toLowerCase(java.util.Locale.US).endsWith(".mp3quran.net"));
+            } catch (Exception ignored) { }
+            if (safe == null || !trustedAudioHost || audioUrl == null ||
+                    audioUrl.contains("..") || audioUrl.contains("\\n")) {
+                notifyQuranAudio("nqAudioDownloadError", name, "অডিও সার্ভারের ঠিকানা যাচাই করা যায়নি। ক্বারী আবার নির্বাচন করুন।");
                 return;
             }
             synchronized (this) {
@@ -1154,29 +1164,27 @@ public class MainActivity extends Activity {
                 File temp = new File(dir, safe + ".part");
                 try {
                     connection = (HttpURLConnection) new URL(audioUrl).openConnection();
-                    connection.setConnectTimeout(20000);
-                    connection.setReadTimeout(30000);
+                    connection.setConnectTimeout(30000);
+                    connection.setReadTimeout(90000);
                     connection.setInstanceFollowRedirects(true);
                     connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroid/1.0");
+                    connection.setRequestProperty("Accept", "audio/mpeg,audio/*;q=0.9,*/*;q=0.5");
+                    connection.setRequestProperty("Accept-Encoding", "identity");
                     int response = connection.getResponseCode();
-                    if (response != 200) throw new Exception("সার্ভার সাড়া দেয়নি (" + response + ")");
-                    // Google Drive may report a compressed/partial response length.
-            // Trust Content-Length only for identity encoding; prefer the full
-            // object size from Content-Range when Drive provides it.
-            long total = connection.getContentLength();
-            String encoding = connection.getHeaderField("Content-Encoding");
-            if (encoding != null && !encoding.trim().isEmpty() &&
-                    !"identity".equalsIgnoreCase(encoding.trim())) total = -1L;
-            String contentRange = connection.getHeaderField("Content-Range");
-            if (contentRange != null) {
-                java.util.regex.Matcher range = java.util.regex.Pattern
-                    .compile("/(\\d+)\\s*$").matcher(contentRange.trim());
-                if (range.find()) {
-                    try { total = Long.parseLong(range.group(1)); }
-                    catch (NumberFormatException ignored) { total = -1L; }
-                }
-            }
+                    if (response != 200 && response != 206)
+                        throw new Exception("অডিও সার্ভার সাড়া দেয়নি (" + response + ")");
+                    long total = connection.getContentLength();
+                    String contentRange = connection.getHeaderField("Content-Range");
+                    if (contentRange != null) {
+                        java.util.regex.Matcher range = java.util.regex.Pattern
+                            .compile("/(\\d+)\\s*$").matcher(contentRange.trim());
+                        if (range.find()) {
+                            try { total = Long.parseLong(range.group(1)); }
+                            catch (NumberFormatException ignored) { total = -1L; }
+                        }
+                    }
                     long received = 0;
+                    long lastProgress = 0;
                     try (InputStream input = connection.getInputStream();
                          FileOutputStream output = new FileOutputStream(temp)) {
                         byte[] buffer = new byte[32768];
@@ -1184,14 +1192,24 @@ public class MainActivity extends Activity {
                         while ((count = input.read(buffer)) != -1) {
                             output.write(buffer, 0, count);
                             received += count;
-                            if (total > 0) {
-                                final String percent = String.valueOf((int)(received * 100 / total));
-                                mainHandler.post(() -> notifyQuranAudio("nqAudioDownloadProgress", safe, percent));
+                            if (received - lastProgress >= 262144) {
+                                final String progress;
+                                if (total > 0) progress = String.valueOf(Math.min(99, (int)(received * 100 / total)));
+                                else progress = String.format(java.util.Locale.US, "%.1f MB", received / 1048576.0);
+                                mainHandler.post(() -> notifyQuranAudio("nqAudioDownloadProgress", safe, progress));
+                                lastProgress = received;
                             }
                         }
                         output.getFD().sync();
                     }
-                    if (temp.length() < 300) throw new Exception("অডিও ফাইল অসম্পূর্ণ");
+                    if (temp.length() < 300) throw new Exception("অডিও ফাইল অসম্পূর্ণ এসেছে");
+                    try (InputStream check = new java.io.FileInputStream(temp)) {
+                        byte[] header = new byte[4];
+                        int n = check.read(header);
+                        boolean id3 = n >= 3 && header[0] == 'I' && header[1] == 'D' && header[2] == '3';
+                        boolean frame = n >= 2 && (header[0] & 0xff) == 0xff && (header[1] & 0xe0) == 0xe0;
+                        if (!id3 && !frame) throw new Exception("সার্ভার থেকে MP3 অডিওর বদলে অন্য তথ্য এসেছে");
+                    }
                     if (target.exists()) target.delete();
                     if (!temp.renameTo(target)) throw new Exception("ফোনে অডিও সংরক্ষণ করা যায়নি");
                     mainHandler.post(() -> notifyQuranAudio("nqAudioDownloaded", safe, ""));
@@ -1203,7 +1221,7 @@ public class MainActivity extends Activity {
                     if (connection != null) connection.disconnect();
                     synchronized (QuranBridge.this) { quranAudioDownloading = false; }
                 }
-            }).start();
+            }, "quran-surah-audio-download").start();
         }
         @JavascriptInterface
         public boolean deleteCachedAudio(String name) {
