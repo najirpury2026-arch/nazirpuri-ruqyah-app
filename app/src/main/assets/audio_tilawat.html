@@ -108,7 +108,7 @@ function playCurrent(){if(!currentSurah)return;const local=cached(currentAudioNa
 audio.onended=()=>{playing=false;waiting=false;$('toggle').textContent='▶ আবার শুনুন';setStatus('সম্পূর্ণ সূরার তেলাওয়াত শেষ হয়েছে।');};
 audio.onerror=()=>{if(currentSurah){playing=false;waiting=false;$('toggle').textContent='▶ আবার চেষ্টা করুন';setStatus('অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');}};
 function togglePlay(){if(!currentSurah){setStatus('আগে একটি সূরা নির্বাচন করুন।');return;}if(waiting){setStatus('সম্পূর্ণ সূরার ডাউনলোড শেষ হওয়ার অপেক্ষা করুন।');return;}if(playing){audio.pause();playing=false;$('toggle').textContent='▶ চালু করুন';setStatus('বিরতিতে আছে।');}else if(audio.src&&audio.currentTime>0&&audio.ended===false){audio.play().then(()=>{playing=true;$('toggle').textContent='Ⅱ বিরতি';});}else playCurrent();}
-window.nqAudioDownloadProgress=(name,percent)=>{if(name===currentAudioName)setStatus('সম্পূর্ণ সূরা ডাউনলোড হচ্ছে… '+percent+'%');};
+window.nqAudioDownloadProgress=(name,progress)=>{if(name===currentAudioName)setStatus(/^\\d+$/.test(String(progress))?'সম্পূর্ণ সূরা ডাউনলোড হচ্ছে… '+progress+'%':'সম্পূর্ণ সূরা ডাউনলোড হচ্ছে… '+progress);};
 window.nqAudioDownloaded=(name)=>{if(!currentSurah||name!==currentAudioName)return;waiting=false;setStatus('সম্পূর্ণ সূরা ডাউনলোড হয়েছে। এখন একটানা চালু হচ্ছে…');playCurrent();};
 window.nqAudioDownloadError=(name,msg)=>{if(name!==currentAudioName)return;waiting=false;playing=false;$('toggle').textContent='▶ আবার ডাউনলোড';setStatus(msg||'সম্পূর্ণ সূরা ডাউনলোড করা যায়নি।');};
 $('search').addEventListener('input',e=>renderSurahs(e.target.value));
