@@ -16,7 +16,7 @@
         android:roundIcon="@drawable/ic_launcher"
         android:label="নাজিরপুরী রুকইয়া ও দাওয়াখানা"
         android:usesCleartextTraffic="false"
-        android:enableOnBackInvokedCallback="false"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <provider
             android:name=".VideoStreamProvider"
