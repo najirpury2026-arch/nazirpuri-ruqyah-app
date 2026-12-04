@@ -2910,11 +2910,10 @@ public class MainActivity extends Activity {
     }
 
     private boolean androidBackCheckPending = false;
-    // Android 13+ predictive-back dispatch and legacy callbacks can arrive very close together.
-    // Ignore duplicate dispatches so one physical gesture cannot consume two navigation levels.
-    private long lastAndroidBackDispatchMs = 0L;
     private void handleAppBack(){
-        if (displayedRoot != null && "NAZIRPURI_HOME_SCREEN".equals(displayedRoot.getTag())) {
+        // Finish only when the native home screen is actually visible.
+        if (!showingWeb && displayedRoot != null &&
+                "NAZIRPURI_HOME_SCREEN".equals(displayedRoot.getTag())) {
             finish();
             return;
         }
@@ -2923,15 +2922,12 @@ public class MainActivity extends Activity {
             return;
         }
         final WebView current = webView;
-        long backNow = android.os.SystemClock.elapsedRealtime();
-        if (androidBackCheckPending || backNow - lastAndroidBackDispatchMs < 450L) return;
-        lastAndroidBackDispatchMs = backNow;
+        if (androidBackCheckPending) return;
 
-        // Give the currently displayed section first chance to unwind its
-        // own UI state (reader -> chapter -> book, tabs, dialogs, etc.).
-        // WebView URL history can contain redirects and hash entries that are
-        // not actual app screens; consuming those first made Back appear to
-        // skip the previous screen and jump to Home on the next press.
+        // First let the current HTML section restore its own nested state.
+        // If it has no inner state, restore the previous native app screen
+        // BEFORE consulting WebView history. WebView history may contain a
+        // Blogger/site landing page and must not replace the app's screen stack.
         androidBackCheckPending = true;
         try {
             current.evaluateJavascript(
@@ -2941,20 +2937,20 @@ public class MainActivity extends Activity {
                     if (current != webView || !showingWeb) return;
                     if ("true".equals(result)) return;
 
-                    // Only use browser history after the page confirms it has
-                    // no app-specific inner state left to restore.
+                    if (restorePreviousScreen()) return;
                     if (current.canGoBack()) {
                         current.goBack();
                         return;
                     }
-                    if (!restorePreviousScreen()) showHome();
+                    showHome();
                 }
             );
         } catch (Exception e) {
             androidBackCheckPending = false;
             if (current == webView && showingWeb) {
+                if (restorePreviousScreen()) return;
                 if (current.canGoBack()) current.goBack();
-                else if (!restorePreviousScreen()) showHome();
+                else showHome();
             }
         }
     }
