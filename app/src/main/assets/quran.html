@@ -118,6 +118,11 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-imdadia-nav button,.nq-imdadia-switch button{max-width:100%!important;min-width:0!important;white-space:normal!important;}
 .nq-imdadia-credit{display:block!important;text-align:center!important;padding:4px!important;}
 @media(max-width:420px){#nq-reader{padding:4px 5px 110px!important}.nq-imdadia-reader{padding-left:0!important;padding-right:0!important}.nq-imdadia-caption{font-size:14px!important;padding:7px 8px!important}.nq-imdadia-nav button,.nq-imdadia-switch button{font-size:13px!important;padding:7px 9px!important;}}
+/* Prevent Quran glyphs/diacritics at line ends from being clipped in Android WebView. */
+.nq-arabic{overflow:visible!important;line-height:2.4!important;padding:.06em .12em .22em!important}
+.nq-hafizi-lines{grid-template-rows:repeat(15,minmax(2.45em,auto))!important;overflow:visible!important}
+.nq-hafizi-line{overflow:visible!important;min-height:2.45em!important;line-height:2.05!important;padding:.08em 0 .2em!important;box-sizing:border-box!important}
+.nq-hafizi-line .nq-hafizi-token{overflow:visible!important}
 </style>
 </head>
 <body>
