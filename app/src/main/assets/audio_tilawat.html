@@ -164,7 +164,7 @@ function openJuzListPage(){
  const box=$('juzRows');box.innerHTML='';
  for(let n=1;n<=30;n++){
   const b=document.createElement('button');b.type='button';b.className='juz-row';
-  b.innerHTML='<span class="serial">'+bn(n)+'</span><span class="juz-label">'+bn(n)+'ম পারা তেলাওয়াত করুন<small>নূরানী হাফেজি কুরআন শরীফ · এমদাদিয়া</small></span><span>›</span>';
+  const ord=['১ম','২য়','৩য়','৪র্থ','৫ম','৬ষ্ঠ','৭ম','৮ম','৯ম','১০ম','১১তম','১২তম','১৩তম','১৪তম','১৫তম','১৬তম','১৭তম','১৮তম','১৯তম','২০তম','২১তম','২২তম','২৩তম','২৪তম','২৫তম','২৬তম','২৭তম','২৮তম','২৯তম','৩০তম']; b.innerHTML='<span class="serial">'+bn(n)+'</span><span class="juz-label">'+ord[n-1]+' পারা তেলাওয়াত করুন<small>নূরানী হাফেজি কুরআন শরীফ · এমদাদিয়া</small></span><span>›</span>';
   b.onclick=()=>openJuzScan(n);box.appendChild(b);
  }
  window.scrollTo(0,0);
