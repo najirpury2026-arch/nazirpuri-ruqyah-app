@@ -140,17 +140,17 @@ function collectGlobalWordSuggestions(h,q){
 }
 const yieldHadithUi=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function updateGlobalSuggestionsFromCache(q,token){
- if(!globalHadithCorpusReady||token!==globalHadithSearchToken)return;
- globalSuggestWords.clear();
- const rows=globalHadithCorpus.values();let index=0;
- for(const item of rows){
   if(token!==globalHadithSearchToken)return;
-  collectGlobalWordSuggestions(item.h,q);
-  index++;
-  if(index%500===0)await yieldHadithUi();
-  if(globalSuggestWords.size>=30)break;
- }
- if(token===globalHadithSearchToken)renderGlobalWordSuggestions();
+  globalSuggestWords.clear();
+  const rows=globalHadithCorpus.values();let index=0;
+  for(const item of rows){
+   if(token!==globalHadithSearchToken)return;
+   collectGlobalWordSuggestions(item.h,q);
+   index++;
+   if(index%350===0)await yieldHadithUi();
+   if(globalSuggestWords.size>=30)break;
+  }
+  if(token===globalHadithSearchToken)renderGlobalWordSuggestions();
 }
 let globalSuggestionLoadPromise=null,globalSuggestionDatasetsLoaded=false;
 
@@ -234,21 +234,35 @@ async function loadGlobalHadithCorpus(onProgress){
  return globalCorpusLoadPromise;
 }
 async function preloadGlobalSuggestionDatasets(q,token){
- if(token!==globalHadithSearchToken)return;
- const box=$('globalWordSuggestions');
- box.classList.remove('hidden');
- box.innerHTML='<div class="suggest-title">প্রথমবার বাংলা হাদীসের অনুসন্ধানযোগ্য ডেটা প্রস্তুত হচ্ছে…</div>';
- try{
-  const result=await loadGlobalHadithCorpus(message=>{if(token===globalHadithSearchToken)box.innerHTML='<div class="suggest-title">'+esc(message)+'</div>';});
   if(token!==globalHadithSearchToken)return;
-  await updateGlobalSuggestionsFromCache(q,token);
-  if(!globalSuggestWords.size){
-   box.classList.remove('hidden');
-   box.innerHTML='<div class="suggest-title">'+(result.failures?'কিছু কিতাবের ডেটা পাওয়া যায়নি; সংযোগ চালু রেখে আবার চেষ্টা করুন।':'এই শব্দের কাছাকাছি কোনো শব্দ পাওয়া যায়নি।')+'</div>';
+  const box=$('globalWordSuggestions');
+  box.classList.remove('hidden');
+  if(globalHadithCorpus.size)await updateGlobalSuggestionsFromCache(q,token);
+  if(token!==globalHadithSearchToken)return;
+  if(!globalSuggestWords.size)box.innerHTML='<div class="suggest-title">হাদীসের শব্দ খোঁজা হচ্ছে…</div>';
+  try{
+   let finished=false,result={failures:0};
+   const loading=loadGlobalHadithCorpus(message=>{
+    if(token===globalHadithSearchToken&&!globalSuggestWords.size)box.innerHTML='<div class="suggest-title">'+esc(message)+'</div>';
+   }).then(value=>{result=value;finished=true;},()=>{finished=true;result={failures:1};});
+   let scannedSize=-1;
+   while(!finished&&token===globalHadithSearchToken){
+    if(globalHadithCorpus.size!==scannedSize){
+     scannedSize=globalHadithCorpus.size;
+     await updateGlobalSuggestionsFromCache(q,token);
+    }
+    await new Promise(resolve=>setTimeout(resolve,280));
+   }
+   await loading;
+   if(token!==globalHadithSearchToken)return;
+   await updateGlobalSuggestionsFromCache(q,token);
+   if(!globalSuggestWords.size){
+    box.classList.remove('hidden');
+    box.innerHTML='<div class="suggest-title">'+(result.failures?'কিছু কিতাবের ডেটা পাওয়া যায়নি; সংযোগ চালু রেখে আবার চেষ্টা করুন।':'এই শব্দের কাছাকাছি কোনো শব্দ পাওয়া যায়নি।')+'</div>';
+   }
+  }catch(e){
+   if(token===globalHadithSearchToken){box.classList.remove('hidden');box.innerHTML='<div class="suggest-title">হাদীসের ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';}
   }
- }catch(e){
-  if(token===globalHadithSearchToken){box.classList.remove('hidden');box.innerHTML='<div class="suggest-title">হাদীসের ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';}
- }
 }
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
@@ -320,8 +334,11 @@ $('globalHadithQ').addEventListener('input',()=>{
  $('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');
  if(value.length>=2){
   const box=$('globalWordSuggestions');box.classList.remove('hidden');
-  box.innerHTML='<div class="suggest-title">মিল থাকা শব্দ খোঁজা হচ্ছে…</div>';
-  globalSuggestTimer=setTimeout(()=>preloadGlobalSuggestionDatasets(value,token),180);
+  if(globalHadithCorpus.size){
+   box.innerHTML='<div class="suggest-title">সংরক্ষিত হাদীস থেকে মিলযুক্ত শব্দ দেখানো হচ্ছে…</div>';
+   updateGlobalSuggestionsFromCache(value,token);
+  }else box.innerHTML='<div class="suggest-title">মিলযুক্ত শব্দ খোঁজা হচ্ছে…</div>';
+  globalSuggestTimer=setTimeout(()=>preloadGlobalSuggestionDatasets(value,token),70);
  }else{
   $('globalWordSuggestions').classList.add('hidden');
  }
