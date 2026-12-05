@@ -155,7 +155,7 @@ function arDigits(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣
 function cachedJson(url){return nqOfflineJson(url)}
 function api(url){return nqOfflineJson(url).then(function(j){if(j.code!==200||!j.data)throw new Error('Invalid data');return j.data})}
 
-var nqOfflineRunning=false,nqOfflineDone=0,nqOfflineTotal=0,nqOfflineFailed=0;
+var nqOfflineRunning=false,nqOfflineDone=0,nqOfflineTotal=0,nqOfflineFailed=0,nqOfflineFailedTasks=[];
 function nqOfflineUi(message){
  var msg=document.getElementById('nq-offline-message'),fill=document.getElementById('nq-offline-fill'),count=document.getElementById('nq-offline-count');
  if(msg)msg.textContent=message;
@@ -168,7 +168,24 @@ function nqOfflineBlob(url,key,minBytes){
 }
 function nqOfflinePool(items,limit,worker){
  var next=0;
- function run(){if(next>=items.length)return Promise.resolve();var item=items[next++];return Promise.resolve().then(function(){return worker(item)}).catch(function(){nqOfflineFailed++;nqOfflineUi('কিছু ফাইল নামানো যায়নি; পরে আবার চেষ্টা হবে।')}).then(run)}
+ function wait(ms){return new Promise(function(resolve){setTimeout(resolve,ms)})}
+ async function run(){
+  if(next>=items.length)return;
+  var item=items[next++];
+  try{
+   await worker(item);
+  }catch(firstError){
+   try{
+    await wait(900);
+    await worker(item);
+   }catch(secondError){
+    nqOfflineFailed++;
+    nqOfflineFailedTasks.push(item.label||'অজানা ফাইল');
+    nqOfflineUi('কিছু ফাইল দুইবার চেষ্টা করেও নামানো যায়নি; পরে আবার চেষ্টা হবে।');
+   }
+  }
+  run();
+ }
  var jobs=[];for(var i=0;i<Math.min(limit,items.length);i++)jobs.push(run());return Promise.all(jobs);
 }
 async function nqOfflineWordChapter(chapter){
@@ -194,7 +211,7 @@ async function nqOfflineWordChapter(chapter){
  }
 }
 window.nqStartOfflineDownload=async function(force){
- if(nqOfflineRunning)return;nqOfflineRunning=true;nqOfflineDone=0;nqOfflineFailed=0;
+ if(nqOfflineRunning)return;nqOfflineRunning=true;nqOfflineDone=0;nqOfflineFailed=0;nqOfflineFailedTasks=[];
  nqOfflineTotal=1+114*4+114+114+611;
  nqOfflineUi('আরবি, বাংলা, শব্দার্থ, তেলাওয়াত ও ছাপা পৃষ্ঠা ডাউনলোড হচ্ছে…');
  try{
@@ -212,7 +229,7 @@ window.nqStartOfflineDownload=async function(force){
   for(let p=2;p<=612;p++)tasks.push({label:'হাফেজি পৃষ্ঠা '+p,run:function(){return nqOfflineBlob('https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(p).padStart(3,'0')+'.jpg','page:'+p,10000)}});
   await nqOfflinePool(tasks,3,async function(task){await task.run();if(!task.noTick)nqOfflineTick(task.label)});
   if(nqOfflineFailed===0){await nqStorePut('nqOfflineComplete',{at:Date.now(),version:2});nqOfflineUi('আলহামদুলিল্লাহ! সম্পূর্ণ কুরআন বিভাগ ফোনে সংরক্ষিত হয়েছে। এখন অফলাইনে পড়া, পৃষ্ঠা দেখা, শব্দার্থ ও সার্চ ব্যবহার করা যাবে।')}
-  else{nqOfflineUi('ডাউনলোড আংশিক হয়েছে। ইন্টারনেট চালু রেখে “বাকি ডাউনলোড” চাপুন; আগে নামানো ফাইল আবার নামবে না।');var panel=document.getElementById('nq-offline-panel');if(panel&&!panel.querySelector('button')){var b=document.createElement('button');b.type='button';b.textContent='বাকি ডাউনলোড';b.onclick=function(){window.nqStartOfflineDownload(true)};panel.appendChild(b)}}
+  else{var failedNames=nqOfflineFailedTasks.slice(0,4).join(' · ');nqOfflineUi('ডাউনলোড আংশিক হয়েছে। ব্যর্থ '+bn(nqOfflineFailed)+'টি ফাইল: '+failedNames+(nqOfflineFailedTasks.length>4?' · আরও আছে':'')+'। ইন্টারনেট চালু রেখে “বাকি ডাউনলোড” চাপুন; আগে নামানো ফাইল আবার নামবে না।');var panel=document.getElementById('nq-offline-panel');if(panel&&!panel.querySelector('button')){var b=document.createElement('button');b.type='button';b.textContent='বাকি ডাউনলোড';b.onclick=function(){window.nqStartOfflineDownload(true)};panel.appendChild(b)}}
  }catch(e){nqOfflineFailed++;nqOfflineUi('ডাউনলোডে সমস্যা হয়েছে। ইন্টারনেট ও ফোনের খালি জায়গা পরীক্ষা করে আবার চেষ্টা করুন।')}
  nqOfflineRunning=false;
 };
