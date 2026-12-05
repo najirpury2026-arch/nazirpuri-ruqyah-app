@@ -90,6 +90,8 @@ public class MainActivity extends Activity {
     private volatile boolean rahmanDownloading = false;
     private volatile boolean mulkDownloading = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private com.google.mlkit.nl.translate.Translator hadithArabicBanglaTranslator;
+    private volatile boolean hadithArabicBanglaModelReady = false;
 
     // Limit simultaneous PDF downloads so large books do not overwhelm memory,
     // storage/network throughput, or make WebView section navigation feel frozen.
@@ -2977,11 +2979,107 @@ public class MainActivity extends Activity {
         if(mulkPlayer!=null){ mulkPlayer.release(); mulkPlayer=null; }
         if(duaTextToSpeech!=null){duaTextToSpeech.stop();duaTextToSpeech.shutdown();duaTextToSpeech=null;}
         destroyAllScreenWebViews();
+        if (hadithArabicBanglaTranslator != null) { hadithArabicBanglaTranslator.close(); hadithArabicBanglaTranslator = null; }
         super.onDestroy();
     }
 
     // Persistent per-URL Hadith JSON cache for full offline access.
     private final class HadithBridge {
+
+        private final java.util.ArrayList<String> modelCallbacks = new java.util.ArrayList<>();
+        private boolean modelDownloadStarted = false;
+
+        private void postHadithJs(String js) {
+            WebView target = webView;
+            if (target != null) target.post(() -> target.evaluateJavascript(js, null));
+        }
+        private void completeModelCallbacks(boolean success, String message) {
+            java.util.ArrayList<String> callbacks;
+            synchronized (modelCallbacks) {
+                callbacks = new java.util.ArrayList<>(modelCallbacks);
+                modelCallbacks.clear();
+                modelDownloadStarted = false;
+            }
+            for (String callbackId : callbacks) {
+                postHadithJs("window.__hadithModelReady && window.__hadithModelReady(" +
+                    JSONObject.quote(callbackId) + "," + success + "," + JSONObject.quote(message == null ? "" : message) + ");");
+            }
+        }
+        @JavascriptInterface public void prepareArabicBanglaModel(String callbackId) {
+            if (callbackId == null) return;
+            synchronized (modelCallbacks) {
+                if (hadithArabicBanglaModelReady && hadithArabicBanglaTranslator != null) {
+                    postHadithJs("window.__hadithModelReady && window.__hadithModelReady(" +
+                        JSONObject.quote(callbackId) + ",true,\"\");");
+                    return;
+                }
+                modelCallbacks.add(callbackId);
+                if (modelDownloadStarted) return;
+                modelDownloadStarted = true;
+            }
+            try {
+                if (hadithArabicBanglaTranslator == null) {
+                    com.google.mlkit.nl.translate.TranslatorOptions options =
+                        new com.google.mlkit.nl.translate.TranslatorOptions.Builder()
+                            .setSourceLanguage(com.google.mlkit.nl.translate.TranslateLanguage.ARABIC)
+                            .setTargetLanguage(com.google.mlkit.nl.translate.TranslateLanguage.BENGALI)
+                            .build();
+                    hadithArabicBanglaTranslator = com.google.mlkit.nl.translate.Translation.getClient(options);
+                }
+                hadithArabicBanglaTranslator.downloadModelIfNeeded(
+                    new com.google.mlkit.common.model.DownloadConditions.Builder().build()
+                ).addOnSuccessListener(unused -> {
+                    hadithArabicBanglaModelReady = true;
+                    completeModelCallbacks(true, "");
+                }).addOnFailureListener(error -> {
+                    hadithArabicBanglaModelReady = false;
+                    completeModelCallbacks(false, error == null ? "অনুবাদ মডেল ডাউনলোড হয়নি" : error.getMessage());
+                });
+            } catch (Exception error) {
+                hadithArabicBanglaModelReady = false;
+                completeModelCallbacks(false, error.getMessage());
+            }
+        }
+        @JavascriptInterface public void translateArabicToBangla(String arabic, String callbackId) {
+            if (callbackId == null) return;
+            if (arabic == null || arabic.trim().isEmpty() || !hadithArabicBanglaModelReady || hadithArabicBanglaTranslator == null) {
+                postHadithJs("window.__hadithTranslationResult && window.__hadithTranslationResult(" +
+                    JSONObject.quote(callbackId) + ",\"\",\"অনুবাদ মডেল প্রস্তুত নয়\");");
+                return;
+            }
+            hadithArabicBanglaTranslator.translate(arabic).addOnSuccessListener(translated -> {
+                postHadithJs("window.__hadithTranslationResult && window.__hadithTranslationResult(" +
+                    JSONObject.quote(callbackId) + "," + JSONObject.quote(translated == null ? "" : translated) + ",\"\");");
+            }).addOnFailureListener(error -> {
+                postHadithJs("window.__hadithTranslationResult && window.__hadithTranslationResult(" +
+                    JSONObject.quote(callbackId) + ",\"\"," + JSONObject.quote(error == null ? "অনুবাদ করা যায়নি" : error.getMessage()) + ");");
+            });
+        }
+        private File translationFile(String cacheKey) { return new File(cacheDir(), "bn_" + key(cacheKey) + ".txt"); }
+        @JavascriptInterface public String getCachedTranslation(String cacheKey) {
+            if (cacheKey == null || !cacheKey.startsWith("muwatta:")) return "";
+            File file = translationFile(cacheKey);
+            if (!file.isFile() || file.length() == 0) return "";
+            try {
+                java.io.FileInputStream in = new java.io.FileInputStream(file);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096]; int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                in.close();
+                return out.toString("UTF-8");
+            } catch (Exception ignored) { return ""; }
+        }
+        @JavascriptInterface public void saveCachedTranslation(String cacheKey, String translated) {
+            if (cacheKey == null || !cacheKey.startsWith("muwatta:") || translated == null || translated.trim().isEmpty()) return;
+            File target = translationFile(cacheKey);
+            File temp = new File(target.getParentFile(), target.getName() + ".part");
+            try {
+                java.io.FileOutputStream out = new java.io.FileOutputStream(temp);
+                out.write(translated.getBytes("UTF-8")); out.flush(); out.getFD().sync(); out.close();
+                if (target.exists()) target.delete();
+                temp.renameTo(target);
+            } catch (Exception ignored) { temp.delete(); }
+        }
         @JavascriptInterface public void openExternalBook(String address) {
             if (address == null) return;
             Uri uri = Uri.parse(address);
