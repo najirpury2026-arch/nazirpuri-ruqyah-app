@@ -373,7 +373,8 @@ async function preloadGlobalSuggestionDatasets(q,token){
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
  if(!q){$('globalSearchResults').classList.add('hidden');$('globalWordSuggestions').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
- saveGlobalHadithSearch($('globalHadithQ').value);\n const token=++globalHadithSearchToken,section=$('globalSearchResults');
+ saveGlobalHadithSearch($('globalHadithQ').value);
+ const token=++globalHadithSearchToken,section=$('globalSearchResults');
  activeGlobalHighlightQuery=q;
  globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
  $('books').classList.add('hidden');section.classList.remove('hidden');
@@ -436,7 +437,8 @@ const books=[
 {id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json',banglaSource:'https://www.hadithbd.com/hadith/adab-al-mufrad'},
 ];
 const $=id=>document.getElementById(id);
-$('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};\n$('globalHadithQ').addEventListener('focus',()=>{if(!normalizeHadithSearch($('globalHadithQ').value))renderSavedGlobalHadithSearches();});
+$('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
+$('globalHadithQ').addEventListener('focus',()=>{if(!normalizeHadithSearch($('globalHadithQ').value))renderSavedGlobalHadithSearches();});
 $('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(globalSuggestTimer);showGlobalHadithSearch();}});
 $('globalHadithQ').addEventListener('input',()=>{
  const input=$('globalHadithQ');
