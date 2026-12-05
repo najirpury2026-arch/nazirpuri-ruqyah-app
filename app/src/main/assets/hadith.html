@@ -83,6 +83,8 @@ function openCatalogBook(i){const b=catalogBooks[i];$('catalog').classList.add('
 $('bookSearch').onclick=searchWholeBookText;$('bookTextQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchWholeBookText()});
 renderBooks();document.body.classList.remove('in-reader');$('headtitle').textContent='হাদীসের কিতাবসমূহ';window.scrollTo({top:0,behavior:'smooth'});};}
 let globalHadithSearchToken=0,globalSuggestTimer=null,globalSuggestWords=new Map();
+// A compact local word/bigram index avoids rescanning every narration on each keystroke.
+const globalHadithWordIndex=new Map(),globalHadithBigramIndex=new Map();let globalHadithWordIndexReady=false,globalHadithWordIndexSize=0,globalHadithWordIndexPromise=null;
 // Keep the downloaded corpus in memory so tapping a suggested word never repeats network scans.
 const globalHadithCorpus=new Map();let globalHadithCorpusReady=false,globalHadithCorpusComplete=false,globalHadithDbPromise=null;
 function openGlobalHadithDb(){
@@ -160,19 +162,49 @@ function collectGlobalWordSuggestions(h,q){
  }
 }
 const yieldHadithUi=()=>new Promise(resolve=>setTimeout(resolve,0));
+async function ensureGlobalHadithWordIndex(){
+ if(globalHadithWordIndexReady&&globalHadithWordIndexSize===globalHadithCorpus.size)return;
+ if(globalHadithWordIndexPromise)return globalHadithWordIndexPromise;
+ globalHadithWordIndexPromise=(async()=>{
+  // Let the initial corpus restore/download finish so the index covers every available book.
+  if(globalCorpusLoadPromise)await globalCorpusLoadPromise;
+  const snapshot=[...globalHadithCorpus.values()];
+  globalHadithWordIndex.clear();globalHadithBigramIndex.clear();
+  for(let i=0;i<snapshot.length;i++){
+   const h=snapshot[i].h;
+   const parts=[h.ar||'',h.bn||'',h.en||'',h.narrator||''].join(' ').split(/[\\s،؛,.!?؟:;()\\[\\]{}"'“”‘’]+/);
+   for(const raw of parts){
+    const word=String(raw||'').replace(/^[^\\u0600-\\u06FF\\u0980-\\u09FF]+|[^\\u0600-\\u06FF\\u0980-\\u09FF]+$/gu,'').trim();
+    const norm=normalizeHadithSearch(word),chars=Array.from(norm);
+    if(chars.length<2||globalHadithWordIndex.has(norm))continue;
+    globalHadithWordIndex.set(norm,word);
+    for(let j=0;j<chars.length-1;j++){
+     const pair=chars[j]+chars[j+1];let bucket=globalHadithBigramIndex.get(pair);
+     if(!bucket){bucket=new Set();globalHadithBigramIndex.set(pair,bucket);}
+     bucket.add(norm);
+    }
+   }
+   if(i>0&&i%500===0)await yieldHadithUi();
+  }
+  globalHadithWordIndexSize=snapshot.length;
+  globalHadithWordIndexReady=true;
+  // If the corpus grew while indexing, rebuild once against the latest complete set.
+  if(globalHadithWordIndexSize!==globalHadithCorpus.size){globalHadithWordIndexReady=false;return ensureGlobalHadithWordIndex();}
+ })().finally(()=>{globalHadithWordIndexPromise=null;});
+ return globalHadithWordIndexPromise;
+}
 async function updateGlobalSuggestionsFromCache(q,token){
  if(token!==globalHadithSearchToken)return;
+ await ensureGlobalHadithWordIndex();
+ if(token!==globalHadithSearchToken)return;
  globalSuggestWords.clear();
- const rows=globalHadithCorpus.values();let index=0;
- for(const item of rows){
-  if(token!==globalHadithSearchToken)return;
-  collectGlobalWordSuggestions(item.h,q);
-  index++;
-  if(index%700===0)await yieldHadithUi();
-  if(globalSuggestWords.size>=30)break;
+ const chars=Array.from(q),bucket=globalHadithBigramIndex.get(chars[0]+chars[1]);
+ if(bucket){
+  for(const norm of bucket){
+   if(norm.includes(q))globalSuggestWords.set(norm,globalHadithWordIndex.get(norm));
+   if(globalSuggestWords.size>=30)break;
+  }
  }
- // Render once after the scan. Replacing this box repeatedly while the user
- // types caused Android WebView scroll anchoring to jump the page several times.
  if(token===globalHadithSearchToken)renderGlobalWordSuggestions();
 }
 let globalSuggestionLoadPromise=null,globalSuggestionDatasetsLoaded=false;
