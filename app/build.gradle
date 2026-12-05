@@ -71,7 +71,7 @@ android {
     }
     defaultConfig {
         applicationId 'com.nazirpuri.ruqyah.standalone'
-        minSdk 21
+        minSdk 23
         targetSdk 35
         versionCode appVersionCode
         versionName appVersionName
@@ -85,4 +85,9 @@ android {
             shrinkResources false
         }
     }
+}
+
+dependencies {
+    // Downloaded on first use; translation model is not bundled in the APK.
+    implementation 'com.google.mlkit:translate:17.0.3'
 }
