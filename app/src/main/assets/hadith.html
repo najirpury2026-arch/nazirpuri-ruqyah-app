@@ -570,6 +570,57 @@ async function loadTopicDirectoryBook(book,onProgress){
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
+let hadithNativeCallbackSeq=0;
+const hadithNativePending=new Map();
+window.__hadithModelReady=function(id,success,message){
+ const pending=hadithNativePending.get(id);if(!pending)return;
+ hadithNativePending.delete(id);if(success)pending.resolve(true);else pending.reject(new Error(message||'বাংলা অনুবাদ মডেল ডাউনলোড হয়নি'));
+};
+window.__hadithTranslationResult=function(id,translated,error){
+ const pending=hadithNativePending.get(id);if(!pending)return;
+ hadithNativePending.delete(id);if(error)pending.reject(new Error(error));else pending.resolve(String(translated||''));
+};
+function prepareMuwattaTranslationModel(){
+ return new Promise((resolve,reject)=>{
+  const id='model-'+(++hadithNativeCallbackSeq);hadithNativePending.set(id,{resolve,reject});
+  try{AndroidHadith.prepareArabicBanglaModel(id)}catch(error){hadithNativePending.delete(id);reject(error)}
+ });
+}
+function translateMuwattaArabic(arabic){
+ return new Promise((resolve,reject)=>{
+  const id='translate-'+(++hadithNativeCallbackSeq);hadithNativePending.set(id,{resolve,reject});
+  try{AndroidHadith.translateArabicToBangla(arabic,id)}catch(error){hadithNativePending.delete(id);reject(error)}
+ });
+}
+async function ensureMuwattaBanglaTranslations(rows,onProgress){
+ if(!window.AndroidHadith||!AndroidHadith.prepareArabicBanglaModel||!AndroidHadith.getCachedTranslation)throw new Error('অফলাইন বাংলা অনুবাদের সুবিধা পেতে অ্যাপ আপডেট করুন');
+ let completed=0,failed=0;const missing=[];
+ rows.forEach(h=>{
+  const cacheKey='muwatta:'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
+  try{const cached=AndroidHadith.getCachedTranslation(cacheKey);if(cached){h.bn=cached;completed++;}else missing.push({h,cacheKey});}
+  catch(e){missing.push({h,cacheKey});}
+ });
+ if(onProgress)onProgress('সংরক্ষিত বাংলা ভাবানুবাদ: '+bn(completed)+' / '+bn(rows.length));
+ if(missing.length){
+  if(onProgress)onProgress('প্রথমবারের জন্য বাংলা অনুবাদ মডেল ডাউনলোড হচ্ছে (প্রায় ৩০ MB)…');
+  await prepareMuwattaTranslationModel();
+  let cursor=0;
+  const worker=async()=>{
+   while(cursor<missing.length){
+    const item=missing[cursor++];let translated='';
+    try{translated=await translateMuwattaArabic(item.h.ar||'');}
+    catch(e){failed++;}
+    if(translated){item.h.bn=translated;try{AndroidHadith.saveCachedTranslation(item.cacheKey,translated)}catch(e){}}
+    completed++;
+    if(onProgress&&(completed%5===0||completed===rows.length))onProgress('বাংলা ভাবানুবাদ প্রস্তুত: '+bn(completed)+' / '+bn(rows.length)+(failed?' · অসম্পূর্ণ '+bn(failed):''));
+   }
+  };
+  await Promise.all([worker(),worker()]);
+ }
+ if(failed)throw new Error(bn(failed)+'টি হাদীসের বাংলা ভাবানুবাদ তৈরি হয়নি। ইন্টারনেট সংযোগ রেখে আবার খুলে চেষ্টা করুন।');
+ return rows;
+}
+
 function pickBanglaTranslation(...values){for(const value of values){if(typeof value==='string'&&/[\u0980-\u09FF]/.test(value)&&value.trim())return value.trim()}return ''}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function activateBookCard(card){
  const id=card&&card.dataset?card.dataset.id:'';
@@ -597,15 +648,16 @@ function warmBookMetadata(){
  const worker=async()=>{while(index<list.length){const book=list[index++];bookMetaPromises[book.id]=fetchHadithJson(book.meta).catch(()=>null);await bookMetaPromises[book.id];}};
  for(let i=0;i<3;i++)worker();
 }
-async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.topicDir?('আরবি হরকতযুক্ত মূল পাঠ · ইংরেজি অনুবাদ'+' · '+bn(current.chapters)+'টি অধ্যায়'):(current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ'));const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
+async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.topicDir?('আরবি হরকতযুক্ত মূল পাঠ · বাংলা স্বয়ংক্রিয় ভাবানুবাদ'+' · '+bn(current.chapters)+'টি অধ্যায়'):(current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ'));const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
 if(current.topicDir){
  try{
   $('loading').textContent='প্রথমবারের জন্য '+current.bn+'-এর আরবি ও অনুবাদের ডেটা ডাউনলোড হচ্ছে…';
   const loaded=await loadTopicDirectoryBook(current,(done,total)=>{if(current&&current.id===id)$('loading').textContent='ডেটা ডাউনলোড: '+bn(done)+' / '+bn(total)+' অধ্যায়'});
+   if(id==='muwatta')await ensureMuwattaBanglaTranslations(loaded.rows,message=>{if(current&&current.id===id)$('loading').textContent=message});
   if(!current||current.id!==id)return;
   datasetRows=loaded.rows;metaData=loaded.metaData;datasetRowsBook=current.id;
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
-  $('loading').textContent='আরবি মূল হাদীস ও উপলব্ধ অনুবাদ প্রস্তুত। ডাউনলোড করা অধ্যায়গুলো অফলাইনে সংরক্ষিত হয়েছে।';
+  $('loading').textContent='আরবি হাদীস ও বাংলা স্বয়ংক্রিয় ভাবানুবাদ প্রস্তুত। ডাউনলোড করা পাঠ ও অনুবাদ অফলাইনে সংরক্ষিত হয়েছে।';
   renderChapters();return;
  }catch(error){$('loading').textContent='এই কিতাবের আরবি ও অনুবাদের ডেটা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';return}
 }
@@ -629,7 +681,7 @@ if(current.dataset){
   renderChapters();return;
  }catch(err){$('loading').textContent='এই কিতাবের পাঠ্য ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';return}
 }
-if(!current.meta){if(current.external){const isMuwatta=current.id==='muwatta';$('loading').innerHTML=(isMuwatta?'<div class="catalog-detail"><h2>মুয়াত্তা ইমাম মালিক</h2><div class="author">ইমাম মালিক ইবনে আনাস (রহ.) · ইয়াহইয়া আল-লাইসী বর্ণনা</div><p>৬১টি কিতাবের অধ্যায়ভিত্তিক আরবি মূল পাঠ। নিজস্ব সবুজ-সোনালি পাঠাগার নকশার সঙ্গে মিল রেখে এই অংশটি আলাদা করে সাজানো হয়েছে।</p><div class="notice">উৎস: Project Hadith / OpenITI corpus — CC BY-NC-SA 4.0। এই সংস্করণে আরবি মূল পাঠ উপলব্ধ। বাংলা অনুবাদের স্বত্ব ও নির্ভরযোগ্যতা যাচাই না হওয়া পর্যন্ত কোনো অননুমোদিত অনুবাদ যোগ করা হয়নি। পাঠ দেখতে ইন্টারনেট সংযোগ লাগবে।</div></div>':'এই কিতাবটি অ্যাপের ভেতরেই অনলাইনে পড়তে নিচের বোতামে চাপ দিন।')+'<button class="go" id="openExternalBook" style="display:inline-block;margin-top:12px;border:0;cursor:pointer">'+(isMuwatta?'আরবি মূল পাঠ খুলুন ↗':'অ্যাপের ভেতরে কিতাব খুলুন ↗')+'</button>';$('openExternalBook').onclick=()=>{if(window.AndroidHadith&&AndroidHadith.openExternalBook){AndroidHadith.openExternalBook(current.external)}else{$('loading').textContent='অ্যাপের সংযোগ পাওয়া যায়নি। অ্যাপটি আপডেট করুন।'}};return}$('loading').textContent='এই কিতাবের পাঠ এখনো যুক্ত করা হয়নি।';return}
+if(!current.meta){if(current.external){const isMuwatta=current.id==='muwatta';$('loading').innerHTML=(isMuwatta?'<div class="catalog-detail"><h2>মুয়াত্তা ইমাম মালিক</h2><div class="author">ইমাম মালিক ইবনে আনাস (রহ.) · ইয়াহইয়া আল-লাইসী বর্ণনা</div><p>৬১টি অধ্যায়ের আরবি মূল পাঠ এবং ডিভাইসে তৈরি বাংলা ভাবানুবাদ। প্রথমবার অনলাইনে ডেটা ও বাংলা অনুবাদ মডেল ডাউনলোড হবে; পরে সংরক্ষিত পাঠ অফলাইনে পড়া যাবে।</p><div class="notice">বাংলা অর্থ Google ML Kit-এর স্বয়ংক্রিয় আরবি-থেকে-বাংলা অনুবাদ। এটি আলেম-যাচাইকৃত অনুবাদ নয়; হাদীসের সঠিক মর্ম ও শরয়ি সিদ্ধান্তের জন্য নির্ভরযোগ্য আলেম/প্রকাশিত অনুবাদ দেখে যাচাই করুন।</div></div>':'এই কিতাবটি অ্যাপের ভেতরেই অনলাইনে পড়তে নিচের বোতামে চাপ দিন।')+'<button class="go" id="openExternalBook" style="display:inline-block;margin-top:12px;border:0;cursor:pointer">'+(isMuwatta?'আরবি মূল পাঠ খুলুন ↗':'অ্যাপের ভেতরে কিতাব খুলুন ↗')+'</button>';$('openExternalBook').onclick=()=>{if(window.AndroidHadith&&AndroidHadith.openExternalBook){AndroidHadith.openExternalBook(current.external)}else{$('loading').textContent='অ্যাপের সংযোগ পাওয়া যায়নি। অ্যাপটি আপডেট করুন।'}};return}$('loading').textContent='এই কিতাবের পাঠ এখনো যুক্ত করা হয়নি।';return}
 try{
  const cached=window.AndroidHadith?AndroidHadith.getCachedJson(current.meta):null;
  if(cached){try{metaData=JSON.parse(cached);renderChapters();$('loading').textContent='';}catch(e){}}
@@ -835,11 +887,11 @@ function hadithCard(h,n){
  const arHtml=highlightHadithSearchText(ar);
  const bnHtml=highlightHadithSearchText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
  const enHtml=highlightHadithSearchText(enText),urHtml=highlightHadithSearchText(urText);
- const englishOnlyBook=current&&['muwatta','riyad'].includes(current.id);
- const translationHtml=enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'));
+ const isMuwattaBook=current&&current.id==='muwatta';const englishOnlyBook=current&&['muwatta','riyad'].includes(current.id);
+ const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ · স্বয়ংক্রিয়</div><div class="hbn">'+bnHtml+'</div>':'<div class="hbn">এই হাদীসের বাংলা ভাবানুবাদ তৈরি হয়নি। ইন্টারনেট সংযোগ রেখে বইটি আবার খুলুন।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>')));
  const footnotes=[h.reference?'<div class="footnote-text">Reference: '+esc(h.reference)+'</div>':'',h.grade?'<div class="footnote-text">Grade: '+esc(h.grade)+'</div>':'',h.note?'<div class="footnote-text">ফুটনোট: '+esc(cleanHadithDecorations(h.note))+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':'',h.source?'<div class="footnote-text">Data source: '+esc(h.source)+'</div>':''].filter(Boolean).join('');
  const footnote=footnotes?'<div class="footnote">'+footnotes+'</div>':'';
- const tabTitle=enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা');
+ const tabTitle=isMuwattaBook?'আরবি ও বাংলা':(enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  return '<article class="hadith"><div class="hadith-head"><div class="hno">'+esc(h._globalBookName||current?.bn||'হাদীস')+' হাদীস '+bn(h.hadith_id||n)+'</div><div class="hadith-grade">'+esc(h.grade||'')+'</div><div class="hadith-menu-wrap"><button class="hadith-menu-btn" type="button" aria-label="হাদীসের মেনু" aria-expanded="false">⋮</button><div class="hadith-menu hidden"><button type="button" data-haction="arabic"><span class="mi">ع</span><span>আরবি কপি</span></button><button type="button" data-haction="translation"><span class="mi">文</span><span>অনুবাদ কপি</span></button><button type="button" data-haction="all"><span class="mi">▤</span><span>হাদীস কপি</span></button><button type="button" data-haction="share"><span class="mi">↗</span><span>টেক্সট শেয়ার</span></button><button type="button" data-haction="screenshot"><span class="mi">▣</span><span>স্ক্রিনশট</span></button><button type="button" data-haction="comment"><span class="mi">✎</span><span>মন্তব্য</span></button></div></div></div><div class="hadith-tabs"><button class="hadith-tab active" data-tab="combined">'+tabTitle+'</button><button class="hadith-tab" data-tab="words">শব্দে শব্দে</button></div><div class="hadith-panel" data-panel="combined"><div class="har">'+arHtml+'</div>'+translationHtml+footnote+'</div><div class="hadith-panel hidden" data-panel="words">'+wordByWordHtml(h)+'</div></article>';
 }
 async function loadHadith(n){hadithPageMode='reader';if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);if(!history.state||!history.state.nazirHadithReader){history.pushState({nazirHadithReader:true},'', '#hadith-'+selectedChapter+'-'+n);}const [a,b]=parseRange(metaData[selectedChapter]?.hadis_range);chapterHadithEnd=b;hadithLoadToken++;hadithBatchBusy=false;nextHadithNumber=Number(n);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');$('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(n)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';$('hadithBack').onclick=()=>selectChapter(selectedChapter);window.scrollTo({top:0,behavior:'instant'});await loadAllFollowingHadiths(hadithLoadToken)}
