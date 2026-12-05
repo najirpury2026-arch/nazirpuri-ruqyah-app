@@ -155,7 +155,7 @@ function renderSavedGlobalHadithSearches(){
  const terms=getSavedGlobalHadithSearches();
  if(!terms.length){box.classList.add('hidden');box.innerHTML='';return}
  box.classList.remove('hidden');
- box.innerHTML='<div class="suggest-title">আপনার সংরক্ষিত সার্চ শব্দ — নিজে মুছবেন না পর্যন্ত থাকবে</div><div class="saved-search-list">'+terms.slice().reverse().map((term,i)=>'<span class="saved-search-item"><button type="button" class="saved-open'+(/[\\u0600-\\u06FF]/.test(term)?' ar-saved':'')+'" '+(/[\\u0600-\\u06FF]/.test(term)?'lang="ar" dir="rtl"':'')+' data-saved-search="'+i+'">'+esc(term)+'</button><button type="button" class="saved-remove" data-remove-saved-search="'+i+'" aria-label="এই সার্চ শব্দ মুছুন">×</button></span>').join('')+'</div>';
+ box.innerHTML='<div class="suggest-title">আপনার সংরক্ষিত সার্চ শব্দ — নিজে মুছবেন না পর্যন্ত থাকবে</div><div class="saved-search-list">'+terms.slice().reverse().map((term,i)=>'<span class="saved-search-item"><button type="button" class="saved-open'+(/[\u0600-\u06FF]/.test(term)?' ar-saved':'')+'" '+(/[\u0600-\u06FF]/.test(term)?'lang="ar" dir="rtl"':'')+' data-saved-search="'+i+'">'+esc(term)+'</button><button type="button" class="saved-remove" data-remove-saved-search="'+i+'" aria-label="এই সার্চ শব্দ মুছুন">×</button></span>').join('')+'</div>';
  box.querySelectorAll('[data-saved-search]').forEach(button=>button.addEventListener('click',()=>{
   const selected=terms.slice().reverse()[Number(button.dataset.savedSearch)];if(!selected)return;
   $('globalHadithQ').value=selected;showGlobalHadithSearch();
