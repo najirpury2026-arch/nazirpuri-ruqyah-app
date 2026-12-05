@@ -14,6 +14,7 @@ body.in-reader header .global-search{display:none}body:not(.in-reader) header h1
 html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader .wrap{width:100%;max-width:none;margin:0;padding:12px 12px 30px}body.in-reader #reader,body.in-reader #detailPanel,body.in-reader #chapters,body.in-reader #hadiths,body.in-reader #loading{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0}body.in-reader .detail{width:100%;padding-left:4px;padding-right:4px}body.in-reader .hadith{width:100%;max-width:100%;margin-left:0;margin-right:0}body.in-reader .chapter{width:100%}
 .global-word-suggestions{overflow-anchor:none;contain:layout style}.global-word-suggestions{background:#f3fffb;border:1px solid #9ccfc2;border-radius:15px;padding:10px;margin:0 0 12px;box-shadow:0 5px 16px #164c4320}
 .global-word-suggestions .suggest-title{font-size:14px;color:#527a71;margin:0 4px 7px}
+.saved-search-list{display:flex;flex-wrap:wrap;gap:7px}.saved-search-item{display:inline-flex;align-items:center;gap:3px;border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:3px 5px 3px 11px;font:inherit;font-size:15px}.saved-search-item .saved-open{border:0;background:transparent;color:inherit;padding:5px 3px;font:inherit;max-width:230px;overflow-wrap:anywhere}.saved-search-item .saved-remove{border:0;background:#d2e9e2;color:#315d55;border-radius:50%;width:25px;height:25px;line-height:1;font-size:17px;padding:0;flex:0 0 25px}.saved-search-empty{font-size:13px;color:#638c80;padding:5px}
 .suggest-spinner{display:inline-block;width:13px;height:13px;margin:0 7px 0 2px;vertical-align:-2px;border:2px solid #b6d9d1;border-top-color:#16765f;border-radius:50%;animation:suggestSpin .8s linear infinite}@keyframes suggestSpin{to{transform:rotate(360deg)}}
 .global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
 .global-word-suggestions button{border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
@@ -137,6 +138,32 @@ async function persistGlobalHadithCorpus(){
    }catch(e){resolve()}
   });
  }
+}
+const GLOBAL_HADITH_SEARCH_HISTORY_KEY='nazir_hadith_global_search_history_v1';
+function getSavedGlobalHadithSearches(){
+ try{const data=JSON.parse(localStorage.getItem(GLOBAL_HADITH_SEARCH_HISTORY_KEY)||'[]');return Array.isArray(data)?data.filter(x=>typeof x==='string'&&x.trim()):[]}catch(e){return []}
+}
+function saveGlobalHadithSearch(q){
+ const value=String(q||'').trim();if(!value)return;
+ const old=getSavedGlobalHadithSearches().filter(x=>x!==value);
+ old.push(value);
+ try{localStorage.setItem(GLOBAL_HADITH_SEARCH_HISTORY_KEY,JSON.stringify(old));}catch(e){}
+}
+function renderSavedGlobalHadithSearches(){
+ const box=$('globalWordSuggestions');if(!box)return;
+ const terms=getSavedGlobalHadithSearches();
+ if(!terms.length){box.classList.add('hidden');box.innerHTML='';return}
+ box.classList.remove('hidden');
+ box.innerHTML='<div class="suggest-title">আপনার সংরক্ষিত সার্চ শব্দ — নিজে মুছবেন না পর্যন্ত থাকবে</div><div class="saved-search-list">'+terms.slice().reverse().map((term,i)=>'<span class="saved-search-item"><button type="button" class="saved-open" data-saved-search="'+i+'">'+esc(term)+'</button><button type="button" class="saved-remove" data-remove-saved-search="'+i+'" aria-label="এই সার্চ শব্দ মুছুন">×</button></span>').join('')+'</div>';
+ box.querySelectorAll('[data-saved-search]').forEach(button=>button.addEventListener('click',()=>{
+  const selected=terms.slice().reverse()[Number(button.dataset.savedSearch)];if(!selected)return;
+  $('globalHadithQ').value=selected;showGlobalHadithSearch();
+ }));
+ box.querySelectorAll('[data-remove-saved-search]').forEach(button=>button.addEventListener('click',()=>{
+  const index=Number(button.dataset.removeSavedSearch),latest=getSavedGlobalHadithSearches(),selected=latest.slice().reverse()[index];if(!selected)return;
+  try{localStorage.setItem(GLOBAL_HADITH_SEARCH_HISTORY_KEY,JSON.stringify(latest.filter(x=>x!==selected)));}catch(e){}
+  renderSavedGlobalHadithSearches();
+ }));
 }
 function renderGlobalWordSuggestions(){
  const box=$('globalWordSuggestions');if(!box)return;
@@ -346,7 +373,7 @@ async function preloadGlobalSuggestionDatasets(q,token){
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
  if(!q){$('globalSearchResults').classList.add('hidden');$('globalWordSuggestions').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
- const token=++globalHadithSearchToken,section=$('globalSearchResults');
+ saveGlobalHadithSearch($('globalHadithQ').value);\n const token=++globalHadithSearchToken,section=$('globalSearchResults');
  activeGlobalHighlightQuery=q;
  globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
  $('books').classList.add('hidden');section.classList.remove('hidden');
@@ -409,7 +436,7 @@ const books=[
 {id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json',banglaSource:'https://www.hadithbd.com/hadith/adab-al-mufrad'},
 ];
 const $=id=>document.getElementById(id);
-$('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
+$('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};\n$('globalHadithQ').addEventListener('focus',()=>{if(!normalizeHadithSearch($('globalHadithQ').value))renderSavedGlobalHadithSearches();});
 $('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(globalSuggestTimer);showGlobalHadithSearch();}});
 $('globalHadithQ').addEventListener('input',()=>{
  const input=$('globalHadithQ');
@@ -423,8 +450,9 @@ $('globalHadithQ').addEventListener('input',()=>{
  const token=globalHadithSearchToken;
  if(globalSuggestTimer)clearTimeout(globalSuggestTimer);
  if(!value){
-  globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
-  $('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return;
+  globalSuggestWords.clear();
+  $('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';
+  renderSavedGlobalHadithSearches();return;
  }
  // Typing never starts a full-book/network scan. Suggestions use only the already downloaded local corpus.
  $('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');
