@@ -14,6 +14,7 @@ body.in-reader header .global-search{display:none}body:not(.in-reader) header h1
 html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader .wrap{width:100%;max-width:none;margin:0;padding:12px 12px 30px}body.in-reader #reader,body.in-reader #detailPanel,body.in-reader #chapters,body.in-reader #hadiths,body.in-reader #loading{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0}body.in-reader .detail{width:100%;padding-left:4px;padding-right:4px}body.in-reader .hadith{width:100%;max-width:100%;margin-left:0;margin-right:0}body.in-reader .chapter{width:100%}
 .global-word-suggestions{overflow-anchor:none;contain:layout style}.global-word-suggestions{background:#f3fffb;border:1px solid #9ccfc2;border-radius:15px;padding:10px;margin:0 0 12px;box-shadow:0 5px 16px #164c4320}
 .global-word-suggestions .suggest-title{font-size:14px;color:#527a71;margin:0 4px 7px}
+.suggest-spinner{display:inline-block;width:13px;height:13px;margin:0 7px 0 2px;vertical-align:-2px;border:2px solid #b6d9d1;border-top-color:#16765f;border-radius:50%;animation:suggestSpin .8s linear infinite}@keyframes suggestSpin{to{transform:rotate(360deg)}}
 .global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
 .global-word-suggestions button{border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
 .global-word-suggestions button.ar-suggest{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:normal!important;font-size:21px;direction:rtl;unicode-bidi:isolate}
@@ -132,7 +133,7 @@ function renderGlobalWordSuggestions(){
  const words=[...globalSuggestWords.values()].slice(0,30);
  if(!words.length){box.classList.add('hidden');box.innerHTML='';return}
  box.classList.remove('hidden');
- box.innerHTML='<div class="suggest-title">মিল থাকা শব্দে চাপ দিন — অনুবাদসহ হাদীস খুলবে</div><div class="suggest-list">'+words.map((w,i)=>'<button type="button" data-suggest-index="'+i+'" class="'+(/[\u0600-\u06FF]/.test(w)?'ar-suggest':'')+'">'+esc(w)+'</button>').join('')+'</div>';
+ box.innerHTML='<div class="suggest-title">মিলে যাওয়া শব্দ নির্বাচন করুন — অনুবাদসহ হাদীস খুলবে</div><div class="suggest-list">'+words.map((w,i)=>'<button type="button" data-suggest-index="'+i+'" class="'+(/[\u0600-\u06FF]/.test(w)?'ar-suggest':'')+'">'+esc(w)+'</button>').join('')+'</div>';
  box.querySelectorAll('button[data-suggest-index]').forEach((b,i)=>{
   const word=words[i];
   if(/[\\u0600-\\u06FF]/.test(word)){
@@ -265,24 +266,36 @@ async function loadGlobalHadithCorpus(onProgress){
  return globalCorpusLoadPromise;
 }
 async function preloadGlobalSuggestionDatasets(q,token){
- if(token!==globalHadithSearchToken)return;
  const box=$('globalWordSuggestions');
+ if(token!==globalHadithSearchToken)return;
  box.classList.remove('hidden');
- if(!globalHadithCorpus.size)box.innerHTML='<div class="suggest-title">হাদীসের শব্দ খোঁজা হচ্ছে…</div>';
+ box.innerHTML='<div class="suggest-title"><span class="suggest-spinner" aria-hidden="true"></span>হাদীসের শব্দতালিকা প্রস্তুত হচ্ছে…</div>';
  try{
-  const result=await loadGlobalHadithCorpus(message=>{
-   if(token===globalHadithSearchToken&&!globalHadithCorpus.size)
-    box.innerHTML='<div class="suggest-title">'+esc(message)+'</div>';
-  });
-  if(token!==globalHadithSearchToken)return;
-  await updateGlobalSuggestionsFromCache(q,token);
-  if(token!==globalHadithSearchToken)return;
+  if(!globalSuggestionDatasetsLoaded){
+   if(!globalSuggestionLoadPromise){
+    globalSuggestionLoadPromise=loadGlobalHadithCorpus(message=>{
+     if(token===globalHadithSearchToken){
+      box.innerHTML='<div class="suggest-title"><span class="suggest-spinner" aria-hidden="true"></span>হাদীসের তথ্য আনা হচ্ছে… '+esc(message)+'</div>';
+     }
+    }).then(result=>{globalSuggestionDatasetsLoaded=true;return result;})
+      .finally(()=>{globalSuggestionLoadPromise=null;});
+   }
+   await globalSuggestionLoadPromise;
+  }
+  const latestToken=globalHadithSearchToken;
+  const latestQuery=normalizeHadithSearch($('globalHadithQ').value);
+  if(!latestQuery||latestQuery.length<2)return;
+  await updateGlobalSuggestionsFromCache(latestQuery,latestToken);
+  if(latestToken!==globalHadithSearchToken)return;
   if(!globalSuggestWords.size){
    box.classList.remove('hidden');
-   box.innerHTML='<div class="suggest-title">'+(result.failures?'কিছু কিতাবের ডেটা পাওয়া যায়নি; সংযোগ চালু রেখে আবার চেষ্টা করুন।':'এই শব্দের কাছাকাছি কোনো শব্দ পাওয়া যায়নি।')+'</div>';
+   box.innerHTML='<div class="suggest-title">আপনার লেখা শব্দের সঙ্গে মেলে এমন শব্দ পাওয়া যায়নি।</div>';
   }
  }catch(e){
-  if(token===globalHadithSearchToken){box.classList.remove('hidden');box.innerHTML='<div class="suggest-title">হাদীসের ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div>';}
+  if(token===globalHadithSearchToken){
+   box.classList.remove('hidden');
+   box.innerHTML='<div class="suggest-title">শব্দ খুঁজতে সমস্যা হচ্ছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>';
+  }
  }
 }
 async function showGlobalHadithSearch(){
@@ -372,13 +385,15 @@ $('globalHadithQ').addEventListener('input',()=>{
  $('globalSearchResults').classList.add('hidden');$('books').classList.remove('hidden');
  if(value.length>=2){
   const box=$('globalWordSuggestions');box.classList.remove('hidden');
-  if(globalHadithCorpus.size){
-   box.innerHTML='<div class="suggest-title">মিলযুক্ত শব্দ</div>';
-   updateGlobalSuggestionsFromCache(value,token);
-  }else box.innerHTML='<div class="suggest-title">মিলযুক্ত শব্দ খোঁজা হচ্ছে…</div>';
-  globalSuggestTimer=setTimeout(()=>preloadGlobalSuggestionDatasets(value,token),70);
+  box.innerHTML='<div class="suggest-title"><span class="suggest-spinner" aria-hidden="true"></span>আপনার লেখা শব্দের সঙ্গে মিল খোঁজা হচ্ছে…</div>';
+  globalSuggestTimer=setTimeout(()=>{
+   if(token!==globalHadithSearchToken)return;
+   if(globalHadithCorpus.size)updateGlobalSuggestionsFromCache(value,token);
+   if(!globalSuggestionDatasetsLoaded)preloadGlobalSuggestionDatasets(value,token);
+  },280);
  }else{
   $('globalWordSuggestions').classList.add('hidden');
+  $('globalWordSuggestions').innerHTML='';
  }
 });let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
