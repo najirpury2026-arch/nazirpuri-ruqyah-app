@@ -184,7 +184,7 @@ function nqOfflinePool(items,limit,worker){
     nqOfflineUi('কিছু ফাইল দুইবার চেষ্টা করেও নামানো যায়নি; পরে আবার চেষ্টা হবে।');
    }
   }
-  run();
+  return run();
  }
  var jobs=[];for(var i=0;i<Math.min(limit,items.length);i++)jobs.push(run());return Promise.all(jobs);
 }
