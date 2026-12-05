@@ -7,7 +7,7 @@
 *{box-sizing:border-box}html{scroll-behavior:auto;overflow-anchor:none}body{margin:0;background:linear-gradient(180deg,#c5e3dd 0%,#d9eee9 100%);color:var(--ink);font-family:SolaimanLipi,"Noto Sans Bengali",sans-serif}
 header{height:64px;background:linear-gradient(110deg,var(--deep),var(--deep2));color:#eafff8;display:flex;align-items:center;gap:12px;padding:0 15px;position:sticky;top:0;z-index:5;box-shadow:0 4px 14px #003c3530}
 header button{border:0;background:none;color:inherit;font-size:31px;min-width:36px;cursor:pointer}header h1{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;flex:1}
-header .global-search{display:flex;align-items:center;gap:5px;flex:1;min-width:0;max-width:650px;margin-left:auto}.global-search input{width:100%;min-width:0;border:1px solid #8dc7b7;border-radius:20px;background:#f3fffb;color:#173b36;padding:10px 13px;font:inherit;font-size:15px;outline:none}.global-search button{border:0;border-radius:50%;width:40px;height:40px;flex:0 0 40px;background:#d9f4eb;color:#07584e;font-size:24px}.global-search input::placeholder{color:#638c80}body.in-reader header .global-search{display:none}
+header .global-search{display:flex;align-items:center;gap:5px;flex:1;min-width:0;max-width:650px;margin-left:auto}.global-search input{width:100%;min-width:0;border:1px solid #8dc7b7;border-radius:20px;background:#f3fffb;color:#173b36;padding:10px 13px;font:inherit;font-size:15px;outline:none}.global-search button{border:0;border-radius:50%;width:40px;height:40px;flex:0 0 40px;background:#d9f4eb;color:#07584e;font-size:24px}.global-search input::placeholder{color:#638c80}.global-search input.ar-query{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:20px!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:right!important;letter-spacing:0!important}body.in-reader header .global-search{display:none}
 body.in-reader header .global-search{display:none}body:not(.in-reader) header h1{display:none}
 .wrap{padding:14px 14px 34px;max-width:850px;margin:auto}
 /* Full-width book reader in Android WebView */
@@ -354,7 +354,13 @@ const $=id=>document.getElementById(id);
 $('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
 $('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(globalSuggestTimer);showGlobalHadithSearch();}});
 $('globalHadithQ').addEventListener('input',()=>{
- const input=$('globalHadithQ'),value=normalizeHadithSearch(input.value);
+ const input=$('globalHadithQ');
+ const hasArabic=/[\u0600-\u06FF]/.test(input.value);
+ input.classList.toggle('ar-query',hasArabic);
+ input.setAttribute('dir',hasArabic?'rtl':'auto');
+ if(hasArabic){input.style.setProperty('font-family',"'NoorehudaHadith','Noorehuda'","important");input.style.setProperty('direction','rtl','important');input.style.setProperty('text-align','right','important');if(document.fonts&&document.fonts.load)document.fonts.load('20px NoorehudaHadith',input.value).catch(()=>{});}
+ else{input.style.removeProperty('font-family');input.style.removeProperty('direction');input.style.removeProperty('text-align');}
+ const value=normalizeHadithSearch(input.value);
  globalHadithSearchToken++;
  const token=globalHadithSearchToken;
  if(globalSuggestTimer)clearTimeout(globalSuggestTimer);
