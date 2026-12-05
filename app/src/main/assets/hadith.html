@@ -2,6 +2,7 @@
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00574d"><title>হাদীস বিভাগ</title><link rel="preload" href="SolaimanLipi.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="Noorehuda.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 @font-face{font-family:'Noorehuda';src:url('Noorehuda.ttf') format('truetype');font-style:normal;font-weight:normal;font-display:block}
+@font-face{font-family:'NoorehudaHadith';src:url('./Noorehuda.ttf') format('truetype');font-style:normal;font-weight:400;font-display:block}
 :root{--deep:#004f47;--deep2:#08685b;--green:#398f7b;--mint:#e0f5f1;--pale:#c9e5df;--ink:#173b36;--blue:#285d70;--line:#b6d9d1;--white:#f4fffc}
 *{box-sizing:border-box}html{scroll-behavior:auto;overflow-anchor:none}body{margin:0;background:linear-gradient(180deg,#c5e3dd 0%,#d9eee9 100%);color:var(--ink);font-family:SolaimanLipi,"Noto Sans Bengali",sans-serif}
 header{height:64px;background:linear-gradient(110deg,var(--deep),var(--deep2));color:#eafff8;display:flex;align-items:center;gap:12px;padding:0 15px;position:sticky;top:0;z-index:5;box-shadow:0 4px 14px #003c3530}
@@ -15,7 +16,8 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader
 .global-word-suggestions .suggest-title{font-size:14px;color:#527a71;margin:0 4px 7px}
 .global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
 .global-word-suggestions button{border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
-.global-word-suggestions button.ar-suggest{font-family:'Noorehuda'!important;font-style:normal!important;font-weight:normal!important;font-size:21px;direction:rtl;unicode-bidi:isolate}\n.global-book-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:12px 0}.global-book-count{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#e4f5f0;border:1px solid #b8ded7;border-radius:10px;padding:9px 11px;font-size:14px}.global-book-count strong{color:#07584e;white-space:nowrap}
+.global-word-suggestions button.ar-suggest{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:normal!important;font-size:21px;direction:rtl;unicode-bidi:isolate}
+.global-book-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:12px 0}.global-book-count{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#e4f5f0;border:1px solid #b8ded7;border-radius:10px;padding:9px 11px;font-size:14px}.global-book-count strong{color:#07584e;white-space:nowrap}
 
 #books:not(.hidden){display:block;min-height:20px}#books:before{content:"হাদীসের নির্ভরযোগ্য কিতাবসমূহ";display:block;font-size:21px;font-weight:700;color:#164c43;padding:8px 4px 2px}#books:after{content:"কিতাব নির্বাচন করে অধ্যায় ও হাদীস পড়ুন";display:block;font-size:14px;color:#527a71;padding:0 4px 9px}
 .book{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,#e8faf7,#d9f2ed);border:1px solid #b9e2d9;border-radius:22px;padding:15px 14px;margin:11px 0 14px;min-height:119px;box-shadow:0 5px 14px #397c6b12;cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -131,7 +133,19 @@ function renderGlobalWordSuggestions(){
  if(!words.length){box.classList.add('hidden');box.innerHTML='';return}
  box.classList.remove('hidden');
  box.innerHTML='<div class="suggest-title">মিল থাকা শব্দে চাপ দিন — অনুবাদসহ হাদীস খুলবে</div><div class="suggest-list">'+words.map((w,i)=>'<button type="button" data-suggest-index="'+i+'" class="'+(/[\u0600-\u06FF]/.test(w)?'ar-suggest':'')+'">'+esc(w)+'</button>').join('')+'</div>';
- box.querySelectorAll('button[data-suggest-index]').forEach((b,i)=>b.onclick=()=>{const word=words[i];$('globalHadithQ').value=word;box.classList.add('hidden');showGlobalHadithSearch();});
+ box.querySelectorAll('button[data-suggest-index]').forEach((b,i)=>{
+  const word=words[i];
+  if(/[\\u0600-\\u06FF]/.test(word)){
+   b.classList.add('ar-suggest');b.setAttribute('lang','ar');
+   b.style.setProperty('font-family',"'NoorehudaHadith','Noorehuda'","important");
+   b.style.setProperty('font-size','22px','important');
+   b.style.setProperty('font-weight','normal','important');
+   b.style.setProperty('direction','rtl','important');
+   b.style.setProperty('unicode-bidi','isolate','important');
+  }
+  b.onclick=()=>{$('globalHadithQ').value=word;box.classList.add('hidden');showGlobalHadithSearch();};
+ });
+ if(document.fonts&&document.fonts.load)document.fonts.load('22px NoorehudaHadith','بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ').catch(()=>{});
 }
 function collectGlobalWordSuggestions(h,q){
  if(globalSuggestWords.size>=30)return;
