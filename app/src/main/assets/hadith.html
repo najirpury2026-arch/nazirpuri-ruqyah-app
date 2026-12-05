@@ -350,7 +350,7 @@ async function loadGlobalHadithCorpus(onProgress){
    }
   };
   // A moderate parallel limit improves throughput without overwhelming the CDN/device.
-  await Promise.all(Array.from({length:Math.min(10,tasks.length)},()=>worker()));
+  await Promise.all(Array.from({length:Math.min(100,tasks.length)},()=>worker()));
   globalHadithCorpusReady=globalHadithCorpus.size>0;
   globalHadithCorpusComplete=globalCorpusLoadFailures===0&&tasks.length>0;
   if(globalHadithCorpus.size)await persistGlobalHadithCorpus();
