@@ -37,6 +37,12 @@ button,input,select,textarea{font-family:inherit}
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
 <section id="globalWordSuggestions" class="global-word-suggestions hidden" aria-live="polite"></section>
+<section id="hadithOfflineProgress" style="margin:10px 0 14px;padding:12px 14px;border:1px solid #b9ded7;border-radius:14px;background:#effbf8;color:#164c43">
+ <b style="display:block;font-size:15px">হাদীস বিভাগ অফলাইনে সংরক্ষণ</b>
+ <div id="hadithOfflineMessage" style="font-size:13px;margin-top:5px">প্রথমবারের ডাউনলোড প্রস্তুত হচ্ছে…</div>
+ <div style="height:8px;background:#d8e9e4;border-radius:8px;overflow:hidden;margin-top:9px"><div id="hadithOfflineFill" style="height:100%;width:0;background:#348b76;border-radius:8px;transition:width .2s"></div></div>
+ <small id="hadithOfflineCount" style="display:block;color:#527a71;margin-top:6px">ডাউনলোড হওয়া হাদীস ও সংরক্ষিত ডেটার পরিমাণ হিসাব হচ্ছে</small>
+</section>
 <section id="books">
 <article class="book" data-id="bukhari" onclick="openBook('bukhari')"><div class="num">সহীহ বুখারী</div><div class="info"><div class="bn">সহীহ বুখারী</div><div class="ar">صحيح البخاري</div><div class="stats">৭৫৬৩ টি হাদীস · ৯৭ টি অধ্যায়</div></div><div class="act">↓</div></article>
 <article class="book" data-id="muslim" onclick="openBook('muslim')"><div class="num">সহীহ মুসলিম</div><div class="info"><div class="bn">সহীহ মুসলিম</div><div class="ar">صحيح مسلم</div><div class="stats">৭৪৫৩ টি হাদীস · ৫৬ টি অধ্যায়</div></div><div class="act">↓</div></article>
@@ -798,19 +804,28 @@ function toastHadith(message){let el=document.getElementById('hadithToast');if(!
 // Global Hadith search: live suggestions and per-book counts while typing.
 $('chapterQ').addEventListener('input',renderChapters);$('jump').onclick=()=>{const n=parseInt($('hadithNo').value,10);if(!n){$('loading').textContent='হাদীস নম্বর লিখুন';return}const found=Object.entries(metaData).find(([k,v])=>{const [a,b]=parseRange(v.hadis_range);return n>=a&&n<=b});if(found)selectedChapter=found[0];else{$('loading').textContent='এই নম্বরের অধ্যায় পাওয়া যায়নি';return}loadHadith(n)};
 renderBooks();
+function updateHadithOfflineUi(message,complete,failures){
+ const label=$('hadithOfflineMessage'),fill=$('hadithOfflineFill'),count=$('hadithOfflineCount');
+ if(label)label.textContent=message||'হাদীসের ডেটা সংরক্ষণ হচ্ছে…';
+ const expected=books.reduce((sum,b)=>sum+Number(String(b.count||'0').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))),0);
+ const pct=complete?100:Math.min(98,Math.round(globalHadithCorpus.size/Math.max(1,expected)*100));
+ if(fill)fill.style.width=pct+'%';
+ let bytes=0;for(const item of globalHadithCorpus.values()){try{bytes+=new Blob([JSON.stringify(item.h)]).size}catch(e){bytes+=JSON.stringify(item.h||{}).length*2}}
+ const mb=(bytes/1048576).toFixed(2);
+ if(count)count.textContent=bn(globalHadithCorpus.size)+'টি হাদীসের তথ্য · আনুমানিক '+mb+' MB সংরক্ষিত'+(failures?' · '+bn(failures)+'টি অংশ অসম্পূর্ণ':'');
+}
 // Begin restoring/downloading the searchable corpus as soon as the Hadith page opens,
 // so the user does not have to wait for the first search keystroke.
 setTimeout(()=>{
  loadGlobalHadithCorpus(message=>{
-  const status=$('loading');
-  if(status)status.textContent='হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message;
+  updateHadithOfflineUi('হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message,false);
  }).then(result=>{
-  const status=$('loading');
-  if(status)status.textContent=result.failures
-   ?'কিছু কিতাব ডাউনলোড হয়নি ('+bn(result.failures)+'টি অংশ)। ইন্টারনেট চালু রেখে আবার চেষ্টা করুন।'
-   :'হাদীসের কিতাবগুলো ডাউনলোড ও অফলাইনে সংরক্ষণ সম্পন্ন হয়েছে।';
+  const message=result.failures
+   ?'ডাউনলোড আংশিক হয়েছে। ইন্টারনেট চালু রেখে পরে আবার চেষ্টা করুন।'
+   :'আলহামদুলিল্লাহ! হাদীস বিভাগের উপলব্ধ সব ডেটা ফোনে সংরক্ষিত হয়েছে।';
+  updateHadithOfflineUi(message,!result.failures,result.failures);
  }).catch(()=>{
-  const status=$('loading');if(status)status.textContent='হাদীসের কিতাব ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';
+  updateHadithOfflineUi('হাদীসের ডেটা ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',false,1);
  });
 },120);
 // Android system Back: dismiss the keyboard first while keeping Hadith suggestions visible.
