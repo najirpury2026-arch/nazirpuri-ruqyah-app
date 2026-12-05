@@ -644,7 +644,7 @@ async function searchHadithText(){
  if(!query){$('loading').textContent='খোঁজার জন্য আরবি বা বাংলা শব্দ লিখুন।';return}
  const range=parseRange(metaData[selectedChapter]?.hadis_range),start=range[0],end=range[1];
  if(!start||!end)return;
- const localChapterRows=[...globalHadithCorpus.values()].filter(item=>item.book.id===current.id&&String(item.h.chapterId)===String(selectedChapter));
+ const [chapterStart,chapterEnd]=parseRange(metaData[selectedChapter]?.hadis_range);const localChapterRows=[...globalHadithCorpus.values()].filter(item=>item.book.id===current.id&&((item.h.chapterId!=null&&String(item.h.chapterId)===String(selectedChapter))||(item.h.chapterId==null&&Number(item.id)>=chapterStart&&Number(item.id)<=chapterEnd)));
  if(localChapterRows.length){activeGlobalHighlightQuery=query;const found=localChapterRows.filter(item=>normalizeHadithSearch([item.h.ar,item.h.bn,item.h.en,item.h.narrator,item.h.note].join(' ')).includes(query)).slice(0,100);$('hadithList').innerHTML=found.map(item=>hadithCard(item.h,item.id)).join('')||'<div class="status">কোনো মিল পাওয়া যায়নি</div>';$('loading').textContent='ফোনে সংরক্ষিত অধ্যায়ে অনুসন্ধান সম্পন্ন · '+bn(found.length)+'টি ফল';return}
  $('hadiths').innerHTML='<div class="detail"><button class="go" id="searchBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:12px">“'+esc(query)+'” — অনুসন্ধানের ফল</div></div><div id="searchResults"></div>';
  $('searchBack').onclick=()=>selectChapter(selectedChapter);
@@ -744,7 +744,7 @@ async function loadAllFollowingHadiths(token=hadithLoadToken){
  hadithBatchBusy=true;
  const first=nextHadithNumber,stop=Math.min(first+29,chapterHadithEnd);
  const requests=[];
- for(let n=first;n<=stop;n++)requests.push((async()=>{try{const cached=globalHadithCorpus.get(current.id+':'+selectedChapter+':'+n);if(cached&&cached.h)return hadithCard(cached.h,n);const j=await fetchHadithJson(current.api+n+'.json');return hadithCard(j.hadith||j,n)}catch(e){return '<article class="hadith"><div class="hno">হাদীস '+bn(n)+'</div><div class="hbn">এই হাদীসটি এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div></article>'}})());
+ for(let n=first;n<=stop;n++)requests.push((async()=>{try{const cached=globalHadithCorpus.get(current.id+':'+selectedChapter+':'+n)||globalHadithCorpus.get(current.id+':'+n);if(cached&&cached.h)return hadithCard(cached.h,n);const j=await fetchHadithJson(current.api+n+'.json');return hadithCard(j.hadith||j,n)}catch(e){return '<article class="hadith"><div class="hno">হাদীস '+bn(n)+'</div><div class="hbn">এই হাদীসটি এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div></article>'}})());
  try{
   const results=await Promise.all(requests);
   if(token!==hadithLoadToken)return;
