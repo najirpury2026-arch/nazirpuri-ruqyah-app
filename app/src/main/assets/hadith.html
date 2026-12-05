@@ -809,4 +809,13 @@ setTimeout(()=>{
   const status=$('loading');if(status)status.textContent='হাদীসের কিতাব ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';
  });
 },120);
+// Android system Back: dismiss the keyboard first while keeping Hadith suggestions visible.
+window.nazirHandleAndroidBack=function(){
+ const searchInput=$('globalHadithQ');
+ if(searchInput && document.activeElement===searchInput){
+  searchInput.blur();
+  return true;
+ }
+ return false;
+};
 </script></body></html>
