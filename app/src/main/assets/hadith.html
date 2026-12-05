@@ -191,20 +191,28 @@ async function loadGlobalHadithCorpus(onProgress){
  globalCorpusLoadPromise=(async()=>{
   globalCorpusLoadFailures=0;globalCorpusLoadedChapters=0;globalCorpusTotalChapters=0;
   const datasetBooks=books.filter(b=>b.dataset||b.topicDir);
-  for(const book of datasetBooks){
-   try{await loadGlobalDatasetBook(book)}
-   catch(e){globalCorpusLoadFailures++;if(onProgress)onProgress(book.bn+' ডেটা লোড হয়নি')}
-  }
+  let datasetCursor=0;
+  const datasetWorker=async()=>{
+   while(datasetCursor<datasetBooks.length){
+    const book=datasetBooks[datasetCursor++];
+    try{await loadGlobalDatasetBook(book)}
+    catch(e){globalCorpusLoadFailures++;if(onProgress)onProgress(book.bn+' ডেটা ডাউনলোড হয়নি')}
+    if(onProgress)onProgress('কিতাব ডাউনলোড: '+bn(datasetCursor)+' / '+bn(datasetBooks.length));
+   }
+  };
+  // Download independent book datasets concurrently instead of one by one.
+  await Promise.all(Array.from({length:Math.min(5,datasetBooks.length)},()=>datasetWorker()));
   const apiBooks=books.filter(b=>b.meta&&b.base);
+  const metaResults=await Promise.all(apiBooks.map(async book=>{
+   try{return {book,meta:await loadGlobalApiBookMeta(book)}}
+   catch(e){globalCorpusLoadFailures++;if(onProgress)onProgress(book.bn+' অধ্যায়ের তালিকা পাওয়া যায়নি');return {book,meta:null};}
+  }));
   const tasks=[];
-  for(const book of apiBooks){
-   try{
-    const meta=await loadGlobalApiBookMeta(book);
-    if(!meta)throw new Error('metadata unavailable');
-    for(const [chapterNo,chapter] of Object.entries(meta)){
-     if(chapter&&chapter.hadis_range)tasks.push({book,chapterNo});
-    }
-   }catch(e){globalCorpusLoadFailures++;if(onProgress)onProgress(book.bn+' অধ্যায়ের তালিকা পাওয়া যায়নি')}
+  for(const result of metaResults){
+   if(!result.meta)continue;
+   for(const [chapterNo,chapter] of Object.entries(result.meta)){
+    if(chapter&&chapter.hadis_range)tasks.push({book:result.book,chapterNo});
+   }
   }
   globalCorpusTotalChapters=tasks.length;
   let cursor=0;
@@ -222,13 +230,14 @@ async function loadGlobalHadithCorpus(onProgress){
      }
     }catch(e){globalCorpusLoadFailures++}
     globalCorpusLoadedChapters++;
-    if(onProgress&&(globalCorpusLoadedChapters%3===0||globalCorpusLoadedChapters===globalCorpusTotalChapters)){
-     onProgress('বাংলা হাদীস ডেটা প্রস্তুত: '+bn(globalCorpusLoadedChapters)+' / '+bn(globalCorpusTotalChapters)+' অধ্যায়');
+    if(onProgress&&(globalCorpusLoadedChapters%2===0||globalCorpusLoadedChapters===globalCorpusTotalChapters)){
+     onProgress('সব কিতাব ডাউনলোড: '+bn(globalCorpusLoadedChapters)+' / '+bn(globalCorpusTotalChapters)+' অধ্যায়');
     }
-    if(globalCorpusLoadedChapters%4===0)await yieldHadithUi();
+    if(globalCorpusLoadedChapters%8===0)await yieldHadithUi();
    }
   };
-  await Promise.all(Array.from({length:Math.min(6,tasks.length)},()=>worker()));
+  // A moderate parallel limit improves throughput without overwhelming the CDN/device.
+  await Promise.all(Array.from({length:Math.min(10,tasks.length)},()=>worker()));
   globalHadithCorpusReady=globalHadithCorpus.size>0;
   globalHadithCorpusComplete=globalCorpusLoadFailures===0&&tasks.length>0;
   if(globalHadithCorpus.size)await persistGlobalHadithCorpus();
@@ -787,5 +796,17 @@ $('chapterQ').addEventListener('input',renderChapters);$('jump').onclick=()=>{co
 renderBooks();
 // Begin restoring/downloading the searchable corpus as soon as the Hadith page opens,
 // so the user does not have to wait for the first search keystroke.
-setTimeout(()=>{loadGlobalHadithCorpus().catch(()=>{});},180);
+setTimeout(()=>{
+ loadGlobalHadithCorpus(message=>{
+  const status=$('loading');
+  if(status)status.textContent='হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message;
+ }).then(result=>{
+  const status=$('loading');
+  if(status)status.textContent=result.failures
+   ?'কিছু কিতাব ডাউনলোড হয়নি ('+bn(result.failures)+'টি অংশ)। ইন্টারনেট চালু রেখে আবার চেষ্টা করুন।'
+   :'হাদীসের কিতাবগুলো ডাউনলোড ও অফলাইনে সংরক্ষণ সম্পন্ন হয়েছে।';
+ }).catch(()=>{
+  const status=$('loading');if(status)status.textContent='হাদীসের কিতাব ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';
+ });
+},120);
 </script></body></html>
