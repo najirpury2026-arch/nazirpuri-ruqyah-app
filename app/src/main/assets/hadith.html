@@ -503,18 +503,33 @@ $('globalHadithQ').addEventListener('input',()=>{
 const hadithEndpointPreference={};
 async function fetchHadithJson(url){
  if(window.AndroidHadith){try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(saved)}catch(e){}}
- const candidates=[url,url.replace('cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/','raw.githubusercontent.com/kafelanetwork/hadith-api/main/')].filter((v,i,a)=>a.indexOf(v)===i);
+ const candidates=[url];
+ // Muwatta chapters use a pinned GitHub raw URL. Try jsDelivr as its mirror,
+ // then the raw URL; the general Hadith API CDN also keeps its raw fallback.
+ if(url.startsWith('https://raw.githubusercontent.com/CheeseWithSauce/HadithsJSONFormat/')){
+  candidates.push(url.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\//,'https://cdn.jsdelivr.net/gh/$1/$2@$3/'));
+ }
+ if(url.startsWith('https://cdn.jsdelivr.net/gh/CheeseWithSauce/HadithsJSONFormat@')){
+  candidates.push(url.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^@/]+)@([^/]+)\//,'https://raw.githubusercontent.com/$1/$2/$3/'));
+ }
+ candidates.push(url.replace('cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/','raw.githubusercontent.com/kafelanetwork/hadith-api/main/'));
+ const endpoints=[...new Set(candidates)];
  let lastError;
- for(const endpoint of candidates){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
-  try{
-   const response=await fetch(endpoint,{signal:controller.signal,cache:'default'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.json();
-   if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data))}catch(e){}}
-   return data;
-  }catch(error){lastError=error}
-  finally{clearTimeout(timer)}
+ for(const endpoint of endpoints){
+  for(let attempt=0;attempt<3;attempt++){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+   try{
+    const response=await fetch(endpoint,{signal:controller.signal,cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    if(data==null||(typeof data!=='object'))throw new Error('ডেটার ফরম্যাট সঠিক নয়');
+    if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data))}catch(e){}}
+    return data;
+   }catch(error){
+    lastError=error;
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*Math.pow(2,attempt)));
+   }finally{clearTimeout(timer)}
+  }
  }
  throw lastError||new Error('ডেটা সার্ভার সাড়া দেয়নি');
 }
@@ -574,23 +589,40 @@ let hadithNativeCallbackSeq=0;
 const hadithNativePending=new Map();
 window.__hadithModelReady=function(id,success,message){
  const pending=hadithNativePending.get(id);if(!pending)return;
- hadithNativePending.delete(id);if(success)pending.resolve(true);else pending.reject(new Error(message||'বাংলা অনুবাদ মডেল ডাউনলোড হয়নি'));
+ hadithNativePending.delete(id);if(pending.timer)clearTimeout(pending.timer);
+ if(success)pending.resolve(true);else pending.reject(new Error(message||'বাংলা অনুবাদ প্রস্তুত হয়নি'));
 };
 window.__hadithTranslationResult=function(id,translated,error){
  const pending=hadithNativePending.get(id);if(!pending)return;
- hadithNativePending.delete(id);if(error)pending.reject(new Error(error));else pending.resolve(String(translated||''));
+ hadithNativePending.delete(id);if(pending.timer)clearTimeout(pending.timer);
+ if(error)pending.reject(new Error(error));else pending.resolve(String(translated||''));
 };
 function prepareMuwattaTranslationModel(){
  return new Promise((resolve,reject)=>{
-  const id='model-'+(++hadithNativeCallbackSeq);hadithNativePending.set(id,{resolve,reject});
-  try{AndroidHadith.prepareArabicBanglaModel(id)}catch(error){hadithNativePending.delete(id);reject(error)}
+  const id='model-'+(++hadithNativeCallbackSeq);
+  const timer=setTimeout(()=>{hadithNativePending.delete(id);reject(new Error('অনুবাদ প্রস্তুত হতে সময় লাগছে। আবার চেষ্টা করুন।'))},25000);
+  hadithNativePending.set(id,{resolve,reject,timer});
+  try{AndroidHadith.prepareArabicBanglaModel(id)}catch(error){clearTimeout(timer);hadithNativePending.delete(id);reject(error)}
  });
 }
-function translateMuwattaArabic(arabic){
- return new Promise((resolve,reject)=>{
-  const id='translate-'+(++hadithNativeCallbackSeq);hadithNativePending.set(id,{resolve,reject});
-  try{AndroidHadith.translateArabicToBangla(arabic,id)}catch(error){hadithNativePending.delete(id);reject(error)}
- });
+async function translateMuwattaArabic(arabic){
+ let lastError;
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const translated=await new Promise((resolve,reject)=>{
+    const id='translate-'+(++hadithNativeCallbackSeq);
+    const timer=setTimeout(()=>{hadithNativePending.delete(id);reject(new Error('অনুবাদ সার্ভার থেকে উত্তর আসেনি'))},35000);
+    hadithNativePending.set(id,{resolve,reject,timer});
+    try{AndroidHadith.translateArabicToBangla(arabic,id)}catch(error){clearTimeout(timer);hadithNativePending.delete(id);reject(error)}
+   });
+   if(!translated||!translated.trim())throw new Error('বাংলা অনুবাদ ফাঁকা এসেছে');
+   return translated.trim();
+  }catch(error){
+   lastError=error;
+   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*Math.pow(2,attempt)));
+  }
+ }
+ throw lastError||new Error('বাংলা অনুবাদ তৈরি হয়নি');
 }
 async function ensureMuwattaBanglaTranslations(rows,onProgress){
  if(!window.AndroidHadith||!AndroidHadith.prepareArabicBanglaModel||!AndroidHadith.getCachedTranslation)throw new Error('বাংলা ভাবানুবাদের জন্য ইন্টারনেট সংযোগ দিন');
@@ -608,14 +640,19 @@ async function ensureMuwattaBanglaTranslations(rows,onProgress){
   const worker=async()=>{
    while(cursor<missing.length){
     const item=missing[cursor++];let translated='';
-    try{translated=await translateMuwattaArabic(item.h.ar||'');}
-    catch(e){failed++;}
-    if(translated){item.h.bn=translated;try{AndroidHadith.saveCachedTranslation(item.cacheKey,translated)}catch(e){}}
+    try{
+     translated=await translateMuwattaArabic(item.h.ar||'');
+     if(!translated||!translated.trim())throw new Error('ফাঁকা অনুবাদ');
+     item.h.bn=translated.trim();
+     try{AndroidHadith.saveCachedTranslation(item.cacheKey,item.h.bn)}catch(e){}
+    }catch(e){failed++;}
     completed++;
     if(onProgress&&(completed%10===0||completed===rows.length))onProgress('বাংলা ভাবানুবাদ প্রস্তুত: '+bn(completed)+' / '+bn(rows.length)+(failed?' · অসম্পূর্ণ '+bn(failed):''));
    }
   };
-  await Promise.all(Array.from({length:Math.min(6,missing.length)},()=>worker()));
+  // Four parallel requests are faster than serial processing while reducing
+  // Google Translate throttling and keeping Android WebView responsive.
+  await Promise.all(Array.from({length:Math.min(4,missing.length)},()=>worker()));
  }
  if(failed)throw new Error(bn(failed)+'টি হাদীসের বাংলা ভাবানুবাদ তৈরি হয়নি। ইন্টারনেট সংযোগ রেখে আবার খুলে চেষ্টা করুন।');
  return rows;
@@ -659,7 +696,7 @@ if(current.topicDir){
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
   $('loading').textContent='আরবি হাদীস ও বাংলা স্বয়ংক্রিয় ভাবানুবাদ প্রস্তুত। ডাউনলোড করা পাঠ ও অনুবাদ অফলাইনে সংরক্ষিত হয়েছে।';
   renderChapters();return;
- }catch(error){$('loading').textContent='এই কিতাবের আরবি ও অনুবাদের ডেটা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';return}
+ }catch(error){$('loading').textContent='মুয়াত্তা ইমাম মালিকের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন');return}
 }
 if(current.dataset){
  try{
