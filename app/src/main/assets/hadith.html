@@ -172,9 +172,9 @@ async function ensureGlobalHadithWordIndex(){
   globalHadithWordIndex.clear();globalHadithBigramIndex.clear();
   for(let i=0;i<snapshot.length;i++){
    const h=snapshot[i].h;
-   const parts=[h.ar||'',h.bn||'',h.en||'',h.narrator||''].join(' ').split(/[\\s،؛,.!?؟:;()\\[\\]{}"'“”‘’]+/);
+   const parts=[h.ar||'',h.bn||'',h.en||'',h.narrator||''].join(' ').split(/[\s،؛,.!?؟:;()\[\]{}"'“”‘’]+/);
    for(const raw of parts){
-    const word=String(raw||'').replace(/^[^\\u0600-\\u06FF\\u0980-\\u09FF]+|[^\\u0600-\\u06FF\\u0980-\\u09FF]+$/gu,'').trim();
+    const word=String(raw||'').replace(/^[^\u0600-\u06FF\u0980-\u09FF]+|[^\u0600-\u06FF\u0980-\u09FF]+$/gu,'').trim();
     const norm=normalizeHadithSearch(word),chars=Array.from(norm);
     if(chars.length<2||globalHadithWordIndex.has(norm))continue;
     globalHadithWordIndex.set(norm,word);
