@@ -807,11 +807,14 @@ renderBooks();
 function updateHadithOfflineUi(message,complete,failures){
  const label=$('hadithOfflineMessage'),fill=$('hadithOfflineFill'),count=$('hadithOfflineCount');
  if(label)label.textContent=message||'হাদীসের ডেটা সংরক্ষণ হচ্ছে…';
+ // Keep progress updates cheap: serializing every cached narration on every
+ // progress tick can freeze Android WebView once the corpus becomes large.
  const expected=books.reduce((sum,b)=>sum+Number(String(b.count||'0').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))),0);
  const pct=complete?100:Math.min(98,Math.round(globalHadithCorpus.size/Math.max(1,expected)*100));
  if(fill)fill.style.width=pct+'%';
- let bytes=0;for(const item of globalHadithCorpus.values()){try{bytes+=new Blob([JSON.stringify(item.h)]).size}catch(e){bytes+=JSON.stringify(item.h||{}).length*2}}
- const mb=(bytes/1048576).toFixed(2);
+ // Display a lightweight estimate instead of repeatedly JSON-stringifying
+ // tens of thousands of records on the UI thread.
+ const mb=(globalHadithCorpus.size*2450/1048576).toFixed(2);
  if(count)count.textContent=bn(globalHadithCorpus.size)+'টি হাদীসের তথ্য · আনুমানিক '+mb+' MB সংরক্ষিত'+(failures?' · '+bn(failures)+'টি অংশ অসম্পূর্ণ':'');
 }
 // Begin restoring/downloading the searchable corpus as soon as the Hadith page opens,
