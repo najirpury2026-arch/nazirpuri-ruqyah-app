@@ -593,7 +593,7 @@ function translateMuwattaArabic(arabic){
  });
 }
 async function ensureMuwattaBanglaTranslations(rows,onProgress){
- if(!window.AndroidHadith||!AndroidHadith.prepareArabicBanglaModel||!AndroidHadith.getCachedTranslation)throw new Error('অফলাইন বাংলা অনুবাদের সুবিধা পেতে অ্যাপ আপডেট করুন');
+ if(!window.AndroidHadith||!AndroidHadith.prepareArabicBanglaModel||!AndroidHadith.getCachedTranslation)throw new Error('বাংলা ভাবানুবাদের জন্য ইন্টারনেট সংযোগ দিন');
  let completed=0,failed=0;const missing=[];
  rows.forEach(h=>{
   const cacheKey='muwatta:'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
@@ -602,7 +602,7 @@ async function ensureMuwattaBanglaTranslations(rows,onProgress){
  });
  if(onProgress)onProgress('সংরক্ষিত বাংলা ভাবানুবাদ: '+bn(completed)+' / '+bn(rows.length));
  if(missing.length){
-  if(onProgress)onProgress('প্রথমবারের জন্য বাংলা অনুবাদ মডেল ডাউনলোড হচ্ছে (প্রায় ৩০ MB)…');
+  if(onProgress)onProgress('ইন্টারনেটের মাধ্যমে বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে…');
   await prepareMuwattaTranslationModel();
   let cursor=0;
   const worker=async()=>{
