@@ -225,7 +225,7 @@ window.nqStartOfflineDownload=async function(force){
    tasks.push({label:'কুরআনএনক টীকা সূরা '+n,run:function(){return nqOfflineJson('https://quranenc.com/api/v1/translation/sura/bengali_zakaria/'+n)}});
   }
   for(let n=1;n<=114;n++)tasks.push({label:'শব্দে শব্দে অর্থ সূরা '+n,noTick:true,run:function(){return nqOfflineWordChapter(n)}});
-  for(let n=1;n<=114;n++)tasks.push({label:'তেলাওয়াত সূরা '+n,run:function(){return nqOfflineBlob('https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/'+n+'.mp3','audio:surah:'+n,15000)}});
+  for(let n=1;n<=114;n++)tasks.push({label:'তেলাওয়াত সূরা '+n,run:function(){var u128='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+n+'.mp3',u64='https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/'+n+'.mp3';return nqOfflineBlob(u128,'audio:surah:128:'+n,15000).catch(function(){return nqOfflineBlob(u64,'audio:surah:64:'+n,15000)})}});
   for(let p=2;p<=612;p++)tasks.push({label:'হাফেজি পৃষ্ঠা '+p,run:function(){return nqOfflineBlob('https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(p).padStart(3,'0')+'.jpg','page:'+p,10000)}});
   await nqOfflinePool(tasks,3,async function(task){await task.run();if(!task.noTick)nqOfflineTick(task.label)});
   if(nqOfflineFailed===0){await nqStorePut('nqOfflineComplete',{at:Date.now(),version:2});nqOfflineUi('আলহামদুলিল্লাহ! সম্পূর্ণ কুরআন বিভাগ ফোনে সংরক্ষিত হয়েছে। এখন অফলাইনে পড়া, পৃষ্ঠা দেখা, শব্দার্থ ও সার্চ ব্যবহার করা যাবে।')}
@@ -236,10 +236,25 @@ window.nqStartOfflineDownload=async function(force){
 function nqAddSurahOfflineAudio(sura){
  if(document.getElementById('nq-surah-audio-'+sura))return;
  var wrap=document.createElement('div');wrap.id='nq-surah-audio-'+sura;wrap.className='nq-note';
- wrap.innerHTML='<b>সম্পূর্ণ সূরার তেলাওয়াত · মিশারি আল-আফাসি</b><audio controls preload="metadata" style="display:block;width:100%;margin-top:7px"></audio><small>অফলাইনে শুনতে প্রথমবারের ডাউনলোড সম্পন্ন হতে হবে · Al Quran Cloud</small>';
- var audio=wrap.querySelector('audio'),title=content.querySelector('.nq-surah-title');
+ wrap.innerHTML='<b>সম্পূর্ণ সূরার তেলাওয়াত · মিশারি আল-আফাসি</b><button type="button" class="nq-surah-play" style="display:block;width:100%;border:0;border-radius:10px;background:#dcebf0;color:#315b52;padding:11px;margin-top:9px;font:inherit">▶ সম্পূর্ণ তেলাওয়াত চালু করুন</button><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:7px"></audio><small class="nq-surah-audio-status">অফলাইনে শুনতে প্রথমবারের ডাউনলোড সম্পন্ন হতে হবে · Al Quran Cloud</small>';
+ var audio=wrap.querySelector('audio'),play=wrap.querySelector('.nq-surah-play'),note=wrap.querySelector('.nq-surah-audio-status'),title=content.querySelector('.nq-surah-title');
+ var url128='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+sura+'.mp3',url64='https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/'+sura+'.mp3',usingFallback=false;
+ function setAudioSource(url){audio.src=url;audio.load()}
+ // Set a playable network source immediately; cached audio replaces it when available.
+ setAudioSource(url128);
+ audio.addEventListener('error',function(){
+  if(!usingFallback){usingFallback=true;setAudioSource(url64);if(note)note.textContent='বিকল্প অডিও উৎস দিয়ে চেষ্টা করা হচ্ছে…'}
+  else if(note)note.textContent='অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+ });
+ play.addEventListener('click',function(){
+  if(!audio.src)setAudioSource(url128);
+  var result=audio.play();
+  if(result&&typeof result.catch==='function')result.catch(function(){if(note)note.textContent='অডিও চালু হয়নি। প্লেয়ারের ▶ বোতামে আবার চাপুন অথবা ইন্টারনেট সংযোগ পরীক্ষা করুন।'});
+ });
  if(title&&title.nextSibling)content.insertBefore(wrap,title.nextSibling);else content.insertBefore(wrap,content.firstChild);
- nqStoreGet('audio:surah:'+sura).then(function(blob){if(blob)audio.src=URL.createObjectURL(blob);else audio.src='https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/'+sura+'.mp3'}).catch(function(){});
+ Promise.all([nqStoreGet('audio:surah:128:'+sura),nqStoreGet('audio:surah:64:'+sura),nqStoreGet('audio:surah:'+sura)]).then(function(files){
+  var blob=files[0]||files[1]||files[2];if(blob&&blob.size>15000){audio.src=URL.createObjectURL(blob);audio.load();if(note)note.textContent='অফলাইনে সংরক্ষিত তেলাওয়াত · মিশারি আল-আফাসি'}
+ }).catch(function(){});
 }
 
 window.nqTabSurah=function(b){nqTabActive(b);showSurahs('full')};
