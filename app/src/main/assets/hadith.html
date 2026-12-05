@@ -174,7 +174,7 @@ function renderGlobalWordSuggestions(){
  box.innerHTML='<div class="suggest-title">মিলে যাওয়া শব্দ নির্বাচন করুন — অনুবাদসহ হাদীস খুলবে</div><div class="suggest-list">'+words.map((w,i)=>'<button type="button" data-suggest-index="'+i+'" class="'+(/[\u0600-\u06FF]/.test(w)?'ar-suggest':'')+'">'+esc(w)+'</button>').join('')+'</div>';
  box.querySelectorAll('button[data-suggest-index]').forEach((b,i)=>{
   const word=words[i];
-  if(/[\\u0600-\\u06FF]/.test(word)){
+  if(/[\u0600-\u06FF]/.test(word)){
    b.classList.add('ar-suggest');b.setAttribute('lang','ar');
    b.style.setProperty('font-family',"'NoorehudaHadith','Noorehuda'","important");
    b.style.setProperty('font-size','22px','important');
@@ -230,14 +230,39 @@ async function ensureGlobalHadithWordIndex(){
 }
 async function updateGlobalSuggestionsFromCache(q,token){
  if(token!==globalHadithSearchToken)return;
- await ensureGlobalHadithWordIndex();
+ // Wait briefly for the existing IndexedDB restore; never start a network-wide
+ // download or build the complete word index just because the user is typing.
+ for(let wait=0;!globalHadithCorpus.size&&wait<100;wait++){
+  if(token!==globalHadithSearchToken)return;
+  await new Promise(resolve=>setTimeout(resolve,100));
+ }
  if(token!==globalHadithSearchToken)return;
  globalSuggestWords.clear();
- const chars=Array.from(q),bucket=globalHadithBigramIndex.get(chars[0]+chars[1]);
- if(bucket){
-  for(const norm of bucket){
-   if(norm.includes(q))globalSuggestWords.set(norm,globalHadithWordIndex.get(norm));
+ if(!globalHadithCorpus.size){
+  const box=$('globalWordSuggestions');
+  if(box){box.classList.remove('hidden');box.innerHTML='<div class="suggest-title">সংরক্ষিত হাদীসের তথ্য এখনো প্রস্তুত হয়নি। একটু পরে আবার লিখুন।</div>';}
+  return;
+ }
+ let scanned=0;
+ for(const item of globalHadithCorpus.values()){
+  if(token!==globalHadithSearchToken)return;
+  const h=item.h||{};
+  const parts=[h.ar||'',h.bn||'',h.en||'',h.narrator||''].join(' ').split(/[\\s،؛,.!?؟:;()\\[\\]{}"'“”‘’]+/);
+  for(const raw of parts){
+   const word=String(raw||'').replace(/^[^\\u0600-\\u06FF\\u0980-\\u09FF]+|[^\\u0600-\\u06FF\\u0980-\\u09FF]+$/gu,'').trim();
+   const norm=normalizeHadithSearch(word);
+   if(word.length>=2&&norm.includes(q)&&!globalSuggestWords.has(norm))globalSuggestWords.set(norm,word);
    if(globalSuggestWords.size>=30)break;
+  }
+  scanned++;
+  // Show useful matches as soon as they are found, instead of waiting for all
+  // 74k narrations to be indexed.
+  if(globalSuggestWords.size>=6&&globalSuggestWords.size%6===0)renderGlobalWordSuggestions();
+  if(globalSuggestWords.size>=30)break;
+  if(scanned%350===0){
+   if(token!==globalHadithSearchToken)return;
+   if(globalSuggestWords.size)renderGlobalWordSuggestions();
+   await new Promise(resolve=>setTimeout(resolve,0));
   }
  }
  if(token===globalHadithSearchToken)renderGlobalWordSuggestions();
@@ -465,7 +490,7 @@ $('globalHadithQ').addEventListener('input',()=>{
   globalSuggestTimer=setTimeout(()=>{
    if(token!==globalHadithSearchToken)return;
    if(globalHadithCorpus.size)updateGlobalSuggestionsFromCache(value,token);
-   if(!globalSuggestionDatasetsLoaded)preloadGlobalSuggestionDatasets(value,token);
+   // Suggestions are generated from the restored offline corpus only.
   },280);
  }else{
   $('globalWordSuggestions').classList.add('hidden');
