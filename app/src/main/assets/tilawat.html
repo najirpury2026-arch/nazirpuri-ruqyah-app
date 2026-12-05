@@ -32,15 +32,18 @@ const starts=[2,23,43,63,83,103,123,143,163,183,203,223,243,263,283,303,323,343,
 const ord=['১ম','২য়','৩য়','৪র্থ','৫ম','৬ষ্ঠ','৭ম','৮ম','৯ম','১০ম','১১তম','১২তম','১৩তম','১৪তম','১৫তম','১৬তম','১৭তম','১৮তম','১৯তম','২০তম','২১তম','২২তম','২৩তম','২৪তম','২৫তম','২৬তম','২৭তম','২৮তম','২৯তম','৩০তম'];
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
 const home=document.getElementById('home'),list=document.getElementById('list'),reader=document.getElementById('reader');
-window.showHome=function(){home.style.display='block';list.style.display='none';reader.style.display='none';window.scrollTo(0,0)};
-window.showList=function(){home.style.display='none';list.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
+// Track the visible section explicitly; inline style alone is unreliable when
+// the initial display:none comes from the stylesheet in Android WebView.
+let currentSection='home';
+window.showHome=function(){currentSection='home';home.style.display='block';list.style.display='none';reader.style.display='none';window.scrollTo(0,0)};
+window.showList=function(){currentSection='list';home.style.display='none';list.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
 window.openPara=function(n){
  n=Math.max(1,Math.min(30,Number(n)||1));const first=starts[n-1],last=n===30?612:starts[n]-1,box=document.getElementById('pages');let out='';
  for(let p=first;p<=last;p++){
   const src='https://raw.githubusercontent.com/Sany655/quran-hafezi-imdadia/main/assets/pages/page_'+String(p).padStart(3,'0')+'.jpg';
   out+='<section class="scan-page"><div class="caption"><b>'+ord[n-1]+' পারা</b><span>পৃষ্ঠা '+bn(p)+'</span></div><img '+(p===first?'':'loading="lazy" ')+'alt="হাফেজি কুরআনের পৃষ্ঠা '+bn(p)+'" src="'+src+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="error">প্রথমবার ইন্টারনেট সংযোগ প্রয়োজন<br>পরবর্তীতে অফলাইনে পড়া যাবে</div></section>';
  }
- box.innerHTML=out;box.querySelectorAll('img').forEach(img=>{img.dataset.src=img.getAttribute('src');img.removeAttribute('src');loadScan(img);});home.style.display='none';list.style.display='none';reader.style.display='block';window.scrollTo(0,0);
+ box.innerHTML=out;box.querySelectorAll('img').forEach(img=>{img.dataset.src=img.getAttribute('src');img.removeAttribute('src');loadScan(img);});currentSection='reader';home.style.display='none';list.style.display='none';reader.style.display='block';window.scrollTo(0,0);
 };
 
 // প্রথমবার লোড হওয়া কুরআনের পৃষ্ঠা IndexedDB-তে রেখে পরবর্তীতে অফলাইনে দেখানো
@@ -57,15 +60,16 @@ document.getElementById('juzList').innerHTML=ord.map((label,i)=>'<button class="
 // Android System Back must unwind this section's own pages before the app
 // navigation stack is consulted: reader -> para list -> Tilawat landing page.
 window.nazirHandleAndroidBack=function(){
- if(reader && reader.style.display!=='none'){
+ // Consume Android System Back one level at a time within this section.
+ if(currentSection==='reader'){
   showList();
   return true;
  }
- if(list && list.style.display!=='none'){
+ if(currentSection==='list'){
   showHome();
   return true;
  }
- return false;
+ return false; // Let MainActivity restore the screen that opened Tilawat.
 };
 })();
 </script></body></html>
