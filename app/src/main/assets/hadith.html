@@ -19,6 +19,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader
 .global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
 .global-word-suggestions button{border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
 .global-word-suggestions button.ar-suggest{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:normal!important;font-size:21px;direction:rtl;unicode-bidi:isolate}
+.global-search-term-ar{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:1.12em!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;text-align:right!important;letter-spacing:0!important}
 .global-book-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:12px 0}.global-book-count{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#e4f5f0;border:1px solid #b8ded7;border-radius:10px;padding:9px 11px;font-size:14px}.global-book-count strong{color:#07584e;white-space:nowrap}
 
 #books:not(.hidden){display:block;min-height:20px}#books:before{content:"হাদীসের নির্ভরযোগ্য কিতাবসমূহ";display:block;font-size:21px;font-weight:700;color:#164c43;padding:8px 4px 2px}#books:after{content:"কিতাব নির্বাচন করে অধ্যায় ও হাদীস পড়ুন";display:block;font-size:14px;color:#527a71;padding:0 4px 9px}
@@ -396,6 +397,7 @@ async function preloadGlobalSuggestionDatasets(q,token){
   }
  }
 }
+function formatGlobalSearchHeadingTerm(value){const term=String(value||'');return /[\u0600-\u06FF]/.test(term)?'<span class="global-search-term-ar" lang="ar" dir="rtl">'+esc(term)+'</span>':esc(term)}
 async function showGlobalHadithSearch(){
  const q=normalizeHadithSearch($('globalHadithQ').value);
  if(!q){$('globalSearchResults').classList.add('hidden');$('globalWordSuggestions').classList.add('hidden');$('books').classList.remove('hidden');$('loading').textContent='';return}
@@ -404,7 +406,7 @@ async function showGlobalHadithSearch(){
  activeGlobalHighlightQuery=q;
  globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
  $('books').classList.add('hidden');section.classList.remove('hidden');
- section.innerHTML='<div class="detail"><div class="dtitle">“'+esc(q)+'” — সব হাদীসের কিতাবে অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">বাংলা হাদীসের ডেটা প্রস্তুত হচ্ছে…</div><div id="globalBookCounts" class="global-book-counts"></div></div><div id="globalSearchCards"></div>';
+ section.innerHTML='<div class="detail"><div class="dtitle">“'+formatGlobalSearchHeadingTerm(q)+'” — সব হাদীসের কিতাবে অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">বাংলা হাদীসের ডেটা প্রস্তুত হচ্ছে…</div><div id="globalBookCounts" class="global-book-counts"></div></div><div id="globalSearchCards"></div>';
  const output=$('globalSearchCards'),progress=$('globalSearchProgress'),countsBox=$('globalBookCounts');
  const bookCounts=new Map();let matches=0,checked=0,shown=0;
  const updateCounts=()=>{countsBox.innerHTML=[...bookCounts.entries()].map(([name,count])=>'<div class="global-book-count"><span>'+esc(name)+'</span><strong>'+bn(count)+'টি হাদীস</strong></div>').join('');};
