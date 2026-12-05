@@ -607,7 +607,7 @@ function prepareMuwattaTranslationModel(){
 }
 async function translateMuwattaArabic(arabic){
  let lastError;
- for(let attempt=0;attempt<3;attempt++){
+ for(let attempt=0;attempt<5;attempt++){
   try{
    const translated=await new Promise((resolve,reject)=>{
     const id='translate-'+(++hadithNativeCallbackSeq);
@@ -619,7 +619,7 @@ async function translateMuwattaArabic(arabic){
    return translated.trim();
   }catch(error){
    lastError=error;
-   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*Math.pow(2,attempt)));
+   if(attempt<4)await new Promise(resolve=>setTimeout(resolve,1200*Math.pow(2,attempt)));
   }
  }
  throw lastError||new Error('বাংলা অনুবাদ তৈরি হয়নি');
@@ -650,9 +650,8 @@ async function ensureMuwattaBanglaTranslations(rows,onProgress){
     if(onProgress&&(completed%10===0||completed===rows.length))onProgress('বাংলা ভাবানুবাদ প্রস্তুত: '+bn(completed)+' / '+bn(rows.length)+(failed?' · অসম্পূর্ণ '+bn(failed):''));
    }
   };
-  // Four parallel requests are faster than serial processing while reducing
-  // Google Translate throttling and keeping Android WebView responsive.
-  await Promise.all(Array.from({length:Math.min(4,missing.length)},()=>worker()));
+  // Translate sequentially to avoid rate-limiting by the public translation endpoint.
+  await Promise.all(Array.from({length:Math.min(1,missing.length)},()=>worker()));
  }
  if(failed)throw new Error(bn(failed)+'টি হাদীসের বাংলা ভাবানুবাদ তৈরি হয়নি। ইন্টারনেট সংযোগ রেখে আবার খুলে চেষ্টা করুন।');
  return rows;
