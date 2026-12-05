@@ -142,11 +142,14 @@ const yieldHadithUi=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function updateGlobalSuggestionsFromCache(q,token){
   if(token!==globalHadithSearchToken)return;
   globalSuggestWords.clear();
-  const rows=globalHadithCorpus.values();let index=0;
+  const rows=globalHadithCorpus.values();let index=0,lastRendered=0;
   for(const item of rows){
    if(token!==globalHadithSearchToken)return;
    collectGlobalWordSuggestions(item.h,q);
    index++;
+   if(globalSuggestWords.size&&(globalSuggestWords.size===1||globalSuggestWords.size-lastRendered>=5)){
+    renderGlobalWordSuggestions();lastRendered=globalSuggestWords.size;
+   }
    if(index%350===0)await yieldHadithUi();
    if(globalSuggestWords.size>=30)break;
   }
@@ -275,13 +278,18 @@ async function showGlobalHadithSearch(){
  const output=$('globalSearchCards'),progress=$('globalSearchProgress'),countsBox=$('globalBookCounts');
  const bookCounts=new Map();let matches=0,checked=0,shown=0;
  const updateCounts=()=>{countsBox.innerHTML=[...bookCounts.entries()].map(([name,count])=>'<div class="global-book-count"><span>'+esc(name)+'</span><strong>'+bn(count)+'টি হাদীস</strong></div>').join('');};
- const loadResult=await loadGlobalHadithCorpus(message=>{if(token===globalHadithSearchToken)progress.textContent=message});
+ let loadFinished=false,loadResult={failures:0};
+ const loading=loadGlobalHadithCorpus(message=>{if(token===globalHadithSearchToken)progress.textContent=message})
+  .then(value=>{loadResult=value;loadFinished=true;},()=>{loadResult={failures:1};loadFinished=true;});
  if(token!==globalHadithSearchToken)return;
  const iterator=globalHadithCorpus.values();
+ let iteratorDone=false;
  while(true){
   if(token!==globalHadithSearchToken)return;
   let processed=0,next,html='';
-  while(processed<160&&!(next=iterator.next()).done){
+  while(processed<160){
+   next=iterator.next();
+   if(next.done){iteratorDone=true;break;}
    const item=next.value,h=item.h;
    if(normalizeHadithSearch([h.ar,h.bn,h.en,h.narrator,h.note].join(' ')).includes(q)){
     matches++;bookCounts.set(item.book.bn,(bookCounts.get(item.book.bn)||0)+1);
@@ -290,10 +298,16 @@ async function showGlobalHadithSearch(){
    processed++;checked++;
   }
   if(html)output.insertAdjacentHTML('beforeend',html);
-  progress.textContent='সংরক্ষিত হাদীস পরীক্ষা: '+bn(checked)+' / '+bn(globalHadithCorpus.size);
-  if(checked>=globalHadithCorpus.size)break;
-  await yieldHadithUi();
+  updateCounts();
+  progress.textContent=loadFinished&&iteratorDone
+   ?'সংরক্ষিত হাদীস পরীক্ষা: '+bn(checked)+' / '+bn(globalHadithCorpus.size)
+   :'মিলযুক্ত হাদীস খোঁজা হচ্ছে… · '+bn(matches)+'টি মিল';
+  if(iteratorDone&&loadFinished)break;
+  if(iteratorDone&&!loadFinished)await new Promise(resolve=>setTimeout(resolve,180));
+  else await yieldHadithUi();
  }
+ await loading;
+ if(token!==globalHadithSearchToken)return;
  updateCounts();
  if(!matches){
   output.innerHTML='<div class="status">'+(loadResult.failures?'কিছু কিতাবের ডেটা লোড হয়নি; তাই সম্পূর্ণ ফল নিশ্চিত করা যাচ্ছে না। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।':'এই শব্দের কোনো মিল পাওয়া যায়নি।')+'</div>';
@@ -335,7 +349,7 @@ $('globalHadithQ').addEventListener('input',()=>{
  if(value.length>=2){
   const box=$('globalWordSuggestions');box.classList.remove('hidden');
   if(globalHadithCorpus.size){
-   box.innerHTML='<div class="suggest-title">সংরক্ষিত হাদীস থেকে মিলযুক্ত শব্দ দেখানো হচ্ছে…</div>';
+   box.innerHTML='<div class="suggest-title">মিলযুক্ত শব্দ</div>';
    updateGlobalSuggestionsFromCache(value,token);
   }else box.innerHTML='<div class="suggest-title">মিলযুক্ত শব্দ খোঁজা হচ্ছে…</div>';
   globalSuggestTimer=setTimeout(()=>preloadGlobalSuggestionDatasets(value,token),70);
@@ -771,4 +785,7 @@ function toastHadith(message){let el=document.getElementById('hadithToast');if(!
 // Global Hadith search: live suggestions and per-book counts while typing.
 $('chapterQ').addEventListener('input',renderChapters);$('jump').onclick=()=>{const n=parseInt($('hadithNo').value,10);if(!n){$('loading').textContent='হাদীস নম্বর লিখুন';return}const found=Object.entries(metaData).find(([k,v])=>{const [a,b]=parseRange(v.hadis_range);return n>=a&&n<=b});if(found)selectedChapter=found[0];else{$('loading').textContent='এই নম্বরের অধ্যায় পাওয়া যায়নি';return}loadHadith(n)};
 renderBooks();
+// Begin restoring/downloading the searchable corpus as soon as the Hadith page opens,
+// so the user does not have to wait for the first search keystroke.
+setTimeout(()=>{loadGlobalHadithCorpus().catch(()=>{});},180);
 </script></body></html>
