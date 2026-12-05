@@ -2994,14 +2994,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void prepareArabicBanglaModel(String callbackId) {
             if (callbackId == null) return;
             postHadithJs("window.__hadithModelReady && window.__hadithModelReady(" +
-                JSONObject.quote(callbackId) + ",true,\\\"\\\");");
+                JSONObject.quote(callbackId) + ",true,\"\");");
         }
 
         @JavascriptInterface public void translateArabicToBangla(String arabic, String callbackId) {
             if (callbackId == null) return;
             if (arabic == null || arabic.trim().isEmpty()) {
                 postHadithJs("window.__hadithTranslationResult && window.__hadithTranslationResult(" +
-                    JSONObject.quote(callbackId) + ",\\\"\\\",\\\"আরবি পাঠ পাওয়া যায়নি\\\");");
+                    JSONObject.quote(callbackId) + ",\"\",\"আরবি পাঠ পাওয়া যায়নি\");");
                 return;
             }
             new Thread(() -> {
@@ -3425,7 +3425,7 @@ public class MainActivity extends Activity {
                         }
                         fields = data.toString();
                     } else {
-                        java.util.regex.Matcher link = java.util.regex.Pattern.compile("(?is)<a\\b[^>]*id=['\\\"]uc-download-link['\\\"][^>]*>").matcher(html);
+                        java.util.regex.Matcher link = java.util.regex.Pattern.compile("(?is)<a\\b[^>]*id=['\"]uc-download-link['\"][^>]*>").matcher(html);
                         if (link.find()) action = htmlAttribute(link.group(), "href");
                         if (action == null) {
                             java.util.regex.Matcher confirm = java.util.regex.Pattern.compile("(?i)confirm=([a-zA-Z0-9_-]+)").matcher(html);
