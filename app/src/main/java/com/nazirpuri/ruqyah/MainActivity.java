@@ -3013,8 +3013,9 @@ public class MainActivity extends Activity {
                     URL url = new URL("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=bn&dt=t&q=" + query);
                     connection = (HttpURLConnection) url.openConnection();
                     connection.setRequestMethod("GET");
-                    connection.setConnectTimeout(15000);
-                    connection.setReadTimeout(25000);
+                    connection.setConnectTimeout(10000);
+                    connection.setReadTimeout(18000);
+                    connection.setUseCaches(true);
                     connection.setRequestProperty("User-Agent", "Mozilla/5.0 NazirpuriRuqyah");
                     int status = connection.getResponseCode();
                     if (status != 200) throw new java.io.IOException("অনুবাদ সার্ভার উত্তর দেয়নি (HTTP " + status + ")");
