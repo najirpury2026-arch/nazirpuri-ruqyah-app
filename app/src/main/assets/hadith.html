@@ -40,7 +40,7 @@ button,input,select,textarea{font-family:inherit}
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
 <section id="globalWordSuggestions" class="global-word-suggestions hidden" aria-live="polite"></section>
-<section id="hadithOfflineProgress" style="margin:10px 0 14px;padding:12px 14px;border:1px solid #b9ded7;border-radius:14px;background:#effbf8;color:#164c43">
+<section id="hadithOfflineProgress" style="display:none;margin:10px 0 14px;padding:12px 14px;border:1px solid #b9ded7;border-radius:14px;background:#effbf8;color:#164c43">
  <b style="display:block;font-size:15px">হাদীস বিভাগ অফলাইনে সংরক্ষণ</b>
  <div id="hadithOfflineMessage" style="font-size:13px;margin-top:5px">প্রথমবারের ডাউনলোড প্রস্তুত হচ্ছে…</div>
  <div style="height:8px;background:#d8e9e4;border-radius:8px;overflow:hidden;margin-top:9px"><div id="hadithOfflineFill" style="height:100%;width:0;background:#348b76;border-radius:8px;transition:width .2s"></div></div>
@@ -107,7 +107,15 @@ async function restoreGlobalHadithCorpus(){
    const byId=new Map(books.map(b=>[b.id,b]));
    req.onsuccess=()=>{
     const cursor=req.result;
-    if(!cursor){if(globalHadithCorpus.size){globalHadithCorpusReady=true;globalHadithCorpusComplete=false;resolve(true);}else resolve(false);return;}
+    if(!cursor){
+     if(globalHadithCorpus.size){
+      globalHadithCorpusReady=true;
+      let savedCount=0;try{savedCount=Number(localStorage.getItem('nazir-hadith-corpus-v1-count')||0)}catch(e){}
+      globalHadithCorpusComplete=savedCount>0&&savedCount===globalHadithCorpus.size;
+      resolve(true);
+     }else resolve(false);
+     return;
+    }
     const row=cursor.value,book=byId.get(row.bookId);
     if(book&&(book.id==='muwatta'||book.id==='riyad'))cursor.delete();
     else if(book&&row.h)globalHadithCorpus.set(row.key,{book,id:row.id,h:row.h});
@@ -293,6 +301,7 @@ async function loadGlobalHadithCorpus(onProgress){
   globalHadithCorpusReady=globalHadithCorpus.size>0;
   globalHadithCorpusComplete=globalCorpusLoadFailures===0&&tasks.length>0;
   if(globalHadithCorpus.size)await persistGlobalHadithCorpus();
+  if(globalHadithCorpusComplete){try{localStorage.setItem('nazir-hadith-corpus-v1-count',String(globalHadithCorpus.size))}catch(e){}}
   return {failures:globalCorpusLoadFailures,chapters:globalCorpusLoadedChapters,total:globalCorpusTotalChapters};
  })().finally(()=>{globalCorpusLoadPromise=null});
  return globalCorpusLoadPromise;
@@ -873,19 +882,34 @@ function updateHadithOfflineUi(message,complete,failures){
  const mb=(globalHadithCorpus.size*2450/1048576).toFixed(2);
  if(count)count.textContent=bn(globalHadithCorpus.size)+'টি হাদীসের তথ্য · আনুমানিক '+mb+' MB সংরক্ষিত'+(failures?' · '+bn(failures)+'টি অংশ অসম্পূর্ণ':'');
 }
-// Begin restoring/downloading the searchable corpus as soon as the Hadith page opens,
-// so the user does not have to wait for the first search keystroke.
-setTimeout(()=>{
- loadGlobalHadithCorpus(message=>{
-  updateHadithOfflineUi('হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message,false);
- }).then(result=>{
-  const message=result.failures
-   ?'ডাউনলোড আংশিক হয়েছে। ইন্টারনেট চালু রেখে পরে আবার চেষ্টা করুন।'
-   :'আলহামদুলিল্লাহ! হাদীস বিভাগের উপলব্ধ সব ডেটা ফোনে সংরক্ষিত হয়েছে।';
-  updateHadithOfflineUi(message,!result.failures,result.failures);
- }).catch(()=>{
-  updateHadithOfflineUi('হাদীসের ডেটা ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',false,1);
- });
+// Restore the saved offline corpus first. Only show download progress when data is
+// missing or incomplete; completed offline data must not be downloaded on every entry.
+setTimeout(async()=>{
+ const panel=$('hadithOfflineProgress');
+ try{
+  await restoreGlobalHadithCorpus();
+  if(globalHadithCorpusComplete){
+   if(panel)panel.style.display='none';
+   return;
+  }
+  if(panel)panel.style.display='block';
+  loadGlobalHadithCorpus(message=>{
+   updateHadithOfflineUi('হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message,false);
+  }).then(result=>{
+   const message=result.failures
+    ?'ডাউনলোড আংশিক হয়েছে। ইন্টারনেট চালু রেখে পরে আবার চেষ্টা করুন।'
+    :'আলহামদুলিল্লাহ! হাদীস বিভাগের উপলব্ধ সব ডেটা ফোনে সংরক্ষিত হয়েছে।';
+   updateHadithOfflineUi(message,!result.failures,result.failures);
+   if(!result.failures&&panel)panel.style.display='none';
+  }).catch(()=>{
+   updateHadithOfflineUi('হাদীসের ডেটা ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',false,1);
+  });
+ }catch(e){
+  if(panel)panel.style.display='block';
+  loadGlobalHadithCorpus(message=>updateHadithOfflineUi('হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message,false)).catch(()=>{
+   updateHadithOfflineUi('হাদীসের ডেটা ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',false,1);
+  });
+ }
 },120);
 // Android system Back: dismiss the keyboard first while keeping Hadith suggestions visible.
 window.nazirHandleAndroidBack=function(){
