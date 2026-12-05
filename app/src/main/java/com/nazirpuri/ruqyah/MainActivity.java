@@ -90,8 +90,6 @@ public class MainActivity extends Activity {
     private volatile boolean rahmanDownloading = false;
     private volatile boolean mulkDownloading = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private com.google.mlkit.nl.translate.Translator hadithArabicBanglaTranslator;
-    private volatile boolean hadithArabicBanglaModelReady = false;
 
     // Limit simultaneous PDF downloads so large books do not overwhelm memory,
     // storage/network throughput, or make WebView section navigation feel frozen.
@@ -2979,82 +2977,75 @@ public class MainActivity extends Activity {
         if(mulkPlayer!=null){ mulkPlayer.release(); mulkPlayer=null; }
         if(duaTextToSpeech!=null){duaTextToSpeech.stop();duaTextToSpeech.shutdown();duaTextToSpeech=null;}
         destroyAllScreenWebViews();
-        if (hadithArabicBanglaTranslator != null) { hadithArabicBanglaTranslator.close(); hadithArabicBanglaTranslator = null; }
         super.onDestroy();
     }
 
     // Persistent per-URL Hadith JSON cache for full offline access.
     private final class HadithBridge {
 
-        private final java.util.ArrayList<String> modelCallbacks = new java.util.ArrayList<>();
-        private boolean modelDownloadStarted = false;
-
         private void postHadithJs(String js) {
             WebView target = webView;
             if (target != null) target.post(() -> target.evaluateJavascript(js, null));
         }
-        private void completeModelCallbacks(boolean success, String message) {
-            java.util.ArrayList<String> callbacks;
-            synchronized (modelCallbacks) {
-                callbacks = new java.util.ArrayList<>(modelCallbacks);
-                modelCallbacks.clear();
-                modelDownloadStarted = false;
-            }
-            for (String callbackId : callbacks) {
-                postHadithJs("window.__hadithModelReady && window.__hadithModelReady(" +
-                    JSONObject.quote(callbackId) + "," + success + "," + JSONObject.quote(message == null ? "" : message) + ");");
-            }
-        }
+
+        // No translation engine is bundled in the APK. Arabic-to-Bengali translation
+        // is requested online only when needed; the resulting text is cached locally
+        // so previously translated narrations remain available offline.
         @JavascriptInterface public void prepareArabicBanglaModel(String callbackId) {
             if (callbackId == null) return;
-            synchronized (modelCallbacks) {
-                if (hadithArabicBanglaModelReady && hadithArabicBanglaTranslator != null) {
-                    postHadithJs("window.__hadithModelReady && window.__hadithModelReady(" +
-                        JSONObject.quote(callbackId) + ",true,\"\");");
-                    return;
-                }
-                modelCallbacks.add(callbackId);
-                if (modelDownloadStarted) return;
-                modelDownloadStarted = true;
-            }
-            try {
-                if (hadithArabicBanglaTranslator == null) {
-                    com.google.mlkit.nl.translate.TranslatorOptions options =
-                        new com.google.mlkit.nl.translate.TranslatorOptions.Builder()
-                            .setSourceLanguage(com.google.mlkit.nl.translate.TranslateLanguage.ARABIC)
-                            .setTargetLanguage(com.google.mlkit.nl.translate.TranslateLanguage.BENGALI)
-                            .build();
-                    hadithArabicBanglaTranslator = com.google.mlkit.nl.translate.Translation.getClient(options);
-                }
-                hadithArabicBanglaTranslator.downloadModelIfNeeded(
-                    new com.google.mlkit.common.model.DownloadConditions.Builder().build()
-                ).addOnSuccessListener(unused -> {
-                    hadithArabicBanglaModelReady = true;
-                    completeModelCallbacks(true, "");
-                }).addOnFailureListener(error -> {
-                    hadithArabicBanglaModelReady = false;
-                    completeModelCallbacks(false, error == null ? "অনুবাদ মডেল ডাউনলোড হয়নি" : error.getMessage());
-                });
-            } catch (Exception error) {
-                hadithArabicBanglaModelReady = false;
-                completeModelCallbacks(false, error.getMessage());
-            }
+            postHadithJs("window.__hadithModelReady && window.__hadithModelReady(" +
+                JSONObject.quote(callbackId) + ",true,\\\"\\\");");
         }
+
         @JavascriptInterface public void translateArabicToBangla(String arabic, String callbackId) {
             if (callbackId == null) return;
-            if (arabic == null || arabic.trim().isEmpty() || !hadithArabicBanglaModelReady || hadithArabicBanglaTranslator == null) {
+            if (arabic == null || arabic.trim().isEmpty()) {
                 postHadithJs("window.__hadithTranslationResult && window.__hadithTranslationResult(" +
-                    JSONObject.quote(callbackId) + ",\"\",\"অনুবাদ মডেল প্রস্তুত নয়\");");
+                    JSONObject.quote(callbackId) + ",\\\"\\\",\\\"আরবি পাঠ পাওয়া যায়নি\\\");");
                 return;
             }
-            hadithArabicBanglaTranslator.translate(arabic).addOnSuccessListener(translated -> {
+            new Thread(() -> {
+                HttpURLConnection connection = null;
+                String translated = "";
+                String errorMessage = "";
+                try {
+                    String query = java.net.URLEncoder.encode(arabic, "UTF-8");
+                    URL url = new URL("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=bn&dt=t&q=" + query);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(25000);
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 NazirpuriRuqyah");
+                    int status = connection.getResponseCode();
+                    if (status != 200) throw new java.io.IOException("অনুবাদ সার্ভার উত্তর দেয়নি (HTTP " + status + ")");
+                    ByteArrayOutputStream output = new ByteArrayOutputStream();
+                    try (InputStream input = connection.getInputStream()) {
+                        byte[] buffer = new byte[4096];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                    }
+                    org.json.JSONArray root = new org.json.JSONArray(output.toString("UTF-8"));
+                    org.json.JSONArray segments = root.optJSONArray(0);
+                    if (segments != null) {
+                        StringBuilder result = new StringBuilder();
+                        for (int i = 0; i < segments.length(); i++) {
+                            org.json.JSONArray segment = segments.optJSONArray(i);
+                            if (segment != null && !segment.isNull(0)) result.append(segment.optString(0));
+                        }
+                        translated = result.toString().trim();
+                    }
+                    if (translated.isEmpty()) throw new java.io.IOException("বাংলা অনুবাদ পাওয়া যায়নি");
+                } catch (Exception error) {
+                    errorMessage = error.getMessage() == null ? "অনুবাদ করা যায়নি" : error.getMessage();
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
                 postHadithJs("window.__hadithTranslationResult && window.__hadithTranslationResult(" +
-                    JSONObject.quote(callbackId) + "," + JSONObject.quote(translated == null ? "" : translated) + ",\"\");");
-            }).addOnFailureListener(error -> {
-                postHadithJs("window.__hadithTranslationResult && window.__hadithTranslationResult(" +
-                    JSONObject.quote(callbackId) + ",\"\"," + JSONObject.quote(error == null ? "অনুবাদ করা যায়নি" : error.getMessage()) + ");");
-            });
+                    JSONObject.quote(callbackId) + "," + JSONObject.quote(translated) + "," +
+                    JSONObject.quote(errorMessage) + ");");
+            }, "muwatta-online-translation").start();
         }
+
         private File translationFile(String cacheKey) { return new File(cacheDir(), "bn_" + key(cacheKey) + ".txt"); }
         @JavascriptInterface public String getCachedTranslation(String cacheKey) {
             if (cacheKey == null || !cacheKey.startsWith("muwatta:")) return "";
