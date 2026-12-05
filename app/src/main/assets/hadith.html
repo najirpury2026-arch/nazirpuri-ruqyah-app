@@ -170,16 +170,17 @@ function collectGlobalWordSuggestions(h,q){
  }
 }
 const yieldHadithUi=()=>new Promise(resolve=>setTimeout(resolve,0));
+const globalHadithIndexedCorpusKeys=new Set();
 async function ensureGlobalHadithWordIndex(){
  if(globalHadithWordIndexReady&&globalHadithWordIndexSize===globalHadithCorpus.size)return;
  if(globalHadithWordIndexPromise)return globalHadithWordIndexPromise;
  globalHadithWordIndexPromise=(async()=>{
-  // Let the initial corpus restore/download finish so the index covers every available book.
-  if(globalCorpusLoadPromise)await globalCorpusLoadPromise;
-  const snapshot=[...globalHadithCorpus.values()];
-  globalHadithWordIndex.clear();globalHadithBigramIndex.clear();
-  for(let i=0;i<snapshot.length;i++){
-   const h=snapshot[i].h;
+  // Index only records not seen before; do not wait for the full corpus download.
+  let processed=0;
+  for(const [key,item] of globalHadithCorpus.entries()){
+   if(globalHadithIndexedCorpusKeys.has(key))continue;
+   globalHadithIndexedCorpusKeys.add(key);
+   const h=item.h;
    const parts=[h.ar||'',h.bn||'',h.en||'',h.narrator||''].join(' ').split(/[\s،؛,.!?؟:;()\[\]{}"'“”‘’]+/);
    for(const raw of parts){
     const word=String(raw||'').replace(/^[^\u0600-\u06FF\u0980-\u09FF]+|[^\u0600-\u06FF\u0980-\u09FF]+$/gu,'').trim();
@@ -192,12 +193,10 @@ async function ensureGlobalHadithWordIndex(){
      bucket.add(norm);
     }
    }
-   if(i>0&&i%500===0)await yieldHadithUi();
+   if(++processed%500===0)await yieldHadithUi();
   }
-  globalHadithWordIndexSize=snapshot.length;
+  globalHadithWordIndexSize=globalHadithCorpus.size;
   globalHadithWordIndexReady=true;
-  // If the corpus changed while indexing, mark the index stale; the next query rebuilds it.
-  if(globalHadithWordIndexSize!==globalHadithCorpus.size)globalHadithWordIndexReady=false;
  })().finally(()=>{globalHadithWordIndexPromise=null;});
  return globalHadithWordIndexPromise;
 }
@@ -215,7 +214,7 @@ async function updateGlobalSuggestionsFromCache(q,token){
  }
  if(token===globalHadithSearchToken)renderGlobalWordSuggestions();
 }
-let globalSuggestionLoadPromise=null,globalSuggestionDatasetsLoaded=false;
+let globalSuggestionLoadPromise=null,globalSuggestionDatasetsLoaded=false,globalSuggestProgressTimer=null;
 
 let globalCorpusLoadPromise=null,globalCorpusLoadFailures=0,globalCorpusLoadedChapters=0,globalCorpusTotalChapters=0;
 async function loadGlobalDatasetBook(book){
@@ -316,7 +315,12 @@ async function preloadGlobalSuggestionDatasets(q,token){
    if(!globalSuggestionLoadPromise){
     globalSuggestionLoadPromise=loadGlobalHadithCorpus(message=>{
      if(token===globalHadithSearchToken){
+      const current=normalizeHadithSearch($('globalHadithQ').value);
       box.innerHTML='<div class="suggest-title"><span class="suggest-spinner" aria-hidden="true"></span>হাদীসের তথ্য আনা হচ্ছে… '+esc(message)+'</div>';
+      if(current.length>=2){
+       if(globalSuggestProgressTimer)clearTimeout(globalSuggestProgressTimer);
+       globalSuggestProgressTimer=setTimeout(()=>updateGlobalSuggestionsFromCache(current,token),180);
+      }
      }
     }).then(result=>{globalSuggestionDatasetsLoaded=true;return result;})
       .finally(()=>{globalSuggestionLoadPromise=null;});
