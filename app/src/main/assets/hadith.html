@@ -112,7 +112,8 @@ async function restoreGlobalHadithCorpus(){
      if(globalHadithCorpus.size){
       globalHadithCorpusReady=true;
       let savedCount=0;try{savedCount=Number(localStorage.getItem('nazir-hadith-corpus-v1-count')||0)}catch(e){}
-      globalHadithCorpusComplete=savedCount>0&&savedCount===globalHadithCorpus.size;
+      let savedComplete=false;try{savedComplete=localStorage.getItem('nazir-hadith-corpus-v1-complete')==='1'}catch(e){}
+       globalHadithCorpusComplete=savedComplete&&savedCount>0&&globalHadithCorpus.size>0;
       resolve(true);
      }else resolve(false);
      return;
@@ -327,7 +328,7 @@ async function loadGlobalHadithCorpus(onProgress){
   globalHadithCorpusReady=globalHadithCorpus.size>0;
   globalHadithCorpusComplete=globalCorpusLoadFailures===0&&tasks.length>0;
   if(globalHadithCorpus.size)await persistGlobalHadithCorpus();
-  if(globalHadithCorpusComplete){try{localStorage.setItem('nazir-hadith-corpus-v1-count',String(globalHadithCorpus.size))}catch(e){}}
+  if(globalHadithCorpusComplete){try{localStorage.setItem('nazir-hadith-corpus-v1-count',String(globalHadithCorpus.size));localStorage.setItem('nazir-hadith-corpus-v1-complete','1')}catch(e){}}
   return {failures:globalCorpusLoadFailures,chapters:globalCorpusLoadedChapters,total:globalCorpusTotalChapters};
  })().finally(()=>{globalCorpusLoadPromise=null});
  return globalCorpusLoadPromise;
@@ -920,6 +921,9 @@ function updateHadithOfflineUi(message,complete,failures){
 // missing or incomplete; completed offline data must not be downloaded on every entry.
 setTimeout(async()=>{
  const panel=$('hadithOfflineProgress');
+ let previouslyCompleted=false;try{previouslyCompleted=localStorage.getItem('nazir-hadith-corpus-v1-complete')==='1'}catch(e){}
+ // Keep the progress panel hidden on entry after a successful offline save.
+ if(previouslyCompleted&&panel)panel.style.display='none';
  try{
   await restoreGlobalHadithCorpus();
   if(globalHadithCorpusComplete){
