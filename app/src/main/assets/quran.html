@@ -172,12 +172,15 @@ function nqOfflinePool(items,limit,worker){
  var jobs=[];for(var i=0;i<Math.min(limit,items.length);i++)jobs.push(run());return Promise.all(jobs);
 }
 async function nqOfflineWordChapter(chapter){
- var base='https://api.quran.com/api/v4/verses/by_chapter/'+chapter+'?language=bn&words=true&per_page=50&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
- var first=await nqOfflineJson(base+'&page=1');
+ var query='?language=bn&words=true&per_page=50&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
+ var base='https://api.quran.com/api/v4/verses/by_chapter/'+chapter+query;
+ var proxy='https://quran.com/api/proxy/content/api/qdc/verses/by_chapter/'+chapter+query;
+ async function getPage(page){try{return await nqOfflineJson(base+'&page='+page)}catch(e){return nqOfflineJson(proxy+'&page='+page)}}
+ var first=await getPage(1);
  var pages=Number(first.pagination&&first.pagination.total_pages)||1;
  nqOfflineTotal+=Math.max(0,pages-1);
  for(var p=1;p<=pages;p++){
-  var data=p===1?first:await nqOfflineJson(base+'&page='+p);
+  var data=p===1?first:await getPage(p);
   var verses=data.verses||[];
   for(var i=0;i<verses.length;i++){
    var v=verses[i],parts=String(v.verse_key||'').split(':');
