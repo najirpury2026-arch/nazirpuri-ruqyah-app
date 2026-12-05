@@ -53,5 +53,19 @@ async function loadScan(img){const url=img.dataset.src;try{const saved=await cac
  }catch(e){img.style.display='none';img.nextElementSibling.style.display='block';}}
 
 document.getElementById('juzList').innerHTML=ord.map((label,i)=>'<button class="juz-row" onclick="openPara('+(i+1)+')"><span class="serial">'+bn(i+1)+'</span><span class="juz-label">'+label+' পারা তেলাওয়াত করুন<small>সম্পূর্ণ পারা ধারাবাহিকভাবে পড়ুন</small></span><span>›</span></button>').join('');
+
+// Android System Back must unwind this section's own pages before the app
+// navigation stack is consulted: reader -> para list -> Tilawat landing page.
+window.nazirHandleAndroidBack=function(){
+ if(reader && reader.style.display!=='none'){
+  showList();
+  return true;
+ }
+ if(list && list.style.display!=='none'){
+  showHome();
+  return true;
+ }
+ return false;
+};
 })();
 </script></body></html>
