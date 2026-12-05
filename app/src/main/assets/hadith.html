@@ -612,10 +612,10 @@ async function ensureMuwattaBanglaTranslations(rows,onProgress){
     catch(e){failed++;}
     if(translated){item.h.bn=translated;try{AndroidHadith.saveCachedTranslation(item.cacheKey,translated)}catch(e){}}
     completed++;
-    if(onProgress&&(completed%5===0||completed===rows.length))onProgress('বাংলা ভাবানুবাদ প্রস্তুত: '+bn(completed)+' / '+bn(rows.length)+(failed?' · অসম্পূর্ণ '+bn(failed):''));
+    if(onProgress&&(completed%10===0||completed===rows.length))onProgress('বাংলা ভাবানুবাদ প্রস্তুত: '+bn(completed)+' / '+bn(rows.length)+(failed?' · অসম্পূর্ণ '+bn(failed):''));
    }
   };
-  await Promise.all([worker(),worker()]);
+  await Promise.all(Array.from({length:Math.min(6,missing.length)},()=>worker()));
  }
  if(failed)throw new Error(bn(failed)+'টি হাদীসের বাংলা ভাবানুবাদ তৈরি হয়নি। ইন্টারনেট সংযোগ রেখে আবার খুলে চেষ্টা করুন।');
  return rows;
