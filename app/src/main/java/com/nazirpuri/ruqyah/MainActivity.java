@@ -2686,8 +2686,10 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
         webView.addJavascriptInterface(new PrayerAlarmBridge(), "AndroidPrayerAlarm");
         webView.addJavascriptInterface(new HadithBridge(), "AndroidHadith");
-        boolean hadithPage = url != null && url.endsWith("/hadith.html");
-        if (openQuranWhenLoaded || hadithPage) webView.setVisibility(View.INVISIBLE);
+        // Only keep the Blogger landing page hidden when opening the in-app Quran.
+        // Hadith must remain visible: waiting for document.fonts.ready can leave
+        // the entire WebView permanently white if a font request never resolves.
+        if (openQuranWhenLoaded) webView.setVisibility(View.INVISIBLE);
         WebSettings s=webView.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setLoadsImagesAutomatically(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
@@ -2725,17 +2727,6 @@ public class MainActivity extends Activity {
                 // to navigate the current WebView instead of creating an unhandled window.
                 view.evaluateJavascript("(function(){if(window.__nazirInAppLinks)return;window.__nazirInAppLinks=true;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a&&/^https?:/i.test(a.href)&&!a.hasAttribute('onclick')){e.preventDefault();e.stopPropagation();window.location.href=a.href;}},true);var oldOpen=window.open;window.open=function(u){if(u&&/^https?:/i.test(String(u))){window.location.href=String(u);return window;}return oldOpen?oldOpen.apply(window,arguments):null;};})();", null);
                 applySelectedFonts(view);
-                // Keep Hadith hidden until the selected bundled Arabic and Bengali fonts are ready.
-                if (pageUrl != null && pageUrl.endsWith("/hadith.html")) {
-                    view.evaluateJavascript(
-                        "(function(){try{return document.fonts&&document.fonts.ready?document.fonts.ready.then(function(){return 'ready';}):Promise.resolve('ready');}catch(e){return Promise.resolve('ready');}})()",
-                        result -> {
-                            if (view == webView && showingWeb && pageUrl.equals(view.getUrl())) {
-                                view.setVisibility(View.VISIBLE);
-                            }
-                        }
-                    );
-                }
                 if (openQuranWhenLoaded) {
                     openQuranWhenLoaded = false;
                     // Keep the Blogger homepage hidden; reveal only after the Quran reader opens.
