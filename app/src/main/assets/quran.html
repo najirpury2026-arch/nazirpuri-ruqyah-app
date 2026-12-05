@@ -127,13 +127,22 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-hafizi-lines{grid-template-rows:repeat(15,minmax(2.45em,auto))!important;overflow:visible!important}
 .nq-hafizi-line{overflow:visible!important;min-height:2.45em!important;line-height:2.05!important;padding:.08em 0 .2em!important;box-sizing:border-box!important}
 .nq-hafizi-line .nq-hafizi-token{overflow:visible!important}
+.nq-searchbox input.nq-search-arabic{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:24px!important;direction:rtl!important;text-align:right!important;unicode-bidi:plaintext!important;letter-spacing:normal!important}
+.nq-search-history{display:flex;flex-wrap:wrap;gap:7px;margin:-12px 2px 16px;align-items:center}
+.nq-search-history[hidden]{display:none!important}
+.nq-search-history-head{width:100%;display:flex;justify-content:space-between;align-items:center;color:#647875;font-size:13px;padding:0 4px}
+.nq-search-history-item{display:inline-flex;align-items:center;gap:4px;background:#e4eff1;border:1px solid #d2e1e5;border-radius:18px;padding:4px 6px 4px 11px;color:#365b55;font:inherit;max-width:100%}
+.nq-search-history-item button{border:0;background:transparent;color:inherit;font:inherit;padding:3px 4px}
+.nq-search-history-item .nq-history-word{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nq-search-history-item .nq-history-ar{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:20px!important;direction:rtl!important}
+.nq-search-history-clear{border:0;background:transparent;color:#8b6666;font:inherit;font-size:12px;padding:4px}
 </style>
 </head>
 <body>
 <div id="naz-own-quran" aria-hidden="false">
 <header class="nq-head"><button class="nq-back" type="button" onclick="goBack()">‹</button><div class="nq-title">আল-কুরআন</div><button class="nq-home" onclick="nqShowHome()">⌂</button></header>
 <main id="nq-home" class="nq-empty">
-<div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="সূরার নাম, নম্বর বা আয়াতের শব্দ লিখুন"><select id="nq-search-language"><option value="bn">বাংলা শব্দ</option><option value="ar">আরবি শব্দ</option></select><button type="button" onclick="nqSearchWord()">⌕</button></div><div id="nq-search-status" role="status" aria-live="polite"></div><div id="nq-search-results"></div><div id="nq-offline-panel" class="nq-offline-panel"><b>কুরআন অফলাইনে সংরক্ষণ</b><div id="nq-offline-message">প্রথমবার খোলার সঙ্গে সঙ্গে ডাউনলোড শুরু হবে…</div><div class="nq-offline-track"><div id="nq-offline-fill"></div></div><small id="nq-offline-count">ডাউনলোড প্রস্তুত হচ্ছে</small></div><div class="nq-tabs"><button class="active" onclick="nqTabSurah(this)">সূরাসমূহ</button><button onclick="nqTabPara(this)">পারা</button><button onclick="nqTabTopic(this)">বিষয়ভিত্তিক</button><button onclick="nqTabBookmark(this)">বুকমার্ক</button></div>
+<div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="সূরার নাম, নম্বর বা আয়াতের শব্দ লিখুন"><select id="nq-search-language"><option value="bn">বাংলা শব্দ</option><option value="ar">আরবি শব্দ</option></select><button type="button" onclick="nqSearchWord()">⌕</button></div><div id="nq-search-history" class="nq-search-history" hidden></div><div id="nq-search-status" role="status" aria-live="polite"></div><div id="nq-search-results"></div><div id="nq-offline-panel" class="nq-offline-panel"><b>কুরআন অফলাইনে সংরক্ষণ</b><div id="nq-offline-message">প্রথমবার খোলার সঙ্গে সঙ্গে ডাউনলোড শুরু হবে…</div><div class="nq-offline-track"><div id="nq-offline-fill"></div></div><small id="nq-offline-count">ডাউনলোড প্রস্তুত হচ্ছে</small></div><div class="nq-tabs"><button class="active" onclick="nqTabSurah(this)">সূরাসমূহ</button><button onclick="nqTabPara(this)">পারা</button><button onclick="nqTabTopic(this)">বিষয়ভিত্তিক</button><button onclick="nqTabBookmark(this)">বুকমার্ক</button></div>
 <div id="nq-home-panel"></div>
 </main>
 <div class="nq-bottom"><button onclick="nqToggleBottom(this)"><span>◉</span>তাজবিদ</button><button onclick="nqFontDown()"><span>Tt</span>ফন্ট ছোট</button><button onclick="nqAudioInfo()"><span>▶</span>অডিও শুনুন</button><button onclick="nqAutoScroll(this)"><span>☷</span>অটো স্ক্রল</button><button onclick="nqTranslationToggle(this)"><span>▤</span>অনুবাদ মোড</button></div>
@@ -446,7 +455,7 @@ var nqBnSurahNames=["আল-ফাতিহা","আল-বাকারা","আ
 function renderSurahs(){if(home.hidden||!reader.hidden)return;var intro=mode==='word'?'<div class="nq-note">প্রতিটি আয়াতের আরবি শব্দ আলাদা করে দেখানো হবে। বাংলা আয়াতের অনুবাদও সঙ্গে থাকবে।</div>':'';panel.innerHTML=intro+'<div class="nq-surah-list">'+surahs.map(function(s){var bnName=nqBnSurahNames[s.number-1]||s.englishName;return '<button type="button" class="nq-surah" data-open-surah="'+s.number+'" onclick="window.nqOpenSurah('+s.number+')"><span class="nq-num">'+bn(s.number)+'</span><span><b>'+esc(bnName)+'</b><small>'+esc(s.englishName)+' · '+bn(s.numberOfAyahs)+' আয়াত</small></span></button>'}).join('')+'</div>'}
 /* Each displayed surah button opens its reader directly. */
 window.nqOpenSurah=function(n){content.classList.remove('nq-juz-flow');home.hidden=true;reader.hidden=false;home.style.display='none';reader.style.display='block';status.innerHTML='';content.innerHTML='<div class="nq-surah-title"><b>সূরা '+bn(n)+'</b><span>আয়াত</span></div>';window.scrollTo(0,0);Promise.all([scriptMode==='indopak'?cachedJson('https://quran-json.risanb.com/text/indopak/chapters/'+n+'.json').then(function(r){if(!r)throw new Error('IndoPak text unavailable');return r}):api('https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani'),api('https://api.alquran.cloud/v1/surah/'+n+'/bn.bengali'),api('https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani'),cachedJson('https://quranenc.com/api/v1/translation/sura/bengali_zakaria/'+n).then(function(r){if(!r)throw new Error('QuranEnc translation unavailable');return r}).catch(function(){return {result:[]}})]).then(function(ds){var ar=ds[0],bnData=ds[1],pageData=ds[2],qencData=ds[3],qencMap={};(qencData.result||[]).forEach(function(q){qencMap[Number(q.aya)]={translation:q.translation,footnotes:q.footnotes||''}});var isIndo=scriptMode==='indopak',meta=surahs&&surahs[n-1],name=meta?meta.name:(ar.name||'সূরা'),canonicalVerses=pageData.ayahs||[],indoVerses=ar&&ar.verses||[],useIndo=isIndo&&indoVerses.length===canonicalVerses.length,verses=canonicalVerses.map(function(v,i){return {text:useIndo?indoVerses[i].text:v.text,numberInSurah:v.numberInSurah,globalNumber:v.number}}),pageMap={};window.nqGlobalAyahNumbers=window.nqGlobalAyahNumbers||{};window.nqHafsAyahNumbers=window.nqHafsAyahNumbers||{};window.nqGlobalAyahNumbers[n]={};window.nqHafsAyahNumbers[n]={};var fatihaAudioMap=(Number(n)===1)?[2,3,4,5,6,7,7]:null;verses.forEach(function(v){var localAyah=Number(v.numberInSurah),hafsAyah=fatihaAudioMap?fatihaAudioMap[localAyah-1]:localAyah,canonicalAyah=canonicalVerses[hafsAyah-1];window.nqHafsAyahNumbers[n][localAyah]=hafsAyah;window.nqGlobalAyahNumbers[n][localAyah]=canonicalAyah?Number(canonicalAyah.number):Number(v.globalNumber)});(pageData.ayahs||[]).forEach(function(x){pageMap[x.numberInSurah]=x.page});window.nqFootnotes=window.nqFootnotes||{};window.nqFootnotes[n]={};Object.keys(qencMap).forEach(function(k){window.nqFootnotes[n][k]=qencMap[k].footnotes||''});var bnAyahMap={};(bnData.ayahs||[]).forEach(function(x){var k=Number(x.numberInSurah);if(k>0&&x.text)bnAyahMap[k]=x.text});var fatihaMeanings=['সমস্ত প্রশংসা আল্লাহর, যিনি সকল সৃষ্টিজগতের প্রতিপালক।','তিনি পরম করুণাময়, অতি দয়ালু।','তিনি বিচার দিনের মালিক।','আমরা একমাত্র তোমারই ইবাদত করি এবং একমাত্র তোমারই সাহায্য প্রার্থনা করি।','আমাদের সরল পথ দেখাও।','তাদের পথ, যাদের প্রতি তুমি অনুগ্রহ করেছ।','তাদের পথ নয়, যারা তোমার ক্রোধের পাত্র হয়েছে এবং যারা পথভ্রষ্ট।'];var html=verses.map(function(a){var aid=Number(a.numberInSurah);var meaning=n===1?(fatihaMeanings[aid-1]||''):(bnAyahMap[aid]||'');return '<article class="nq-card" id="nq-ayah-N-AY"><div class="nq-arabic '+(useIndo?'nq-indopak':'')+'" lang="ar">'+esc(a.text)+' <span class="nq-ayah-medallion">'+arDigits(aid)+'</span></div><div class="nq-translation">'+esc(meaning||'এই আয়াতের বাংলা অনুবাদ এই মুহূর্তে সংযোগ থেকে পাওয়া যায়নি। পরে ইন্টারনেট সংযোগ দিয়ে আবার খুলুন।')+' <span class="nq-translation-number">('+bn(aid)+')</span></div><div class="nq-ayah-actions"><button onclick="nqAyahAction(0,N,AY,this)">▶ তেলাওয়াত</button><button onclick="nqAyahAction(1,N,AY,this)">শব্দে শব্দে</button><button onclick="nqAyahAction(2,N,AY,this)">তাফসীর</button></div><div class="nq-ayah-detail" id="nq-detail-N-AY" hidden></div></article>'.replace(/N/g,String(n)).replace(/AY/g,String(aid))}).join('');var basmala=(n!==9)?'<article class="nq-card nq-basmala"><div class="nq-arabic nq-indopak" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div><div class="nq-translation">পরম করুণাময়, অতি দয়ালু আল্লাহর নামে (শুরু করছি)।</div></article>':'';var bnName=nqBnSurahNames[n-1]||(meta?meta.englishName:(ar.englishName||'সূরা '+bn(n)));content.innerHTML='<div class="nq-surah-title"><b>সূরা '+esc(bnName)+'</b><span>মোট '+bn(verses.length)+' আয়াত</span></div>'+basmala+html;nqAddSurahOfflineAudio(n);status.innerHTML=''}).catch(function(){status.innerHTML='<div class="nq-status">এই সূরাটি লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। <button class="nq-primary" onclick="nqOpenSurah('+n+')">আবার চেষ্টা করুন</button></div>'})};
-window.showSearch=function(){panel.innerHTML='<h3>কুরআনের শব্দ খুঁজুন</h3><p>আরবি অথবা বাংলা শব্দ লিখে অনুসন্ধান করুন।</p><div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="যেমন: الله অথবা আল্লাহ"><select id="nq-search-language"><option value="bn">বাংলা</option><option value="ar">আরবি</option></select><button onclick="nqSearchWord()">খুঁজুন</button></div><div id="nq-search-status"></div><div id="nq-search-results"></div>'};
+window.showSearch=function(){panel.innerHTML='<h3>কুরআনের শব্দ খুঁজুন</h3><p>আরবি অথবা বাংলা শব্দ লিখে অনুসন্ধান করুন।</p><div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="যেমন: الله অথবা আল্লাহ"><select id="nq-search-language"><option value="bn">বাংলা</option><option value="ar">আরবি</option></select><button onclick="nqSearchWord()">খুঁজুন</button></div><div id="nq-search-history" class="nq-search-history" hidden></div><div id="nq-search-status"></div><div id="nq-search-results"></div>'};
 function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[.,،؛:!?؟()\[\]{}"'“”]/g,' ').replace(/\s+/g,' ').trim()}
 var nqSuggestionCache={bn:null,ar:null},nqSuggestionPending={bn:null,ar:null},nqSuggestionRequest=0;
 function nqBuildSuggestionWords(lang){
@@ -488,6 +497,34 @@ function nqBuildSuggestionWords(lang){
  }).finally(function(){nqSuggestionPending.ar=null});
  return nqSuggestionPending.ar;
 }
+var nqQuranSearchHistory=[];
+function nqLoadSearchHistory(){
+ try{var raw=localStorage.getItem('nqQuranSearchHistoryV1');var parsed=raw?JSON.parse(raw):[];nqQuranSearchHistory=Array.isArray(parsed)?parsed.filter(function(x){return x&&typeof x.q==='string'&&x.q.trim()}):[]}catch(e){nqQuranSearchHistory=[]}
+ nqRenderSearchHistory();
+}
+function nqSaveSearchHistory(q,lang){
+ q=String(q||'').trim();if(!q)return;
+ nqQuranSearchHistory=nqQuranSearchHistory.filter(function(x){return !(x.q===q&&x.lang===lang)});
+ nqQuranSearchHistory.unshift({q:q,lang:lang});
+ try{localStorage.setItem('nqQuranSearchHistoryV1',JSON.stringify(nqQuranSearchHistory))}catch(e){}
+ nqRenderSearchHistory();
+}
+function nqRenderSearchHistory(){
+ var box=document.getElementById('nq-search-history');if(!box)return;
+ if(!nqQuranSearchHistory.length){box.hidden=true;box.innerHTML='';return}
+ box.hidden=false;
+ box.innerHTML='<div class="nq-search-history-head"><span>সার্চ হিস্ট্রি</span><button type="button" class="nq-search-history-clear">সব মুছুন</button></div>'+nqQuranSearchHistory.map(function(x,i){
+  var ar=x.lang==='ar'||/[\\u0600-\\u06FF]/.test(x.q);
+  return '<span class="nq-search-history-item"><button type="button" class="nq-history-word '+(ar?'nq-history-ar':'')+'" data-nq-history="'+i+'" dir="'+(ar?'rtl':'auto')+'">'+esc(x.q)+'</button><button type="button" aria-label="এই সার্চ মুছুন" class="nq-history-remove" data-nq-remove="'+i+'">×</button></span>';
+ }).join('');
+}
+function nqApplySearchInputFont(input){
+ if(!input)return;
+ var ar=/[\\u0600-\\u06FF]/.test(String(input.value||''));
+ input.classList.toggle('nq-search-arabic',ar);
+ input.setAttribute('dir',ar?'rtl':'auto');
+ input.setAttribute('lang',ar?'ar':'bn');
+}
 function nqHideSuggestions(){
  var box=root.querySelector('.nq-suggestions');if(box)box.hidden=true;
 }
@@ -509,12 +546,18 @@ function nqShowSuggestions(input){
   if(request===nqSuggestionRequest)box.innerHTML='<div class="nq-note">শব্দের সাজেশন আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div>';
  });
 }
-root.addEventListener('input',function(e){if(e.target&&e.target.id==='nq-search-input')nqShowSuggestions(e.target)});
+root.addEventListener('input',function(e){if(e.target&&e.target.id==='nq-search-input'){nqApplySearchInputFont(e.target);nqShowSuggestions(e.target)}});
 root.addEventListener('change',function(e){if(e.target&&e.target.id==='nq-search-language'){var input=document.getElementById('nq-search-input');if(input)nqShowSuggestions(input)}});
 root.addEventListener('click',function(e){
+ var clear=e.target&&e.target.closest?e.target.closest('.nq-search-history-clear'):null;
+ if(clear){nqQuranSearchHistory=[];try{localStorage.removeItem('nqQuranSearchHistoryV1')}catch(err){}nqRenderSearchHistory();return}
+ var remove=e.target&&e.target.closest?e.target.closest('[data-nq-remove]'):null;
+ if(remove){var ri=Number(remove.getAttribute('data-nq-remove'));if(ri>=0&&ri<nqQuranSearchHistory.length){nqQuranSearchHistory.splice(ri,1);try{localStorage.setItem('nqQuranSearchHistoryV1',JSON.stringify(nqQuranSearchHistory))}catch(err){}nqRenderSearchHistory()}return}
+ var hist=e.target&&e.target.closest?e.target.closest('[data-nq-history]'):null;
+ if(hist){var hi=Number(hist.getAttribute('data-nq-history')),item=nqQuranSearchHistory[hi],field=document.getElementById('nq-search-input'),language=document.getElementById('nq-search-language');if(item&&field){field.value=item.q;if(language)language.value=item.lang==='ar'?'ar':'bn';nqApplySearchInputFont(field);nqSearchWord()}return}
  var btn=e.target&&e.target.closest?e.target.closest('.nq-suggestion'):null;if(!btn)return;
  var input=document.getElementById('nq-search-input');if(!input)return;
- input.value=btn.getAttribute('data-nq-word')||btn.textContent.trim();nqHideSuggestions();nqSearchWord();
+ input.value=btn.getAttribute('data-nq-word')||btn.textContent.trim();nqApplySearchInputFont(input);nqHideSuggestions();nqSearchWord();
 });
 
 var nqMorphologyPromise=null;
@@ -647,7 +690,7 @@ root.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e
 root.addEventListener('gesturestart',function(e){e.preventDefault()});
 root.addEventListener('gesturechange',function(e){e.preventDefault()});
 root.addEventListener('gestureend',function(e){e.preventDefault()});
-window.addEventListener('load',function(){loadSurahs().then(function(){if(!home.hidden&&reader.hidden)renderSurahs()}).catch(function(){});nqStartOfflineDownload(false)});
+window.addEventListener('load',function(){nqLoadSearchHistory();nqApplySearchInputFont(document.getElementById('nq-search-input'));loadSurahs().then(function(){if(!home.hidden&&reader.hidden)renderSurahs()}).catch(function(){});nqStartOfflineDownload(false)});
 })();
 </script>
 </body>
