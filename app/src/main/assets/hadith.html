@@ -188,8 +188,8 @@ async function ensureGlobalHadithWordIndex(){
   }
   globalHadithWordIndexSize=snapshot.length;
   globalHadithWordIndexReady=true;
-  // If the corpus grew while indexing, rebuild once against the latest complete set.
-  if(globalHadithWordIndexSize!==globalHadithCorpus.size){globalHadithWordIndexReady=false;return ensureGlobalHadithWordIndex();}
+  // If the corpus changed while indexing, mark the index stale; the next query rebuilds it.
+  if(globalHadithWordIndexSize!==globalHadithCorpus.size)globalHadithWordIndexReady=false;
  })().finally(()=>{globalHadithWordIndexPromise=null;});
  return globalHadithWordIndexPromise;
 }
