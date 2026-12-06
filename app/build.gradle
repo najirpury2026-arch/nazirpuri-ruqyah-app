@@ -56,23 +56,27 @@ tasks.register('generateLauncherIcon') {
         g.setColor(new java.awt.Color(220, 166, 54)); g.setStroke(new java.awt.BasicStroke(4f))
         g.drawLine(256, 315, 256, 370); g.drawLine(126, 307, 238, 329); g.drawLine(274, 329, 386, 307)
         // Dark, spacious nameplate for readable Bengali lettering.
-        g.setColor(new java.awt.Color(0, 24, 18)); g.fillRoundRect(20, 350, 472, 140, 30, 30)
-        g.setColor(new java.awt.Color(255, 220, 112)); g.setStroke(new java.awt.BasicStroke(6f)); g.drawRoundRect(20, 350, 472, 140, 30, 30)
-        g.setColor(new java.awt.Color(255, 250, 224)); g.setStroke(new java.awt.BasicStroke(2f)); g.drawRoundRect(30, 360, 452, 120, 22, 22)
+        g.setColor(new java.awt.Color(0, 18, 13)); g.fillRoundRect(6, 346, 500, 152, 22, 22)
+        g.setColor(new java.awt.Color(255, 218, 91)); g.setStroke(new java.awt.BasicStroke(7f)); g.drawRoundRect(6, 346, 500, 152, 22, 22)
+        g.setColor(new java.awt.Color(255, 255, 235)); g.setStroke(new java.awt.BasicStroke(2.5f)); g.drawRoundRect(14, 354, 484, 136, 16, 16)
         def font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, fontFile)
         def drawCentered = { String value, float size, int baseline, java.awt.Color color ->
             def f = font.deriveFont(java.awt.Font.BOLD, size)
             def fm = g.getFontMetrics(f)
-            while (fm.stringWidth(value) > 446 && size > 24f) { size -= 1f; f = font.deriveFont(java.awt.Font.BOLD, size); fm = g.getFontMetrics(f) }
+            while (fm.stringWidth(value) > 480 && size > 24f) { size -= 1f; f = font.deriveFont(java.awt.Font.BOLD, size); fm = g.getFontMetrics(f) }
             g.setFont(f)
-            def x = (512 - fm.stringWidth(value))/2
-            def shape = f.createGlyphVector(g.getFontRenderContext(), value).getOutline(x, baseline)
+            def rawShape = f.createGlyphVector(g.getFontRenderContext(), value).getOutline(0, baseline)
+            def bounds = rawShape.getBounds2D()
+            def stretch = 480d / bounds.getWidth()
+            def transform = java.awt.geom.AffineTransform.getTranslateInstance(16d - bounds.getX() * stretch, 0d)
+            transform.concatenate(java.awt.geom.AffineTransform.getScaleInstance(stretch, 1d))
+            def shape = transform.createTransformedShape(rawShape)
             g.setColor(new java.awt.Color(0, 0, 0, 235)); g.setStroke(new java.awt.BasicStroke(5.5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND)); g.draw(shape)
             g.setColor(new java.awt.Color(255, 232, 160, 125)); g.setStroke(new java.awt.BasicStroke(2.5f)); g.draw(shape)
             g.setColor(color); g.fill(shape)
         }
-        drawCentered('নাজিরপুরী', 104f, 419, new java.awt.Color(255, 226, 126))
-        drawCentered('রুকইয়া ও দাওয়াখানা', 72f, 472, new java.awt.Color(255, 255, 244))
+        drawCentered('নাজিরপুরী', 116f, 420, new java.awt.Color(255, 225, 105))
+        drawCentered('রুকইয়া ও দাওয়াখানা', 82f, 480, new java.awt.Color(255, 255, 255))
         g.dispose()
         javax.imageio.ImageIO.write(img, 'png', outFile)
     }
