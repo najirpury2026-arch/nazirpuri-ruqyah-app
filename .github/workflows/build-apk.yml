@@ -22,11 +22,15 @@ jobs:
         run: |
           base64 -d app/src/main/assets/SolaimanLipi.ttf.b64 > app/src/main/assets/SolaimanLipi.ttf
           rm app/src/main/assets/SolaimanLipi.ttf.b64
-      - name: Install Bengali font and SVG renderer
+      - name: Install SolaimanLipi for SVG rendering
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-core librsvg2-bin
-      - name: Prepare launcher icon and optimized background
+          sudo apt-get install -y fonts-noto-core librsvg2-bin fontconfig
+          sudo mkdir -p /usr/local/share/fonts/truetype/solaiman
+          sudo cp app/src/main/assets/SolaimanLipi.ttf /usr/local/share/fonts/truetype/solaiman/SolaimanLipi.ttf
+          sudo fc-cache -f
+          fc-match "Solaiman Lipi" | grep -qi "solaiman"
+      - name: Prepare launcher icon
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
           rsvg-convert -w 512 -h 512 app/src/main/assets/ic_launcher.svg -o app/src/main/res/drawable-nodpi/ic_launcher.png
