@@ -1325,11 +1325,33 @@ public class MainActivity extends Activity {
                     }
                     if (temp.length() < 300) throw new Exception("অডিও ফাইল অসম্পূর্ণ এসেছে");
                     try (InputStream check = new java.io.FileInputStream(temp)) {
-                        byte[] header = new byte[4];
-                        int n = check.read(header);
-                        boolean id3 = n >= 3 && header[0] == 'I' && header[1] == 'D' && header[2] == '3';
-                        boolean frame = n >= 2 && (header[0] & 0xff) == 0xff && (header[1] & 0xe0) == 0xe0;
-                        if (!id3 && !frame) throw new Exception("সার্ভার থেকে MP3 অডিওর বদলে অন্য তথ্য এসেছে (HTTP " + response + ", Content-Type: " + connection.getContentType() + ")");
+                        // MP3 files may begin with large ID3 metadata or other valid leading tags.
+                        // Search a bounded prefix for a structurally valid MPEG audio frame
+                        // instead of requiring the first two bytes to be the frame sync.
+                        byte[] prefix = new byte[262144];
+                        int used = 0;
+                        while (used < prefix.length) {
+                            int n = check.read(prefix, used, prefix.length - used);
+                            if (n < 0) break;
+                            used += n;
+                        }
+                        boolean frame = false;
+                        for (int i = 0; i + 3 < used; i++) {
+                            int b0 = prefix[i] & 0xff;
+                            int b1 = prefix[i + 1] & 0xff;
+                            int b2 = prefix[i + 2] & 0xff;
+                            int b3 = prefix[i + 3] & 0xff;
+                            if (b0 == 0xff && (b1 & 0xe0) == 0xe0 &&
+                                    ((b1 >> 3) & 0x03) != 0x01 &&
+                                    ((b1 >> 1) & 0x03) != 0x00 &&
+                                    ((b2 >> 4) & 0x0f) != 0x0f &&
+                                    ((b2 >> 4) & 0x0f) != 0x00 &&
+                                    ((b2 >> 2) & 0x03) != 0x03) {
+                                frame = true;
+                                break;
+                            }
+                        }
+                        if (!frame) throw new Exception("সার্ভার থেকে বৈধ MP3 ফ্রেম পাওয়া যায়নি (HTTP " + response + ", Content-Type: " + connection.getContentType() + ")");
                     }
                     if (target.exists()) target.delete();
                     if (!temp.renameTo(target)) throw new Exception("ফোনে অডিও সংরক্ষণ করা যায়নি");
