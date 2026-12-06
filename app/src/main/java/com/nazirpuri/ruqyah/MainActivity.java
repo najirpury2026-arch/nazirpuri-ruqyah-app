@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
             android.util.Log.e("NazirpuriFont", "Unable to load selected Arabic font; using Noorehuda", e);
             try { arabicTypeface = Typeface.createFromAsset(getAssets(), "Noorehuda.ttf"); } catch (Exception ignored) { }
         }
-        showHome();
+        showWelcomePage();
         PrayerAlarmSystem.initialize(this);
         // Do not open the exact-alarm special-access settings automatically on app launch.
         // Android requires the user to enable this permission manually from system settings.
@@ -156,6 +156,108 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4407);
         }
         checkForAppUpdate();
+    }
+
+    // First-launch welcome screen. The existing home screen and all sections remain unchanged.
+    private void showWelcomePage() {
+        showingWeb = false;
+        root = new LinearLayout(this);
+        root.setTag("NAZIRPURI_WELCOME_SCREEN");
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER);
+        root.setBackgroundResource(R.drawable.islamic_background);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setGravity(Gravity.CENTER);
+        page.setPadding(dp(22), dp(28), dp(22), dp(28));
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER);
+        card.setPadding(dp(20), dp(26), dp(20), dp(26));
+        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(7,54,43), Color.rgb(13,91,65), Color.rgb(22,112,78)});
+        cardBg.setCornerRadius(dp(24));
+        card.setBackground(cardBg);
+        card.setElevation(dp(4));
+
+        TextView salam = text("আসসালামু আলাইকুম", 19, Color.rgb(255,225,151), true);
+        salam.setGravity(Gravity.CENTER);
+        card.addView(salam);
+
+        TextView brand = text("নাজিরপুরী রুকইয়া ও দাওয়াখানা", 25, Color.WHITE, true);
+        brand.setGravity(Gravity.CENTER);
+        brand.setLineSpacing(dp(2), 1.04f);
+        LinearLayout.LayoutParams brandLp = new LinearLayout.LayoutParams(-1, -2);
+        brandLp.topMargin = dp(16);
+        card.addView(brand, brandLp);
+
+        TextView tagline = text("কুরআন-সুন্নাহভিত্তিক শরিয়তসম্মত রুকইয়া সেবা কেন্দ্র", 15,
+                Color.rgb(246,224,174), true);
+        tagline.setGravity(Gravity.CENTER);
+        tagline.setLineSpacing(dp(3), 1.05f);
+        LinearLayout.LayoutParams taglineLp = new LinearLayout.LayoutParams(-1, -2);
+        taglineLp.topMargin = dp(8);
+        card.addView(tagline, taglineLp);
+
+        TextView managed = text("পরিচালনায়", 15, Color.rgb(255,225,151), true);
+        managed.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams managedLp = new LinearLayout.LayoutParams(-1, -2);
+        managedLp.topMargin = dp(22);
+        card.addView(managed, managedLp);
+
+        TextView name = text("মুফতী রুহুল আমীন নাজিরপুরী", 19, Color.WHITE, true);
+        name.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(-1, -2);
+        nameLp.topMargin = dp(5);
+        card.addView(name, nameLp);
+
+        TextView role = text("মুফতী, মুহাদ্দিস, লেখক এবং বিশিষ্ট রাক্বী ও মুদাব্বির", 13,
+                Color.rgb(230,242,233), false);
+        role.setGravity(Gravity.CENTER);
+        role.setLineSpacing(dp(2), 1.04f);
+        LinearLayout.LayoutParams roleLp = new LinearLayout.LayoutParams(-1, -2);
+        roleLp.topMargin = dp(5);
+        card.addView(role, roleLp);
+
+        TextView contacts = text("01614-776592 , 01814-778862\n\nকামাল শেখ - 01410-776592", 15,
+                Color.rgb(255,225,151), true);
+        contacts.setGravity(Gravity.CENTER);
+        contacts.setLineSpacing(dp(3), 1.05f);
+        LinearLayout.LayoutParams contactsLp = new LinearLayout.LayoutParams(-1, -2);
+        contactsLp.topMargin = dp(15);
+        card.addView(contacts, contactsLp);
+
+        TextView description = text("আমাদের এ্যাপে কুরআন, সুন্নাহ, ইলম, আমল, দ্বীনি শিক্ষা,\nমাসায়েল,ফাতাওয়া,ইসলামিক কিতাব, রুকইয়া ও প্রয়োজনীয় সেবা এক জায়গায় পাবেন ।",
+                15, Color.WHITE, false);
+        description.setGravity(Gravity.CENTER);
+        description.setLineSpacing(dp(5), 1.06f);
+        LinearLayout.LayoutParams descriptionLp = new LinearLayout.LayoutParams(-1, -2);
+        descriptionLp.topMargin = dp(22);
+        card.addView(description, descriptionLp);
+
+        TextView enter = text("এ্যাপে প্রবেশ করুন", 17, Color.rgb(7,54,43), true);
+        enter.setGravity(Gravity.CENTER);
+        enter.setPadding(dp(18), dp(13), dp(18), dp(13));
+        GradientDrawable enterBg = new GradientDrawable();
+        enterBg.setColor(Color.rgb(255,225,151));
+        enterBg.setCornerRadius(dp(28));
+        enter.setBackground(enterBg);
+        enter.setClickable(true);
+        enter.setFocusable(true);
+        enter.setOnClickListener(v -> showHome());
+        LinearLayout.LayoutParams enterLp = new LinearLayout.LayoutParams(-1, -2);
+        enterLp.topMargin = dp(25);
+        card.addView(enter, enterLp);
+
+        page.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        scroll.addView(page);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        setAppContentView(root, false);
     }
 
     private void promptExactAlarmPermission() {
@@ -2920,7 +3022,8 @@ public class MainActivity extends Activity {
     private void handleAppBack(){
         // Finish only when the native home screen is actually visible.
         if (!showingWeb && displayedRoot != null &&
-                "NAZIRPURI_HOME_SCREEN".equals(displayedRoot.getTag())) {
+                ("NAZIRPURI_HOME_SCREEN".equals(displayedRoot.getTag()) ||
+                 "NAZIRPURI_WELCOME_SCREEN".equals(displayedRoot.getTag()))) {
             finish();
             return;
         }
