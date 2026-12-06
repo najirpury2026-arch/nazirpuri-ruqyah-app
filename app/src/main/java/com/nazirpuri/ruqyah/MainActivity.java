@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
         roleLp.topMargin = dp(5);
         card.addView(role, roleLp);
 
-        TextView contacts = text("01614-776592 , 01814-778862\n\nকামাল শেখ - 01410-776592", 15,
+        TextView contacts = text("01614-776592\n01814-778862", 15,
                 Color.rgb(255,225,151), true);
         contacts.setGravity(Gravity.CENTER);
         contacts.setLineSpacing(dp(3), 1.05f);
