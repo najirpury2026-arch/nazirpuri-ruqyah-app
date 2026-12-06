@@ -1,28 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
- <radialGradient id="bg"><stop stop-color="#159447"/><stop offset="1" stop-color="#002e19"/></radialGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff6ad"/><stop offset=".5" stop-color="#ffc629"/><stop offset="1" stop-color="#a76500"/></linearGradient>
- <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="bg" cx="50%" cy="28%" r="78%"><stop stop-color="#1eaa5b"/><stop offset="1" stop-color="#002817"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff8c9"/><stop offset=".48" stop-color="#ffd34d"/><stop offset="1" stop-color="#a86a08"/></linearGradient>
+ <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#075b32"/><stop offset="1" stop-color="#00321c"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.4"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="512" height="512" rx="54" fill="#002d18"/>
-<rect x="8" y="8" width="496" height="496" rx="48" fill="url(#bg)" stroke="url(#gold)" stroke-width="12"/>
-<rect x="21" y="21" width="470" height="470" rx="39" fill="none" stroke="#ffdf70" stroke-width="2"/>
-<path d="M32 78L78 32M434 32l46 46M32 434l46 46M434 480l46-46" stroke="#ffdf70" stroke-width="4"/>
-<path d="M90 250V172q0-37 30-37t30 37v78M362 250V172q0-37 30-37t30 37v78" fill="#f8f0d5" stroke="#dca72b" stroke-width="5"/>
-<path d="M103 250V173q0-22 17-22t17 22v77M375 250V173q0-22 17-22t17 22v77" fill="#08753a"/>
-<path d="M174 246v-70q0-73 82-73t82 73v70z" fill="#f8f0d5" stroke="#e0ad36" stroke-width="6"/>
-<path d="M190 246v-70q0-57 66-57t66 57v70z" fill="#07833d"/>
-<path d="M256 103c-24-22-22-49-3-72 1 22 14 35 33 39-14 7-23 18-30 33z" fill="url(#gold)"/>
-<path d="M256 104v-17" stroke="#ffdb55" stroke-width="5"/>
-<path d="M163 250h186" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
-<path d="M185 257l71 37 71-37-71 17z" fill="#6e3b12" stroke="#f3c44a" stroke-width="3"/>
-<path d="M190 253l66 29 66-29-66 16z" fill="#fffdf2" stroke="#dca72b" stroke-width="2"/>
-<path d="M256 282v-12" stroke="#c58d21" stroke-width="2"/>
-<path d="M46 313Q256 286 466 313v151H46z" fill="#003a20" stroke="url(#gold)" stroke-width="7"/>
-<path d="M62 323Q256 300 450 323" fill="none" stroke="#ffdf70" stroke-width="2"/>
+<rect width="512" height="512" rx="54" fill="#002817"/>
+<rect x="8" y="8" width="496" height="496" rx="48" fill="url(#bg)" stroke="url(#gold)" stroke-width="11"/>
+<rect x="21" y="21" width="470" height="470" rx="39" fill="none" stroke="#ffdf83" stroke-width="2"/>
+<path d="M38 88L88 38M424 38l50 50M38 424l50 50M424 474l50-50" stroke="#ffdf83" stroke-width="3.5" opacity=".9"/>
+<!-- Mosque and Quran emblem -->
+<path d="M88 249v-77q0-39 31-39t31 39v77M362 249v-77q0-39 31-39t31 39v77" fill="#fff8df" stroke="#e5b33d" stroke-width="5"/>
+<path d="M102 249v-76q0-23 17-23t17 23v76M376 249v-76q0-23 17-23t17 23v76" fill="#087a40"/>
+<path d="M169 246v-70q0-75 87-75t87 75v70z" fill="#fff8df" stroke="#e8b93f" stroke-width="6"/>
+<path d="M186 246v-70q0-59 70-59t70 59v70z" fill="#078641"/>
+<path d="M256 101c-25-24-22-52-3-75 1 23 15 37 34 41-14 8-24 19-31 34z" fill="url(#gold)"/>
+<path d="M256 104v-17" stroke="#ffdc60" stroke-width="5"/>
+<path d="M158 250h196" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<path d="M177 258l79 42 79-42-79 18z" fill="#754516" stroke="#f3c94e" stroke-width="3"/>
+<path d="M184 254l72 33 72-33-72 17z" fill="#fffdf3" stroke="#dca72b" stroke-width="2"/>
+<path d="M256 286v-13" stroke="#c58d21" stroke-width="2"/>
+<!-- Compact, high-contrast nameplate -->
+<path d="M43 320Q256 293 469 320v145H43z" fill="url(#panel)" stroke="url(#gold)" stroke-width="7"/>
+<path d="M59 330Q256 307 453 330" fill="none" stroke="#fff0a8" stroke-width="2"/>
+<path d="M68 453Q256 470 444 453" fill="none" stroke="#dca72b" stroke-width="1.6" opacity=".8"/>
 <g text-anchor="middle" font-family="Solaiman Lipi, Noto Sans Bengali, sans-serif" font-weight="700" filter="url(#shadow)" paint-order="stroke">
- <text x="256" y="365" font-size="57" fill="#fff" stroke="#003018" stroke-width="3">নাজিরপুরী</text>
- <text x="256" y="416" font-size="53" fill="#ffdf20" stroke="#003018" stroke-width="3">রুকইয়া ও</text>
- <text x="256" y="463" font-size="50" fill="#fff" stroke="#003018" stroke-width="3">দাওয়াখানা</text>
+ <text x="256" y="387" font-size="61" fill="#fff" stroke="#003018" stroke-width="3">নাজিরপুরী</text>
+ <text x="256" y="440" font-size="39" fill="#ffe36b" stroke="#003018" stroke-width="2.4">রুকইয়া ও দাওয়াখানা</text>
 </g>
 </svg>
