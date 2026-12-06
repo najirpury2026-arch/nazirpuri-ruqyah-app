@@ -52,7 +52,7 @@ tasks.register('generateLauncherIcon') {
         g.setColor(new java.awt.Color(4, 91, 52)); g.fillRoundRect(176, 183, 160, 58, 12, 12)
         g.setColor(new java.awt.Color(255, 218, 111)); g.fillRoundRect(235, 197, 42, 44, 19, 19)
         // Lower half is reserved only for the institution name.
-        g.setColor(new java.awt.Color(0, 20, 15)); g.fillRoundRect(31, 274, 450, 207, 24, 24)
+        g.setPaint(new java.awt.GradientPaint(31, 274, new java.awt.Color(5, 20, 67), 481, 481, new java.awt.Color(0, 69, 67))); g.fillRoundRect(31, 274, 450, 207, 24, 24)
         g.setColor(new java.awt.Color(255, 218, 91)); g.setStroke(new java.awt.BasicStroke(5f)); g.drawRoundRect(31, 274, 450, 207, 24, 24)
         g.setColor(new java.awt.Color(255, 255, 235)); g.setStroke(new java.awt.BasicStroke(2f)); g.drawRoundRect(40, 283, 432, 189, 17, 17)
         def font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, fontFile)
@@ -73,7 +73,7 @@ tasks.register('generateLauncherIcon') {
             g.setColor(new java.awt.Color(255, 232, 160, 125)); g.setStroke(new java.awt.BasicStroke(2f)); g.draw(shape)
             g.setColor(color); g.fill(shape)
         }
-        drawCentered('নাজিরপুরী', 94f, 369, new java.awt.Color(255, 225, 105))
+        drawCentered('নাজিরপুরী', 94f, 369, new java.awt.Color(255, 241, 118))
         drawCentered('রুকইয়া ও দাওয়াখানা', 61f, 440, new java.awt.Color(255, 255, 255))
         g.dispose()
         javax.imageio.ImageIO.write(img, 'png', outFile)
