@@ -1329,7 +1329,7 @@ public class MainActivity extends Activity {
                         int n = check.read(header);
                         boolean id3 = n >= 3 && header[0] == 'I' && header[1] == 'D' && header[2] == '3';
                         boolean frame = n >= 2 && (header[0] & 0xff) == 0xff && (header[1] & 0xe0) == 0xe0;
-                        if (!id3 && !frame) throw new Exception("সার্ভার থেকে MP3 অডিওর বদলে অন্য তথ্য এসেছে");
+                        if (!id3 && !frame) throw new Exception("সার্ভার থেকে MP3 অডিওর বদলে অন্য তথ্য এসেছে (HTTP " + response + ", Content-Type: " + connection.getContentType() + ")");
                     }
                     if (target.exists()) target.delete();
                     if (!temp.renameTo(target)) throw new Exception("ফোনে অডিও সংরক্ষণ করা যায়নি");
