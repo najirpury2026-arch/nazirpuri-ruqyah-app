@@ -15,9 +15,7 @@ tasks.register('prepareSolaimanLipiFont') {
 }
 tasks.named('preBuild').configure { dependsOn('prepareSolaimanLipiFont') }
 
-// Render the launcher artwork with the actual bundled Solaiman Lipi font.
-// Android VectorDrawable does not support text, so the earlier SVG lettering
-// was never used by the launcher. Generate a PNG during the build instead.
+// Render a richer launcher emblem with the actual bundled Solaiman Lipi font.
 tasks.register('generateLauncherIcon') {
     dependsOn('prepareSolaimanLipiFont')
     doLast {
@@ -29,34 +27,49 @@ tasks.register('generateLauncherIcon') {
         g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         g.setRenderingHint(java.awt.RenderingHints.KEY_FRACTIONALMETRICS, java.awt.RenderingHints.VALUE_FRACTIONALMETRICS_ON)
-        g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(24, 166, 83), 512, 512, new java.awt.Color(0, 35, 20)))
-        g.fillRoundRect(0, 0, 512, 512, 72, 72)
-        g.setColor(new java.awt.Color(245, 199, 65)); g.setStroke(new java.awt.BasicStroke(12f)); g.drawRoundRect(9, 9, 494, 494, 62, 62)
-        g.setColor(new java.awt.Color(255, 235, 165)); g.setStroke(new java.awt.BasicStroke(3f)); g.drawRoundRect(23, 23, 466, 466, 48, 48)
-        // Mosque dome, minarets and crescent
-        g.setColor(new java.awt.Color(255, 249, 224))
-        g.fillRoundRect(105, 154, 42, 145, 18, 18); g.fillRoundRect(365, 154, 42, 145, 18, 18)
-        g.fillOval(96, 126, 60, 60); g.fillOval(356, 126, 60, 60)
-        g.fillRoundRect(165, 188, 182, 116, 82, 82); g.fillRect(165, 247, 182, 57)
-        g.setColor(new java.awt.Color(7, 112, 57)); g.fillRoundRect(178, 204, 156, 100, 72, 72); g.fillRect(178, 255, 156, 49)
-        g.setColor(new java.awt.Color(255, 216, 91))
-        g.fillOval(240, 83, 32, 32); g.setColor(new java.awt.Color(0, 95, 48)); g.fillOval(250, 76, 32, 32)
-        // Open Quran
-        g.setColor(new java.awt.Color(255, 249, 224)); g.fillPolygon(new int[]{126,256,256,126}, new int[]{302,338,390,350}, 4); g.fillPolygon(new int[]{256,386,386,256}, new int[]{338,302,350,390}, 4)
-        g.setColor(new java.awt.Color(220, 166, 45)); g.setStroke(new java.awt.BasicStroke(5f)); g.drawLine(256, 338, 256, 389)
-        // Compact dark nameplate with generous text area
-        g.setColor(new java.awt.Color(0, 55, 30)); g.fillRoundRect(38, 354, 436, 126, 30, 30)
-        g.setColor(new java.awt.Color(246, 205, 83)); g.setStroke(new java.awt.BasicStroke(5f)); g.drawRoundRect(38, 354, 436, 126, 30, 30)
+        // Deep emerald background with a warm illuminated center.
+        g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(4, 105, 57), 512, 512, new java.awt.Color(0, 25, 20)))
+        g.fillRoundRect(0, 0, 512, 512, 82, 82)
+        g.setColor(new java.awt.Color(255, 221, 126, 45)); g.fillOval(68, 40, 376, 340)
+        // Double ornamental frame.
+        g.setColor(new java.awt.Color(255, 210, 92)); g.setStroke(new java.awt.BasicStroke(10f)); g.drawRoundRect(10, 10, 492, 492, 68, 68)
+        g.setColor(new java.awt.Color(255, 246, 207)); g.setStroke(new java.awt.BasicStroke(2.5f)); g.drawRoundRect(25, 25, 462, 462, 54, 54)
+        // Tall minarets with finials and balconies.
+        g.setColor(new java.awt.Color(255, 245, 213))
+        g.fillRoundRect(91, 112, 43, 210, 17, 17); g.fillRoundRect(378, 112, 43, 210, 17, 17)
+        g.fillPolygon(new int[]{91,112,134}, new int[]{119,77,119}, 3)
+        g.fillPolygon(new int[]{378,399,421}, new int[]{119,77,119}, 3)
+        g.setColor(new java.awt.Color(214, 163, 52)); g.fillRect(84, 154, 57, 10); g.fillRect(371, 154, 57, 10)
+        g.fillOval(106, 66, 12, 12); g.fillOval(393, 66, 12, 12)
+        // Main mosque dome, crescent and arched entrance.
+        g.setColor(new java.awt.Color(255, 246, 214)); g.fillArc(157, 125, 198, 176, 0, 180)
+        g.setColor(new java.awt.Color(7, 105, 58)); g.fillArc(174, 143, 164, 145, 0, 180)
+        g.setColor(new java.awt.Color(255, 213, 91)); g.fillOval(244, 76, 29, 29)
+        g.setColor(new java.awt.Color(4, 92, 51)); g.fillOval(255, 68, 29, 29)
+        g.setColor(new java.awt.Color(255, 246, 214)); g.fillRoundRect(157, 211, 198, 93, 18, 18)
+        g.setColor(new java.awt.Color(4, 92, 51)); g.fillRoundRect(176, 230, 160, 74, 14, 14)
+        g.setColor(new java.awt.Color(255, 218, 111)); g.fillRoundRect(235, 247, 42, 57, 21, 21)
+        // Open Qur'an with gold page edges.
+        g.setColor(new java.awt.Color(255, 250, 229))
+        g.fillPolygon(new int[]{111,250,256,256,111}, new int[]{294,321,313,370,344}, 5)
+        g.fillPolygon(new int[]{256,262,401,401,256}, new int[]{313,321,294,344,370}, 5)
+        g.setColor(new java.awt.Color(220, 166, 54)); g.setStroke(new java.awt.BasicStroke(4f))
+        g.drawLine(256, 315, 256, 370); g.drawLine(126, 307, 238, 329); g.drawLine(274, 329, 386, 307)
+        // Dark, spacious nameplate for readable Bengali lettering.
+        g.setColor(new java.awt.Color(0, 35, 25)); g.fillRoundRect(31, 354, 450, 133, 28, 28)
+        g.setColor(new java.awt.Color(255, 211, 91)); g.setStroke(new java.awt.BasicStroke(5f)); g.drawRoundRect(31, 354, 450, 133, 28, 28)
+        g.setColor(new java.awt.Color(255, 246, 213)); g.setStroke(new java.awt.BasicStroke(1.5f)); g.drawRoundRect(41, 364, 430, 113, 20, 20)
         def font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, fontFile)
         def drawCentered = { String value, float size, int baseline, java.awt.Color color ->
             def f = font.deriveFont(java.awt.Font.BOLD, size)
             def fm = g.getFontMetrics(f)
-            while (fm.stringWidth(value) > 414 && size > 24f) { size -= 1f; f = font.deriveFont(java.awt.Font.BOLD, size); fm = g.getFontMetrics(f) }
-            g.setFont(f); g.setColor(new java.awt.Color(0,0,0,150)); g.drawString(value, (512 - fm.stringWidth(value))/2 + 2, baseline + 3)
+            while (fm.stringWidth(value) > 426 && size > 24f) { size -= 1f; f = font.deriveFont(java.awt.Font.BOLD, size); fm = g.getFontMetrics(f) }
+            g.setFont(f)
+            g.setColor(new java.awt.Color(0,0,0,190)); g.drawString(value, (512 - fm.stringWidth(value))/2 + 2, baseline + 3)
             g.setColor(color); g.drawString(value, (512 - fm.stringWidth(value))/2, baseline)
         }
-        drawCentered('নাজিরপুরী', 76f, 414, java.awt.Color.WHITE)
-        drawCentered('রুকইয়া ও দাওয়াখানা', 48f, 464, new java.awt.Color(255, 222, 105))
+        drawCentered('নাজিরপুরী', 94f, 421, java.awt.Color.WHITE)
+        drawCentered('রুকইয়া ও দাওয়াখানা', 61f, 471, new java.awt.Color(255, 220, 112))
         g.dispose()
         javax.imageio.ImageIO.write(img, 'png', outFile)
     }
