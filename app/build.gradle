@@ -27,61 +27,54 @@ tasks.register('generateLauncherIcon') {
         g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         g.setRenderingHint(java.awt.RenderingHints.KEY_FRACTIONALMETRICS, java.awt.RenderingHints.VALUE_FRACTIONALMETRICS_ON)
-        // Deep emerald background with a warm illuminated center.
-        g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(4, 105, 57), 512, 512, new java.awt.Color(0, 25, 20)))
-        g.fillRoundRect(0, 0, 512, 512, 82, 82)
-        g.setColor(new java.awt.Color(255, 221, 126, 45)); g.fillOval(68, 40, 376, 340)
-        // Double ornamental frame.
-        g.setColor(new java.awt.Color(255, 210, 92)); g.setStroke(new java.awt.BasicStroke(10f)); g.drawRoundRect(10, 10, 492, 492, 68, 68)
-        g.setColor(new java.awt.Color(255, 246, 207)); g.setStroke(new java.awt.BasicStroke(2.5f)); g.drawRoundRect(25, 25, 462, 462, 54, 54)
-        // Tall minarets with finials and balconies.
-        g.setColor(new java.awt.Color(255, 245, 213))
-        g.fillRoundRect(91, 112, 43, 210, 17, 17); g.fillRoundRect(378, 112, 43, 210, 17, 17)
-        g.fillPolygon(new int[]{91,112,134}, new int[]{119,77,119}, 3)
-        g.fillPolygon(new int[]{378,399,421}, new int[]{119,77,119}, 3)
-        g.setColor(new java.awt.Color(214, 163, 52)); g.fillRect(84, 154, 57, 10); g.fillRect(371, 154, 57, 10)
-        g.fillOval(106, 66, 12, 12); g.fillOval(393, 66, 12, 12)
-        // Main mosque dome, crescent and arched entrance.
-        g.setColor(new java.awt.Color(255, 246, 214)); g.fillArc(157, 125, 198, 176, 0, 180)
-        g.setColor(new java.awt.Color(7, 105, 58)); g.fillArc(174, 143, 164, 145, 0, 180)
-        g.setColor(new java.awt.Color(255, 213, 91)); g.fillOval(244, 76, 29, 29)
-        g.setColor(new java.awt.Color(4, 92, 51)); g.fillOval(255, 68, 29, 29)
-        g.setColor(new java.awt.Color(255, 246, 214)); g.fillRoundRect(157, 211, 198, 93, 18, 18)
-        g.setColor(new java.awt.Color(4, 92, 51)); g.fillRoundRect(176, 230, 160, 74, 14, 14)
-        g.setColor(new java.awt.Color(255, 218, 111)); g.fillRoundRect(235, 247, 42, 57, 21, 21)
-        // Open Qur'an with gold page edges.
-        g.setColor(new java.awt.Color(255, 250, 229))
-        g.fillPolygon(new int[]{111,250,256,256,111}, new int[]{294,321,313,370,344}, 5)
-        g.fillPolygon(new int[]{256,262,401,401,256}, new int[]{313,321,294,344,370}, 5)
-        g.setColor(new java.awt.Color(220, 166, 54)); g.setStroke(new java.awt.BasicStroke(4f))
-        g.drawLine(256, 315, 256, 370); g.drawLine(126, 307, 238, 329); g.drawLine(274, 329, 386, 307)
-        // Dark, spacious nameplate for readable Bengali lettering.
-        g.setColor(new java.awt.Color(0, 18, 13)); g.fillRoundRect(6, 346, 500, 152, 22, 22)
-        g.setColor(new java.awt.Color(255, 218, 91)); g.setStroke(new java.awt.BasicStroke(7f)); g.drawRoundRect(6, 346, 500, 152, 22, 22)
-        g.setColor(new java.awt.Color(255, 255, 235)); g.setStroke(new java.awt.BasicStroke(2.5f)); g.drawRoundRect(14, 354, 484, 136, 16, 16)
+        // Clear 50/50 composition: mosque in the upper half, exact Bengali name in the lower half.
+        g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(5, 112, 63), 512, 512, new java.awt.Color(0, 31, 25)))
+        g.fillRect(0, 0, 512, 512)
+        // Fine gold frame and a distinct horizontal divider.
+        g.setColor(new java.awt.Color(255, 214, 112)); g.setStroke(new java.awt.BasicStroke(9f)); g.drawRoundRect(8, 8, 496, 496, 48, 48)
+        g.setColor(new java.awt.Color(255, 246, 215)); g.setStroke(new java.awt.BasicStroke(2.5f)); g.drawRoundRect(21, 21, 470, 470, 38, 38)
+        g.setColor(new java.awt.Color(255, 214, 112)); g.setStroke(new java.awt.BasicStroke(5f)); g.drawLine(34, 256, 478, 256)
+        // Soft illumination behind the mosque, entirely in the upper half.
+        g.setColor(new java.awt.Color(255, 224, 142, 38)); g.fillOval(112, 28, 288, 220)
+        // Twin minarets.
+        g.setColor(new java.awt.Color(255, 247, 222))
+        g.fillRoundRect(88, 91, 43, 139, 16, 16); g.fillRoundRect(381, 91, 43, 139, 16, 16)
+        g.fillPolygon(new int[]{88,109,131}, new int[]{99,57,99}, 3)
+        g.fillPolygon(new int[]{381,402,424}, new int[]{99,57,99}, 3)
+        g.setColor(new java.awt.Color(224, 173, 64)); g.fillRect(81, 132, 57, 9); g.fillRect(374, 132, 57, 9)
+        g.fillOval(104, 46, 11, 11); g.fillOval(397, 46, 11, 11)
+        // Central dome, crescent and mosque entrance.
+        g.setColor(new java.awt.Color(255, 247, 222)); g.fillArc(157, 87, 198, 148, 0, 180)
+        g.setColor(new java.awt.Color(7, 105, 58)); g.fillArc(174, 103, 164, 124, 0, 180)
+        g.setColor(new java.awt.Color(255, 215, 105)); g.fillOval(245, 47, 25, 25)
+        g.setColor(new java.awt.Color(5, 103, 59)); g.fillOval(255, 40, 25, 25)
+        g.setColor(new java.awt.Color(255, 247, 222)); g.fillRoundRect(157, 166, 198, 75, 15, 15)
+        g.setColor(new java.awt.Color(4, 91, 52)); g.fillRoundRect(176, 183, 160, 58, 12, 12)
+        g.setColor(new java.awt.Color(255, 218, 111)); g.fillRoundRect(235, 197, 42, 44, 19, 19)
+        // Lower half is reserved only for the institution name.
+        g.setColor(new java.awt.Color(0, 20, 15)); g.fillRoundRect(31, 274, 450, 207, 24, 24)
+        g.setColor(new java.awt.Color(255, 218, 91)); g.setStroke(new java.awt.BasicStroke(5f)); g.drawRoundRect(31, 274, 450, 207, 24, 24)
+        g.setColor(new java.awt.Color(255, 255, 235)); g.setStroke(new java.awt.BasicStroke(2f)); g.drawRoundRect(40, 283, 432, 189, 17, 17)
         def font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, fontFile)
-        // TextLayout performs proper Bengali shaping (reordering, conjuncts and vowel signs).
-        // Font.createGlyphVector(String) does not shape complex scripts and caused scrambled text.
+        // TextLayout shapes Bengali correctly, including conjuncts and vowel signs.
         def drawCentered = { String value, float size, int baseline, java.awt.Color color ->
             def layout
-            def attributed
             while (true) {
                 def f = font.deriveFont(java.awt.Font.BOLD, size)
-                attributed = new java.text.AttributedString(value)
+                def attributed = new java.text.AttributedString(value)
                 attributed.addAttribute(java.awt.font.TextAttribute.FONT, f)
                 layout = new java.awt.font.TextLayout(attributed.getIterator(), g.getFontRenderContext())
-                if (layout.getAdvance() <= 480f || size <= 28f) break
+                if (layout.getAdvance() <= 410f || size <= 30f) break
                 size -= 1f
             }
             def x = (512f - layout.getAdvance()) / 2f
-            def transform = java.awt.geom.AffineTransform.getTranslateInstance(x, baseline)
-            def shape = layout.getOutline(transform)
-            g.setColor(new java.awt.Color(0, 0, 0, 235)); g.setStroke(new java.awt.BasicStroke(5.5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND)); g.draw(shape)
-            g.setColor(new java.awt.Color(255, 232, 160, 125)); g.setStroke(new java.awt.BasicStroke(2.5f)); g.draw(shape)
+            def shape = layout.getOutline(java.awt.geom.AffineTransform.getTranslateInstance(x, baseline))
+            g.setColor(new java.awt.Color(0, 0, 0, 235)); g.setStroke(new java.awt.BasicStroke(5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND)); g.draw(shape)
+            g.setColor(new java.awt.Color(255, 232, 160, 125)); g.setStroke(new java.awt.BasicStroke(2f)); g.draw(shape)
             g.setColor(color); g.fill(shape)
         }
-        drawCentered('নাজিরপুরী', 104f, 420, new java.awt.Color(255, 225, 105))
-        drawCentered('রুকইয়া ও দাওয়াখানা', 68f, 478, new java.awt.Color(255, 255, 255))
+        drawCentered('নাজিরপুরী', 94f, 369, new java.awt.Color(255, 225, 105))
+        drawCentered('রুকইয়া ও দাওয়াখানা', 61f, 440, new java.awt.Color(255, 255, 255))
         g.dispose()
         javax.imageio.ImageIO.write(img, 'png', outFile)
     }
