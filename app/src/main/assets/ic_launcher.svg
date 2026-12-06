@@ -1,31 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
- <radialGradient id="bg" cx="50%" cy="28%" r="78%"><stop stop-color="#1eaa5b"/><stop offset="1" stop-color="#002817"/></radialGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff8c9"/><stop offset=".48" stop-color="#ffd34d"/><stop offset="1" stop-color="#a86a08"/></linearGradient>
- <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#075b32"/><stop offset="1" stop-color="#00321c"/></linearGradient>
- <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.8"/><feOffset dy="1.5"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#087a48"/><stop offset="1" stop-color="#003522"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b4"/><stop offset=".5" stop-color="#e8bd4e"/><stop offset="1" stop-color="#a87520"/></linearGradient>
 </defs>
-<rect width="512" height="512" rx="54" fill="#002817"/>
-<rect x="8" y="8" width="496" height="496" rx="48" fill="url(#bg)" stroke="url(#gold)" stroke-width="11"/>
-<rect x="21" y="21" width="470" height="470" rx="39" fill="none" stroke="#ffdf83" stroke-width="2"/>
-<path d="M38 88L88 38M424 38l50 50M38 424l50 50M424 474l50-50" stroke="#ffdf83" stroke-width="3.5" opacity=".9"/>
-<!-- Mosque and Quran emblem -->
-<path d="M88 249v-77q0-39 31-39t31 39v77M362 249v-77q0-39 31-39t31 39v77" fill="#fff8df" stroke="#e5b33d" stroke-width="5"/>
-<path d="M102 249v-76q0-23 17-23t17 23v76M376 249v-76q0-23 17-23t17 23v76" fill="#087a40"/>
-<path d="M169 246v-70q0-75 87-75t87 75v70z" fill="#fff8df" stroke="#e8b93f" stroke-width="6"/>
-<path d="M186 246v-70q0-59 70-59t70 59v70z" fill="#078641"/>
-<path d="M256 101c-25-24-22-52-3-75 1 23 15 37 34 41-14 8-24 19-31 34z" fill="url(#gold)"/>
-<path d="M256 104v-17" stroke="#ffdc60" stroke-width="5"/>
-<path d="M158 250h196" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
-<path d="M177 258l79 42 79-42-79 18z" fill="#754516" stroke="#f3c94e" stroke-width="3"/>
-<path d="M184 254l72 33 72-33-72 17z" fill="#fffdf3" stroke="#dca72b" stroke-width="2"/>
-<path d="M256 286v-13" stroke="#c58d21" stroke-width="2"/>
-<!-- Wide, centered nameplate with safe side margins -->
-<path d="M36 320Q256 294 476 320v145H36z" fill="url(#panel)" stroke="url(#gold)" stroke-width="7"/>
-<path d="M54 330Q256 309 458 330" fill="none" stroke="#fff0a8" stroke-width="2"/>
-<path d="M61 453Q256 468 451 453" fill="none" stroke="#dca72b" stroke-width="1.6" opacity=".8"/>
-<g text-anchor="middle" font-family="Solaiman Lipi" font-weight="normal" filter="url(#shadow)" paint-order="stroke">
- <text x="256" y="385" font-size="51" fill="#fff" stroke="#003018" stroke-width="2">নাজিরপুরী</text>
- <text x="256" y="433" font-size="31" fill="#ffe36b" stroke="#003018" stroke-width="1.8">রুকইয়া ও দাওয়াখানা</text>
+<rect width="512" height="512" rx="64" fill="#002d1d"/>
+<rect x="12" y="12" width="488" height="488" rx="54" fill="url(#bg)" stroke="url(#gold)" stroke-width="12"/>
+<rect x="27" y="27" width="458" height="458" rx="42" fill="none" stroke="#f8df91" stroke-width="2.5"/>
+<!-- Two elegant minarets -->
+<g fill="#fff4d2" stroke="#d6a83e" stroke-width="5" stroke-linejoin="round">
+ <path d="M91 320V150L116 105L141 150V320Z"/>
+ <path d="M371 320V150L396 105L421 150V320Z"/>
+ <path d="M101 150H131L116 126Z" fill="#eac65d"/>
+ <path d="M381 150H411L396 126Z" fill="#eac65d"/>
 </g>
+<g fill="#087a48">
+ <rect x="105" y="166" width="22" height="154" rx="10"/>
+ <rect x="385" y="166" width="22" height="154" rx="10"/>
+</g>
+<!-- Main mosque dome and entrance -->
+<path d="M163 320V241C163 180 203 137 256 137S349 180 349 241V320Z" fill="#fff4d2" stroke="#e3b94d" stroke-width="7"/>
+<path d="M181 320V242C181 194 211 157 256 157S331 194 331 242V320Z" fill="#07804b"/>
+<path d="M256 137C239 115 242 91 258 70C260 91 273 104 291 108C276 116 265 126 256 137Z" fill="url(#gold)"/>
+<path d="M256 137V120" stroke="#ffedab" stroke-width="5" stroke-linecap="round"/>
+<path d="M225 320V274C225 253 239 238 256 238S287 253 287 274V320Z" fill="#fff0c4" stroke="#d9ad48" stroke-width="5"/>
+<path d="M244 320V275C244 263 249 255 256 255S268 263 268 275V320Z" fill="#087a48"/>
+<path d="M151 327H361" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+<!-- Single large, legible name; no tiny subtitle -->
+<path d="M42 365Q256 345 470 365V463Q256 481 42 463Z" fill="#00321f" stroke="url(#gold)" stroke-width="7"/>
+<path d="M62 378Q256 362 450 378" fill="none" stroke="#f8df91" stroke-width="2"/>
+<text x="256" y="438" text-anchor="middle" font-family="Solaiman Lipi" font-size="70" font-weight="normal" fill="#fff7d8" stroke="#00321f" stroke-width="1.5" paint-order="stroke">নাজিরপুরী</text>
 </svg>
