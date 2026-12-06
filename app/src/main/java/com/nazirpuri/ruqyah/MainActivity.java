@@ -1286,7 +1286,9 @@ public class MainActivity extends Activity {
                     connection.setConnectTimeout(30000);
                     connection.setReadTimeout(90000);
                     connection.setInstanceFollowRedirects(true);
-                    connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroid/1.0");
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
+                    connection.setRequestProperty("Referer", "https://mp3quran.net/");
+                    connection.setRequestProperty("Origin", "https://mp3quran.net");
                     connection.setRequestProperty("Accept", "audio/mpeg,audio/*;q=0.9,*/*;q=0.5");
                     connection.setRequestProperty("Accept-Encoding", "identity");
                     int response = connection.getResponseCode();
