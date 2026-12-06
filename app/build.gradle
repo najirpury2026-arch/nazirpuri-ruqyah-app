@@ -88,28 +88,6 @@ tasks.register('generateLauncherIcon') {
 }
 tasks.named('preBuild').configure { dependsOn('generateLauncherIcon') }
  
-// Use a text-free icon on the Android installation confirmation screen.
-// The launcher activity keeps the full Bengali logo; the package label carries the full name.
-tasks.register('generateInstallerIcon') {
-    dependsOn('generateLauncherIcon')
-    doLast {
-        def source = javax.imageio.ImageIO.read(file('src/main/res/drawable-nodpi/launcher_text.png'))
-        def outFile = file('src/main/res/drawable-nodpi/installer_icon.png')
-        def img = new java.awt.image.BufferedImage(512, 512, java.awt.image.BufferedImage.TYPE_INT_ARGB)
-        def g = img.createGraphics()
-        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
-        g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(5, 112, 63), 512, 512, new java.awt.Color(0, 31, 25)))
-        g.fillRect(0, 0, 512, 512)
-        // Keep only the mosque/minarets from the upper half; no tiny Bengali lettering.
-        g.drawImage(source, 0, 128, 512, 384, 0, 0, 512, 256, null)
-        g.dispose()
-        javax.imageio.ImageIO.write(img, 'png', outFile)
-    }
-}
-tasks.named('preBuild').configure { dependsOn('generateInstallerIcon') }
-
-
-
 // Bundle the selected Arabic Quran fonts so font selection works offline in WebView.
 tasks.register('prepareArabicFonts') {
     doLast {
