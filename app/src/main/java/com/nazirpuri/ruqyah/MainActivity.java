@@ -1797,7 +1797,7 @@ public class MainActivity extends Activity {
             String contentType = connection.getContentType();
             if (contentType != null && contentType.toLowerCase(java.util.Locale.US).contains("text/html"))
                 throw new Exception("Google Drive অডিওর বদলে অনুমতি/ওয়েব পেজ পাঠিয়েছে।");
-            long total = connection.getContentLengthLong(), received = 0, lastReported = 0;
+            long total = (long) connection.getContentLength(), received = 0, lastReported = 0;
             try (InputStream in = new java.io.BufferedInputStream(connection.getInputStream());
                  FileOutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[262144];
