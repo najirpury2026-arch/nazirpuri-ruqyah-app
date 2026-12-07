@@ -1302,9 +1302,9 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 String payload = null;
                 String[] endpoints = {
-                    "https://mp3quran.net/api/v3/reciters?language=eng",
+                    "https://api.mp3quran.net/v4/reciters?all=true&locale=en&include=recitations",
                     "https://www.mp3quran.net/api/v3/reciters?language=eng",
-                    "https://api.mp3quran.net/api_2/reads?language=en"
+                    "https://www.mp3quran.net/api/v3/reciters?language=eng"
                 };
                 for (String endpoint : endpoints) {
                     HttpURLConnection connection = null;
@@ -1323,7 +1323,18 @@ public class MainActivity extends Activity {
                             while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
                             String candidate = output.toString("UTF-8");
                             JSONObject parsed = new JSONObject(candidate);
-                            if (parsed.optJSONArray("reciters") != null || parsed.optJSONArray("reads") != null) {
+                            JSONArray v4Data = parsed.optJSONArray("data");
+                            boolean hasV4Recitations = false;
+                            if (v4Data != null) {
+                                for (int i = 0; i < v4Data.length(); i++) {
+                                    JSONObject reciter = v4Data.optJSONObject(i);
+                                    if (reciter != null && reciter.optJSONArray("recitations") != null) {
+                                        hasV4Recitations = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (hasV4Recitations || parsed.optJSONArray("reciters") != null || parsed.optJSONArray("reads") != null) {
                                 payload = candidate;
                                 break;
                             }
@@ -1414,8 +1425,8 @@ public class MainActivity extends Activity {
                             received += count;
                             if (received - lastProgress >= 262144) {
                                 final String progress;
-                                if (total > 0) progress = String.valueOf(Math.min(99, (int)(received * 100 / total)));
-                                else progress = String.format(java.util.Locale.US, "%.1f MB", received / 1048576.0);
+                                if (total > 0) progress = String.format(java.util.Locale.US, "%.2f MB / %.2f MB", received / 1048576.0, total / 1048576.0);
+                                else progress = String.format(java.util.Locale.US, "%.2f MB ডাউনলোড হয়েছে", received / 1048576.0);
                                 mainHandler.post(() -> notifyQuranAudio("nqAudioDownloadProgress", safe, progress));
                                 lastProgress = received;
                             }
