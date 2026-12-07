@@ -4,6 +4,14 @@
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
 button,input,select,textarea{font-family:inherit}
+
+.qasmi-heading{margin:24px 0 10px;padding:14px;background:#075236;color:#fff;border-radius:14px}
+.qasmi-heading strong{display:block;font-size:18px}.qasmi-heading span{font-size:12px;color:#e0f3e7}
+.qasmi-note{background:#fff8e7;border:1px solid #f0dfad;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.65;margin-bottom:12px}
+.qasmi-card{background:#fff;border:1px solid #dce9df;border-radius:14px;padding:13px;margin:10px 0}
+.qasmi-card h3{font-size:17px;margin:0 0 4px}.qasmi-card p{font-size:12px;color:#718477;margin:0 0 10px}
+.qasmi-card button{width:100%}.qasmi-video{position:relative;width:100%;aspect-ratio:16/9;margin-top:10px;background:#10271d;border-radius:11px;overflow:hidden}
+.qasmi-video iframe{width:100%;height:100%;border:0}
 </style></head><body><header><h1>অনুবাদসহ তেলাওয়াত</h1><p>সূরা নির্বাচন করে তেলাওয়াত শুনুন</p></header><main>
 <div class="note">সূরা নির্বাচন করে তেলাওয়াত শুনুন। প্রথমবার অডিও স্বয়ংক্রিয়ভাবে ডাউনলোড ও সংরক্ষিত হবে; এরপর ইন্টারনেট ছাড়াই শুনতে পারবেন।</div>
 <div class="track"><div class="num">১</div><div class="info"><strong>সূরা ইয়াসিন</strong><span>অডিও তেলাওয়াত</span></div><button type="button" id="playBtn">▶ শুনুন</button></div>
@@ -12,6 +20,15 @@ button,input,select,textarea{font-family:inherit}
 <section class="player" id="rahmanPlayer" hidden><div class="player-title">সূরা আর-রহমান — তেলাওয়াত</div><div class="status" id="rahmanStatus">অডিও প্রস্তুত হচ্ছে…</div><div class="seekrow"><span class="time" id="rahmanCurrentTime">০:০০</span><input id="rahmanSeekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="সূরা আর-রহমানের অডিও সামনে বা পেছনে নিন"><span class="time" id="rahmanTotalTime">০:০০</span></div><div class="controls"><button type="button" id="rahmanBack10">↶ ১০ সেকেন্ড</button><button type="button" class="mainplay" id="rahmanToggleBtn">❚❚ বিরতি</button><button type="button" id="rahmanForward10">১০ সেকেন্ড ↷</button></div></section>
 <div class="track" style="margin-top:13px"><div class="num">৩</div><div class="info"><strong>সূরা আল-মুলক</strong><span>অডিও তেলাওয়াত</span></div><button type="button" id="playMulkBtn">▶ শুনুন</button></div>
 <section class="player" id="mulkPlayer" hidden><div class="player-title">সূরা আল-মুলক — তেলাওয়াত</div><div class="status" id="mulkStatus">অডিও প্রস্তুত হচ্ছে…</div><div class="seekrow"><span class="time" id="mulkCurrentTime">০:০০</span><input id="mulkSeekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="সূরা আল-মুলকের অডিও সামনে বা পেছনে নিন"><span class="time" id="mulkTotalTime">০:০০</span></div><div class="controls"><button type="button" id="mulkBack10">↶ ১০ সেকেন্ড</button><button type="button" class="mainplay" id="mulkToggleBtn">❚❚ বিরতি</button><button type="button" id="mulkForward10">১০ সেকেন্ড ↷</button></div></section>
+
+<section aria-label="ক্বারী শাকির কাসমীর বাংলা অনুবাদসহ তেলাওয়াত">
+<div class="qasmi-heading"><strong>ক্বারী শাকির কাসমী — বাংলা অনুবাদসহ</strong><span>পাওয়া যাওয়া সূরাগুলো</span></div>
+<div class="qasmi-note">এই ভিডিওগুলোতে ক্বারী শাকির কাসমীর তেলাওয়াতের সঙ্গে বাংলা অনুবাদ রয়েছে। চালাতে ইন্টারনেট লাগবে; ভিডিও ইউটিউব থেকে চলবে এবং অ্যাপে অফলাইনে সংরক্ষিত হবে না।</div>
+<div class="qasmi-card" data-video="AR_oUqe5qRQ"><h3>সূরা ইয়াসীন</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
+<div class="qasmi-card" data-video="HP1ViULNPyM"><h3>সূরা ইউসুফ</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
+<div class="qasmi-card" data-video="WPSzxri8pvE"><h3>সূরা আর-রহমান</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
+<div class="qasmi-card" data-video="BMLy_efDo-Q"><h3>সূরা আল-মুলক</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
+</section>
 </main><script>
 (function(){
 function bn(n){return String(n).replace(/\\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);}
@@ -38,6 +55,21 @@ document.getElementById(mulk?'mulkBack10':rahman?'rahmanBack10':'back10').addEve
 document.getElementById(mulk?'mulkForward10':rahman?'rahmanForward10':'forward10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()+10000);});
 setInterval(refresh,500);
 }
+
+document.querySelectorAll('.qasmi-card').forEach(function(card){
+ const btn=card.querySelector('button'), box=card.querySelector('.qasmi-video'), id=card.getAttribute('data-video');
+ btn.addEventListener('click',function(){
+   document.querySelectorAll('.qasmi-video').forEach(function(other){if(other!==box){other.innerHTML='';other.hidden=true;}});
+   if(box.hidden){
+     box.hidden=false;
+     box.innerHTML='<iframe title="ক্বারী শাকির কাসমীর বাংলা অনুবাদসহ তেলাওয়াত" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+     btn.textContent='▶ আবার চালু করুন';
+   }else{
+     box.innerHTML='';box.hidden=true;btn.textContent='▶ তেলাওয়াত ও অনুবাদ শুনুন';
+   }
+ });
+});
+
 setup('Yasin');setup('Rahman');setup('Mulk');
 })();
 </script></body></html>
