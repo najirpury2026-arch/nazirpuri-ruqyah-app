@@ -102,8 +102,8 @@ public class MainActivity extends Activity {
             thread.setPriority(Thread.NORM_PRIORITY);
             return thread;
         });
-    private final String[] titles = {"কুরআন","কুরআন ও তাফসীর","হাদীস","নামাজের সময়সূচী","তিলাওয়াত","অডিও তেলাওয়াত","অনুবাদসহ তেলাওয়াত","রুকইয়া","কিতাব","কুরআন শিক্ষা","দু'আ","কিবলা","তাসবীহ্","মসজিদ খুঁজুন","ইসলামিক নাম","ক্যালেন্ডার","গুরুত্বপূর্ণ দিন","অন্যান্য","আমাদের সেবা","আমাদের ওয়েবসাইট","আমাদের ফেসবুক পেজ"};
-    private final String[] icons = {"📖","📜","📚","🕌","🎧","🔊","🎙️","🤲","📘","🌙","🤲","🧭","📿","🕌","👶","🗓️","🌙","☪️","🤝","🌐","📘"};
+    private final String[] titles = {"কুরআন","কুরআন ও তাফসীর","হাদীস","নামাজের সময়সূচী","তিলাওয়াত","অডিও তেলাওয়াত","অনুবাদসহ তেলাওয়াত","রুকইয়া","কিতাব","কুরআন শিক্ষা","দু'আ","কিবলা","তাসবীহ্","মসজিদ খুঁজুন","ইসলামিক নাম","ক্যালেন্ডার","গুরুত্বপূর্ণ দিন","অন্যান্য","আমাদের সেবা"};
+    private final String[] icons = {"📖","📜","📚","🕌","🎧","🔊","🎙️","🤲","📘","🌙","🤲","🧭","📿","🕌","👶","🗓️","🌙","☪️","🤝"};
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -506,13 +506,7 @@ public class MainActivity extends Activity {
             tile.setOnClickListener(v -> {
                 tile.setAlpha(0.82f);
                 tile.postDelayed(() -> tile.setAlpha(1f), 90);
-                if (index == 19) {
-                    openExternalLink("https://nazirpuriruqyah.blogspot.com/");
-                } else if (index == 20) {
-                    openExternalLink("https://www.facebook.com/share/1Dw8MpsVxP/");
-                } else {
-                    openSection(index);
-                }
+                openSection(index);
             });
             // Keep icon/title taps routed through the single card click.
             icon.setClickable(true);
@@ -1018,6 +1012,64 @@ public class MainActivity extends Activity {
         tile.setFocusable(true);
     }
 
+    // External contact links are grouped under the existing "অন্যান্য" section.
+    private void showOtherLinks() {
+        showingWeb = false;
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18), dp(22), dp(18), dp(18));
+        root.setBackgroundResource(R.drawable.islamic_background);
+
+        TextView heading = text("অন্যান্য", 23, Color.rgb(12,73,52), true);
+        heading.setGravity(Gravity.CENTER);
+        root.addView(heading, new LinearLayout.LayoutParams(-1, dp(58)));
+
+        TextView website = text("🌐  আমাদের ওয়েবসাইট", 18, Color.rgb(25,75,48), true);
+        website.setGravity(Gravity.CENTER);
+        website.setPadding(dp(12), dp(18), dp(12), dp(18));
+        GradientDrawable websiteBg = new GradientDrawable();
+        websiteBg.setColor(Color.rgb(235,246,239));
+        websiteBg.setCornerRadius(dp(16));
+        websiteBg.setStroke(dp(1), Color.rgb(20,112,77));
+        website.setBackground(websiteBg);
+        website.setClickable(true);
+        website.setFocusable(true);
+        website.setOnClickListener(v -> openExternalLink("https://nazirpuriruqyah.blogspot.com/"));
+        LinearLayout.LayoutParams websiteLp = new LinearLayout.LayoutParams(-1, -2);
+        websiteLp.topMargin = dp(18);
+        root.addView(website, websiteLp);
+
+        TextView facebook = text("📘  আমাদের ফেসবুক পেজ", 18, Color.rgb(25,75,48), true);
+        facebook.setGravity(Gravity.CENTER);
+        facebook.setPadding(dp(12), dp(18), dp(12), dp(18));
+        GradientDrawable facebookBg = new GradientDrawable();
+        facebookBg.setColor(Color.rgb(237,242,252));
+        facebookBg.setCornerRadius(dp(16));
+        facebookBg.setStroke(dp(1), Color.rgb(57,93,170));
+        facebook.setBackground(facebookBg);
+        facebook.setClickable(true);
+        facebook.setFocusable(true);
+        facebook.setOnClickListener(v -> openExternalLink("https://www.facebook.com/share/1Dw8MpsVxP/"));
+        LinearLayout.LayoutParams facebookLp = new LinearLayout.LayoutParams(-1, -2);
+        facebookLp.topMargin = dp(12);
+        root.addView(facebook, facebookLp);
+
+        TextView back = text("‹  হোম পেজে ফিরে যান", 16, Color.WHITE, true);
+        back.setGravity(Gravity.CENTER);
+        back.setPadding(dp(12), dp(15), dp(12), dp(15));
+        GradientDrawable backBg = new GradientDrawable();
+        backBg.setColor(Color.rgb(12,104,72));
+        backBg.setCornerRadius(dp(14));
+        back.setBackground(backBg);
+        back.setClickable(true);
+        back.setOnClickListener(v -> showHome());
+        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(-1, -2);
+        backLp.topMargin = dp(26);
+        root.addView(back, backLp);
+
+        setAppContentView(root, false);
+    }
+
     private void openSection(int index) {
         if (index == 2) { showWeb("file:///android_asset/hadith.html"); return; }
         if (index == 1) { showWeb("file:///android_asset/tafsir.html"); return; }
@@ -1069,6 +1121,10 @@ public class MainActivity extends Activity {
         }
         if (index == 16) {
             showWeb("file:///android_asset/important_days.html");
+            return;
+        }
+        if (index == 17) {
+            showOtherLinks();
             return;
         }
         if (index == 18) {
