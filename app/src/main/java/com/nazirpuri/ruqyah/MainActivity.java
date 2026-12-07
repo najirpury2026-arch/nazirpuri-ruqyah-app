@@ -107,12 +107,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Android 13+ uses the predictive-back dispatcher; register explicitly so
-        // hardware/gesture Back reaches this Activity instead of being ignored.
+        // Android 13+ routes system Back through OnBackInvokedDispatcher.
+        // Use DEFAULT priority so this app handles Back after higher-priority
+        // system UI (for example the IME) has had the opportunity to dismiss.
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY,
-                () -> handleAppBack()
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                () -> dispatchSystemBack()
             );
         }
         getWindow().setStatusBarColor(Color.rgb(12,73,52));
@@ -3150,7 +3151,12 @@ public class MainActivity extends Activity {
             return;
         }
         final WebView current = webView;
-        if (androidBackCheckPending) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        // A WebView renderer can occasionally delay its JavaScript callback.
+        // Do not let one stale request permanently disable subsequent Back presses.
+        if (androidBackCheckPending && now - lastAndroidBackRequestMs < 1200L) return;
+        androidBackCheckPending = false;
+        lastAndroidBackRequestMs = now;
 
         // First let the current HTML section restore its own nested state.
         // If it has no inner state, restore the previous native app screen
@@ -3193,14 +3199,31 @@ public class MainActivity extends Activity {
             nativeBackFallback.run();
         }
     }
-    // Android 13+ is handled exclusively by the registered OnBackInvokedCallback.
-    // Older Android versions use the legacy onBackPressed callback. Do not also
-    // intercept KEYCODE_BACK in onKeyDown: that can dispatch the same physical
-    // Back action through two independent paths and skip an intermediate page.
-    @Override public void onBackPressed(){
-        // Legacy Android dispatches Back here. Android 13+ uses the registered
-        // OnBackInvokedCallback; the manifest explicitly enables that dispatcher.
+    // Coalesce the same physical Back event if Android dispatches it through
+    // both the key-event and predictive-back paths on a device/OS combination.
+    private long lastSystemBackDispatchMs = 0L;
+    private long lastAndroidBackRequestMs = 0L;
+    private void dispatchSystemBack() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastSystemBackDispatchMs < 350L) return;
+        lastSystemBackDispatchMs = now;
         handleAppBack();
+    }
+
+    // Some Android builds / navigation modes still deliver KEYCODE_BACK.
+    // Keep this fallback alongside OnBackInvokedDispatcher for compatibility.
+    @Override public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
+        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+            if (event == null || event.getRepeatCount() == 0) dispatchSystemBack();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    // Legacy Android dispatches Back here. The debounce prevents duplicate
+    // handling if a vendor ROM also forwards the corresponding key event.
+    @Override public void onBackPressed(){
+        dispatchSystemBack();
     }
     @Override protected void onDestroy(){
         stopAdhanPreview();
