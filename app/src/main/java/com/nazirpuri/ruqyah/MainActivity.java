@@ -18,6 +18,7 @@ import android.view.Gravity;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import android.view.View;
 import android.view.Window;
