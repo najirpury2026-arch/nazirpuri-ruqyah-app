@@ -102,8 +102,8 @@ public class MainActivity extends Activity {
             thread.setPriority(Thread.NORM_PRIORITY);
             return thread;
         });
-    private final String[] titles = {"কুরআন","কুরআন ও তাফসীর","হাদীস","নামাজের সময়সূচী","তিলাওয়াত","অডিও তেলাওয়াত","অনুবাদসহ তেলাওয়াত","রুকইয়া","কিতাব","কুরআন শিক্ষা","দু'আ","কিবলা","তাসবীহ্","মসজিদ খুঁজুন","ইসলামিক নাম","ক্যালেন্ডার","গুরুত্বপূর্ণ দিন","অন্যান্য","আমাদের সেবা"};
-    private final String[] icons = {"📖","📜","📚","🕌","🎧","🔊","🎙️","🤲","📘","🌙","🤲","🧭","📿","🕌","👶","🗓️","🌙","☪️","🤝"};
+    private final String[] titles = {"কুরআন","কুরআন ও তাফসীর","হাদীস","নামাজের সময়সূচী","তিলাওয়াত","অডিও তেলাওয়াত","অনুবাদসহ তেলাওয়াত","রুকইয়া","কিতাব","কুরআন শিক্ষা","দু'আ","কিবলা","তাসবীহ্","মসজিদ খুঁজুন","ইসলামিক নাম","ক্যালেন্ডার","গুরুত্বপূর্ণ দিন","অন্যান্য","আমাদের সেবা","আমাদের ওয়েবসাইট"};
+    private final String[] icons = {"📖","📜","📚","🕌","🎧","🔊","🎙️","🤲","📘","🌙","🤲","🧭","📿","🕌","👶","🗓️","🌙","☪️","🤝","🌐"};
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -1130,6 +1130,10 @@ public class MainActivity extends Activity {
         }
         if (index == 18) {
             showInstitutionAbout();
+            return;
+        }
+        if (index == 19) {
+            openExternalLink("https://nazirpuriruqyah.blogspot.com/");
             return;
         }
         String url=index==19?HOME_URL:HOME_URL+"search?q="+Uri.encode(titles[index]);
