@@ -56,6 +56,10 @@ public class MainActivity extends Activity {
         }
     }
     private final ArrayDeque<ScreenEntry> screenBackStack = new ArrayDeque<>();
+    // Android 13+ routes system Back through OnBackInvokedDispatcher.
+    // Keep the callback registered for the Activity lifetime; legacy Android
+    // continues to use onBackPressed() below.
+    private final android.window.OnBackInvokedCallback systemBackCallback = () -> dispatchSystemBack();
     private View displayedRoot;
     // Keep the WebView belonging to the currently displayed root. The field
     // 'webView' may be replaced while constructing a different web section;
@@ -107,6 +111,10 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, systemBackCallback);
+        }
         // Use the Activity's standard Back callback consistently. The manifest
         // opts out of the predictive callback route for this target-SDK-35 app.
         getWindow().setStatusBarColor(Color.rgb(12,73,52));
@@ -3211,6 +3219,10 @@ public class MainActivity extends Activity {
         dispatchSystemBack();
     }
     @Override protected void onDestroy(){
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            try { getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback); }
+            catch (Exception ignored) { }
+        }
         stopAdhanPreview();
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
         if(rahmanPlayer!=null){ rahmanPlayer.release(); rahmanPlayer=null; }
