@@ -21,13 +21,10 @@ button,input,select,textarea{font-family:inherit}
 <div class="track" style="margin-top:13px"><div class="num">৩</div><div class="info"><strong>সূরা আল-মুলক</strong><span>অডিও তেলাওয়াত</span></div><button type="button" id="playMulkBtn">▶ শুনুন</button></div>
 <section class="player" id="mulkPlayer" hidden><div class="player-title">সূরা আল-মুলক — তেলাওয়াত</div><div class="status" id="mulkStatus">অডিও প্রস্তুত হচ্ছে…</div><div class="seekrow"><span class="time" id="mulkCurrentTime">০:০০</span><input id="mulkSeekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="সূরা আল-মুলকের অডিও সামনে বা পেছনে নিন"><span class="time" id="mulkTotalTime">০:০০</span></div><div class="controls"><button type="button" id="mulkBack10">↶ ১০ সেকেন্ড</button><button type="button" class="mainplay" id="mulkToggleBtn">❚❚ বিরতি</button><button type="button" id="mulkForward10">১০ সেকেন্ড ↷</button></div></section>
 
-<section aria-label="ক্বারী শাকির কাসমীর বাংলা অনুবাদসহ তেলাওয়াত">
-<div class="qasmi-heading"><strong>ক্বারী শাকির কাসমী — বাংলা অনুবাদসহ</strong><span>পাওয়া যাওয়া সূরাগুলো</span></div>
-<div class="qasmi-note">এই ভিডিওগুলোতে ক্বারী শাকির কাসমীর তেলাওয়াতের সঙ্গে বাংলা অনুবাদ রয়েছে। চালাতে ইন্টারনেট লাগবে; ভিডিও ইউটিউব থেকে চলবে এবং অ্যাপে অফলাইনে সংরক্ষিত হবে না।</div>
-<div class="qasmi-card" data-video="AR_oUqe5qRQ"><h3>সূরা ইয়াসীন</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
-<div class="qasmi-card" data-video="HP1ViULNPyM"><h3>সূরা ইউসুফ</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
-<div class="qasmi-card" data-video="WPSzxri8pvE"><h3>সূরা আর-রহমান</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
-<div class="qasmi-card" data-video="BMLy_efDo-Q"><h3>সূরা আল-মুলক</h3><p>আরবি তেলাওয়াত ও বাংলা অনুবাদ</p><button type="button">▶ তেলাওয়াত ও অনুবাদ শুনুন</button><div class="qasmi-video" hidden></div></div>
+<section aria-label="সূরা ইউসুফ বাংলা অনুবাদসহ তেলাওয়াত">
+<div class="track" style="margin-top:13px"><div class="num">৪</div><div class="info"><strong>সূরা ইউসুফ</strong><span>ক্বারী শাকির কাসমী — বাংলা অনুবাদসহ</span></div><button type="button" id="playYusufTranslationBtn">▶ শুনুন</button></div>
+<div class="qasmi-video" id="yusufTranslationVideo" hidden></div>
+<div class="status">সূরা ইউসুফের এই অনুবাদসহ তেলাওয়াত চালাতে ইন্টারনেট লাগবে। ভিডিওটি অফলাইনে সংরক্ষিত হবে না।</div>
 </section>
 </main><script>
 (function(){
@@ -70,6 +67,17 @@ document.querySelectorAll('.qasmi-card').forEach(function(card){
  });
 });
 
+const yusufTranslationBtn=document.getElementById('playYusufTranslationBtn');
+const yusufTranslationVideo=document.getElementById('yusufTranslationVideo');
+yusufTranslationBtn.addEventListener('click',function(){
+ if(yusufTranslationVideo.hidden){
+  yusufTranslationVideo.hidden=false;
+  yusufTranslationVideo.innerHTML='<iframe title="সূরা ইউসুফ — ক্বারী শাকির কাসমী বাংলা অনুবাদসহ" src="https://www.youtube-nocookie.com/embed/HP1ViULNPyM?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  yusufTranslationBtn.textContent='ভিডিও বন্ধ করুন';
+ }else{
+  yusufTranslationVideo.innerHTML='';yusufTranslationVideo.hidden=true;yusufTranslationBtn.textContent='▶ শুনুন';
+ }
+});
 setup('Yasin');setup('Rahman');setup('Mulk');
 })();
 </script></body></html>
