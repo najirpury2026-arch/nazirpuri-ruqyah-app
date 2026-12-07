@@ -1065,13 +1065,17 @@ setTimeout(async()=>{
   });
  }
 },120);
-// Android system Back: dismiss the keyboard first while keeping Hadith suggestions visible.
+// Android system Back: dismiss the keyboard first, then preserve the
+// Hadith reader -> chapter -> book -> catalogue navigation handler above.
+const previousHadithAndroidBackHandler=window.nazirHandleAndroidBack;
 window.nazirHandleAndroidBack=function(){
  const searchInput=$('globalHadithQ');
  if(searchInput && document.activeElement===searchInput){
   searchInput.blur();
   return true;
  }
- return false;
+ return previousHadithAndroidBackHandler
+  ? previousHadithAndroidBackHandler()
+  : false;
 };
 </script></body></html>
