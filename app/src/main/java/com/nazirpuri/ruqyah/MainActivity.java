@@ -66,6 +66,8 @@ public class MainActivity extends Activity {
     private boolean displayedScreenIsWeb = false;
     private String displayedWebUrl = null;
     private boolean restoringScreen = false;
+    // Android 13+ routes system Back through OnBackInvokedCallback.
+    private android.window.OnBackInvokedCallback systemBackCallback;
     private volatile boolean hadithReaderOpen = false;
     private boolean openQuranWhenLoaded = false;
     private MediaPlayer yasinPlayer;
@@ -109,8 +111,15 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Use the Activity's standard Back callback consistently. The manifest
-        // opts out of the predictive callback route for this target-SDK-35 app.
+        // Android 13+ requires OnBackInvokedCallback for system Back events.
+        // Keep the legacy Activity callback only for older Android versions.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            systemBackCallback = this::dispatchSystemBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                systemBackCallback
+            );
+        }
         getWindow().setStatusBarColor(Color.rgb(12,73,52));
         getWindow().setNavigationBarColor(Color.rgb(8,49,36));
         // Noorehuda is the default for first-time users only.
@@ -3205,24 +3214,17 @@ public class MainActivity extends Activity {
         handleAppBack();
     }
 
-    // Catch the physical/three-button Back key without consuming ACTION_DOWN.
-    // onBackPressed() remains as a second route for Android versions that use it.
-    @Override public boolean onKeyUp(int keyCode, android.view.KeyEvent event) {
-        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-            dispatchSystemBack();
-            return true;
-        }
-        return super.onKeyUp(keyCode, event);
-    }
-
-    // Let Android deliver Back through Activity.onBackPressed(); consuming
-    // KEYCODE_BACK in onKeyDown can prevent that callback from being reached.
-    // Legacy Android dispatches Back here. The debounce prevents duplicate
-    // handling if a vendor ROM also forwards the corresponding key event.
+    // Android 12 and earlier use the legacy Activity callback.
+    // Android 13+ is handled only by the registered OnBackInvokedCallback above.
     @Override public void onBackPressed(){
-        dispatchSystemBack();
+        if (android.os.Build.VERSION.SDK_INT < 33) dispatchSystemBack();
+        else super.onBackPressed();
     }
     @Override protected void onDestroy(){
+        if (android.os.Build.VERSION.SDK_INT >= 33 && systemBackCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback);
+            systemBackCallback = null;
+        }
         stopAdhanPreview();
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
         if(rahmanPlayer!=null){ rahmanPlayer.release(); rahmanPlayer=null; }
