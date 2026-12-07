@@ -1013,6 +1013,7 @@ public class MainActivity extends Activity {
     }
 
     // External contact links are grouped under the existing "অন্যান্য" section.
+    // The Facebook page and website are shown only inside the home page's Other section.
     private void showOtherLinks() {
         showingWeb = false;
         root = new LinearLayout(this);
