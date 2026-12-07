@@ -65,7 +65,18 @@ function applyReciterCatalogPayload(raw){
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   const found=scored.length?scored[0].item:null;
   if(!found){q.server='';q.audioPattern='';q.surahList=[];q.apiReciterName='';return;}
-  const reads=Array.isArray(found.recitations)?found.recitations:[];
+  let reads=Array.isArray(found.recitations)?found.recitations:[];
+  if(!reads.length){
+   const legacy=Array.isArray(found.moshaf)?found.moshaf:(Array.isArray(found.moshaf_list)?found.moshaf_list:[]);
+   reads=legacy.map(m=>{
+    const server=String(m.server||m.Server||'').trim();
+    const rawList=m.surah_list||m.suras||'';
+    const list=Array.isArray(rawList)?rawList.map(Number):String(rawList).split(',').map(Number).filter(Boolean);
+    const name=String(m.name||'');
+    const normalized=normalizeName(name);
+    return {name,style:/mujawwad|mojawwad|mujawad/.test(normalized)?'mujawwad':(/murattal/.test(normalized)?'murattal':''),coverage:{surahs:list},audio:{base:server,files:{original:'{surah:03d}.mp3'}}};
+   });
+  }
   let candidates=reads.filter(r=>{
    const cov=r.coverage&&Array.isArray(r.coverage.surahs)?r.coverage.surahs.map(Number):[];
    const files=r.audio&&r.audio.files;
