@@ -1,3 +1,4 @@
+# APK build workflow; push to main starts a verified installable release build.
 name: Build Android APK
 
 on:
