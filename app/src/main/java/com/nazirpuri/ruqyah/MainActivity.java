@@ -542,6 +542,25 @@ public class MainActivity extends Activity {
         });
         LinearLayout.LayoutParams wp=new LinearLayout.LayoutParams(-1,-2);
         wp.topMargin=dp(9); footer.addView(whatsapp,wp);
+        TextView facebook=text("আমাদের ফেসবুক পেজ",14,Color.rgb(255,225,151),true);
+        facebook.setGravity(Gravity.CENTER);
+        facebook.setPaintFlags(facebook.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        facebook.setOnClickListener(v -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/share/1Dw8MpsVxP/"))); }
+            catch (Exception ignored) { }
+        });
+        LinearLayout.LayoutParams fbp=new LinearLayout.LayoutParams(-1,-2);
+        fbp.topMargin=dp(8); footer.addView(facebook,fbp);
+
+        TextView website=text("আমাদের ওয়েবসাইট",14,Color.rgb(255,225,151),true);
+        website.setGravity(Gravity.CENTER);
+        website.setPaintFlags(website.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        website.setOnClickListener(v -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://nazirpuriruqyah.blogspot.com/"))); }
+            catch (Exception ignored) { }
+        });
+        LinearLayout.LayoutParams websiteLp=new LinearLayout.LayoutParams(-1,-2);
+        websiteLp.topMargin=dp(7); footer.addView(website,websiteLp);
         content.addView(footer,footp);
 
         scroll.addView(content);
