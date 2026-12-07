@@ -107,15 +107,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Android 13+ routes system Back through OnBackInvokedDispatcher.
-        // Use DEFAULT priority so this app handles Back after higher-priority
-        // system UI (for example the IME) has had the opportunity to dismiss.
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-                () -> dispatchSystemBack()
-            );
-        }
+        // Use the Activity's standard Back callback consistently. The manifest
+        // opts out of the predictive callback route for this target-SDK-35 app.
         getWindow().setStatusBarColor(Color.rgb(12,73,52));
         getWindow().setNavigationBarColor(Color.rgb(8,49,36));
         // Noorehuda is the default for first-time users only.
@@ -3210,16 +3203,8 @@ public class MainActivity extends Activity {
         handleAppBack();
     }
 
-    // Some Android builds / navigation modes still deliver KEYCODE_BACK.
-    // Keep this fallback alongside OnBackInvokedDispatcher for compatibility.
-    @Override public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
-        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
-            if (event == null || event.getRepeatCount() == 0) dispatchSystemBack();
-            return true;
-        }
-        return super.onKeyDown(keyCode, event);
-    }
-
+    // Let Android deliver Back through Activity.onBackPressed(); consuming
+    // KEYCODE_BACK in onKeyDown can prevent that callback from being reached.
     // Legacy Android dispatches Back here. The debounce prevents duplicate
     // handling if a vendor ROM also forwards the corresponding key event.
     @Override public void onBackPressed(){
