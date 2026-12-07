@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             systemBackCallback = this::dispatchSystemBack;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY,
                 systemBackCallback
             );
         }
@@ -3214,11 +3214,19 @@ public class MainActivity extends Activity {
         handleAppBack();
     }
 
-    // Android 12 and earlier use the legacy Activity callback.
-    // Android 13+ is handled only by the registered OnBackInvokedCallback above.
+    // Route both legacy Back callbacks and key-based three-button navigation
+    // into the same app navigation handler. On Android 13+, the overlay-priority
+    // OnBackInvokedCallback above handles predictive/system Back; the debounce
+    // prevents a device from processing the same press twice.
     @Override public void onBackPressed(){
-        if (android.os.Build.VERSION.SDK_INT < 33) dispatchSystemBack();
-        else super.onBackPressed();
+        dispatchSystemBack();
+    }
+    @Override public boolean onKeyUp(int keyCode, android.view.KeyEvent event) {
+        if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+            dispatchSystemBack();
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
     }
     @Override protected void onDestroy(){
         if (android.os.Build.VERSION.SDK_INT >= 33 && systemBackCallback != null) {
