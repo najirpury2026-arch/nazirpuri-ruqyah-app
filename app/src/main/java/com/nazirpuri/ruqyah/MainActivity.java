@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
                 URL url = new URL("https://api.github.com/repos/najirpury2026-arch/nazirpuri-ruqyah-app/releases/tags/latest-apk");
                 connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(8000);
+                connection.setConnectTimeout(12000);
                 connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
                 int status = connection.getResponseCode();
@@ -1312,7 +1312,7 @@ public class MainActivity extends Activity {
                     try {
                         connection = (HttpURLConnection) new URL(endpoint).openConnection();
                         connection.setConnectTimeout(8000);
-                        connection.setReadTimeout(12000);
+                        connection.setReadTimeout(30000);
                         connection.setInstanceFollowRedirects(true);
                         connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroid/1.0");
                         connection.setRequestProperty("Accept", "application/json");
@@ -1426,7 +1426,7 @@ public class MainActivity extends Activity {
                             received += count;
                             if (received - lastProgress >= 262144) {
                                 final String progress;
-                                if (total > 0) progress = String.format(java.util.Locale.US, "%.2f MB / %.2f MB", received / 1048576.0, total / 1048576.0);
+                                if (total > 0) progress = String.format(java.util.Locale.US, "%.2f MB ডাউনলোড / %.2f MB মোট · বাকি %.2f MB", received / 1048576.0, total / 1048576.0, Math.max(0L, total - received) / 1048576.0);
                                 else progress = String.format(java.util.Locale.US, "%.2f MB ডাউনলোড হয়েছে", received / 1048576.0);
                                 mainHandler.post(() -> notifyQuranAudio("nqAudioDownloadProgress", safe, progress));
                                 lastProgress = received;
