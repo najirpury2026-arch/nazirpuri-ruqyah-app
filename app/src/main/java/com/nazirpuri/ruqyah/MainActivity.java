@@ -102,8 +102,8 @@ public class MainActivity extends Activity {
             thread.setPriority(Thread.NORM_PRIORITY);
             return thread;
         });
-    private final String[] titles = {"কুরআন","কুরআন ও তাফসীর","হাদীস","নামাজের সময়সূচী","তিলাওয়াত","অডিও তেলাওয়াত","অনুবাদসহ তেলাওয়াত","রুকইয়া","কিতাব","কুরআন শিক্ষা","দু'আ","কিবলা","তাসবীহ্","মসজিদ খুঁজুন","ইসলামিক নাম","ক্যালেন্ডার","গুরুত্বপূর্ণ দিন","অন্যান্য","আমাদের সেবা","আমাদের ওয়েবসাইট"};
-    private final String[] icons = {"📖","📜","📚","🕌","🎧","🔊","🎙️","🤲","📘","🌙","🤲","🧭","📿","🕌","👶","🗓️","🌙","☪️","🤝","🌐"};
+    private final String[] titles = {"কুরআন","কুরআন ও তাফসীর","হাদীস","নামাজের সময়সূচী","তিলাওয়াত","অডিও তেলাওয়াত","অনুবাদসহ তেলাওয়াত","রুকইয়া","কিতাব","কুরআন শিক্ষা","দু'আ","কিবলা","তাসবীহ্","মসজিদ খুঁজুন","ইসলামিক নাম","ক্যালেন্ডার","গুরুত্বপূর্ণ দিন","অন্যান্য","আমাদের সেবা","আমাদের ওয়েবসাইট","আমাদের ফেসবুক পেজ"};
+    private final String[] icons = {"📖","📜","📚","🕌","🎧","🔊","🎙️","🤲","📘","🌙","🤲","🧭","📿","🕌","👶","🗓️","🌙","☪️","🤝","🌐","📘"};
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -506,7 +506,13 @@ public class MainActivity extends Activity {
             tile.setOnClickListener(v -> {
                 tile.setAlpha(0.82f);
                 tile.postDelayed(() -> tile.setAlpha(1f), 90);
-                openSection(index);
+                if (index == 19) {
+                    openExternalLink("https://nazirpuriruqyah.blogspot.com/");
+                } else if (index == 20) {
+                    openExternalLink("https://www.facebook.com/share/1Dw8MpsVxP/");
+                } else {
+                    openSection(index);
+                }
             });
             // Keep icon/title taps routed through the single card click.
             icon.setClickable(true);
@@ -568,6 +574,14 @@ public class MainActivity extends Activity {
         setAppContentView(root, false);
     }
 
+
+    private void openExternalLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "লিংকটি খোলা যাচ্ছে না।", android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
 
     // Live Qibla compass using the phone's rotation-vector sensor and current location.
     private void showQiblaCompass() {
