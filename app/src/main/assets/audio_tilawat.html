@@ -22,9 +22,13 @@ const reciters=[
 {id:'qari_sudais',name:'শায়খ আবদুর রহমান সুদাইস',short:'আবদুর রহমান সুদাইস',match:['sudais','sudays','alsudaes','alsudais','abdurrahmanalsudaes','abdurrahmanalsudais','abdulrahmanalsudaes','abdulrahmanalsudais'],path:'Abdurrahmaan_As-Sudais_192kbps'},
 {id:'qari_abdulbasit_murattal',name:'কারি আব্দুল বাসিত — মুরাত্তাল',short:'আব্দুল বাসিত (মুরাত্তাল)',match:['abdulbasit','abdulbasith','abdulbasitabdulsamad','abdulbasithabdulshamad','basitabdulsamad'],style:'murattal',path:'Abdul_Basit_Murattal_192kbps'},
 {id:'qari_abdulbasit_mujawwad',name:'কারি আব্দুল বাসিত — মুজাওয়াদ',short:'আব্দুল বাসিত (মুজাওয়াদ)',match:['abdulbasit','abdulbasith','abdulbasitabdulsamad','abdulbasithabdulshamad','basitabdulsamad'],style:'mujawwad',path:'Abdul_Basit_Mujawwad_128kbps'},
-{id:'qari_mishary',name:'মিশারী রাশিদ আল-আফাসি',short:'মিশারী আল-আফাসি',match:['afasy','afasiy','alafasy','mishary','rashid'],path:'Mishary_Rashid_Alafasy_128kbps'},
-{id:'qari_maher',name:'মাহের আল-মুয়াইকলি',short:'মাহের আল-মুয়াইকলি',match:['muaiqly','muaiqiliy','muayqili','maher','mahir','maheralmuaiqly','mahiralmuaiqly','mahiralmuaiqiliy'],path:'Maher_AlMuaiqly_64kbps'},
-{id:'qari_shaatree',name:'আবু বকর আশ-শাত্রী',short:'আবু বকর আশ-শাত্রী',match:['shatri','shaatree','shaathree','shathiriy','abubakr','abubakrshatri'],path:'Abu_Bakr_Ash-Shaatree_128kbps'},
+{id:'qari_mishary',name:'মিশারী রশিদ আল-আফাসি',short:'মিশারী আল-আফাসি',match:['afasy','afasiy','alafasy','mishary','rashid'],path:'Mishary_Rashid_Alafasy_128kbps'},
+{id:'qari_shuraim',name:'সৌদ আল-শুরাইম',short:'সৌদ আল-শুরাইম',match:['shuraim','shuraym','shuraimsaud','saudshuraim','saoodshuraim'],requireFull114:true},
+{id:'qari_minshawi',name:'মুহাম্মদ সিদ্দিক আল-মিনশাবী',short:'মুহাম্মদ সিদ্দিক আল-মিনশাবী',match:['minshawi','menshawi','menshawy','mohamedsiddiqalminshawi','muhammadsiddiqalminshawi','siddiqalminshawi'],requireFull114:true},
+{id:'qari_yasser',name:'ইয়াসির আল-দোসারী',short:'ইয়াসির আল-দোসারী',match:['yasseral dosari','yasserdosari','yasserdosary','yasserdossari','yasseraldosari','yasseraldossari','dosari','dosary','dossari'],requireFull114:true},
+{id:'qari_juhany',name:'আব্দুল্লাহ আল-জুহানী',short:'আব্দুল্লাহ আল-জুহানী',match:['abdullahaljuhany','abdullahawadaljuhany','abdullahjuhany','juhany','juhani','juhaini'],requireFull114:true},
+{id:'qari_raad',name:'রাদ মুহাম্মদ আল-কুর্দি',short:'রাদ আল-কুর্দি',match:['raadmohammadalkurdi','raadmuhammadalkurdi','raadalkurdi','raadalkurdi','raad','alkurdi','kurdi'],requireFull114:true},
+{id:'qari_islam_sobhi',name:'ইসলাম সোভি',short:'ইসলাম সোভি',match:['islamsobhi','islamsubhi','islamsobhy','sobhi','subhi'],requireFull114:true},
 {id:'qari_ghamdi',name:'সাদ আল-গামিদি',short:'সাদ আল-গামিদি',match:['ghamdi','ghamidiy','ghamidi','alghamdi','saad','saadghamdi'],path:'Saad_Al-Ghamdi_40kbps'}
 ];
 let selected=reciters[0],surahs=[],currentSurah=null,index=0,playing=false,waiting=false,currentAudioName='',currentAudioUrl='',reciterCatalog=[];
@@ -61,7 +65,8 @@ function applyReciterCatalogPayload(raw){
   let read=null;
   if(q.style==='murattal')read=normalized.find(m=>/murattal/.test(normalizeName(m.name)));
   if(q.style==='mujawwad')read=normalized.find(m=>/mujawwad|mojawwad|mujawad/.test(normalizeName(m.name)));
-  if(!read)read=normalized.find(m=>Number(m.total)===114)||normalized.find(m=>String(m.list).split(',').filter(Boolean).length>=100)||normalized.find(m=>!!m.server);
+  if(q.requireFull114)read=normalized.find(m=>Number(m.total)===114&&String(m.list).split(',').filter(Boolean).length===114);
+  if(!read&&!q.requireFull114)read=normalized.find(m=>Number(m.total)===114)||normalized.find(m=>String(m.list).split(',').filter(Boolean).length>=100)||normalized.find(m=>!!m.server);
   if(q.id==='qari_abdulbasit_murattal'){
    // MP3Quran labels this Hafs recording "Rewayat Hafs A'n Assem" (not
    // necessarily containing the word "Murattal"). Do not select another
