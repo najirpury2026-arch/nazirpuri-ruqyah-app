@@ -3141,9 +3141,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    private boolean androidBackCheckPending = false;
+    // Let the WebView finish its own synchronous JavaScript back handler before
+    // changing native screens. A short timeout here can race a busy Hadith/Quran
+    // page and incorrectly pop the entire app section to Home.
     private void handleAppBack(){
-        // Finish only when the native home screen is actually visible.
         if (!showingWeb && displayedRoot != null &&
                 ("NAZIRPURI_HOME_SCREEN".equals(displayedRoot.getTag()) ||
                  "NAZIRPURI_WELCOME_SCREEN".equals(displayedRoot.getTag()))) {
@@ -3155,39 +3156,10 @@ public class MainActivity extends Activity {
             return;
         }
         final WebView current = webView;
-        long now = android.os.SystemClock.uptimeMillis();
-        // A WebView renderer can occasionally delay its JavaScript callback.
-        // Do not let one stale request permanently disable subsequent Back presses.
-        if (androidBackCheckPending && now - lastAndroidBackRequestMs < 1200L) return;
-        androidBackCheckPending = false;
-        lastAndroidBackRequestMs = now;
-
-        // First let the current HTML section restore its own nested state.
-        // If it has no inner state, restore the previous native app screen
-        // BEFORE consulting WebView history. WebView history may contain a
-        // Blogger/site landing page and must not replace the app's screen stack.
-        androidBackCheckPending = true;
-        // Never leave the physical Back key blocked if WebView fails to return
-        // an evaluateJavascript callback (for example while a page is loading).
-        final boolean[] backHandled = {false};
-        Runnable nativeBackFallback = () -> {
-            if (backHandled[0]) return;
-            backHandled[0] = true;
-            androidBackCheckPending = false;
-            if (current != webView || !showingWeb) return;
-            if (restorePreviousScreen()) return;
-            if (current.canGoBack()) current.goBack();
-            else showHome();
-        };
-        mainHandler.postDelayed(nativeBackFallback, 650);
         try {
             current.evaluateJavascript(
                 "(function(){try{return !!(window.nazirHandleAndroidBack && window.nazirHandleAndroidBack());}catch(e){return false;}})()",
                 result -> {
-                    if (backHandled[0]) return;
-                    backHandled[0] = true;
-                    mainHandler.removeCallbacks(nativeBackFallback);
-                    androidBackCheckPending = false;
                     if (current != webView || !showingWeb) return;
                     if ("true".equals(result)) return;
                     if (restorePreviousScreen()) return;
@@ -3199,8 +3171,11 @@ public class MainActivity extends Activity {
                 }
             );
         } catch (Exception e) {
-            mainHandler.removeCallbacks(nativeBackFallback);
-            nativeBackFallback.run();
+            android.util.Log.e("NazirpuriBack", "WebView back dispatch failed", e);
+            if (!restorePreviousScreen()) {
+                if (current.canGoBack()) current.goBack();
+                else showHome();
+            }
         }
     }
     // Coalesce the same physical Back event if Android dispatches it through
