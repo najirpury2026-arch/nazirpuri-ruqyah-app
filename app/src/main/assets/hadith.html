@@ -934,7 +934,7 @@ async function loadHadith(n){hadithPageMode='reader';if(window.AndroidHadith)And
 window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);});
 window.nazirHandleAndroidBack=function(){
  // Step 1: individual Hadith reader -> chapter list.
- if(($('hadithList')&&$('hadithList').isConnected)||hadithPageMode==='reader'){
+ if(hadithPageMode==='reader'){
   hadithLoadToken++;hadithBatchBusy=false;
   // Return directly to the chapter. Avoid asynchronous history.back(),
   // which can race the native Android Back callback and exit this section.
