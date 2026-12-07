@@ -113,7 +113,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, systemBackCallback);
+                android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, systemBackCallback);
         }
         // Use the Activity's standard Back callback consistently. The manifest
         // opts out of the predictive callback route for this target-SDK-35 app.
@@ -3209,6 +3209,19 @@ public class MainActivity extends Activity {
         if (now - lastSystemBackDispatchMs < 350L) return;
         lastSystemBackDispatchMs = now;
         handleAppBack();
+    }
+
+    // Catch the classic three-button Android navigation Back key as a fallback.
+    // Android 13+ normally uses OnBackInvokedDispatcher; some vendor ROMs still
+    // deliver KEYCODE_BACK through the Activity key-event path.
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == android.view.KeyEvent.ACTION_UP) {
+                dispatchSystemBack();
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     // Let Android deliver Back through Activity.onBackPressed(); consuming
