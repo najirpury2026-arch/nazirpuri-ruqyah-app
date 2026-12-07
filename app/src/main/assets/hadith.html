@@ -988,7 +988,7 @@ if(!window.nazirHadithLazyScrollBound){
   }
  },{passive:true});
 }
-$('back').onclick=()=>{if(!$('reader').classList.contains('hidden')){$('reader').classList.add('hidden');$('books').classList.remove('hidden');$('headtitle').textContent='হাদীসের কিতাবসমূহ';$('loading').textContent=''}else if(window.AndroidHadith&&AndroidHadith.close){AndroidHadith.close()}else history.back()};
+$('back').onclick=()=>{try{if(typeof window.nazirHandleAndroidBack==='function'&&window.nazirHandleAndroidBack())return;}catch(e){}if(window.AndroidHadith&&AndroidHadith.close){AndroidHadith.close()}else history.back()};
 
 document.addEventListener('click',async function(event){
  const tab=event.target.closest('.hadith-tab');if(tab){const card=tab.closest('.hadith');if(card){card.querySelectorAll('.hadith-tab').forEach(b=>b.classList.toggle('active',b===tab));card.querySelectorAll('.hadith-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==tab.dataset.tab));}return;}
