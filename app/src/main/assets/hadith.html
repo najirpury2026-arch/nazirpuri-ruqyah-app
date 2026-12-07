@@ -934,12 +934,13 @@ async function loadHadith(n){hadithPageMode='reader';if(window.AndroidHadith)And
 window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);});
 window.nazirHandleAndroidBack=function(){
  // Step 1: individual Hadith reader -> chapter list.
- if(hadithPageMode==='reader'&&$('hadithList')&&$('hadithList').isConnected){
+ if(($('hadithList')&&$('hadithList').isConnected)||hadithPageMode==='reader'){
   hadithLoadToken++;hadithBatchBusy=false;
-  // The reader added one browser-history marker. Pop it as we return to the
-  // chapter so the next Android Back cannot replay the same reader state.
-  if(history.state&&history.state.nazirHadithReader){history.back();}
-  else selectChapter(selectedChapter);
+  // Return directly to the chapter. Avoid asynchronous history.back(),
+  // which can race the native Android Back callback and exit this section.
+  hadithPageMode='chapter';
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  selectChapter(selectedChapter);
   return true;
  }
  // Step 2: chapter list -> selected book's chapter/details page.
@@ -988,7 +989,7 @@ if(!window.nazirHadithLazyScrollBound){
   }
  },{passive:true});
 }
-$('back').onclick=()=>{try{if(typeof window.nazirHandleAndroidBack==='function'&&window.nazirHandleAndroidBack())return;}catch(e){}if(window.AndroidHadith&&AndroidHadith.close){AndroidHadith.close()}else history.back()};
+$('back').onclick=()=>{if(!$('reader').classList.contains('hidden')){$('reader').classList.add('hidden');$('books').classList.remove('hidden');$('headtitle').textContent='হাদীসের কিতাবসমূহ';$('loading').textContent=''}else if(window.AndroidHadith&&AndroidHadith.close){AndroidHadith.close()}else history.back()};
 
 document.addEventListener('click',async function(event){
  const tab=event.target.closest('.hadith-tab');if(tab){const card=tab.closest('.hadith');if(card){card.querySelectorAll('.hadith-tab').forEach(b=>b.classList.toggle('active',b===tab));card.querySelectorAll('.hadith-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==tab.dataset.tab));}return;}
