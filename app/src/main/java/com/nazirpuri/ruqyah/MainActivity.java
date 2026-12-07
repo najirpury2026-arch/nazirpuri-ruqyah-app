@@ -74,6 +74,7 @@ public class MainActivity extends Activity {
     private MediaPlayer yasinPlayer;
     private MediaPlayer rahmanPlayer;
     private MediaPlayer mulkPlayer;
+    private MediaPlayer yusufPlayer;
     private MediaPlayer adhanPreviewPlayer;
     private boolean adhanPreviewWaiting = false;
     private TextToSpeech duaTextToSpeech;
@@ -94,6 +95,7 @@ public class MainActivity extends Activity {
     private volatile boolean yasinDownloading = false;
     private volatile boolean rahmanDownloading = false;
     private volatile boolean mulkDownloading = false;
+    private volatile boolean yusufDownloading = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     // Limit simultaneous PDF downloads so large books do not overwhelm memory,
@@ -1707,6 +1709,50 @@ public class MainActivity extends Activity {
             try { return rahmanPlayer != null ? rahmanPlayer.getDuration() : 0; }
             catch (Exception ignored) { return 0; }
         }
+        @JavascriptInterface
+        public void playYusuf() {
+            mainHandler.post(() -> {
+                if (yusufPlayer != null && yusufPlayer.isPlaying()) {
+                    yusufPlayer.pause();
+                    audioYusufStatus("বিরতিতে আছে।");
+                    return;
+                }
+                File cached = new File(getFilesDir(), "surah-yusuf-bangla-translation.mp3");
+                if (cached.exists() && cached.length() > 50L * 1024L * 1024L) {
+                    startYusufPlayback(cached);
+                } else if (!yusufDownloading) {
+                    yusufDownloading = true;
+                    audioYusufStatus("প্রথমবার সূরা ইউসুফের অডিও ডাউনলোড প্রস্তুত হচ্ছে…");
+                    new Thread(() -> downloadYusuf(cached), "surah-yusuf-download").start();
+                }
+            });
+        }
+        @JavascriptInterface
+        public void pauseYusuf() {
+            mainHandler.post(() -> {
+                if (yusufPlayer != null && yusufPlayer.isPlaying()) yusufPlayer.pause();
+                audioYusufStatus("বিরতিতে আছে।");
+            });
+        }
+        @JavascriptInterface
+        public void seekYusuf(int positionMs) {
+            mainHandler.post(() -> {
+                try {
+                    if (yusufPlayer != null) yusufPlayer.seekTo(
+                        Math.max(0, Math.min(positionMs, yusufPlayer.getDuration())));
+                } catch (Exception ignored) { }
+            });
+        }
+        @JavascriptInterface
+        public int getYusufPosition() {
+            try { return yusufPlayer != null ? yusufPlayer.getCurrentPosition() : 0; }
+            catch (Exception ignored) { return 0; }
+        }
+        @JavascriptInterface
+        public int getYusufDuration() {
+            try { return yusufPlayer != null ? yusufPlayer.getDuration() : 0; }
+            catch (Exception ignored) { return 0; }
+        }
     }
 
     private void audioStatus(String message) {
@@ -1725,6 +1771,103 @@ public class MainActivity extends Activity {
         if (webView != null) {
             String safe = JSONObject.quote(message);
             webView.evaluateJavascript("window.onMulkStatus && window.onMulkStatus(" + safe + ")", null);
+        }
+    }
+    private void audioYusufStatus(String message) {
+        if (webView != null) {
+            String safe = JSONObject.quote(message);
+            webView.evaluateJavascript("window.onYusufStatus && window.onYusufStatus(" + safe + ")", null);
+        }
+    }
+
+    private void downloadYusuf(File destination) {
+        File temp = new File(getCacheDir(), "surah-yusuf-bangla-translation.download");
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL("https://drive.usercontent.google.com/download?id=1CaWBXwPtAVfsfqAN_y2AGgm02BhWuOaV&export=download&confirm=t");
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setInstanceFollowRedirects(true);
+            connection.setConnectTimeout(30000);
+            connection.setReadTimeout(180000);
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/125.0 Mobile Safari/537.36");
+            connection.setRequestProperty("Accept", "audio/mpeg,application/octet-stream,*/*");
+            connection.setRequestProperty("Accept-Encoding", "identity");
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("ডাউনলোড সার্ভার সাড়া দেয়নি (" + code + ")");
+            String contentType = connection.getContentType();
+            if (contentType != null && contentType.toLowerCase(java.util.Locale.US).contains("text/html"))
+                throw new Exception("Google Drive অডিওর বদলে অনুমতি/ওয়েব পেজ পাঠিয়েছে।");
+            long total = connection.getContentLengthLong(), received = 0, lastReported = 0;
+            try (InputStream in = new java.io.BufferedInputStream(connection.getInputStream());
+                 FileOutputStream out = new FileOutputStream(temp)) {
+                byte[] buffer = new byte[262144];
+                int n;
+                while ((n = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, n);
+                    received += n;
+                    if (received - lastReported >= 524288) {
+                        lastReported = received;
+                        final String progress = total > 0
+                            ? ("ডাউনলোড হচ্ছে… " + String.format(java.util.Locale.US, "%.1f", received / 1048576.0) +
+                               " MB / " + String.format(java.util.Locale.US, "%.1f", total / 1048576.0) +
+                               " MB (" + (int)(received * 100 / total) + "%)")
+                            : ("ডাউনলোড হচ্ছে… " + String.format(java.util.Locale.US, "%.1f", received / 1048576.0) + " MB");
+                        mainHandler.post(() -> audioYusufStatus(progress));
+                    }
+                }
+                out.flush();
+            }
+            if (temp.length() < 50L * 1024L * 1024L)
+                throw new Exception("অডিও ফাইলটি সম্পূর্ণ ডাউনলোড হয়নি। Drive লিংকের অনুমতি পরীক্ষা করুন।");
+            try (InputStream check = new java.io.FileInputStream(temp)) {
+                byte[] head = new byte[3];
+                int count = check.read(head);
+                boolean id3 = count == 3 && head[0] == 'I' && head[1] == 'D' && head[2] == '3';
+                boolean frame = count >= 2 && (head[0] & 0xff) == 0xff && (head[1] & 0xe0) == 0xe0;
+                if (!id3 && !frame) throw new Exception("ডাউনলোড করা ফাইলটি বৈধ MP3 নয়।");
+            }
+            if (total > 0 && temp.length() != total)
+                throw new Exception("ডাউনলোড অসম্পূর্ণ হয়েছে; আবার চেষ্টা করুন।");
+            if (destination.exists()) destination.delete();
+            if (!temp.renameTo(destination)) throw new Exception("অডিও ফোনে সংরক্ষণ করা যায়নি।");
+            mainHandler.post(() -> {
+                yusufDownloading = false;
+                audioYusufStatus("ডাউনলোড সম্পন্ন; ফোনে সংরক্ষিত। এখন অফলাইনে শোনা যাবে।");
+                startYusufPlayback(destination);
+            });
+        } catch (Exception e) {
+            temp.delete();
+            mainHandler.post(() -> {
+                yusufDownloading = false;
+                audioYusufStatus("সূরা ইউসুফের অডিও নামানো যায়নি। ইন্টারনেট ও Drive ফাইলের ‘যার কাছে লিংক আছে’ অনুমতি পরীক্ষা করে আবার চাপুন।");
+            });
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    private void startYusufPlayback(File audioFile) {
+        try {
+            if (yasinPlayer != null && yasinPlayer.isPlaying()) yasinPlayer.pause();
+            if (rahmanPlayer != null && rahmanPlayer.isPlaying()) rahmanPlayer.pause();
+            if (mulkPlayer != null && mulkPlayer.isPlaying()) mulkPlayer.pause();
+            if (yusufPlayer != null) { yusufPlayer.release(); yusufPlayer = null; }
+            yusufPlayer = new MediaPlayer();
+            yusufPlayer.setDataSource(audioFile.getAbsolutePath());
+            yusufPlayer.setOnPreparedListener(player -> {
+                player.start();
+                audioYusufStatus("সূরা ইউসুফের বাংলা অনুবাদসহ তেলাওয়াত চলছে।");
+            });
+            yusufPlayer.setOnCompletionListener(player ->
+                audioYusufStatus("সূরা ইউসুফের তেলাওয়াত শেষ হয়েছে। আবার শুনতে চাপুন।"));
+            yusufPlayer.setOnErrorListener((player, what, extra) -> {
+                audioYusufStatus("অডিও চালানো যায়নি। আবার চেষ্টা করুন।");
+                return true;
+            });
+            yusufPlayer.prepareAsync();
+            audioYusufStatus("অডিও চালু হচ্ছে…");
+        } catch (Exception e) {
+            audioYusufStatus("অডিও চালু করা যায়নি।");
         }
     }
 
@@ -3224,6 +3367,7 @@ public class MainActivity extends Activity {
         if(yasinPlayer!=null){ yasinPlayer.release(); yasinPlayer=null; }
         if(rahmanPlayer!=null){ rahmanPlayer.release(); rahmanPlayer=null; }
         if(mulkPlayer!=null){ mulkPlayer.release(); mulkPlayer=null; }
+        if(yusufPlayer!=null){ yusufPlayer.release(); yusufPlayer=null; }
         if(duaTextToSpeech!=null){duaTextToSpeech.stop();duaTextToSpeech.shutdown();duaTextToSpeech=null;}
         destroyAllScreenWebViews();
         super.onDestroy();
