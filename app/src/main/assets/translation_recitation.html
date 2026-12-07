@@ -22,23 +22,23 @@ button,input,select,textarea{font-family:inherit}
 <section class="player" id="mulkPlayer" hidden><div class="player-title">সূরা আল-মুলক — তেলাওয়াত</div><div class="status" id="mulkStatus">অডিও প্রস্তুত হচ্ছে…</div><div class="seekrow"><span class="time" id="mulkCurrentTime">০:০০</span><input id="mulkSeekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="সূরা আল-মুলকের অডিও সামনে বা পেছনে নিন"><span class="time" id="mulkTotalTime">০:০০</span></div><div class="controls"><button type="button" id="mulkBack10">↶ ১০ সেকেন্ড</button><button type="button" class="mainplay" id="mulkToggleBtn">❚❚ বিরতি</button><button type="button" id="mulkForward10">১০ সেকেন্ড ↷</button></div></section>
 
 <section aria-label="সূরা ইউসুফ বাংলা অনুবাদসহ তেলাওয়াত">
-<div class="track" style="margin-top:13px"><div class="num">৪</div><div class="info"><strong>সূরা ইউসুফ</strong><span>ক্বারী শাকির কাসমী — বাংলা অনুবাদসহ</span></div><button type="button" id="playYusufTranslationBtn">▶ শুনুন</button></div>
-<div class="qasmi-video" id="yusufTranslationVideo" hidden></div>
-<div class="status">সূরা ইউসুফের এই অনুবাদসহ তেলাওয়াত চালাতে ইন্টারনেট লাগবে। ভিডিওটি অফলাইনে সংরক্ষিত হবে না।</div>
+<div class="track" style="margin-top:13px"><div class="num">৪</div><div class="info"><strong>সূরা ইউসুফ</strong><span>বাংলা অনুবাদসহ অডিও তেলাওয়াত · প্রথমবার ডাউনলোড, পরে অফলাইন</span></div><button type="button" id="playYusufBtn">▶ শুনুন</button></div>
+<section class="player" id="yusufPlayer" hidden><div class="player-title">সূরা ইউসুফ — বাংলা অনুবাদসহ তেলাওয়াত</div><div class="status" id="yusufStatus">অডিও প্রস্তুত হচ্ছে…</div><div class="seekrow"><span class="time" id="yusufCurrentTime">০:০০</span><input id="yusufSeekBar" type="range" min="0" max="1000" value="0" step="1" aria-label="সূরা ইউসুফের অডিও সামনে বা পেছনে নিন"><span class="time" id="yusufTotalTime">০:০০</span></div><div class="controls"><button type="button" id="yusufBack10">↶ ১০ সেকেন্ড</button><button type="button" class="mainplay" id="yusufToggleBtn">▶ চালু</button><button type="button" id="yusufForward10">১০ সেকেন্ড ↷</button></div></section>
+<div class="status">প্রথমবার শুনতে চাপলে প্রায় ৭৫ MB অডিও ডাউনলোড হবে। সংরক্ষণ শেষ হলে ইন্টারনেট ছাড়াই শুনতে পারবেন।</div>
 </section>
 </main><script>
 (function(){
 function bn(n){return String(n).replace(/\\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);}
 function clock(ms){let sec=Math.max(0,Math.floor(ms/1000)),m=Math.floor(sec/60),ss=sec%60;return bn(m+':'+String(ss).padStart(2,'0'));}
 function setup(key){
-const rahman=key==='Rahman',mulk=key==='Mulk',cap=key;
-const p=document.getElementById(mulk?'mulkPlayer':rahman?'rahmanPlayer':'player');
-const b=document.getElementById(mulk?'playMulkBtn':rahman?'playRahmanBtn':'playBtn');
-const s=document.getElementById(mulk?'mulkStatus':rahman?'rahmanStatus':'status');
-const bar=document.getElementById(mulk?'mulkSeekBar':rahman?'rahmanSeekBar':'seekBar');
-const now=document.getElementById(mulk?'mulkCurrentTime':rahman?'rahmanCurrentTime':'currentTime');
-const total=document.getElementById(mulk?'mulkTotalTime':rahman?'rahmanTotalTime':'totalTime');
-const toggle=document.getElementById(mulk?'mulkToggleBtn':rahman?'rahmanToggleBtn':'toggleBtn');
+const rahman=key==='Rahman',mulk=key==='Mulk',yusuf=key==='Yusuf',cap=key;
+const p=document.getElementById(yusuf?'yusufPlayer':mulk?'mulkPlayer':rahman?'rahmanPlayer':'player');
+const b=document.getElementById(yusuf?'playYusufBtn':mulk?'playMulkBtn':rahman?'playRahmanBtn':'playBtn');
+const s=document.getElementById(yusuf?'yusufStatus':mulk?'mulkStatus':rahman?'rahmanStatus':'status');
+const bar=document.getElementById(yusuf?'yusufSeekBar':mulk?'mulkSeekBar':rahman?'rahmanSeekBar':'seekBar');
+const now=document.getElementById(yusuf?'yusufCurrentTime':mulk?'mulkCurrentTime':rahman?'rahmanCurrentTime':'currentTime');
+const total=document.getElementById(yusuf?'yusufTotalTime':mulk?'mulkTotalTime':rahman?'rahmanTotalTime':'totalTime');
+const toggle=document.getElementById(yusuf?'yusufToggleBtn':mulk?'mulkToggleBtn':rahman?'rahmanToggleBtn':'toggleBtn');
 let duration=0,dragging=false,playing=false;
 const method=(name)=>' '+name;
 function refresh(){if(!window.AndroidAudio)return;try{let pos=AndroidAudio['get'+cap+'Position']();duration=AndroidAudio['get'+cap+'Duration']();if(duration>0){if(!dragging)bar.value=Math.round(pos/duration*1000);now.textContent=clock(pos);total.textContent=clock(duration);}}catch(e){}}
@@ -48,8 +48,8 @@ b.addEventListener('click',play);
 toggle.addEventListener('click',function(){if(playing&&AndroidAudio&&AndroidAudio['pause'+cap])AndroidAudio['pause'+cap]();else play();});
 bar.addEventListener('input',function(){dragging=true;if(duration)now.textContent=clock(Number(bar.value)/1000*duration);});
 bar.addEventListener('change',function(){if(duration&&AndroidAudio)AndroidAudio['seek'+cap](Number(bar.value)/1000*duration);dragging=false;});
-document.getElementById(mulk?'mulkBack10':rahman?'rahmanBack10':'back10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()-10000);});
-document.getElementById(mulk?'mulkForward10':rahman?'rahmanForward10':'forward10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()+10000);});
+document.getElementById(yusuf?'yusufBack10':mulk?'mulkBack10':rahman?'rahmanBack10':'back10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()-10000);});
+document.getElementById(yusuf?'yusufForward10':mulk?'mulkForward10':rahman?'rahmanForward10':'forward10').addEventListener('click',function(){refresh();if(AndroidAudio)AndroidAudio['seek'+cap](AndroidAudio['get'+cap+'Position']()+10000);});
 setInterval(refresh,500);
 }
 
@@ -67,17 +67,6 @@ document.querySelectorAll('.qasmi-card').forEach(function(card){
  });
 });
 
-const yusufTranslationBtn=document.getElementById('playYusufTranslationBtn');
-const yusufTranslationVideo=document.getElementById('yusufTranslationVideo');
-yusufTranslationBtn.addEventListener('click',function(){
- if(yusufTranslationVideo.hidden){
-  yusufTranslationVideo.hidden=false;
-  yusufTranslationVideo.innerHTML='<iframe title="সূরা ইউসুফ — ক্বারী শাকির কাসমী বাংলা অনুবাদসহ" src="https://www.youtube-nocookie.com/embed/HP1ViULNPyM?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-  yusufTranslationBtn.textContent='ভিডিও বন্ধ করুন';
- }else{
-  yusufTranslationVideo.innerHTML='';yusufTranslationVideo.hidden=true;yusufTranslationBtn.textContent='▶ শুনুন';
- }
-});
-setup('Yasin');setup('Rahman');setup('Mulk');
+setup('Yasin');setup('Rahman');setup('Mulk');setup('Yusuf');
 })();
 </script></body></html>
