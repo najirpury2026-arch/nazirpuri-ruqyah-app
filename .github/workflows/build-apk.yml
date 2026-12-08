@@ -59,14 +59,20 @@ jobs:
         with:
           name: Nazirpuri-Ruqyah-installable-release-apk
           path: app/build/outputs/apk/release/app-release.apk
-      - name: Prepare direct download
-        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/nazirpuri.apk
+      - name: Prepare direct download and versioned update asset
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          cp "$APK" app/build/outputs/apk/release/nazirpuri.apk
+          VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          cp "$APK" "app/build/outputs/apk/release/nazirpuri-${VERSION_CODE}.apk"
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
           name: Latest Nazirpuri Ruqyah installable APK
           make_latest: true
-          files: app/build/outputs/apk/release/nazirpuri.apk
+          files: |
+            app/build/outputs/apk/release/nazirpuri.apk
+            app/build/outputs/apk/release/nazirpuri-*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
