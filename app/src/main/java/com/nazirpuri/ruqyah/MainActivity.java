@@ -310,55 +310,62 @@ public class MainActivity extends Activity {
     }
 
     private void checkForAppUpdate() {
+        // Read a tiny version manifest instead of downloading the release API's
+        // very large list of hundreds of historical APK assets.
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
-                URL url = new URL("https://api.github.com/repos/najirpury2026-arch/nazirpuri-ruqyah-app/releases/tags/latest-apk");
-                connection = (HttpURLConnection) url.openConnection();
+                String manifestUrl = "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/update.json?ts="
+                        + System.currentTimeMillis();
+                connection = (HttpURLConnection) new URL(manifestUrl).openConnection();
                 connection.setRequestMethod("GET");
-                // The release currently contains hundreds of historical APK assets.
-                // Allow enough time for GitHub's release metadata response on slower mobile networks.
-                connection.setConnectTimeout(20000);
-                connection.setReadTimeout(30000);
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
                 connection.setUseCaches(false);
+                connection.setRequestProperty("Cache-Control", "no-cache");
                 connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroidApp");
-                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("Accept", "application/json");
                 int status = connection.getResponseCode();
-                if (status != 200) return;
-                InputStream input = connection.getInputStream();
-                ByteArrayOutputStream output = new ByteArrayOutputStream();
-                byte[] data = new byte[4096]; int length;
-                while ((length = input.read(data)) != -1) output.write(data, 0, length);
-                input.close();
-                JSONObject release = new JSONObject(output.toString("UTF-8"));
-                org.json.JSONArray assets = release.optJSONArray("assets");
-                if (assets == null || assets.length() == 0) return;
-                int latestVersion = -1;
-                String downloadUrl = "";
-                java.util.regex.Pattern versionPattern = java.util.regex.Pattern.compile("nazirpuri-(\\d+)\\.apk");
-                for (int i = 0; i < assets.length(); i++) {
-                    JSONObject candidate = assets.getJSONObject(i);
-                    java.util.regex.Matcher matcher = versionPattern.matcher(candidate.optString("name", ""));
-                    if (matcher.matches()) {
-                        int candidateVersion = Integer.parseInt(matcher.group(1));
-                        if (candidateVersion > latestVersion) {
-                            latestVersion = candidateVersion;
-                            downloadUrl = candidate.optString("browser_download_url", "");
-                        }
-                    }
+                if (status != HttpURLConnection.HTTP_OK) {
+                    android.util.Log.w("NazirpuriUpdate", "Version manifest HTTP status: " + status);
+                    return;
                 }
-                if (latestVersion < 0 || downloadUrl.isEmpty()) return;
-                int installedVersion = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                StringBuilder body = new StringBuilder();
+                try (InputStream input = connection.getInputStream();
+                     java.io.InputStreamReader reader = new java.io.InputStreamReader(input, java.nio.charset.StandardCharsets.UTF_8);
+                     java.io.BufferedReader buffered = new java.io.BufferedReader(reader)) {
+                    String line;
+                    while ((line = buffered.readLine()) != null) body.append(line);
+                }
+                JSONObject manifest = new JSONObject(body.toString());
+                long latestVersion = manifest.optLong("versionCode", -1L);
+                String downloadUrl = manifest.optString("apkUrl", "");
+                if (latestVersion <= 0) {
+                    android.util.Log.w("NazirpuriUpdate", "Invalid versionCode in update manifest");
+                    return;
+                }
+                if (downloadUrl == null || downloadUrl.trim().isEmpty()) {
+                    downloadUrl = "https://github.com/najirpury2026-arch/nazirpuri-ruqyah-app/releases/download/latest-apk/nazirpuri-"
+                            + latestVersion + ".apk";
+                }
+                android.content.pm.PackageInfo packageInfo =
+                        getPackageManager().getPackageInfo(getPackageName(), 0);
+                long installedVersion = android.os.Build.VERSION.SDK_INT >= 28
+                        ? packageInfo.getLongVersionCode() : packageInfo.versionCode;
+                android.util.Log.i("NazirpuriUpdate", "Installed=" + installedVersion + ", latest=" + latestVersion);
                 if (latestVersion > installedVersion) {
                     final String apkDownloadUrl = downloadUrl;
                     mainHandler.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
                         new android.app.AlertDialog.Builder(this)
                             .setTitle("নতুন সংস্করণ পাওয়া গেছে")
-                            .setMessage("নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপের নতুন সংস্করণ প্রকাশিত হয়েছে। চাইলে এখন ডাউনলোড করতে পারেন; আপডেট না করলেও অ্যাপ ব্যবহার করতে পারবেন।")
+                            .setMessage("নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপের নতুন সংস্করণ প্রকাশিত হয়েছে। অ্যাপের নতুন সংস্করণ ব্যবহার করতে আপডেট ডাউনলোড করুন।")
                             .setPositiveButton("আপডেট ডাউনলোড", (dialog, which) -> {
                                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(apkDownloadUrl));
-                                try { startActivity(intent); } catch (Exception ignored) { }
+                                try { startActivity(intent); }
+                                catch (Exception error) {
+                                    android.widget.Toast.makeText(this, "ডাউনলোড লিংক খোলা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", android.widget.Toast.LENGTH_LONG).show();
+                                }
                             })
                             .setNegativeButton("এখন নয়", null)
                             .setCancelable(true)
@@ -367,7 +374,6 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception error) {
                 android.util.Log.e("NazirpuriUpdate", "Unable to check for app updates", error);
-                // Keep the app usable when the network or update service is unavailable.
             } finally {
                 if (connection != null) connection.disconnect();
             }
