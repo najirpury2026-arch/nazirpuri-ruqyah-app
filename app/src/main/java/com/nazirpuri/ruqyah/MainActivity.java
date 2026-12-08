@@ -316,8 +316,12 @@ public class MainActivity extends Activity {
                 URL url = new URL("https://api.github.com/repos/najirpury2026-arch/nazirpuri-ruqyah-app/releases/tags/latest-apk");
                 connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(12000);
-                connection.setReadTimeout(8000);
+                // The release currently contains hundreds of historical APK assets.
+                // Allow enough time for GitHub's release metadata response on slower mobile networks.
+                connection.setConnectTimeout(20000);
+                connection.setReadTimeout(30000);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroidApp");
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
                 int status = connection.getResponseCode();
                 if (status != 200) return;
@@ -361,12 +365,13 @@ public class MainActivity extends Activity {
                             .show();
                     });
                 }
-            } catch (Exception ignored) {
+            } catch (Exception error) {
+                android.util.Log.e("NazirpuriUpdate", "Unable to check for app updates", error);
                 // Keep the app usable when the network or update service is unavailable.
             } finally {
                 if (connection != null) connection.disconnect();
             }
-        }).start();
+        }, "nazirpuri-update-check").start();
     }
 
     private void showHome() {
