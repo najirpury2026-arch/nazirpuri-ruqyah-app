@@ -76,3 +76,17 @@ jobs:
             app/build/outputs/apk/release/nazirpuri-*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish lightweight update manifest
+        run: |
+          VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          cat > update.json <<EOF
+          {"versionCode":$VERSION_CODE,"apkUrl":"https://github.com/najirpury2026-arch/nazirpuri-ruqyah-app/releases/download/latest-apk/nazirpuri-$VERSION_CODE.apk"}
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update app version manifest to $VERSION_CODE"
+            git push origin HEAD:main
+          fi
