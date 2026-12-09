@@ -399,7 +399,7 @@ if(playAttempt&&typeof playAttempt.catch==='function')playAttempt.catch(function
 nqOfflineAudio(audioUrl).catch(function(){});
 return
 }if(kind==='word'){
-var fatihaHtml=nqFatihaWordHtml(sura,aya);if(fatihaHtml){box.innerHTML=fatihaHtml;return}
+// Use the same Bengali + Urdu word-level API for every Surah, including Al-Fatiha.
 function getWords(j,urj){
 var v=j.verse||j.data&&j.data.verse||j.data||j;
 var uv=urj&&(urj.verse||urj.data&&urj.data.verse||urj.data||urj);
