@@ -266,6 +266,8 @@ const specialCategories=[
 {n:'সূরা আল-ইসরা — সত্যের আগমন ও বাতিলের বিলুপ্তি',s:17,a:81,b:82}
 ]}
 ];
+groups.ayat.push(...specialCategories[specialCategories.length-1].verses);
+specialCategories.pop();
 const allGroups=[...groups.ayat,...groups.thirty,...groups.manzil,...specialCategories.flatMap(x=>x.verses)];
 const menuCollections=[
  {n:'রুকইয়ার পরিচিতি — রুকইয়া কী?',section:'প্রথমে জানুন',type:'article',html:`
@@ -318,7 +320,7 @@ const menuCollections=[
   {n:'চিকিৎসার বিকল্প নয়',m:'শারীরিক বা মানসিক অসুস্থতায় প্রয়োজনীয় চিকিৎসা ও যোগ্য চিকিৎসকের পরামর্শ চালিয়ে যান। রুকইয়া দোয়া ও ইবাদত; চিকিৎসা বাদ দেওয়ার কারণ নয়।',s:'কুরআন-সুন্নাহর দোয়ার পাশাপাশি বৈধ চিকিৎসা গ্রহণ করুন।'}
  ]}
 ];
-menuCollections.unshift({n:'অতিরিক্ত ৫০টি কুরআনি রুকইয়ার পাঠ',section:'কুরআনের রুকইয়ার পাঠ',type:'groups',note:'প্রতিটি পাঠ কুরআনের আয়াত; নির্দিষ্ট রোগের নিশ্চিত চিকিৎসা বা হাদীসে নির্ধারিত বিশেষ রুকইয়া হিসেবে নয়—আল্লাহর কাছে আশ্রয় ও শিফা প্রার্থনার নিয়তে তিলাওয়াত করুন।',items:specialCategories[specialCategories.length-1].verses});
+
 function renderCollectionMenu(){
  const el=document.getElementById('collectionMenu');
  const descriptions={
