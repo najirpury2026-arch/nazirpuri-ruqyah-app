@@ -2,6 +2,7 @@
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#0c4934"><title>রুকইয়া</title>
 <style>
 @font-face{font-family:SolaimanLipi;src:url('SolaimanLipi.ttf') format('truetype')}
+@font-face{font-family:Noorehuda;src:url('Noorehuda.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#f3f7f3;color:#20372b;font-family:SolaimanLipi,sans-serif}
 header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20px 15px 18px;text-align:center;border-radius:0 0 22px 22px}
 .mark{font-size:25px;color:#e2c17b}h1{font-size:24px;margin:3px 0 5px}header p{font-size:13px;color:#e5eee7;margin:0}
@@ -18,10 +19,10 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .card summary .name{flex:1}.card summary .ref{font-size:11px;color:#718277;font-weight:400}
 .body{border-top:1px solid #edf1ed;padding:8px 13px 14px}
 .ayah{padding:10px 0;border-bottom:1px dashed #e3eae4}.ayah:last-child{border-bottom:0}
-.ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:27px;line-height:2.05;text-align:right;direction:rtl;color:#172f23;padding:7px 0}
+.ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:27px;line-height:2.15;text-align:right;direction:rtl;unicode-bidi:embed;color:#172f23;padding:7px 0;font-feature-settings:normal;font-variant-ligatures:normal;font-kerning:auto;word-break:normal;overflow-wrap:normal}
 .meaning{font-size:14px;line-height:1.85;color:#435d4b;background:#f6f9f6;border-radius:9px;padding:8px 10px;margin-top:5px}
 .ayahref{font-size:11px;color:#758579;margin-top:4px;text-align:left}
-.dua-ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:25px;line-height:2;text-align:right;direction:rtl;color:#172f23;padding:8px 0}
+.dua-ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:25px;line-height:2.15;text-align:right;direction:rtl;unicode-bidi:embed;color:#172f23;padding:8px 0;font-feature-settings:normal;font-variant-ligatures:normal;font-kerning:auto;word-break:normal;overflow-wrap:normal}
 .translit{font-size:14px;line-height:1.8;color:#41614c;margin:5px 0}
 .source{font-size:12px;line-height:1.7;color:#66786d;border-top:1px dashed #dce6de;padding-top:8px;margin-top:9px}
 .status{font-size:13px;color:#68796e;text-align:center;padding:15px}.smallnote{font-size:12px;color:#68796e;line-height:1.8;margin:7px 2px 12px}
@@ -117,7 +118,7 @@ function groupHtml(g,i){let verses=[];let surah=cache[g.s];if(!surah)return '<di
 function renderGroups(key){const el=document.getElementById(key+'List');if(!el)return;el.innerHTML=groups[key].map((g,i)=>groupHtml(g,i)).join('')}
 function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
-async function loadSurah(id){if(cache[id])return;let url='https://api.alquran.cloud/v1/surah/'+id+'/editions/quran-uthmani,bn.bengali';let r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);let j=await r.json();if(!j.data||j.data.length<2)throw new Error('অপূর্ণ কুরআন তথ্য');cache[id]={ar:j.data[0].ayahs||[],bn:j.data[1].ayahs||[]};try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(e){}}
+async function loadSurah(id){if(cache[id])return;let urls=['https://quran-json.risanb.com/text/indopak/chapters/'+id+'.json','https://api.alquran.cloud/v1/surah/'+id+'/bn.bengali'];let results=await Promise.all(urls.map(async url=>{let r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status+' '+url);return r.json()}));let indo=results[0],bangla=results[1];let ar=indo&&indo.verses||[];let bnText=bangla&&bangla.data&&bangla.data.ayahs||[];if(!ar.length||ar.length!==bnText.length||ar.some(v=>!v||!v.text)||bnText.some(v=>!v||!v.text))throw new Error('ইন্দো-পাক বা বাংলা আয়াতের তথ্য অসম্পূর্ণ: সূরা '+id);cache[id]={ar:ar.map(v=>({text:v.text})),bn:bnText.map(v=>({text:v.text}))};try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(e){}}
 async function loadAll(){let missing=surahIds.filter(id=>!cache[id]);let done=0;for(let i=0;i<missing.length;i+=3){await Promise.all(missing.slice(i,i+3).map(async id=>{try{await loadSurah(id)}catch(e){console.warn('Ruqyah surah load failed',id,e)}}));done=Math.min(i+3,missing.length);let msg='কুরআনের পাঠ প্রস্তুত হচ্ছে… '+bn(done)+'/'+bn(missing.length);['ayatList','thirtyList','manzilList'].forEach(id=>{let el=document.getElementById(id);if(el&&el.classList.contains('status'))el.textContent=msg})}
 renderGroups('ayat');renderGroups('thirty');renderGroups('manzil')}
 renderDuas();loadAll().catch(e=>{console.warn(e);document.querySelectorAll('.status').forEach(el=>el.textContent='কুরআনের পাঠ আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')});
