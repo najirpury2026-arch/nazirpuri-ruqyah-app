@@ -96,7 +96,7 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .reader-content{max-width:780px;margin:auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom, 0px))}
 .reader-content .card{margin-bottom:10px}
 .reader-content.arabic-only .meaning,.reader-content.arabic-only .translit{display:none!important}
-.reader-content.translation-only .ar,.reader-content.translation-only .dua-ar{display:none!important}
+.reader-content.translation-only .ar,.reader-content.translation-only .dua-ar{display:block!important}
 .reader-content.translation-only .meaning{display:block!important}
 .reader-content.translation-only .dua-pronunciation{display:none!important}
 .reader-content.word-only .ar,.reader-content.word-only .dua-ar,.reader-content.word-only .meaning,.reader-content.word-only .translit{display:none!important}
@@ -438,7 +438,7 @@ document.getElementById('collectionMenu').addEventListener('click',e=>{
  const b=e.target.closest('[data-collection]');if(b)openCollection(Number(b.dataset.collection));
 });
 function setReaderMode(mode){const content=document.getElementById('readerContent');content.classList.toggle('arabic-only',mode==='arabic');content.classList.toggle('translation-only',mode==='translation');content.classList.toggle('word-only',mode==='word');document.querySelectorAll('.reader-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));if(mode==='word')loadWordMeanings(content)}
-const wordCacheKey='nazirpuri_ruqyah_word_meanings_bn_v1';let wordCache={};try{wordCache=JSON.parse(localStorage.getItem(wordCacheKey)||'{}')}catch(e){}
+const wordCacheKey='nazirpuri_ruqyah_word_meanings_bn_v2';let wordCache={};try{wordCache=JSON.parse(localStorage.getItem(wordCacheKey)||'{}')}catch(e){}
 const duaWordGloss={
 'اللهم':'হে আল্লাহ','رب':'রব / প্রতিপালক','الناس':'মানুষ','اذهب':'দূর করুন','البأس':'কষ্ট','اشف':'আরোগ্য দিন','أنت':'আপনি','الشافي':'আরোগ্যদাতা','لا':'না / নেই','شفاء':'আরোগ্য','إلا':'ছাড়া','شفاؤك':'আপনার আরোগ্য','يغادر':'অবশিষ্ট রাখে','سقما':'রোগ',
 'باسم':'নামে','الله':'আল্লাহ','أرقيك':'আপনার জন্য রুকইয়া করছি','من':'থেকে','كل':'প্রত্যেক','شيء':'বিষয়','يؤذيك':'আপনাকে কষ্ট দেয়','شر':'অনিষ্ট','نفس':'প্রাণ','أو':'অথবা','عين':'চোখ','حاسد':'হিংসুক','يشفيك':'আপনাকে আরোগ্য দিন',
@@ -449,7 +449,7 @@ const duaWordGloss={
 'رحمتك':'আপনার রহমত','أرجو':'আমি আশা করি','فلا':'সুতরাং আমাকে ... করবেন না','تكلني':'আমাকে ছেড়ে দেবেন','إلى':'দিকে / কাছে','نفسي':'আমার নিজের','طرفة':'এক পলক / মুহূর্ত','وأصلح':'এবং সংশোধন করুন','لي':'আমার জন্য','شأني':'আমার বিষয়','كله':'সবটুকু','بأس':'অসুবিধা','طهور':'পবিত্রতার কারণ','شاء':'ইচ্ছা করেন'
 };
 function normalizeArabicWord(w){return w.replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,'').replace(/[،؛,.!?؟]/g,'').trim()}
-function renderDuaWordMeanings(node){const index=Number(node.dataset.duaIndex);const d=duas[index];if(!d)return;const words=d.a.split(/[\s،؛]+/).map(normalizeArabicWord).filter(Boolean);node.innerHTML='<div class="word-grid">'+words.map(w=>'<div class="word-pair"><div class="word-ar">'+esc(w)+'</div><div class="word-bn">'+esc(duaWordGloss[w]||'অর্থ প্রসঙ্গ অনুযায়ী')+'</div></div>').join('')+'</div>';node.dataset.ready='1'}
+function renderDuaWordMeanings(node){const index=Number(node.dataset.duaIndex);const d=duas[index];if(!d)return;const words=d.a.split(/[\s،؛]+/).filter(Boolean);node.innerHTML='<div class="word-grid">'+words.map(raw=>{const w=normalizeArabicWord(raw);return '<div class="word-pair"><div class="word-ar" lang="ar" dir="rtl">'+esc(raw)+'</div><div class="word-bn">'+esc(duaWordGloss[w]||'অর্থ প্রসঙ্গ অনুযায়ী')+'</div></div>'}).join('')+'</div>';node.dataset.ready='1'}
 async function loadWordMeanings(root){
  root.querySelectorAll('.word-by-word[data-dua-index]').forEach(node=>{if(node.dataset.ready!=='1')renderDuaWordMeanings(node)});
  const nodes=[...root.querySelectorAll('.word-by-word[data-verse-key]')];
@@ -458,13 +458,13 @@ async function loadWordMeanings(root){
   try{
    let data=wordCache[key];
    if(!data){
-    const response=await fetch('https://api.quran.com/api/v4/verses/by_key/'+encodeURIComponent(key)+'?language=bn&words=true&word_fields=text_uthmani,translation');
+    const response=await fetch('https://api.quran.com/api/v4/verses/by_key/'+encodeURIComponent(key)+'?language=bn&words=true&word_fields=text_indopak,translation');
     if(!response.ok)throw new Error('HTTP '+response.status);
     const json=await response.json();data=(json.verse&&json.verse.words)||json.words||[];
     if(!data.length)throw new Error('No word meanings');
     wordCache[key]=data;try{localStorage.setItem(wordCacheKey,JSON.stringify(wordCache))}catch(e){}
    }
-   node.innerHTML='<div class="word-grid">'+data.filter(w=>w.char_type_name!=='end').map(w=>'<div class="word-pair"><div class="word-ar">'+esc(w.text_uthmani||w.text||'')+'</div><div class="word-bn">'+esc(w.translation&&w.translation.text?w.translation.text:(typeof w.translation==='string'?w.translation:'অর্থ পাওয়া যায়নি'))+'</div></div>').join('')+'</div>';
+   node.innerHTML='<div class="word-grid">'+data.filter(w=>w.char_type_name!=='end').map(w=>'<div class="word-pair"><div class="word-ar">'+esc(w.text_indopak||w.text_uthmani||w.text||'')+'</div><div class="word-bn">'+esc(w.translation&&w.translation.text?w.translation.text:(typeof w.translation==='string'?w.translation:'অর্থ পাওয়া যায়নি'))+'</div></div>').join('')+'</div>';
    node.dataset.ready='1';
   }catch(err){node.innerHTML='<div class="word-loading">শব্দে শব্দে অর্থ আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।</div><button type="button" class="tab" data-retry-word="'+key+'">আবার চেষ্টা করুন</button>'}
  }
