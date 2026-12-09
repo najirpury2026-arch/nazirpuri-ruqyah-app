@@ -72,7 +72,7 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .reader-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .reader-mode{border:1px solid #b9d5c5;background:#fff;color:#14543a;border-radius:10px;padding:10px 8px;font:700 15px SolaimanLipi,sans-serif}
 .reader-mode.active{background:#d9eddf;border-color:#d9eddf;color:#073629}
-.reader-content{max-width:780px;margin:auto;padding:12px}
+.reader-content{max-width:780px;margin:auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom, 0px))}
 .reader-content .card{margin-bottom:10px}
 .reader-content.arabic-only .meaning,.reader-content.arabic-only .translit{display:none!important}
 </style>
