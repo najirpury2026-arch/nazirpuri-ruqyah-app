@@ -102,11 +102,14 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .reader-content.word-only .ar,.reader-content.word-only .dua-ar,.reader-content.word-only .meaning,.reader-content.word-only .translit{display:none!important}
 .word-by-word{display:none;background:#f7faf7;border:1px solid #e2ebe3;border-radius:11px;padding:10px;margin:8px 0}
 .reader-content.word-only .word-by-word{display:block!important}
-.word-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;direction:rtl}
-.word-pair{background:#fff;border:1px solid #e3ebe4;border-radius:9px;padding:7px 5px;text-align:center;direction:rtl}
-.word-pair .word-ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:23px;line-height:1.7;direction:rtl;text-align:center;unicode-bidi:isolate;color:#173c2b}
-.word-pair .word-bn{font-size:13px;color:#3f6049;line-height:1.5;direction:ltr;text-align:center}
-.word-pair .word-ur{font-family:'Noto Naskh Arabic',Noorehuda,serif;font-size:13px;color:#80633c;line-height:1.6;direction:rtl;text-align:center;unicode-bidi:isolate;margin-top:3px}
+.word-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;direction:rtl;align-items:stretch}
+.word-pair{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:112px;background:linear-gradient(155deg,#ffffff 0%,#f5faf6 100%);border:1px solid #d7e6da;border-radius:13px;padding:10px 8px 9px;text-align:center;direction:rtl;box-shadow:0 2px 7px #173d250d;overflow:hidden}
+.word-pair:before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,#d9bd7a,#4c9870,#d9bd7a)}
+.word-pair .word-ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:24px;line-height:1.75;direction:rtl;text-align:center;unicode-bidi:isolate;color:#123f2b;padding:2px 0 6px;border-bottom:1px solid #e5eee6}
+.word-pair .word-bn{font-size:13px;font-weight:600;color:#285b3c;line-height:1.55;direction:ltr;text-align:center;padding:5px 1px 3px}
+.word-pair .word-bn:before{content:"বাংলা";display:block;font-family:SolaimanLipi,sans-serif;font-size:10px;font-weight:400;color:#87958a;line-height:1.2;margin-bottom:2px}
+.word-pair .word-ur{font-family:'Noto Naskh Arabic',Noorehuda,serif;font-size:14px;color:#795a2e;line-height:1.65;direction:rtl;text-align:center;unicode-bidi:isolate;border-top:1px dashed #e7e0d1;margin-top:2px;padding:5px 1px 0}
+.word-pair .word-ur:before{content:"اردو";display:block;font-family:Noorehuda,serif;font-size:10px;color:#a18a63;line-height:1.2;margin-bottom:2px}
 .word-loading{font-size:13px;color:#63786a;text-align:center;padding:9px}
 .reader-content .dua-ar{background:#fff;border:1px solid #e3ebe4;border-radius:10px;padding:12px;margin-top:9px}
 .reader-content .source{line-height:1.9}
