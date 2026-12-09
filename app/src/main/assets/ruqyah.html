@@ -251,13 +251,13 @@ function openCollection(index){
  const item=menuCollections[index]; if(!item)return;
  let html='';
  if(item.type==='duas'){
-  html=duas.map(d=>'<section class="card"><div class="body"><h3 style="font:700 17px SolaimanLipi,sans-serif;color:#14543a;margin:5px 0 10px">'+esc(d.n)+'</h3><div class="dua-ar">'+esc(d.a)+'</div><div class="translit">'+esc(d.u)+'</div><div class="meaning">'+esc(d.m)+'</div><div class="source">দলিল: '+esc(d.s)+'</div></div></section>').join('');
+  html=duas.map((d,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(d.n)+'<div class="ref">আরবি, উচ্চারণ, অর্থ ও হাদীসের দলিল</div></span></summary><div class="body"><div class="dua-ar">'+esc(d.a)+'</div><div class="translit">'+esc(d.u)+'</div><div class="meaning">'+esc(d.m)+'</div><div class="source">দলিল: '+esc(d.s)+'</div></div></details>').join('');
  }else if(item.type==='guide'){
-  html=(item.cards||[]).map(d=>'<section class="card"><div class="body"><h3 style="font:700 17px SolaimanLipi,sans-serif;color:#14543a;margin:5px 0 10px">'+esc(d.n)+'</h3><div class="meaning">'+esc(d.m)+'</div><div class="source">'+esc(d.s)+'</div></div></section>').join('');
-  if(item.verses&&item.verses.length)html+='<div class="smallnote">সংশ্লিষ্ট কুরআনের আয়াত</div>'+item.verses.map(collectionGroupHtml).join('');
+  html=(item.cards||[]).map((d,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(d.n)+'<div class="ref">বিস্তারিত আলোচনা ও দলিল</div></span></summary><div class="body"><div class="meaning">'+esc(d.m)+'</div>'+(d.s?'<div class="source">'+esc(d.s)+'</div>':'<div class="source">দলিল-সংক্রান্ত নোট: এই বক্তব্যটি সাধারণ শিক্ষামূলক ব্যাখ্যা। যেখানে নির্দিষ্ট হাদীসের উদ্ধৃতি দেওয়া হয়নি, সেখানে এটিকে কোনো নির্দিষ্ট হাদীসের সরাসরি বক্তব্য হিসেবে গণ্য করবেন না।</div>')+'</div></details>').join('');
+  if(item.verses&&item.verses.length)html+='<div class="smallnote">সংশ্লিষ্ট কুরআনের আয়াত — প্রতিটি শিরোনামে চাপ দিলে আরবি, বাংলা অর্থ ও সূরা-আয়াত নম্বর দেখা যাবে।</div>'+item.verses.map((g,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">কুরআনের দলিল · সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+collectionGroupHtml(g)+'</div></details>').join('');
  }else{
-  if(item.note)html+='<div class="smallnote">'+esc(item.note)+'</div>';
-  html+=(item.items||[]).map(collectionGroupHtml).join('');
+  if(item.note)html+='<div class="notice">'+esc(item.note)+'</div>';
+  html+=(item.items||[]).map((g,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">কুরআনের দলিল · সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+collectionGroupHtml(g)+'</div></details>').join('');
  }
  showReaderPage(item.n,html||'<div class="status">এই বিভাগে পাঠ যোগ করা হয়নি।</div>');
 }
