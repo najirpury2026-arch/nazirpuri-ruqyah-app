@@ -90,12 +90,22 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .reader-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .reader-back{border:0;border-radius:9px;background:#ffffff20;color:#fff;padding:8px 13px;font:16px SolaimanLipi,sans-serif}
 .reader-title{font-size:17px;font-weight:bold;flex:1}
-.reader-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.reader-mode{border:1px solid #b9d5c5;background:#fff;color:#14543a;border-radius:10px;padding:10px 8px;font:700 15px SolaimanLipi,sans-serif}
+.reader-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.reader-mode{border:1px solid #b9d5c5;background:#fff;color:#14543a;border-radius:10px;padding:10px 5px;font:700 13px SolaimanLipi,sans-serif}
 .reader-mode.active{background:#d9eddf;border-color:#d9eddf;color:#073629}
 .reader-content{max-width:780px;margin:auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom, 0px))}
 .reader-content .card{margin-bottom:10px}
 .reader-content.arabic-only .meaning,.reader-content.arabic-only .translit{display:none!important}
+.reader-content.translation-only .ar,.reader-content.translation-only .dua-ar{display:none!important}
+.reader-content.translation-only .meaning{display:block!important}
+.reader-content.word-only .ar,.reader-content.word-only .dua-ar,.reader-content.word-only .meaning,.reader-content.word-only .translit{display:none!important}
+.word-by-word{display:none;background:#f7faf7;border:1px solid #e2ebe3;border-radius:11px;padding:10px;margin:8px 0}
+.reader-content.word-only .word-by-word{display:block!important}
+.word-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.word-pair{background:#fff;border:1px solid #e3ebe4;border-radius:9px;padding:7px 5px;text-align:center}
+.word-pair .word-ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:23px;line-height:1.7;direction:rtl;color:#173c2b}
+.word-pair .word-bn{font-size:13px;color:#3f6049;line-height:1.5}
+.word-loading{font-size:13px;color:#63786a;text-align:center;padding:9px}
 .reader-content .dua-ar{background:#fff;border:1px solid #e3ebe4;border-radius:10px;padding:12px;margin-top:9px}
 .reader-content .source{line-height:1.9}
 .ruqyah-article{background:#fff;border:1px solid #e2eae3;border-radius:16px;padding:16px 14px;color:#30483a;font-size:14px;line-height:1.95;box-shadow:0 2px 9px #173d250a}
@@ -119,7 +129,7 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 <div class="reader-page" id="readerPage">
  <div class="reader-head">
   <div class="reader-top"><button class="reader-back" id="readerBack">‹ ফিরে যান</button><div class="reader-title" id="readerTitle">রুকইয়া</div></div>
-  <div class="reader-modes"><button class="reader-mode active" data-mode="arabic">আরবি</button><button class="reader-mode" data-mode="translation">অনুবাদ সহ</button></div>
+  <div class="reader-modes"><button class="reader-mode active" data-mode="arabic">আরবি</button><button class="reader-mode" data-mode="translation">বাংলা অনুবাদ</button><button class="reader-mode" data-mode="word">শব্দে শব্দে অর্থ</button></div>
  </div>
  <div class="reader-content arabic-only" id="readerContent"></div>
 </div>
@@ -346,7 +356,7 @@ function collectionGroupHtml(g){
  let out='';
  for(let n=g.a;n<=g.b;n++){
   const aa=surah.ar&&surah.ar[n-1],bb=surah.bn&&surah.bn[n-1];
-  if(aa)out+='<div class="ayah"><div class="ar">'+esc(aa.text)+'</div>'+(bb?'<div class="meaning">'+esc(bb.text)+'</div>':'')+'<div class="ayahref">সূরা '+esc(surahNames[g.s]||'')+' · আয়াত '+bn(n)+'</div></div>';
+  if(aa)out+='<div class="ayah" data-verse-key="'+g.s+':'+n+'"><div class="ar">'+esc(aa.text)+'</div>'+(bb?'<div class="meaning">'+esc(bb.text)+'</div>':'')+'<div class="word-by-word" data-verse-key="'+g.s+':'+n+'"><div class="word-loading">শব্দে শব্দে অর্থ দেখতে ইন্টারনেট সংযোগ প্রয়োজন।</div></div><div class="ayahref">সূরা '+esc(surahNames[g.s]||'')+' · আয়াত '+bn(n)+'</div></div>';
  }
  return '<section class="card"><div class="body">'+(out||'<div class="status">আয়াত পাওয়া যায়নি।</div>')+'</div></section>';
 }
@@ -374,7 +384,7 @@ const surahIds=[...new Set(allGroups.map(x=>x.s))];
 const surahNames={1:'আল-ফাতিহা',2:'আল-বাকারা',3:'আলে ইমরান',4:'আন-নিসা',7:'আল-আ‘রাফ',8:'আল-আনফাল',9:'আত-তাওবা',10:'ইউনুস',14:'ইবরাহিম',16:'আন-নাহল',17:'আল-ইসরা',18:'আল-কাহফ',19:'মারইয়াম',20:'ত্ব-হা',22:'আল-হাজ্জ',23:'আল-মুমিনুন',24:'আন-নূর',26:'আশ-শু‘আরা',36:'ইয়াসিন',37:'আস-সাফফাত',41:'ফুসসিলাত',44:'আদ-দুখান',46:'আল-আহকাফ',47:'মুহাম্মদ',48:'আল-ফাতহ',55:'আর-রহমান',56:'আল-ওয়াকিয়া',59:'আল-হাশর',68:'আল-কলম',69:'আল-হাক্কাহ',72:'আল-জিন',85:'আল-বুরুজ',86:'আত-তারিক',99:'আয-যালযালাহ',109:'আল-কাফিরুন',112:'আল-ইখলাস',113:'আল-ফালাক',114:'আন-নাস'};
 function esc(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderDuas(){document.getElementById('duaList').innerHTML=duas.map(d=>'<details class="card"><summary><span class="name">'+esc(d.n)+'</span></summary><div class="body"><div class="dua-ar">'+esc(d.a)+'</div>'+(d.u?'<div class="meaning"><b>উচ্চারণ:</b> '+esc(d.u)+'</div>':'')+'<div class="meaning">'+esc(d.m)+'</div><div class="source">দলিল: '+esc(d.s)+'</div></div></details>').join('')}
-function groupHtml(g,i){let verses=[];let surah=cache[g.s];if(!surah)return '<div class="status">সূরা '+bn(g.s)+' লোড হয়নি। ইন্টারনেট চালু করে আবার খুলুন।</div>';let ar=surah.ar||[],bnText=surah.bn||[];for(let n=g.a;n<=g.b;n++){let aa=ar[n-1],bb=bnText[n-1];if(aa)verses.push('<div class="ayah"><div class="ar">'+esc(aa.text)+'</div>'+(bb?'<div class="meaning">'+esc(bb.text)+'</div>':'')+'<div class="ayahref">সূরা '+esc(surahNames[g.s]||'')+' · আয়াত '+bn(n)+'</div></div>')}return '<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+(verses.join('')||'<div class="status">আয়াত পাওয়া যায়নি।</div>')+'</div></details>'}
+function groupHtml(g,i){let verses=[];let surah=cache[g.s];if(!surah)return '<div class="status">সূরা '+bn(g.s)+' লোড হয়নি। ইন্টারনেট চালু করে আবার খুলুন।</div>';let ar=surah.ar||[],bnText=surah.bn||[];for(let n=g.a;n<=g.b;n++){let aa=ar[n-1],bb=bnText[n-1];if(aa)verses.push('<div class="ayah" data-verse-key="'+g.s+':'+n+'"><div class="ar">'+esc(aa.text)+'</div>'+(bb?'<div class="meaning">'+esc(bb.text)+'</div>':'')+'<div class="word-by-word" data-verse-key="'+g.s+':'+n+'"><div class="word-loading">শব্দে শব্দে অর্থ দেখতে ইন্টারনেট সংযোগ প্রয়োজন।</div></div><div class="ayahref">সূরা '+esc(surahNames[g.s]||'')+' · আয়াত '+bn(n)+'</div></div>')}return '<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+(verses.join('')||'<div class="status">আয়াত পাওয়া যায়নি।</div>')+'</div></details>'}
 function renderGroups(key){const el=document.getElementById(key+'List');if(!el)return;el.innerHTML=groups[key].map((g,i)=>groupHtml(g,i)).join('')}
 function renderSpecial(){const el=document.getElementById('specialList');if(!el)return;el.innerHTML=specialCategories.map((cat,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(cat.n)+'<div class="ref">'+esc(cat.d)+'</div></span></summary><div class="body">'+(cat.verses.length?cat.verses.map((g,j)=>groupHtml(g,j)).join(''):'<div class="meaning">এই অংশের দোয়াগুলো “রুকইয়ার দোয়া” ট্যাবে দেওয়া হয়েছে।</div>')+'</div></details>').join('')}
 function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');if(key==='special')renderSpecial();window.scrollTo(0,0)}
@@ -426,7 +436,28 @@ window.addEventListener('popstate',()=>{
 document.getElementById('collectionMenu').addEventListener('click',e=>{
  const b=e.target.closest('[data-collection]');if(b)openCollection(Number(b.dataset.collection));
 });
-function setReaderMode(mode){const content=document.getElementById('readerContent');content.classList.toggle('arabic-only',mode==='arabic');document.querySelectorAll('.reader-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))}
+function setReaderMode(mode){const content=document.getElementById('readerContent');content.classList.toggle('arabic-only',mode==='arabic');content.classList.toggle('translation-only',mode==='translation');content.classList.toggle('word-only',mode==='word');document.querySelectorAll('.reader-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));if(mode==='word')loadWordMeanings(content)}
+const wordCacheKey='nazirpuri_ruqyah_word_meanings_bn_v1';let wordCache={};try{wordCache=JSON.parse(localStorage.getItem(wordCacheKey)||'{}')}catch(e){}
+async function loadWordMeanings(root){
+ const nodes=[...root.querySelectorAll('.word-by-word[data-verse-key]')];
+ for(const node of nodes){
+  const key=node.dataset.verseKey;if(!key||node.dataset.ready==='1')continue;
+  try{
+   let data=wordCache[key];
+   if(!data){
+    const response=await fetch('https://api.quran.com/api/v4/verses/by_key/'+encodeURIComponent(key)+'?language=bn&words=true&word_fields=text_uthmani,translation');
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const json=await response.json();data=(json.verse&&json.verse.words)||json.words||[];
+    if(!data.length)throw new Error('No word meanings');
+    wordCache[key]=data;try{localStorage.setItem(wordCacheKey,JSON.stringify(wordCache))}catch(e){}
+   }
+   node.innerHTML='<div class="word-grid">'+data.filter(w=>w.char_type_name!=='end').map(w=>'<div class="word-pair"><div class="word-ar">'+esc(w.text_uthmani||w.text||'')+'</div><div class="word-bn">'+esc(w.translation&&w.translation.text?w.translation.text:(typeof w.translation==='string'?w.translation:'অর্থ পাওয়া যায়নি'))+'</div></div>').join('')+'</div>';
+   node.dataset.ready='1';
+  }catch(err){node.innerHTML='<div class="word-loading">শব্দে শব্দে অর্থ আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।</div><button type="button" class="tab" data-retry-word="'+key+'">আবার চেষ্টা করুন</button>'}
+ }
+}
+document.getElementById('readerContent').addEventListener('click',e=>{const b=e.target.closest('[data-retry-word]');if(b){const node=b.parentElement;node.dataset.ready='';loadWordMeanings(node.closest('#readerContent'))}});
+
 function openReader(card){const summary=card.querySelector(':scope > summary');const body=card.querySelector(':scope > .body');if(!summary||!body)return;const name=summary.querySelector('.name');const title=name?name.childNodes[0].textContent.trim():'রুকইয়া';const parentState=readerHistory[readerHistory.length-1];readerHistory.push({title:title,html:body.innerHTML,hideModes:!!(parentState&&parentState.hideModes)});renderReaderState();}
 document.addEventListener('click',e=>{const summary=e.target.closest('#readerContent details > summary');if(summary){e.preventDefault();e.stopPropagation();openReader(summary.parentElement);return}const original=e.target.closest('main.wrap details > summary');if(original){e.preventDefault();e.stopPropagation();openReader(original.parentElement)}},true);
 document.querySelectorAll('.reader-mode').forEach(b=>b.addEventListener('click',()=>setReaderMode(b.dataset.mode)));
