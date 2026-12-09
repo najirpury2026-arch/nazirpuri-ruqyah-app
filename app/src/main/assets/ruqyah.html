@@ -60,8 +60,10 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 </main>
 
 <style>
-.collection-menu{max-width:560px;margin:18px auto 28px;display:flex;flex-direction:column;gap:11px}
-.menu-option{width:100%;border:1px solid #d7e5da;background:#fff;border-radius:14px;padding:16px 18px;text-align:center;color:#14543a;font:700 17px SolaimanLipi,sans-serif;box-shadow:0 2px 8px #173d250d}
+.collection-menu{max-width:560px;margin:18px auto 28px;display:flex;flex-direction:column;gap:10px}
+.menu-section-title{font-size:14px;font-weight:bold;color:#597665;padding:13px 5px 2px;letter-spacing:.2px}
+.menu-option{width:100%;border:1px solid #d7e5da;background:linear-gradient(110deg,#fff,#f8fbf8);border-radius:14px;padding:15px 16px;text-align:left;color:#14543a;font:700 17px SolaimanLipi,sans-serif;box-shadow:0 2px 8px #173d250d;display:flex;align-items:center;justify-content:space-between}
+.menu-arrow{font-size:24px;line-height:1;color:#8aa895}
 .menu-option:active{background:#eaf4ec;transform:scale(.99)}
 #tabs,.panel{display:none!important}
 .reader-page{display:none;position:fixed;inset:0;z-index:9999;background:#f3f7f3;overflow:auto}
@@ -148,15 +150,49 @@ const specialCategories=[
 ];
 const allGroups=[...groups.ayat,...groups.thirty,...groups.manzil,...specialCategories.flatMap(x=>x.verses)];
 const menuCollections=[
- {n:'রুকইয়ার আয়াত',type:'groups',items:groups.ayat},
- {n:'রুকইয়ার দোয়া',type:'duas'},
- {n:'৩৩ আয়াত',type:'groups',items:groups.thirty},
- {n:'মঞ্জিল',type:'groups',items:groups.manzil},
- ...specialCategories.slice(2).map(x=>({n:x.n,type:'groups',items:x.verses,note:x.d}))
+ {n:'রুকইয়ার আয়াত',section:'কুরআন ও দোয়া',type:'groups',items:groups.ayat},
+ {n:'রুকইয়ার দোয়া',section:'কুরআন ও দোয়া',type:'duas'},
+ {n:'৩৩ আয়াত',section:'কুরআন ও দোয়া',type:'groups',items:groups.thirty},
+ {n:'মঞ্জিল',section:'কুরআন ও দোয়া',type:'groups',items:groups.manzil},
+ ...specialCategories.slice(2).map(x=>({n:x.n,section:'বিশেষ বিষয়ভিত্তিক আয়াত',type:'groups',items:x.verses,note:x.d})),
+ {n:'রুকইয়া করার পদ্ধতি',section:'দৈনন্দিন সুন্নাহর আমল',type:'guide',cards:[
+  {n:'১. আল্লাহর ওপর ভরসা রাখুন',m:'শিফা একমাত্র আল্লাহর পক্ষ থেকে। নিজে কুরআনের আয়াত ও সহীহ দোয়া পড়ে আল্লাহর কাছে আরোগ্য চাইতে পারেন। রুকইয়া করার জন্য নির্দিষ্ট কোনো ব্যক্তির ওপর নির্ভর করা জরুরি নয়।',s:'দলিল: সহীহ বুখারী ২২৭৬; সহীহ মুসলিম ২২০১'},
+  {n:'২. কুরআন ও পরিচিত দোয়া পড়ুন',m:'সূরা আল-ফাতিহা, আয়াতুল কুরসি, সূরা আল-বাকারার শেষ দুই আয়াত এবং সূরা ইখলাস, ফালাক ও নাস পড়তে পারেন। অসুস্থতার জন্য নবী ﷺ থেকে বর্ণিত দোয়াও পড়ুন।',s:'দলিল: সহীহ বুখারী ৫৭৩৬, ৫৭৪৩; সহীহ মুসলিম ২১৯১'},
+  {n:'৩. নিজের ওপর পড়ে হালকা ফুঁ দিন',m:'নবী ﷺ অসুস্থ অবস্থায় সূরা ইখলাস, ফালাক ও নাস পড়ে দুই হাতের তালুতে হালকা ফুঁ দিতেন এবং শরীরে হাত বুলাতেন। এ আমল সহীহ বর্ণনায় এসেছে।',s:'দলিল: সহীহ বুখারী ৫০১৭'},
+  {n:'৪. নির্দিষ্ট সংখ্যা নিজে থেকে বাধ্যতামূলক করবেন না',m:'যে আমলের জন্য সহীহ দলিলে নির্দিষ্ট সংখ্যা বা সময় এসেছে, সেটি সেভাবে পালন করুন। অন্য আয়াত বা দোয়ার জন্য দলিল ছাড়া নির্দিষ্ট সংখ্যা, দিন বা সময়কে অপরিহার্য মনে করবেন না।',s:'সাধারণ নীতি: সহীহ সুন্নাহ অনুসরণ করুন।'}
+ ],verses:[{n:'সূরা আল-ফাতিহা',s:1,a:1,b:7},{n:'আয়াতুল কুরসি',s:2,a:255,b:255},{n:'সূরা আল-বাকারা — শেষ দুই আয়াত',s:2,a:285,b:286},{n:'সূরা আল-ইখলাস',s:112,a:1,b:4},{n:'সূরা আল-ফালাক',s:113,a:1,b:5},{n:'সূরা আন-নাস',s:114,a:1,b:6}]},
+ {n:'সকাল-সন্ধ্যার সুরক্ষা',section:'দৈনন্দিন সুন্নাহর আমল',type:'guide',cards:[
+  {n:'সকাল ও সন্ধ্যায় তিন কুল',m:'সূরা আল-ইখলাস, সূরা আল-ফালাক ও সূরা আন-নাস—প্রতিটি তিনবার করে সকাল ও সন্ধ্যায় পড়ুন। এই আমল নবী ﷺ সাহাবিকে শিখিয়েছেন।',s:'দলিল: সুনান আবু দাউদ ৫০৮২; হাদীসটি হাসান'},
+  {n:'নিয়মিত যিকিরের অভ্যাস',m:'সকাল-সন্ধ্যার যিকিরে আল্লাহর কাছে নিরাপত্তা, রহমত ও কল্যাণ চান। এগুলোকে কেবল ভয়ের সময়ের আমল মনে না করে দৈনন্দিন ইবাদতের অংশ করুন।',s:'সকাল-সন্ধ্যার যিকিরের অন্যান্য সহীহ দোয়া “রুকইয়ার দোয়া” বিভাগেও রয়েছে।'}
+ ],verses:[{n:'সূরা আল-ইখলাস',s:112,a:1,b:4},{n:'সূরা আল-ফালাক',s:113,a:1,b:5},{n:'সূরা আন-নাস',s:114,a:1,b:6}]},
+ {n:'ঘুমের আগে আমল',section:'দৈনন্দিন সুন্নাহর আমল',type:'guide',cards:[
+  {n:'আয়াতুল কুরসি',m:'ঘুমাতে যাওয়ার আগে আয়াতুল কুরসি পড়ুন। সহীহ বর্ণনায় রাতভর আল্লাহর পক্ষ থেকে হেফাজতের কথা এসেছে।',s:'দলিল: সহীহ বুখারী ২৩১১'},
+  {n:'সূরা আল-বাকারার শেষ দুই আয়াত',m:'রাতে সূরা আল-বাকারার শেষ দুই আয়াত (২:২৮৫–২৮৬) পড়ুন।',s:'দলিল: সহীহ বুখারী ৫০০৯; সহীহ মুসলিম ৮০৮'},
+  {n:'তিন কুল পড়ে হাত বুলানো',m:'দুই হাত একত্র করে সূরা ইখলাস, ফালাক ও নাস পড়ে হালকা ফুঁ দিন; মাথা, মুখ ও শরীরের সামনের অংশে হাত বুলান। এভাবে তিনবার করার বর্ণনা রয়েছে।',s:'দলিল: সহীহ বুখারী ৫০১৭'}
+ ],verses:[{n:'আয়াতুল কুরসি',s:2,a:255,b:255},{n:'সূরা আল-বাকারা — শেষ দুই আয়াত',s:2,a:285,b:286},{n:'সূরা আল-ইখলাস',s:112,a:1,b:4},{n:'সূরা আল-ফালাক',s:113,a:1,b:5},{n:'সূরা আন-নাস',s:114,a:1,b:6}]},
+ {n:'ঘরের কুরআনি পরিবেশ',section:'দৈনন্দিন সুন্নাহর আমল',type:'guide',cards:[
+  {n:'ঘরে কুরআন তিলাওয়াত',m:'ঘরে নিয়মিত কুরআন তিলাওয়াত, সালাত ও যিকিরের পরিবেশ বজায় রাখুন। বিশেষভাবে সূরা আল-বাকারা পাঠের ফজিলত সহীহ হাদীসে বর্ণিত হয়েছে।',s:'দলিল: সহীহ মুসলিম ৭৮০'},
+  {n:'শুধু অডিও চালানোকে তিলাওয়াতের বিকল্প ভাববেন না',m:'নিজে বা পরিবারের কেউ কুরআন তিলাওয়াত করুন এবং অর্থ বোঝার চেষ্টা করুন। এই হাদীসে ঘরে সূরা আল-বাকারা পাঠের কথা এসেছে; শুধু রেকর্ডিং চালানোর কথা নয়।',s:'দলিলের বক্তব্য: সহীহ মুসলিম ৭৮০'}
+ ]},
+ {n:'রুকইয়ার আদব ও শর্ত',section:'রুকইয়া শিক্ষা ও সচেতনতা',type:'guide',cards:[
+  {n:'শিরকমুক্ত হতে হবে',m:'রুকইয়ার বাক্য কুরআন, আল্লাহর নাম-গুণ বা অর্থবোধক বৈধ দোয়া হতে হবে; তাতে শিরক বা নিষিদ্ধ কথা থাকা চলবে না।',s:'দলিল: সহীহ মুসলিম ২২০০'},
+  {n:'বিশ্বাস রাখুন—শিফা আল্লাহই দেন',m:'রুকইয়া একটি বৈধ দোয়া ও আমল; কোনো পাঠ, ব্যক্তি বা বস্তু নিজ ক্ষমতায় আরোগ্য দেয়—এমন বিশ্বাস করবেন না।',s:'দলিল: সহীহ বুখারী ৫৭৪৩'},
+  {n:'নিজে ও পরিবারের জন্য পড়া যায়',m:'নিজের জন্য কুরআন ও দোয়া পড়ে রুকইয়া করা যায়। পরিবারের অসুস্থ সদস্যের জন্যও বৈধ দোয়া করা যায়।',s:'দলিল: সহীহ বুখারী ২২৭৬; সহীহ মুসলিম ২২০১'}
+ ]},
+ {n:'সতর্কতা ও প্রচলিত ভুল',section:'রুকইয়া শিক্ষা ও সচেতনতা',type:'guide',cards:[
+  {n:'অজানা মন্ত্র ও শিরকি বাক্য পরিহার করুন',m:'অর্থ অজানা মন্ত্র, শিরকি বাক্য, তাবিজে অজানা চিহ্ন বা এমন কোনো পদ্ধতি থেকে দূরে থাকুন যার শরয়ি ভিত্তি জানা নেই।',s:'দলিল: সহীহ মুসলিম ২২০০'},
+  {n:'প্রমাণ ছাড়া নিশ্চিত রোগ নির্ণয় নয়',m:'কোনো কষ্ট হলেই জিন, জাদু বা বদনজর হয়েছে—এমন নিশ্চিত সিদ্ধান্তে পৌঁছাবেন না। অনুমানকে ধর্মীয় সত্য হিসেবে প্রচার করবেন না।',s:'সতর্কতামূলক নির্দেশনা'},
+  {n:'চিকিৎসার বিকল্প নয়',m:'শারীরিক বা মানসিক অসুস্থতায় প্রয়োজনীয় চিকিৎসা ও যোগ্য চিকিৎসকের পরামর্শ চালিয়ে যান। রুকইয়া দোয়া ও ইবাদত; চিকিৎসা বাদ দেওয়ার কারণ নয়।',s:'কুরআন-সুন্নাহর দোয়ার পাশাপাশি বৈধ চিকিৎসা গ্রহণ করুন।'}
+ ]}
 ];
 function renderCollectionMenu(){
  const el=document.getElementById('collectionMenu');
- el.innerHTML=menuCollections.map((x,i)=>'<button class="menu-option" type="button" data-collection="'+i+'">'+esc(x.n)+'</button>').join('');
+ let section='';
+ el.innerHTML=menuCollections.map((x,i)=>{
+  const heading=x.section!==section?'<div class="menu-section-title">'+esc(x.section)+'</div>':'';
+  section=x.section||'';
+  return heading+'<button class="menu-option" type="button" data-collection="'+i+'">'+esc(x.n)+' <span class="menu-arrow">›</span></button>';
+ }).join('');
 }
 function collectionGroupHtml(g){
  const surah=cache[g.s]; if(!surah)return '<div class="status">কুরআনের পাঠ লোড হচ্ছে… অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</div>';
@@ -172,6 +208,9 @@ function openCollection(index){
  let html='';
  if(item.type==='duas'){
   html=duas.map(d=>'<section class="card"><div class="body"><h3 style="font:700 17px SolaimanLipi,sans-serif;color:#14543a;margin:5px 0 10px">'+esc(d.n)+'</h3><div class="dua-ar">'+esc(d.a)+'</div><div class="translit">'+esc(d.u)+'</div><div class="meaning">'+esc(d.m)+'</div><div class="source">দলিল: '+esc(d.s)+'</div></div></section>').join('');
+ }else if(item.type==='guide'){
+  html=(item.cards||[]).map(d=>'<section class="card"><div class="body"><h3 style="font:700 17px SolaimanLipi,sans-serif;color:#14543a;margin:5px 0 10px">'+esc(d.n)+'</h3><div class="meaning">'+esc(d.m)+'</div><div class="source">'+esc(d.s)+'</div></div></section>').join('');
+  if(item.verses&&item.verses.length)html+='<div class="smallnote">সংশ্লিষ্ট কুরআনের আয়াত</div>'+item.verses.map(collectionGroupHtml).join('');
  }else{
   if(item.note)html+='<div class="smallnote">'+esc(item.note)+'</div>';
   html+=(item.items||[]).map(collectionGroupHtml).join('');
