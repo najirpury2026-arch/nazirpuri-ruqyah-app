@@ -268,6 +268,29 @@ const specialCategories=[
 ];
 groups.ayat.push(...specialCategories[specialCategories.length-1].verses);
 specialCategories.pop();
+// Remove repeated ayahs from the main Ruqyah Ayat list while preserving
+// the first occurrence and retaining any non-repeated parts of a range.
+const seenRuqyahAyahs=new Set();
+const uniqueRuqyahGroups=[];
+groups.ayat.forEach(g=>{
+ const fresh=[];
+ for(let verse=g.a;verse<=g.b;verse++){
+  const key=g.s+':'+verse;
+  if(!seenRuqyahAyahs.has(key)){seenRuqyahAyahs.add(key);fresh.push(verse)}
+ }
+ if(!fresh.length)return;
+ let start=fresh[0],last=fresh[0],part=0;
+ for(let i=1;i<=fresh.length;i++){
+  const current=fresh[i];
+  if(current===last+1){last=current;continue}
+  const copy={...g,a:start,b:last};
+  if(part>0)copy.n=g.n+' — অবশিষ্ট অংশ';
+  uniqueRuqyahGroups.push(copy);
+  part++;
+  if(i<fresh.length){start=current;last=current}
+ }
+});
+groups.ayat=uniqueRuqyahGroups;
 const allGroups=[...groups.ayat,...groups.thirty,...groups.manzil,...specialCategories.flatMap(x=>x.verses)];
 const menuCollections=[
  {n:'রুকইয়ার পরিচিতি — রুকইয়া কী?',section:'প্রথমে জানুন',type:'article',html:`
