@@ -261,7 +261,7 @@ function openCollection(index){
   if(item.note)html+='<div class="notice">'+esc(item.note)+'</div>';
   html+=(item.items||[]).map((g,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">কুরআনের দলিল · সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+collectionGroupHtml(g)+'</div></details>').join('');
  }
- showReaderPage(item.n,html||'<div class="status">এই বিভাগে পাঠ যোগ করা হয়নি।</div>');
+ showReaderPage(item.n,html||'<div class="status">এই বিভাগে পাঠ যোগ করা হয়নি।</div>',item.type==='guide');
 }
 
 const surahIds=[...new Set(allGroups.map(x=>x.s))];
@@ -280,8 +280,9 @@ function renderReaderState(){
  if(!state)return false;
  document.getElementById('readerTitle').textContent=state.title;
  document.getElementById('readerContent').innerHTML=state.html;
+ document.querySelector('.reader-modes').style.display=state.hideModes?'none':'';
  document.getElementById('readerPage').scrollTop=0;
- setReaderMode('arabic');
+ setReaderMode(state.hideModes?'translation':'arabic');
  return true;
 }
 function hideReaderPage(){
@@ -303,9 +304,9 @@ function closeRuqyahReaderFromAndroid(){
  return true;
 }
 window.nazirHandleAndroidBack=function(){return closeRuqyahReaderFromAndroid();};
-function showReaderPage(title,html){
+function showReaderPage(title,html,hideModes){
  readerHistory.length=0;
- readerHistory.push({title:title,html:html});
+ readerHistory.push({title:title,html:html,hideModes:!!hideModes});
  document.getElementById('readerPage').style.display='block';
  renderReaderState();
  if(!readerIsOpen){
