@@ -189,16 +189,34 @@ function renderSpecial(){const el=document.getElementById('specialList');if(!el)
 function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');if(key==='special')renderSpecial();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 let readerIsOpen=false;
+function hideReaderPage(){
+ if(!readerIsOpen)return false;
+ document.getElementById('readerPage').style.display='none';
+ readerIsOpen=false;
+ return true;
+}
+function closeRuqyahReaderFromAndroid(){
+ if(!hideReaderPage())return false;
+ // Remove the reader hash without triggering another Back event.
+ try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch(e){}
+ return true;
+}
+// MainActivity calls this hook before popping the app's screen stack.
+// Returning true tells Android that the Back press was handled inside Ruqyah.
+window.nazirHandleAndroidBack=function(){return closeRuqyahReaderFromAndroid();};
 function showReaderPage(title,html){
  document.getElementById('readerTitle').textContent=title;
  document.getElementById('readerContent').innerHTML=html;
  document.getElementById('readerPage').style.display='block';
  setReaderMode('arabic');
  document.getElementById('readerPage').scrollTop=0;
- if(!readerIsOpen){readerIsOpen=true;history.pushState({ruqyahReader:true},'',location.pathname+'#ruqyah-reader');}
+ if(!readerIsOpen){
+  readerIsOpen=true;
+  try{history.pushState({ruqyahReader:true},'',location.href.split('#')[0]+'#ruqyah-reader');}catch(e){}
+ }
 }
 window.addEventListener('popstate',()=>{
- if(readerIsOpen){document.getElementById('readerPage').style.display='none';readerIsOpen=false;}
+ hideReaderPage();
 });
 document.getElementById('collectionMenu').addEventListener('click',e=>{
  const b=e.target.closest('[data-collection]');if(b)openCollection(Number(b.dataset.collection));
@@ -207,7 +225,7 @@ function setReaderMode(mode){const content=document.getElementById('readerConten
 function openReader(card){const summary=card.querySelector(':scope > summary');const body=card.querySelector(':scope > .body');if(!summary||!body)return;const name=summary.querySelector('.name');document.getElementById('readerTitle').textContent=name?name.childNodes[0].textContent.trim():'রুকইয়া';document.getElementById('readerContent').innerHTML=body.innerHTML;document.getElementById('readerPage').style.display='block';readerHistory.push(card);setReaderMode('arabic');document.getElementById('readerPage').scrollTop=0}
 document.addEventListener('click',e=>{const summary=e.target.closest('#readerContent details > summary');if(summary){e.preventDefault();e.stopPropagation();openReader(summary.parentElement);return}const original=e.target.closest('main.wrap details > summary');if(original){e.preventDefault();e.stopPropagation();openReader(original.parentElement)}},true);
 document.querySelectorAll('.reader-mode').forEach(b=>b.addEventListener('click',()=>setReaderMode(b.dataset.mode)));
-document.getElementById('readerBack').addEventListener('click',()=>{if(readerIsOpen)history.back();else document.getElementById('readerPage').style.display='none'});
+document.getElementById('readerBack').addEventListener('click',()=>{closeRuqyahReaderFromAndroid();});
 
 async function loadSurah(id){if(cache[id]&&cache[id].script==='indopak')return;let urls=['https://quran-json.risanb.com/text/indopak/chapters/'+id+'.json','https://api.alquran.cloud/v1/surah/'+id+'/bn.bengali'];let results=await Promise.all(urls.map(async url=>{let r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status+' '+url);return r.json()}));let indo=results[0],bangla=results[1];let ar=indo&&indo.verses||[];let bnText=bangla&&bangla.data&&bangla.data.ayahs||[];if(!ar.length||ar.length!==bnText.length||ar.some(v=>!v||!v.text)||bnText.some(v=>!v||!v.text))throw new Error('ইন্দো-পাক বা বাংলা আয়াতের তথ্য অসম্পূর্ণ: সূরা '+id);cache[id]={script:'indopak',ar:ar.map(v=>({text:v.text})),bn:bnText.map(v=>({text:v.text}))};try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(e){}}
 async function loadAll(){let missing=surahIds.filter(id=>!cache[id]);let done=0;for(let i=0;i<missing.length;i+=3){await Promise.all(missing.slice(i,i+3).map(async id=>{try{await loadSurah(id)}catch(e){console.warn('Ruqyah surah load failed',id,e)}}));done=Math.min(i+3,missing.length);let msg='কুরআনের পাঠ প্রস্তুত হচ্ছে… '+bn(done)+'/'+bn(missing.length);['ayatList','thirtyList','manzilList','specialList'].forEach(id=>{let el=document.getElementById(id);if(el&&el.classList.contains('status'))el.textContent=msg})}
