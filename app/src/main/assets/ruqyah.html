@@ -272,40 +272,53 @@ function renderSpecial(){const el=document.getElementById('specialList');if(!el)
 function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');if(key==='special')renderSpecial();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 let readerIsOpen=false;
+const readerHistory=[];
+function renderReaderState(){
+ const state=readerHistory[readerHistory.length-1];
+ if(!state)return false;
+ document.getElementById('readerTitle').textContent=state.title;
+ document.getElementById('readerContent').innerHTML=state.html;
+ document.getElementById('readerPage').scrollTop=0;
+ setReaderMode('arabic');
+ return true;
+}
 function hideReaderPage(){
  if(!readerIsOpen)return false;
  document.getElementById('readerPage').style.display='none';
  readerIsOpen=false;
+ readerHistory.length=0;
  return true;
 }
 function closeRuqyahReaderFromAndroid(){
+ if(!readerIsOpen)return false;
+ if(readerHistory.length>1){
+  readerHistory.pop();
+  renderReaderState();
+  return true;
+ }
  if(!hideReaderPage())return false;
- // Remove the reader hash without triggering another Back event.
  try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch(e){}
  return true;
 }
-// MainActivity calls this hook before popping the app's screen stack.
-// Returning true tells Android that the Back press was handled inside Ruqyah.
 window.nazirHandleAndroidBack=function(){return closeRuqyahReaderFromAndroid();};
 function showReaderPage(title,html){
- document.getElementById('readerTitle').textContent=title;
- document.getElementById('readerContent').innerHTML=html;
+ readerHistory.length=0;
+ readerHistory.push({title:title,html:html});
  document.getElementById('readerPage').style.display='block';
- setReaderMode('arabic');
- document.getElementById('readerPage').scrollTop=0;
+ renderReaderState();
  if(!readerIsOpen){
   readerIsOpen=true;
   try{history.pushState({ruqyahReader:true},'',location.href.split('#')[0]+'#ruqyah-reader');}catch(e){}
  }
 }
 window.addEventListener('popstate',()=>{
- hideReaderPage();
+ if(readerIsOpen)closeRuqyahReaderFromAndroid();
 });
 document.getElementById('collectionMenu').addEventListener('click',e=>{
  const b=e.target.closest('[data-collection]');if(b)openCollection(Number(b.dataset.collection));
 });
 function setReaderMode(mode){const content=document.getElementById('readerContent');content.classList.toggle('arabic-only',mode==='arabic');document.querySelectorAll('.reader-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))}
-function openReader(card){const summary=card.querySelector(':scope > summary');const body=card.querySelector(':scope > .body');if(!summary||!body)return;const name=summary.querySelector('.name');document.getElementById('readerTitle').textContent=name?name.childNodes[0].textContent.trim():'রুকইয়া';document.getElementById('readerContent').innerHTML=body.innerHTML;document.getElementById('readerPage').style.display='block';readerHistory.push(card);setReaderMode('arabic');document.getElementById('readerPage').scrollTop=0}
+function openReader(card){const summary=card.querySelector(':scope > summary');const body=card.querySelector(':scope > .body');if(!summary||!body)return;const name=summary.querySelector('.name');const title=name?name.childNodes[0].textContent.trim():'রুকইয়া';readerHistory.push({title:title,html:body.innerHTML});renderReaderState();}
 document.addEventListener('click',e=>{const summary=e.target.closest('#readerContent details > summary');if(summary){e.preventDefault();e.stopPropagation();openReader(summary.parentElement);return}const original=e.target.closest('main.wrap details > summary');if(original){e.preventDefault();e.stopPropagation();openReader(original.parentElement)}},true);
 document.querySelectorAll('.reader-mode').forEach(b=>b.addEventListener('click',()=>setReaderMode(b.dataset.mode)));
 document.getElementById('readerBack').addEventListener('click',()=>{closeRuqyahReaderFromAndroid();});
