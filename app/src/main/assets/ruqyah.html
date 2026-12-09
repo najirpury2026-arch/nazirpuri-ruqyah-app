@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#0c4934"><title>রুকইয়া</title>
+<style>
+@font-face{font-family:SolaimanLipi;src:url('SolaimanLipi.ttf') format('truetype')}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f3;color:#20372b;font-family:SolaimanLipi,sans-serif}
+header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20px 15px 18px;text-align:center;border-radius:0 0 22px 22px}
+.mark{font-size:25px;color:#e2c17b}h1{font-size:24px;margin:3px 0 5px}header p{font-size:13px;color:#e5eee7;margin:0}
+.wrap{max-width:780px;margin:auto;padding:13px 12px 30px}
+.notice{background:#fff8e8;border:1px solid #ead8a9;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.8;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.tab{border:1px solid #d6e4d9;background:white;color:#14543a;border-radius:12px;padding:12px 8px;font:700 14px SolaimanLipi,sans-serif}
+.tab.active{background:#0c4934;color:white;border-color:#0c4934}
+.panel{display:none}.panel.active{display:block}
+.search{width:100%;border:1px solid #d8e3da;border-radius:12px;padding:12px 13px;font:15px SolaimanLipi,sans-serif;background:white;outline-color:#0c4934;margin:4px 0 10px}
+.card{background:white;border:1px solid #e1e9e2;border-radius:14px;margin:0 0 10px;overflow:hidden;box-shadow:0 2px 7px #173d250c}
+.card summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 12px;cursor:pointer;color:#214d37;font-weight:bold}
+.card summary::-webkit-details-marker{display:none}.num{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:#eaf3ec;color:#0c4934;font-size:13px}
+.card summary .name{flex:1}.card summary .ref{font-size:11px;color:#718277;font-weight:400}
+.body{border-top:1px solid #edf1ed;padding:8px 13px 14px}
+.ayah{padding:10px 0;border-bottom:1px dashed #e3eae4}.ayah:last-child{border-bottom:0}
+.ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:27px;line-height:2.05;text-align:right;direction:rtl;color:#172f23;padding:7px 0}
+.meaning{font-size:14px;line-height:1.85;color:#435d4b;background:#f6f9f6;border-radius:9px;padding:8px 10px;margin-top:5px}
+.ayahref{font-size:11px;color:#758579;margin-top:4px;text-align:left}
+.dua-ar{font-family:Noorehuda,'Noto Naskh Arabic',serif;font-size:25px;line-height:2;text-align:right;direction:rtl;color:#172f23;padding:8px 0}
+.translit{font-size:14px;line-height:1.8;color:#41614c;margin:5px 0}
+.source{font-size:12px;line-height:1.7;color:#66786d;border-top:1px dashed #dce6de;padding-top:8px;margin-top:9px}
+.status{font-size:13px;color:#68796e;text-align:center;padding:15px}.smallnote{font-size:12px;color:#68796e;line-height:1.8;margin:7px 2px 12px}
+.footer{text-align:center;color:#748378;font-size:11px;line-height:1.8;padding:16px 8px}
+</style></head><body>
+<header><div class="mark">۞</div><h1>রুকইয়া শরইয়্যাহ</h1><p>কুরআনের আয়াত ও সহীহ সুন্নাহর দোয়া</p></header>
+<main class="wrap">
+<div class="notice"><b>স্মরণ রাখুন:</b> শিফা একমাত্র আল্লাহর পক্ষ থেকে। রুকইয়ায় কুরআন, আল্লাহর যিকির ও সহীহ দোয়া পড়ুন; অজানা মন্ত্র, শিরকি কথা বা নিশ্চিত ফলের দাবি থেকে বিরত থাকুন। প্রয়োজনে চিকিৎসকের পরামর্শও নিন।</div>
+<nav class="tabs" id="tabs">
+<button class="tab active" data-tab="ayat">রুকইয়ার আয়াত</button>
+<button class="tab" data-tab="dua">রুকইয়ার দোয়া</button>
+<button class="tab" data-tab="thirty">৩৩ আয়াত</button>
+<button class="tab" data-tab="manzil">মঞ্জিল</button>
+</nav>
+<section class="panel active" id="ayat">
+<div class="smallnote">রুকইয়ায় বহুল পঠিত কুরআনের অংশগুলো সূরা ও আয়াত নম্বরসহ সাজানো হয়েছে। নির্দিষ্ট সংখ্যা বা সময়ের দলিল না থাকলে তা বাধ্যতামূলক নয়।</div>
+<div id="ayatList" class="status">কুরআনের পাঠ লোড হচ্ছে…</div>
+</section>
+<section class="panel" id="dua">
+<div class="smallnote">নিচের দোয়াগুলো নবী ﷺ থেকে বর্ণিত। আরবি দেখে শুদ্ধভাবে পড়ার চেষ্টা করুন।</div>
+<div id="duaList"></div>
+</section>
+<section class="panel" id="thirty">
+<div class="notice">এটি প্রচলিত সংকলনের “৩৩ আয়াত” পাঠ-তালিকা। বিভিন্ন মুদ্রিত সংকলনে কিছু পার্থক্য দেখা যায়। এই নামের নির্দিষ্ট তালিকাকে সহীহ হাদীসে নির্ধারিত বিশেষ আমল মনে করবেন না।</div>
+<div id="thirtyList" class="status">কুরআনের পাঠ লোড হচ্ছে…</div>
+</section>
+<section class="panel" id="manzil">
+<div class="notice">মঞ্জিল কুরআনের বিভিন্ন আয়াত নিয়ে আলেমদের সাজানো একটি সংকলন; এটি স্বতন্ত্র সূরা বা একক নির্দিষ্ট হাদীসের তালিকা নয়। প্রচলিত সংস্করণে আয়াতের সংখ্যা/পরিসরে সামান্য পার্থক্য থাকতে পারে।</div>
+<div id="manzilList" class="status">কুরআনের পাঠ লোড হচ্ছে…</div>
+</section>
+<div class="footer">প্রথমবার কুরআনের পাঠ আনতে ইন্টারনেট লাগবে। পাঠ লোড হলে এই পেজে সংরক্ষিত থাকবে এবং পরবর্তীতে অফলাইনে দেখানো যাবে।<br>কুরআনের আয়াতের রেফারেন্স প্রতিটি অংশের সঙ্গে দেওয়া হয়েছে।</div>
+</main>
+<script>
+(function(){
+const groups={
+ayat:[
+{n:'সূরা আল-ফাতিহা',s:1,a:1,b:7},
+{n:'আয়াতুল কুরসি',s:2,a:255,b:255},
+{n:'সূরা আল-বাকারা',s:2,a:285,b:286},
+{n:'সূরা আল-ইখলাস',s:112,a:1,b:4},
+{n:'সূরা আল-ফালাক',s:113,a:1,b:5},
+{n:'সূরা আন-নাস',s:114,a:1,b:6},
+{n:'জাদু নস্যাৎ হওয়ার আয়াত — আল-আ‘রাফ',s:7,a:117,b:122},
+{n:'সূরা ইউনুস',s:10,a:81,b:82},
+{n:'সূরা ত্ব-হা',s:20,a:69,b:69}
+],
+thirty:[
+{n:'সূরা আল-বাকারা',s:2,a:1,b:4},
+{n:'আয়াতুল কুরসি ও পরের দুই আয়াত',s:2,a:255,b:257},
+{n:'সূরা আল-বাকারা — শেষ তিন আয়াত',s:2,a:284,b:286},
+{n:'সূরা আল-আ‘রাফ',s:7,a:54,b:56},
+{n:'সূরা আল-ইসরা',s:17,a:110,b:111},
+{n:'সূরা আস-সাফফাত',s:37,a:1,b:10},
+{n:'সূরা আর-রহমান',s:55,a:33,b:34},
+{n:'সূরা আল-হাশর',s:59,a:21,b:24},
+{n:'সূরা আল-জিন',s:72,a:3,b:4}
+],
+manzil:[
+{n:'সূরা আল-ফাতিহা',s:1,a:1,b:7},
+{n:'সূরা আল-বাকারা',s:2,a:1,b:5},
+{n:'সূরা আল-বাকারা',s:2,a:163,b:163},
+{n:'সূরা আল-বাকারা — আয়াতুল কুরসি',s:2,a:255,b:257},
+{n:'সূরা আল-বাকারা — শেষ আয়াতসমূহ',s:2,a:284,b:286},
+{n:'সূরা আলে ইমরান',s:3,a:18,b:18},
+{n:'সূরা আলে ইমরান',s:3,a:26,b:27},
+{n:'সূরা আল-আ‘রাফ',s:7,a:54,b:56},
+{n:'সূরা আল-ইসরা',s:17,a:110,b:111},
+{n:'সূরা আল-মুমিনুন',s:23,a:115,b:118},
+{n:'সূরা আস-সাফফাত',s:37,a:1,b:11},
+{n:'সূরা আর-রহমান',s:55,a:33,b:40},
+{n:'সূরা আল-হাশর',s:59,a:21,b:24},
+{n:'সূরা আল-জিন',s:72,a:1,b:4},
+{n:'সূরা আল-কাফিরুন',s:109,a:1,b:6},
+{n:'সূরা আল-ইখলাস',s:112,a:1,b:4},
+{n:'সূরা আল-ফালাক',s:113,a:1,b:5},
+{n:'সূরা আন-নাস',s:114,a:1,b:6}
+]};
+const duas=[
+{n:'অসুস্থ ব্যক্তির জন্য নববী দোয়া',a:'اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',u:'আল্লাহুম্মা রব্বান্-নাস, আযহিবিল বা’স, ইশফি আনতাশ-শাফি, লা শিফা’আ ইল্লা শিফাউক, শিফা’আন লা ইউগাদিরু সাকামা।',m:'হে মানুষের রব আল্লাহ! কষ্ট দূর করুন, আরোগ্য দান করুন। আপনিই আরোগ্যদাতা। আপনার আরোগ্য ছাড়া কোনো আরোগ্য নেই। এমন আরোগ্য দিন, যা কোনো রোগ অবশিষ্ট রাখে না।',s:'সহীহ আল-বুখারী ৫৭৪৩; সহীহ মুসলিম ২১৯১'},
+{n:'রুকইয়ার সময় পড়ার দোয়া',a:'بِاسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِاسْمِ اللَّهِ أَرْقِيكَ',u:'বিসমিল্লাহি আরকীকা, মিন কুল্লি শাই’ইন ইউ’যীকা, মিন শাররি কুল্লি নাফসিন আও ‘আইনি হাসিদিন, আল্লাহু ইয়াশফীকা, বিসমিল্লাহি আরকীকা।',m:'আল্লাহর নামে আমি আপনার জন্য রুকইয়া করছি—যে জিনিস আপনাকে কষ্ট দেয় তা থেকে, প্রত্যেক প্রাণের অনিষ্ট ও হিংসুক চোখের অনিষ্ট থেকে। আল্লাহ আপনাকে আরোগ্য দিন। আল্লাহর নামে আমি আপনার জন্য রুকইয়া করছি।',s:'সহীহ মুসলিম ২১৮৬'},
+{n:'সৃষ্টির অনিষ্ট থেকে আশ্রয়',a:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',u:'আ‘ঊযু বিকালিমাতিল্লাহিত্-তাম্মাতি মিন শাররি মা খালাক।',m:'আল্লাহর পরিপূর্ণ বাণীসমূহের মাধ্যমে তিনি যা সৃষ্টি করেছেন তার অনিষ্ট থেকে আশ্রয় চাই।',s:'সহীহ মুসলিম ২৭০৮'},
+{n:'ব্যথার স্থানে হাত রেখে পড়ার দোয়া',a:'بِسْمِ اللَّهِ',u:'বিসমিল্লাহ। (৩ বার)',m:'এরপর ৭ বার পড়ুন: أَعُوذُ بِعِزَّةِ اللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ — আ‘ঊযু বি‘ইজ্জাতিল্লাহি ওয়া কুদরাতিহি মিন শাররি মা আজিদু ওয়া উহাযির। অর্থ: আমি যে কষ্ট অনুভব করছি এবং যার আশঙ্কা করছি, তার অনিষ্ট থেকে আল্লাহর সম্মান ও ক্ষমতার আশ্রয় চাই।',s:'সহীহ মুসলিম ২২০২'}
+];
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
+const cacheKey='nazirpuri_ruqyah_surah_cache_v1';
+let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}')}catch(e){}
+const allGroups=[...groups.ayat,...groups.thirty,...groups.manzil];
+const surahIds=[...new Set(allGroups.map(x=>x.s))];
+const surahNames={1:'আল-ফাতিহা',2:'আল-বাকারা',3:'আলে ইমরান',7:'আল-আ‘রাফ',10:'ইউনুস',17:'আল-ইসরা',20:'ত্ব-হা',23:'আল-মুমিনুন',37:'আস-সাফফাত',55:'আর-রহমান',59:'আল-হাশর',72:'আল-জিন',109:'আল-কাফিরুন',112:'আল-ইখলাস',113:'আল-ফালাক',114:'আন-নাস'};
+function esc(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderDuas(){document.getElementById('duaList').innerHTML=duas.map((d,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+d.n+'</span></summary><div class="body"><div class="dua-ar">'+d.a+'</div><div class="translit">'+d.u+'</div><div class="meaning">'+d.m+'</div><div class="source">দলিল: '+d.s+'</div></div></details>').join('')}
+function groupHtml(g,i){let verses=[];let surah=cache[g.s];if(!surah)return '<div class="status">সূরা '+bn(g.s)+' লোড হয়নি। ইন্টারনেট চালু করে আবার খুলুন।</div>';let ar=surah.ar||[],bnText=surah.bn||[];for(let n=g.a;n<=g.b;n++){let aa=ar[n-1],bb=bnText[n-1];if(aa)verses.push('<div class="ayah"><div class="ar">'+esc(aa.text)+'</div>'+(bb?'<div class="meaning">'+esc(bb.text)+'</div>':'')+'<div class="ayahref">সূরা '+esc(surahNames[g.s]||'')+' · আয়াত '+bn(n)+'</div></div>')}return '<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+(verses.join('')||'<div class="status">আয়াত পাওয়া যায়নি।</div>')+'</div></details>'}
+function renderGroups(key){const el=document.getElementById(key+'List');if(!el)return;el.innerHTML=groups[key].map((g,i)=>groupHtml(g,i)).join('')}
+function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');window.scrollTo(0,0)}
+document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
+async function loadSurah(id){if(cache[id])return;let url='https://api.alquran.cloud/v1/surah/'+id+'/editions/quran-uthmani,bn.bengali';let r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);let j=await r.json();if(!j.data||j.data.length<2)throw new Error('অপূর্ণ কুরআন তথ্য');cache[id]={ar:j.data[0].ayahs||[],bn:j.data[1].ayahs||[]};try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(e){}}
+async function loadAll(){let missing=surahIds.filter(id=>!cache[id]);let done=0;for(let i=0;i<missing.length;i+=3){await Promise.all(missing.slice(i,i+3).map(async id=>{try{await loadSurah(id)}catch(e){console.warn('Ruqyah surah load failed',id,e)}}));done=Math.min(i+3,missing.length);let msg='কুরআনের পাঠ প্রস্তুত হচ্ছে… '+bn(done)+'/'+bn(missing.length);['ayatList','thirtyList','manzilList'].forEach(id=>{let el=document.getElementById(id);if(el&&el.classList.contains('status'))el.textContent=msg})}
+renderGroups('ayat');renderGroups('thirty');renderGroups('manzil')}
+renderDuas();loadAll().catch(e=>{console.warn(e);document.querySelectorAll('.status').forEach(el=>el.textContent='কুরআনের পাঠ আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')});
+})();
+</script></body></html>
