@@ -36,6 +36,7 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 <button class="tab" data-tab="dua">রুকইয়ার দোয়া</button>
 <button class="tab" data-tab="thirty">৩৩ আয়াত</button>
 <button class="tab" data-tab="manzil">মঞ্জিল</button>
+<button class="tab" data-tab="special">বিশেষ আয়াত</button>
 </nav>
 <section class="panel active" id="ayat">
 <div class="smallnote">রুকইয়ায় বহুল পঠিত কুরআনের অংশগুলো সূরা ও আয়াত নম্বরসহ সাজানো হয়েছে। নির্দিষ্ট সংখ্যা বা সময়ের দলিল না থাকলে তা বাধ্যতামূলক নয়।</div>
@@ -53,6 +54,7 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 <div class="notice">মঞ্জিল কুরআনের বিভিন্ন আয়াত নিয়ে আলেমদের সাজানো একটি সংকলন; এটি স্বতন্ত্র সূরা বা একক নির্দিষ্ট হাদীসের তালিকা নয়। প্রচলিত সংস্করণে আয়াতের সংখ্যা/পরিসরে সামান্য পার্থক্য থাকতে পারে।</div>
 <div id="manzilList" class="status">কুরআনের পাঠ লোড হচ্ছে…</div>
 </section>
+<section class="panel" id="special"><div class="smallnote">সাতটি বিষয়ভিত্তিক বিভাগে সংশ্লিষ্ট কুরআনের আয়াত সূরা ও আয়াত নম্বরসহ সাজানো হয়েছে। এগুলোকে নিশ্চিত চিকিৎসা-পদ্ধতি বা বাধ্যতামূলক নির্দিষ্ট সংখ্যার আমল মনে করবেন না।</div><div id="specialList" class="status">কুরআনের পাঠ লোড হচ্ছে…</div></section>
 <div class="footer">প্রথমবার কুরআনের পাঠ আনতে ইন্টারনেট লাগবে। পাঠ লোড হলে এই পেজে সংরক্ষিত থাকবে এবং পরবর্তীতে অফলাইনে দেখানো যাবে।<br>কুরআনের আয়াতের রেফারেন্স প্রতিটি অংশের সঙ্গে দেওয়া হয়েছে।</div>
 </main>
 <script>
@@ -109,18 +111,28 @@ const duas=[
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
 const cacheKey='nazirpuri_ruqyah_surah_cache_indopak_v2';
 let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}')}catch(e){}
-const allGroups=[...groups.ayat,...groups.thirty,...groups.manzil];
+const specialCategories=[
+{n:'রুকইয়ার আয়াত',d:'রুকইয়ায় বহুল পঠিত নির্বাচিত আয়াত',verses:[{n:'সূরা আল-ফাতিহা',s:1,a:1,b:7},{n:'আয়াতুল কুরসি',s:2,a:255,b:255},{n:'সূরা আল-বাকারা — শেষ দুই আয়াত',s:2,a:285,b:286},{n:'সূরা আল-ইখলাস',s:112,a:1,b:4},{n:'সূরা আল-ফালাক',s:113,a:1,b:5},{n:'সূরা আন-নাস',s:114,a:1,b:6}]},
+{n:'রুকইয়ার দোয়া',d:'নবী ﷺ থেকে বর্ণিত দোয়াগুলো “রুকইয়ার দোয়া” ট্যাবে আছে',verses:[]},
+{n:'বদনজরের আয়াত',d:'বদনজর প্রসঙ্গে পাঠযোগ্য কুরআনের আয়াত',verses:[{n:'সূরা আল-ফালাক',s:113,a:1,b:5},{n:'সূরা আল-কলম',s:68,a:51,b:52}]},
+{n:'সিহরের আয়াত',d:'মূসা عليه السلام ও জাদুকরদের ঘটনার আয়াত',verses:[{n:'সূরা আল-আ‘রাফ',s:7,a:117,b:122},{n:'সূরা ইউনুস',s:10,a:81,b:82},{n:'সূরা ত্ব-হা',s:20,a:69,b:69}]},
+{n:'আয়াতুশ শিফা',d:'কুরআনে শিফা/আরোগ্যের কথা উল্লেখিত নির্বাচিত আয়াত',verses:[{n:'সূরা আত-তাওবা',s:9,a:14,b:14},{n:'সূরা ইউনুস',s:10,a:57,b:57},{n:'সূরা আন-নাহল',s:16,a:69,b:69},{n:'সূরা আল-ইসরা',s:17,a:82,b:82},{n:'সূরা আশ-শু‘আরা',s:26,a:80,b:80},{n:'সূরা ফুসসিলাত',s:41,a:44,b:44}]},
+{n:'আয়াতুল হারক',d:'মূসা عليه السلام-এর কাহিনিতে জাদু বাতিলের আয়াত; এই নামে নির্দিষ্ট সহীহ হাদীস-নির্ধারিত তালিকা সাব্যস্ত নয়',verses:[{n:'সূরা আল-আ‘রাফ',s:7,a:117,b:122},{n:'সূরা ইউনুস',s:10,a:81,b:82},{n:'সূরা ত্ব-হা',s:20,a:69,b:69}]},
+{n:'আয়াতুস সাকিনাহ',d:'আল্লাহর পক্ষ থেকে প্রশান্তি (সাকিনাহ) অবতীর্ণ হওয়ার আয়াত',verses:[{n:'সূরা আল-বাকারা',s:2,a:248,b:248},{n:'সূরা আত-তাওবা',s:9,a:26,b:26},{n:'সূরা আত-তাওবা',s:9,a:40,b:40},{n:'সূরা আল-ফাতহ',s:48,a:4,b:4},{n:'সূরা আল-ফাতহ',s:48,a:18,b:18},{n:'সূরা আল-ফাতহ',s:48,a:26,b:26}]}
+];
+const allGroups=[...groups.ayat,...groups.thirty,...groups.manzil,...specialCategories.flatMap(x=>x.verses)];
 const surahIds=[...new Set(allGroups.map(x=>x.s))];
-const surahNames={1:'আল-ফাতিহা',2:'আল-বাকারা',3:'আলে ইমরান',7:'আল-আ‘রাফ',10:'ইউনুস',17:'আল-ইসরা',20:'ত্ব-হা',23:'আল-মুমিনুন',37:'আস-সাফফাত',55:'আর-রহমান',59:'আল-হাশর',72:'আল-জিন',109:'আল-কাফিরুন',112:'আল-ইখলাস',113:'আল-ফালাক',114:'আন-নাস'};
+const surahNames={1:'আল-ফাতিহা',2:'আল-বাকারা',3:'আলে ইমরান',7:'আল-আ‘রাফ',10:'ইউনুস',17:'আল-ইসরা',20:'ত্ব-হা',23:'আল-মুমিনুন',37:'আস-সাফফাত',55:'আর-রহমান',59:'আল-হাশর',72:'আল-জিন',109:'আল-কাফিরুন',112:'আল-ইখলাস',113:'আল-ফালাক',114:'আন-নাস',9:'আত-তাওবা',16:'আন-নাহল',26:'আশ-শু‘আরা',41:'ফুসসিলাত',48:'আল-ফাতহ',68:'আল-কলম'};
 function esc(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderDuas(){document.getElementById('duaList').innerHTML=duas.map((d,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+d.n+'</span></summary><div class="body"><div class="dua-ar">'+d.a+'</div><div class="translit">'+d.u+'</div><div class="meaning">'+d.m+'</div><div class="source">দলিল: '+d.s+'</div></div></details>').join('')}
 function groupHtml(g,i){let verses=[];let surah=cache[g.s];if(!surah)return '<div class="status">সূরা '+bn(g.s)+' লোড হয়নি। ইন্টারনেট চালু করে আবার খুলুন।</div>';let ar=surah.ar||[],bnText=surah.bn||[];for(let n=g.a;n<=g.b;n++){let aa=ar[n-1],bb=bnText[n-1];if(aa)verses.push('<div class="ayah"><div class="ar">'+esc(aa.text)+'</div>'+(bb?'<div class="meaning">'+esc(bb.text)+'</div>':'')+'<div class="ayahref">সূরা '+esc(surahNames[g.s]||'')+' · আয়াত '+bn(n)+'</div></div>')}return '<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+(verses.join('')||'<div class="status">আয়াত পাওয়া যায়নি।</div>')+'</div></details>'}
 function renderGroups(key){const el=document.getElementById(key+'List');if(!el)return;el.innerHTML=groups[key].map((g,i)=>groupHtml(g,i)).join('')}
-function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');window.scrollTo(0,0)}
+function renderSpecial(){const el=document.getElementById('specialList');if(!el)return;el.innerHTML=specialCategories.map((cat,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(cat.n)+'<div class="ref">'+esc(cat.d)+'</div></span></summary><div class="body">'+(cat.verses.length?cat.verses.map((g,j)=>groupHtml(g,j)).join(''):'<div class="meaning">এই অংশের দোয়াগুলো “রুকইয়ার দোয়া” ট্যাবে দেওয়া হয়েছে।</div>')+'</div></details>').join('')}
+function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');if(key==='special')renderSpecial();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 async function loadSurah(id){if(cache[id]&&cache[id].script==='indopak')return;let urls=['https://quran-json.risanb.com/text/indopak/chapters/'+id+'.json','https://api.alquran.cloud/v1/surah/'+id+'/bn.bengali'];let results=await Promise.all(urls.map(async url=>{let r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status+' '+url);return r.json()}));let indo=results[0],bangla=results[1];let ar=indo&&indo.verses||[];let bnText=bangla&&bangla.data&&bangla.data.ayahs||[];if(!ar.length||ar.length!==bnText.length||ar.some(v=>!v||!v.text)||bnText.some(v=>!v||!v.text))throw new Error('ইন্দো-পাক বা বাংলা আয়াতের তথ্য অসম্পূর্ণ: সূরা '+id);cache[id]={script:'indopak',ar:ar.map(v=>({text:v.text})),bn:bnText.map(v=>({text:v.text}))};try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(e){}}
-async function loadAll(){let missing=surahIds.filter(id=>!cache[id]);let done=0;for(let i=0;i<missing.length;i+=3){await Promise.all(missing.slice(i,i+3).map(async id=>{try{await loadSurah(id)}catch(e){console.warn('Ruqyah surah load failed',id,e)}}));done=Math.min(i+3,missing.length);let msg='কুরআনের পাঠ প্রস্তুত হচ্ছে… '+bn(done)+'/'+bn(missing.length);['ayatList','thirtyList','manzilList'].forEach(id=>{let el=document.getElementById(id);if(el&&el.classList.contains('status'))el.textContent=msg})}
-renderGroups('ayat');renderGroups('thirty');renderGroups('manzil')}
+async function loadAll(){let missing=surahIds.filter(id=>!cache[id]);let done=0;for(let i=0;i<missing.length;i+=3){await Promise.all(missing.slice(i,i+3).map(async id=>{try{await loadSurah(id)}catch(e){console.warn('Ruqyah surah load failed',id,e)}}));done=Math.min(i+3,missing.length);let msg='কুরআনের পাঠ প্রস্তুত হচ্ছে… '+bn(done)+'/'+bn(missing.length);['ayatList','thirtyList','manzilList','specialList'].forEach(id=>{let el=document.getElementById(id);if(el&&el.classList.contains('status'))el.textContent=msg})}
+renderGroups('ayat');renderGroups('thirty');renderGroups('manzil');renderSpecial()}
 renderDuas();loadAll().catch(e=>{console.warn(e);document.querySelectorAll('.status').forEach(el=>el.textContent='কুরআনের পাঠ আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')});
 })();
 </script></body></html>
