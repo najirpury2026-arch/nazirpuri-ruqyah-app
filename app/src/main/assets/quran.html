@@ -83,6 +83,7 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-word{display:flex!important;flex-direction:column!important;align-items:center!important;direction:rtl!important;text-align:center!important}
 .nq-word strong{direction:rtl!important;text-align:center!important;unicode-bidi:plaintext!important}
 .nq-word small{direction:ltr!important;text-align:center!important}
+.nq-word .nq-word-ur{font-family:'Noto Nastaliq Urdu',serif!important;font-size:15px!important;line-height:2!important;color:#795a2e!important;direction:rtl!important;text-align:center!important;border-top:1px dashed #d9e3da;margin-top:5px;padding-top:4px;}
 .nq-ayah-medallion{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.22em;height:1.22em;border:2px solid currentColor;border-radius:50%;font-family:var(--nq-arabic-font,NooreHuda),serif;font-size:.62em;color:inherit;margin:0 .12em;white-space:nowrap}
 .nq-pagebreak{height:1px;margin:12px 0}
 
@@ -399,25 +400,32 @@ nqOfflineAudio(audioUrl).catch(function(){});
 return
 }if(kind==='word'){
 var fatihaHtml=nqFatihaWordHtml(sura,aya);if(fatihaHtml){box.innerHTML=fatihaHtml;return}
-function getWords(j){
+function getWords(j,urj){
 var v=j.verse||j.data&&j.data.verse||j.data||j;
+var uv=urj&&(urj.verse||urj.data&&urj.data.verse||urj.data||urj);
 if(v.verse_key&&String(v.verse_key)!==String(sura+':'+aya))throw new Error('verse key mismatch');
-var words=v.words||[];
+if(uv&&uv.verse_key&&String(uv.verse_key)!==String(sura+':'+aya))throw new Error('Urdu verse key mismatch');
+var words=(v.words||[]).filter(function(x){return x.char_type_name!=='end'&&x.char_type!=='end'});
+var urWords=(uv&&uv.words||[]).filter(function(x){return x.char_type_name!=='end'&&x.char_type!=='end'});
 var rows=[],arabicCount=0,translatedCount=0;
-words.forEach(function(x){
-if(x.char_type_name==='end'||x.char_type==='end')return;
+words.forEach(function(x,i){
 var ar=x.text_indopak||x.text_indopak_nastaleeq||x.text_uthmani||x.text||x.code||'';
 if(!ar)return;
 arabicCount++;
 var tr=x.translation&&typeof x.translation==='object'?(x.translation.text||x.translation.name||''):typeof x.translation==='string'?x.translation:'';
+var uw=urWords[i],ur=uw&&uw.translation&&(typeof uw.translation==='object'?(uw.translation.text||uw.translation.name||''):uw.translation)||'';
 if(tr&&String(tr).trim())translatedCount++;
-rows.push('<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(tr&&String(tr).trim()?tr:'অর্থ পাওয়া যায়নি')+'</small></span>');});
+rows.push('<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(tr&&String(tr).trim()?tr:'বাংলা অর্থ পাওয়া যায়নি')+'</small><small class="nq-word-ur" lang="ur" dir="rtl">'+esc(ur&&String(ur).trim()?ur:'اردو ترجمہ دستیاب نہیں')+'</small></span>');
+});
 if(!arabicCount||!translatedCount||translatedCount<Math.ceil(arabicCount*0.8))throw new Error('insufficient Bengali word meanings');
-return '<b>আয়াত '+bn(aya)+'-এর শব্দে শব্দে অর্থ</b><div class="nq-word-grid">'+rows.join('')+'</div><div class="nq-detail-note">শব্দের ক্রম কুরআনের মূল আরবি পাঠ অনুযায়ী · উৎস: Quran.com</div>';
+if(urWords.length&&urWords.length!==words.length)throw new Error('Urdu word alignment mismatch');
+return '<b>আয়াত '+bn(aya)+'-এর শব্দে শব্দে অর্থ</b><div class="nq-word-grid">'+rows.join('')+'</div><div class="nq-detail-note">প্রতিটি শব্দের ক্রম অনুযায়ী আরবি, বাংলা ও উর্দু অর্থ · উৎস: Quran.com</div>';
 }
-var primary='https://api.quran.com/api/v4/verses/by_key/'+sura+':'+aya+'?words=true&language=bn&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
-var fallback='https://quran.com/api/proxy/content/api/qdc/verses/by_key/'+sura+':'+aya+'?words=true&language=bn';
-nqOfflineJson(primary).then(function(j){try{return getWords(j)}catch(e){return nqOfflineJson(fallback).then(getWords)}}).catch(function(){return nqOfflineJson(fallback).then(getWords)}).then(function(html){box.innerHTML=html}).catch(function(){box.innerHTML='<b>আয়াত '+bn(aya)+'-এর শব্দে শব্দে অর্থ</b><p>এই আয়াতের নির্ভরযোগ্য বাংলা শব্দার্থ এখন পাওয়া যায়নি। ভুল অর্থ না দেখিয়ে ফলাফল দেখানো হয়নি। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।</p><button class="nq-detail-link" type="button" onclick="window.nqAyahAction(1,'+sura+','+aya+',this)">আবার চেষ্টা করুন</button>'});
+var primaryBn='https://api.quran.com/api/v4/verses/by_key/'+sura+':'+aya+'?words=true&language=bn&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
+var primaryUr='https://api.quran.com/api/v4/verses/by_key/'+sura+':'+aya+'?words=true&language=ur&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
+var fallbackBn='https://quran.com/api/proxy/content/api/qdc/verses/by_key/'+sura+':'+aya+'?words=true&language=bn';
+var fallbackUr='https://quran.com/api/proxy/content/api/qdc/verses/by_key/'+sura+':'+aya+'?words=true&language=ur';
+Promise.all([nqOfflineJson(primaryBn).catch(function(){return nqOfflineJson(fallbackBn)}),nqOfflineJson(primaryUr).catch(function(){return nqOfflineJson(fallbackUr)})]).then(function(ds){box.innerHTML=getWords(ds[0],ds[1])}).catch(function(){box.innerHTML='<b>আয়াত '+bn(aya)+'-এর শব্দে শব্দে অর্থ</b><p>বাংলা ও উর্দু শব্দার্থ আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p><button class="nq-detail-link" type="button" onclick="window.nqAyahAction(1,'+sura+','+aya+',this)">আবার চেষ্টা করুন</button>'});
 return}if(kind==='tafsir'){nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs?language=bn').then(function(j){var list=j.tafsirs||j.data&&j.data.tafsirs||[],item=list.find(function(x){return String(x.language_name||'').toLowerCase().indexOf('bengali')>=0||String(x.language_name||'').toLowerCase().indexOf('bangla')>=0});if(!item)item=list[0];if(!item)throw new Error('no tafsir');var slug=item.slug||item.id;return nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs/'+encodeURIComponent(slug)+'/by_ayah/'+sura+':'+aya+'?locale=bn').then(function(j){var t=j.tafsir||j.verse&&j.verse.tafsirs&&j.verse.tafsirs[0]||j.data&&j.data.tafsir;if(!t||!t.text)throw new Error('no text');box.innerHTML='<b>'+esc(item.name||'তাফসীর')+'</b><div>'+t.text+'</div><div class="nq-detail-note">তাফসীরের উৎস: Quran.com</div>'})}).catch(function(){var r=window.nqFootnotes&&window.nqFootnotes[sura]&&window.nqFootnotes[sura][aya];box.innerHTML='<b>তাফসীর / ব্যাখ্যা</b>'+(r?'<div>'+esc(r)+'</div><div class="nq-detail-note">অনুবাদকের টীকা: QuranEnc · এটি পূর্ণ তাফসীর নয়</div>':'<p>এই আয়াতের তাফসীর অনলাইনে আনতে সমস্যা হয়েছে।</p>')+'<a class="nq-detail-link" href="https://quran.com/'+sura+':'+aya+'/tafsirs" target="_blank">অনলাইনে তাফসীর দেখুন</a>'});return}};
 window.nqShowHome=function(){home.hidden=false;reader.hidden=true;home.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
 window.openNazQuran=function(){root.style.display='block';root.style.visibility='visible';root.setAttribute('aria-hidden','false');window.nqShowHome();loadSurahs().then(renderSurahs).catch(function(){})};
