@@ -97,7 +97,7 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .reader-content .card{margin-bottom:10px}
 .reader-content.arabic-only .meaning,.reader-content.arabic-only .translit{display:none!important}
 .reader-content.translation-only .ar,.reader-content.translation-only .dua-ar{display:none!important}
-.reader-content.translation-only .meaning{display:block!important}
+.reader-content.translation-only .meaning{display:block!important}\n.reader-content.translation-only .dua-pronunciation{display:none!important}
 .reader-content.word-only .ar,.reader-content.word-only .dua-ar,.reader-content.word-only .meaning,.reader-content.word-only .translit{display:none!important}
 .word-by-word{display:none;background:#f7faf7;border:1px solid #e2ebe3;border-radius:11px;padding:10px;margin:8px 0}
 .reader-content.word-only .word-by-word{display:block!important}
@@ -366,7 +366,7 @@ function openCollection(index){
  if(item.type==='article'){
   html=item.html;
  }else if(item.type==='duas'){
-  html=duas.map(d=>'<section class="card"><div class="body"><div class="name" style="text-align:center;font-weight:bold;padding:4px 0 12px">'+esc(d.n)+'</div><div class="dua-ar">'+esc(d.a)+'</div>'+(d.u?'<div class="meaning"><b>উচ্চারণ:</b> '+esc(d.u)+'</div>':'')+'<div class="meaning">'+esc(d.m)+'</div><div class="source">দলিল: '+esc(d.s)+'</div></div></section>').join('');
+  html=duas.map((d,di)=>'<section class="card"><div class="body"><div class="name" style="text-align:center;font-weight:bold;padding:4px 0 12px">'+esc(d.n)+'</div><div class="dua-ar">'+esc(d.a)+'</div>'+(d.u?'<div class="meaning dua-pronunciation"><b>উচ্চারণ:</b> '+esc(d.u)+'</div>':'')+'<div class="meaning dua-translation">'+esc(d.m)+'</div><div class="word-by-word" data-dua-index="'+di+'"><div class="word-loading">শব্দে শব্দে অর্থ প্রস্তুত হচ্ছে…</div></div><div class="source">দলিল: '+esc(d.s)+'</div></div></section>').join('');
  }else if(item.type==='guide'){
   html=(item.cards||[]).map((d,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(d.n)+'<div class="ref">বিস্তারিত আলোচনা ও দলিল</div></span></summary><div class="body"><div class="meaning">'+esc(d.m)+'</div>'+(d.ar?'<div class="dua-ar">'+esc(d.ar)+'</div>':'')+(d.translation?'<div class="meaning"><b>দলিলের বাংলা অর্থ:</b> '+esc(d.translation)+'</div>':'')+(d.s?'<div class="source">'+esc(d.s)+'</div>':'<div class="source">দলিল-সংক্রান্ত নোট: এটি সাধারণ শিক্ষামূলক ব্যাখ্যা; নির্দিষ্ট হাদীসের সরাসরি বক্তব্য নয়।</div>')+'</div></details>').join('');
   if(item.verses&&item.verses.length)html+='<div class="smallnote">সংশ্লিষ্ট কুরআনের আয়াত — প্রতিটি শিরোনামে চাপ দিলে আরবি, বাংলা অর্থ ও সূরা-আয়াত নম্বর দেখা যাবে।</div>'+item.verses.map((g,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">কুরআনের দলিল · সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+collectionGroupHtml(g)+'</div></details>').join('');
@@ -438,8 +438,19 @@ document.getElementById('collectionMenu').addEventListener('click',e=>{
 });
 function setReaderMode(mode){const content=document.getElementById('readerContent');content.classList.toggle('arabic-only',mode==='arabic');content.classList.toggle('translation-only',mode==='translation');content.classList.toggle('word-only',mode==='word');document.querySelectorAll('.reader-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));if(mode==='word')loadWordMeanings(content)}
 const wordCacheKey='nazirpuri_ruqyah_word_meanings_bn_v1';let wordCache={};try{wordCache=JSON.parse(localStorage.getItem(wordCacheKey)||'{}')}catch(e){}
+const duaWordGloss={
+'اللهم':'হে আল্লাহ','رب':'রব / প্রতিপালক','الناس':'মানুষ','اذهب':'দূর করুন','البأس':'কষ্ট','اشف':'আরোগ্য দিন','أنت':'আপনি','الشافي':'আরোগ্যদাতা','لا':'না / নেই','شفاء':'আরোগ্য','إلا':'ছাড়া','شفاؤك':'আপনার আরোগ্য','يغادر':'অবশিষ্ট রাখে','سقما':'রোগ',
+'باسم':'নামে','الله':'আল্লাহ','أرقيك':'আপনার জন্য রুকইয়া করছি','من':'থেকে','كل':'প্রত্যেক','شيء':'বিষয়','يؤذيك':'আপনাকে কষ্ট দেয়','شر':'অনিষ্ট','نفس':'প্রাণ','أو':'অথবা','عين':'চোখ','حاسد':'হিংসুক','يشفيك':'আপনাকে আরোগ্য দিন',
+'أعوذ':'আমি আশ্রয় চাই','بكلمات':'বাণীসমূহের মাধ্যমে','التامات':'পরিপূর্ণ','ما':'যা','خلق':'সৃষ্টি করেছেন','بسم':'নামে','بعزة':'সম্মান ও প্রতাপের মাধ্যমে','عزة':'সম্মান / প্রতাপ','وقدرة':'এবং ক্ষমতা','قدرة':'ক্ষমতা','أجد':'আমি অনুভব করি','وأحاذر':'এবং আশঙ্কা করি',
+'أسأل':'আমি প্রার্থনা করি','العظيم':'মহান','العرش':'আরশ','أن':'যে','شيطان':'শয়তান','وهامة':'এবং ক্ষতিকর প্রাণী','هامة':'ক্ষতিকর প্রাণী','لامة':'ক্ষতিকর','تربة':'মাটি','أرضنا':'আমাদের ভূমি','بريقة':'লালার মাধ্যমে','بعضنا':'আমাদের কারও','يشفى':'আরোগ্য লাভ করে','سقيمنا':'আমাদের অসুস্থ ব্যক্তি','بإذن':'অনুমতিক্রমে','ربنا':'আমাদের রব',
+'أني':'নিশ্চয় আমি','مسني':'আমাকে স্পর্শ করেছে','الضر':'কষ্ট','وأنت':'আর আপনি','أرحم':'সর্বাধিক দয়ালু','الراحمين':'দয়ালুদের','الذي':'যিনি','يضر':'ক্ষতি করে','مع':'সঙ্গে','اسمه':'তাঁর নাম','في':'মধ্যে','الأرض':'পৃথিবী','ولا':'এবং না','السماء':'আকাশ','وهو':'আর তিনি','السميع':'সর্বশ্রোতা','العليم':'সর্বজ্ঞ',
+'يبرئك':'আপনাকে আরোগ্য দান করেন','داء':'রোগ','حسد':'হিংসা','إذا':'যখন','ذي':'অধিকারী','عافني':'আমাকে সুস্থতা দিন','بدني':'আমার শরীরে','سمعي':'আমার শ্রবণে','بصري':'আমার দৃষ্টিতে','إله':'উপাস্য','البرص':'শ্বেতরোগ','الجنون':'উন্মাদনা','الجذام':'কুষ্ঠরোগ','وسيئ':'এবং মন্দ','الأسقام':'রোগসমূহ',
+'رحمتك':'আপনার রহমত','أرجو':'আমি আশা করি','فلا':'সুতরাং আমাকে ... করবেন না','تكلني':'আমাকে ছেড়ে দেবেন','إلى':'দিকে / কাছে','نفسي':'আমার নিজের','طرفة':'এক পলক / মুহূর্ত','وأصلح':'এবং সংশোধন করুন','لي':'আমার জন্য','شأني':'আমার বিষয়','كله':'সবটুকু','بأس':'অসুবিধা','طهور':'পবিত্রতার কারণ','شاء':'ইচ্ছা করেন'
+};
+function normalizeArabicWord(w){return w.replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,'').replace(/[،؛,.!?؟]/g,'').trim()}
+function renderDuaWordMeanings(node){const index=Number(node.dataset.duaIndex);const d=duas[index];if(!d)return;const words=d.a.split(/[\s،؛]+/).map(normalizeArabicWord).filter(Boolean);node.innerHTML='<div class="word-grid">'+words.map(w=>'<div class="word-pair"><div class="word-ar">'+esc(w)+'</div><div class="word-bn">'+esc(duaWordGloss[w]||'অর্থ প্রসঙ্গ অনুযায়ী')+'</div></div>').join('')+'</div>';node.dataset.ready='1'}
 async function loadWordMeanings(root){
- const nodes=[...root.querySelectorAll('.word-by-word[data-verse-key]')];
+ root.querySelectorAll('.word-by-word[data-dua-index]').forEach(node=>{if(node.dataset.ready!=='1')renderDuaWordMeanings(node)});\n const nodes=[...root.querySelectorAll('.word-by-word[data-verse-key]')];
  for(const node of nodes){
   const key=node.dataset.verseKey;if(!key||node.dataset.ready==='1')continue;
   try{
