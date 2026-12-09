@@ -282,6 +282,9 @@ function openCollection(index){
  }else if(item.type==='guide'){
   html=(item.cards||[]).map((d,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(d.n)+'<div class="ref">বিস্তারিত আলোচনা ও দলিল</div></span></summary><div class="body"><div class="meaning">'+esc(d.m)+'</div>'+(d.ar?'<div class="dua-ar">'+esc(d.ar)+'</div>':'')+(d.translation?'<div class="meaning"><b>দলিলের বাংলা অর্থ:</b> '+esc(d.translation)+'</div>':'')+(d.s?'<div class="source">'+esc(d.s)+'</div>':'<div class="source">দলিল-সংক্রান্ত নোট: এটি সাধারণ শিক্ষামূলক ব্যাখ্যা; নির্দিষ্ট হাদীসের সরাসরি বক্তব্য নয়।</div>')+'</div></details>').join('');
   if(item.verses&&item.verses.length)html+='<div class="smallnote">সংশ্লিষ্ট কুরআনের আয়াত — প্রতিটি শিরোনামে চাপ দিলে আরবি, বাংলা অর্থ ও সূরা-আয়াত নম্বর দেখা যাবে।</div>'+item.verses.map((g,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">কুরআনের দলিল · সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+collectionGroupHtml(g)+'</div></details>').join('');
+ }else if(item.type==='groups'){
+  if(item.note)html+='<div class="notice">'+esc(item.note)+'</div>';
+  html+=(item.items||[]).map((g,i)=>'<section class="card"><div class="body"><div class="ayahref" style="font-size:14px;font-weight:bold;color:#14543a;text-align:center;padding:5px 0 10px"> '+esc(g.n)+' · সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div>'+collectionGroupHtml(g)+'</div></section>').join('');
  }else{
   if(item.note)html+='<div class="notice">'+esc(item.note)+'</div>';
   html+=(item.items||[]).map((g,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(g.n)+'<div class="ref">কুরআনের দলিল · সূরা '+bn(g.s)+': '+bn(g.a)+(g.b!==g.a?'–'+bn(g.b):'')+'</div></span></summary><div class="body">'+collectionGroupHtml(g)+'</div></details>').join('');
