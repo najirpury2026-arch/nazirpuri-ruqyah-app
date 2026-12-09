@@ -1116,6 +1116,10 @@ public class MainActivity extends Activity {
             showWeb("file:///android_asset/translation_recitation.html");
             return;
         }
+        if (index == 7) {
+            showWeb("file:///android_asset/ruqyah.html");
+            return;
+        }
         if (index == 10) {
             showWeb("file:///android_asset/dua.html");
             return;
