@@ -431,7 +431,7 @@ rows.push('<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(tr&&St
 });
 if(!arabicCount||!translatedCount||translatedCount<Math.ceil(arabicCount*0.8))throw new Error('insufficient Bengali word meanings');
 if(urWords.length&&urWords.length!==words.length)throw new Error('Urdu word alignment mismatch');
-return '<b>আয়াত '+bn(aya)+'-এর শব্দে শব্দে অর্থ</b><div class="nq-word-grid">'+rows.join('')+'</div><div class="nq-detail-note">প্রতিটি শব্দের ক্রম অনুযায়ী আরবি, বাংলা ও উর্দু অর্থ · উৎস: Quran.com</div>';
+return '<b>আয়াত '+bn(aya)+'-এর শব্দে শব্দে অর্থ</b><div class="nq-word-grid">'+rows.join('')+'</div>';
 }
 var primaryBn='https://api.quran.com/api/v4/verses/by_key/'+sura+':'+apiAya+'?words=true&language=bn&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
 var primaryUr='https://api.quran.com/api/v4/verses/by_key/'+sura+':'+apiAya+'?words=true&language=ur&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
