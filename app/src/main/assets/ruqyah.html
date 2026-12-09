@@ -31,6 +31,7 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 <header><div class="mark">۞</div><h1>রুকইয়া শরইয়্যাহ</h1><p>কুরআনের আয়াত ও সহীহ সুন্নাহর দোয়া</p></header>
 <main class="wrap">
 <div class="notice"><b>স্মরণ রাখুন:</b> শিফা একমাত্র আল্লাহর পক্ষ থেকে। রুকইয়ায় কুরআন, আল্লাহর যিকির ও সহীহ দোয়া পড়ুন; অজানা মন্ত্র, শিরকি কথা বা নিশ্চিত ফলের দাবি থেকে বিরত থাকুন। প্রয়োজনে চিকিৎসকের পরামর্শও নিন।</div>
+<div id="collectionMenu" class="collection-menu"></div>
 <nav class="tabs" id="tabs">
 <button class="tab active" data-tab="ayat">রুকইয়ার আয়াত</button>
 <button class="tab" data-tab="dua">রুকইয়ার দোয়া</button>
@@ -59,6 +60,10 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 </main>
 
 <style>
+.collection-menu{max-width:560px;margin:18px auto 28px;display:flex;flex-direction:column;gap:11px}
+.menu-option{width:100%;border:1px solid #d7e5da;background:#fff;border-radius:14px;padding:16px 18px;text-align:center;color:#14543a;font:700 17px SolaimanLipi,sans-serif;box-shadow:0 2px 8px #173d250d}
+.menu-option:active{background:#eaf4ec;transform:scale(.99)}
+#tabs,.panel{display:none!important}
 .reader-page{display:none;position:fixed;inset:0;z-index:9999;background:#f3f7f3;overflow:auto}
 .reader-head{position:sticky;top:0;z-index:2;background:#073629;color:#fff;padding:10px 12px 12px;box-shadow:0 2px 8px #0002}
 .reader-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -142,6 +147,38 @@ const specialCategories=[
 {n:'আয়াতুস সাকিনাহ',d:'আল্লাহর পক্ষ থেকে প্রশান্তি (সাকিনাহ) অবতীর্ণ হওয়ার আয়াত',verses:[{n:'সূরা আল-বাকারা',s:2,a:248,b:248},{n:'সূরা আত-তাওবা',s:9,a:26,b:26},{n:'সূরা আত-তাওবা',s:9,a:40,b:40},{n:'সূরা আল-ফাতহ',s:48,a:4,b:4},{n:'সূরা আল-ফাতহ',s:48,a:18,b:18},{n:'সূরা আল-ফাতহ',s:48,a:26,b:26}]}
 ];
 const allGroups=[...groups.ayat,...groups.thirty,...groups.manzil,...specialCategories.flatMap(x=>x.verses)];
+const menuCollections=[
+ {n:'রুকইয়ার আয়াত',type:'groups',items:groups.ayat},
+ {n:'রুকইয়ার দোয়া',type:'duas'},
+ {n:'৩৩ আয়াত',type:'groups',items:groups.thirty},
+ {n:'মঞ্জিল',type:'groups',items:groups.manzil},
+ ...specialCategories.slice(2).map(x=>({n:x.n,type:'groups',items:x.verses,note:x.d}))
+];
+function renderCollectionMenu(){
+ const el=document.getElementById('collectionMenu');
+ el.innerHTML=menuCollections.map((x,i)=>'<button class="menu-option" type="button" data-collection="'+i+'">'+esc(x.n)+'</button>').join('');
+}
+function collectionGroupHtml(g){
+ const surah=cache[g.s]; if(!surah)return '<div class="status">কুরআনের পাঠ লোড হচ্ছে… অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</div>';
+ let out='';
+ for(let n=g.a;n<=g.b;n++){
+  const aa=surah.ar&&surah.ar[n-1],bb=surah.bn&&surah.bn[n-1];
+  if(aa)out+='<div class="ayah"><div class="ar">'+esc(aa.text)+'</div>'+(bb?'<div class="meaning">'+esc(bb.text)+'</div>':'')+'<div class="ayahref">সূরা '+esc(surahNames[g.s]||'')+' · আয়াত '+bn(n)+'</div></div>';
+ }
+ return '<section class="card"><div class="body">'+(out||'<div class="status">আয়াত পাওয়া যায়নি।</div>')+'</div></section>';
+}
+function openCollection(index){
+ const item=menuCollections[index]; if(!item)return;
+ let html='';
+ if(item.type==='duas'){
+  html=duas.map(d=>'<section class="card"><div class="body"><h3 style="font:700 17px SolaimanLipi,sans-serif;color:#14543a;margin:5px 0 10px">'+esc(d.n)+'</h3><div class="dua-ar">'+esc(d.a)+'</div><div class="translit">'+esc(d.u)+'</div><div class="meaning">'+esc(d.m)+'</div><div class="source">দলিল: '+esc(d.s)+'</div></div></section>').join('');
+ }else{
+  if(item.note)html+='<div class="smallnote">'+esc(item.note)+'</div>';
+  html+=(item.items||[]).map(collectionGroupHtml).join('');
+ }
+ showReaderPage(item.n,html||'<div class="status">এই বিভাগে পাঠ যোগ করা হয়নি।</div>');
+}
+
 const surahIds=[...new Set(allGroups.map(x=>x.s))];
 const surahNames={1:'আল-ফাতিহা',2:'আল-বাকারা',3:'আলে ইমরান',7:'আল-আ‘রাফ',10:'ইউনুস',17:'আল-ইসরা',20:'ত্ব-হা',23:'আল-মুমিনুন',37:'আস-সাফফাত',55:'আর-রহমান',59:'আল-হাশর',72:'আল-জিন',109:'আল-কাফিরুন',112:'আল-ইখলাস',113:'আল-ফালাক',114:'আন-নাস',9:'আত-তাওবা',16:'আন-নাহল',26:'আশ-শু‘আরা',41:'ফুসসিলাত',48:'আল-ফাতহ',68:'আল-কলম'};
 function esc(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -151,16 +188,30 @@ function renderGroups(key){const el=document.getElementById(key+'List');if(!el)r
 function renderSpecial(){const el=document.getElementById('specialList');if(!el)return;el.innerHTML=specialCategories.map((cat,i)=>'<details class="card"><summary><span class="num">'+bn(i+1)+'</span><span class="name">'+esc(cat.n)+'<div class="ref">'+esc(cat.d)+'</div></span></summary><div class="body">'+(cat.verses.length?cat.verses.map((g,j)=>groupHtml(g,j)).join(''):'<div class="meaning">এই অংশের দোয়াগুলো “রুকইয়ার দোয়া” ট্যাবে দেওয়া হয়েছে।</div>')+'</div></details>').join('')}
 function showTab(key){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===key));if(key==='ayat')renderGroups('ayat');if(key==='thirty')renderGroups('thirty');if(key==='manzil')renderGroups('manzil');if(key==='special')renderSpecial();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
-let readerHistory=[];
+let readerIsOpen=false;
+function showReaderPage(title,html){
+ document.getElementById('readerTitle').textContent=title;
+ document.getElementById('readerContent').innerHTML=html;
+ document.getElementById('readerPage').style.display='block';
+ setReaderMode('arabic');
+ document.getElementById('readerPage').scrollTop=0;
+ if(!readerIsOpen){readerIsOpen=true;history.pushState({ruqyahReader:true},'',location.pathname+'#ruqyah-reader');}
+}
+window.addEventListener('popstate',()=>{
+ if(readerIsOpen){document.getElementById('readerPage').style.display='none';readerIsOpen=false;}
+});
+document.getElementById('collectionMenu').addEventListener('click',e=>{
+ const b=e.target.closest('[data-collection]');if(b)openCollection(Number(b.dataset.collection));
+});
 function setReaderMode(mode){const content=document.getElementById('readerContent');content.classList.toggle('arabic-only',mode==='arabic');document.querySelectorAll('.reader-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode))}
 function openReader(card){const summary=card.querySelector(':scope > summary');const body=card.querySelector(':scope > .body');if(!summary||!body)return;const name=summary.querySelector('.name');document.getElementById('readerTitle').textContent=name?name.childNodes[0].textContent.trim():'রুকইয়া';document.getElementById('readerContent').innerHTML=body.innerHTML;document.getElementById('readerPage').style.display='block';readerHistory.push(card);setReaderMode('arabic');document.getElementById('readerPage').scrollTop=0}
 document.addEventListener('click',e=>{const summary=e.target.closest('#readerContent details > summary');if(summary){e.preventDefault();e.stopPropagation();openReader(summary.parentElement);return}const original=e.target.closest('main.wrap details > summary');if(original){e.preventDefault();e.stopPropagation();openReader(original.parentElement)}},true);
 document.querySelectorAll('.reader-mode').forEach(b=>b.addEventListener('click',()=>setReaderMode(b.dataset.mode)));
-document.getElementById('readerBack').addEventListener('click',()=>{document.getElementById('readerPage').style.display='none';readerHistory.pop()});
+document.getElementById('readerBack').addEventListener('click',()=>{if(readerIsOpen)history.back();else document.getElementById('readerPage').style.display='none'});
 
 async function loadSurah(id){if(cache[id]&&cache[id].script==='indopak')return;let urls=['https://quran-json.risanb.com/text/indopak/chapters/'+id+'.json','https://api.alquran.cloud/v1/surah/'+id+'/bn.bengali'];let results=await Promise.all(urls.map(async url=>{let r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status+' '+url);return r.json()}));let indo=results[0],bangla=results[1];let ar=indo&&indo.verses||[];let bnText=bangla&&bangla.data&&bangla.data.ayahs||[];if(!ar.length||ar.length!==bnText.length||ar.some(v=>!v||!v.text)||bnText.some(v=>!v||!v.text))throw new Error('ইন্দো-পাক বা বাংলা আয়াতের তথ্য অসম্পূর্ণ: সূরা '+id);cache[id]={script:'indopak',ar:ar.map(v=>({text:v.text})),bn:bnText.map(v=>({text:v.text}))};try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(e){}}
 async function loadAll(){let missing=surahIds.filter(id=>!cache[id]);let done=0;for(let i=0;i<missing.length;i+=3){await Promise.all(missing.slice(i,i+3).map(async id=>{try{await loadSurah(id)}catch(e){console.warn('Ruqyah surah load failed',id,e)}}));done=Math.min(i+3,missing.length);let msg='কুরআনের পাঠ প্রস্তুত হচ্ছে… '+bn(done)+'/'+bn(missing.length);['ayatList','thirtyList','manzilList','specialList'].forEach(id=>{let el=document.getElementById(id);if(el&&el.classList.contains('status'))el.textContent=msg})}
 renderGroups('ayat');renderGroups('thirty');renderGroups('manzil');renderSpecial()}
-renderDuas();loadAll().catch(e=>{console.warn(e);document.querySelectorAll('.status').forEach(el=>el.textContent='কুরআনের পাঠ আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')});
+renderCollectionMenu();renderDuas();loadAll().catch(e=>{console.warn(e);document.querySelectorAll('.status').forEach(el=>el.textContent='কুরআনের পাঠ আনা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')});
 })();
 </script></body></html>
