@@ -97,7 +97,8 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .reader-content .card{margin-bottom:10px}
 .reader-content.arabic-only .meaning,.reader-content.arabic-only .translit{display:none!important}
 .reader-content.translation-only .ar,.reader-content.translation-only .dua-ar{display:none!important}
-.reader-content.translation-only .meaning{display:block!important}\n.reader-content.translation-only .dua-pronunciation{display:none!important}
+.reader-content.translation-only .meaning{display:block!important}
+.reader-content.translation-only .dua-pronunciation{display:none!important}
 .reader-content.word-only .ar,.reader-content.word-only .dua-ar,.reader-content.word-only .meaning,.reader-content.word-only .translit{display:none!important}
 .word-by-word{display:none;background:#f7faf7;border:1px solid #e2ebe3;border-radius:11px;padding:10px;margin:8px 0}
 .reader-content.word-only .word-by-word{display:block!important}
@@ -450,7 +451,8 @@ const duaWordGloss={
 function normalizeArabicWord(w){return w.replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,'').replace(/[،؛,.!?؟]/g,'').trim()}
 function renderDuaWordMeanings(node){const index=Number(node.dataset.duaIndex);const d=duas[index];if(!d)return;const words=d.a.split(/[\s،؛]+/).map(normalizeArabicWord).filter(Boolean);node.innerHTML='<div class="word-grid">'+words.map(w=>'<div class="word-pair"><div class="word-ar">'+esc(w)+'</div><div class="word-bn">'+esc(duaWordGloss[w]||'অর্থ প্রসঙ্গ অনুযায়ী')+'</div></div>').join('')+'</div>';node.dataset.ready='1'}
 async function loadWordMeanings(root){
- root.querySelectorAll('.word-by-word[data-dua-index]').forEach(node=>{if(node.dataset.ready!=='1')renderDuaWordMeanings(node)});\n const nodes=[...root.querySelectorAll('.word-by-word[data-verse-key]')];
+ root.querySelectorAll('.word-by-word[data-dua-index]').forEach(node=>{if(node.dataset.ready!=='1')renderDuaWordMeanings(node)});
+ const nodes=[...root.querySelectorAll('.word-by-word[data-verse-key]')];
  for(const node of nodes){
   const key=node.dataset.verseKey;if(!key||node.dataset.ready==='1')continue;
   try{
