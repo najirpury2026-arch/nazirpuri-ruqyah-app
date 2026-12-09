@@ -114,6 +114,8 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Start the lightweight update check immediately when the app process opens.
+        checkForAppUpdate();
         // Android 13+ requires OnBackInvokedCallback for system Back events.
         // Keep the legacy Activity callback only for older Android versions.
         if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -163,7 +165,6 @@ public class MainActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4407);
         }
-        checkForAppUpdate();
     }
 
     // First-launch welcome screen. The existing home screen and all sections remain unchanged.
