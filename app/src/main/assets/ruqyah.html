@@ -27,6 +27,21 @@ header{background:linear-gradient(135deg,#073629,#176d4e);color:white;padding:20
 .source{font-size:12px;line-height:1.7;color:#66786d;border-top:1px dashed #dce6de;padding-top:8px;margin-top:9px}
 .status{font-size:13px;color:#68796e;text-align:center;padding:15px}.smallnote{font-size:12px;color:#68796e;line-height:1.8;margin:7px 2px 12px}
 .footer{text-align:center;color:#748378;font-size:11px;line-height:1.8;padding:16px 8px}
+
+.menu-section{background:#fff;border:1px solid #e0e9e1;border-radius:17px;padding:11px;margin:0 0 13px;box-shadow:0 3px 12px #173d2509}
+.menu-section-head{display:flex;align-items:center;gap:11px;padding:5px 5px 12px}
+.menu-section-number{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:linear-gradient(145deg,#e3f1e7,#f4f8f4);display:grid;place-items:center;color:#0c4934;font-size:17px;font-weight:bold;border:1px solid #d5e6d9}
+.menu-section-copy{min-width:0}
+.menu-section-title{font-size:16px;font-weight:bold;color:#0c4934;padding:0;letter-spacing:0}
+.menu-section-desc{font-size:11px;line-height:1.5;color:#77877b;margin-top:2px}
+.menu-section-items{display:flex;flex-direction:column;gap:7px}
+.menu-option{border:1px solid #e4ece5;background:linear-gradient(110deg,#fbfdfb,#f5f9f5);border-radius:12px;padding:10px 11px;text-align:left;color:#14543a;font:700 15px SolaimanLipi,sans-serif;box-shadow:none;display:flex;align-items:center;gap:10px;min-height:54px}
+.menu-option-index{width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#eaf3ec;color:#0c4934;display:grid;place-items:center;font-size:12px}
+.menu-option-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.menu-option-name{font-size:15px;line-height:1.4;color:#174b34}
+.menu-option-desc{font-size:11px;line-height:1.45;color:#7a897e;font-weight:400}
+.menu-arrow{font-size:23px;line-height:1;color:#83a18d}
+.menu-option:active{background:#eaf4ec;transform:scale(.995)}
 </style></head><body>
 <header><div class="mark">۞</div><h1>রুকইয়া শরইয়্যাহ</h1><p>কুরআনের আয়াত ও সহীহ সুন্নাহর দোয়া</p></header>
 <main class="wrap">
@@ -200,11 +215,27 @@ const menuCollections=[
 ];
 function renderCollectionMenu(){
  const el=document.getElementById('collectionMenu');
- let section='';
- el.innerHTML=menuCollections.map((x,i)=>{
-  const heading=x.section!==section?'<div class="menu-section-title">'+esc(x.section)+'</div>':'';
-  section=x.section||'';
-  return heading+'<button class="menu-option" type="button" data-collection="'+i+'">'+esc(x.n)+' <span class="menu-arrow">›</span></button>';
+ const descriptions={
+  'প্রথমে জানুন':'রুকইয়ার মৌলিক পরিচয়, বৈধতা ও প্রাথমিক নির্দেশনা',
+  'কুরআন ও দোয়া':'রুকইয়ার জন্য নির্বাচিত কুরআনের আয়াত ও নববী দোয়া',
+  'বিশেষ বিষয়ভিত্তিক আয়াত':'বদনজর, সিহর, শিফা ও প্রশান্তি-সম্পর্কিত আয়াত',
+  'দৈনন্দিন সুন্নাহর আমল':'নিজের ও পরিবারের দৈনন্দিন আমলগুলো',
+  'রুকইয়া শিক্ষা ও সচেতনতা':'শরয়ি আদব, শর্ত এবং ভুল থেকে বেঁচে থাকার নির্দেশনা'
+ };
+ const symbols={'প্রথমে জানুন':'১','কুরআন ও দোয়া':'২','বিশেষ বিষয়ভিত্তিক আয়াত':'৩','দৈনন্দিন সুন্নাহর আমল':'৪','রুকইয়া শিক্ষা ও সচেতনতা':'৫'};
+ const groupsBySection=[];
+ menuCollections.forEach((item,index)=>{
+  let group=groupsBySection.find(g=>g.name===item.section);
+  if(!group){group={name:item.section,items:[]};groupsBySection.push(group)}
+  group.items.push({item,index});
+ });
+ el.innerHTML=groupsBySection.map(group=>{
+  const heading='<div class="menu-section-head"><span class="menu-section-number">'+bn(symbols[group.name]||'')+'</span><div class="menu-section-copy"><div class="menu-section-title">'+esc(group.name)+'</div><div class="menu-section-desc">'+esc(descriptions[group.name]||'বিস্তারিত পড়তে বিষয় নির্বাচন করুন')+'</div></div></div>';
+  const options=group.items.map(({item,index},i)=>{
+   const desc=item.type==='duas'?'সহীহ হাদীসে বর্ণিত দোয়া ও অর্থ':item.type==='groups'?(item.note||'সূরা ও আয়াত নম্বরসহ কুরআনের পাঠ'):(item.cards&&item.cards.length?bn(item.cards.length)+'টি ধারাবাহিক আলোচনা':'বিস্তারিত নির্দেশনা');
+   return '<button class="menu-option" type="button" data-collection="'+index+'"><span class="menu-option-index">'+bn(i+1)+'</span><span class="menu-option-copy"><span class="menu-option-name">'+esc(item.n)+'</span><span class="menu-option-desc">'+esc(desc)+'</span></span><span class="menu-arrow">›</span></button>';
+  }).join('');
+  return '<section class="menu-section">'+heading+'<div class="menu-section-items">'+options+'</div></section>';
  }).join('');
 }
 function collectionGroupHtml(g){
