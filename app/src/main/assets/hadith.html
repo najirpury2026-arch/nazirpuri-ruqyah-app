@@ -1630,12 +1630,14 @@ function hadithNameMatchAt(words,start,end){
  return null;
 }
 function hadithIsnadEnd(words){
- // The narrator chain ends when the Prophet's identity is first mentioned.
- // This avoids treating ordinary words in the actual matn as personal names.
- const prophetKeys=['رسول الله','رسول الله صلى الله عليه وسلم','رسول الله صلي الله عليه وسلم','النبي','النبي صلى الله عليه وسلم','النبي صلي الله عليه وسلم'];
+ // Include the Prophet's title and salutation in the narrator-name segment,
+ // then stop before the actual spoken matn begins.
+ const prophetKeys=['رسول الله صلى الله عليه وسلم','رسول الله صلي الله عليه وسلم','النبي صلى الله عليه وسلم','النبي صلي الله عليه وسلم','رسول الله','النبي'];
  for(let i=0;i<words.length;i++){
-  const remaining=words.slice(i,Math.min(words.length,i+8)).map(normalizeHadithNarratorName).join(' ');
-  if(prophetKeys.some(k=>remaining===normalizeHadithNarratorName(k)||remaining.startsWith(normalizeHadithNarratorName(k)+' ')))return i;
+  for(const key of prophetKeys){
+   const parts=splitArabicHadithWords(key);
+   if(parts.length&&i+parts.length<=words.length&&parts.every((p,j)=>normalizeHadithNarratorName(words[i+j])===normalizeHadithNarratorName(p)))return i+parts.length;
+  }
  }
  return words.length;
 }
