@@ -280,9 +280,7 @@ async function loadGlobalDatasetBook(book){
  let raw=datasetJsonCache[book.id]||null;
  if(!raw&&window.AndroidHadith){try{const saved=AndroidHadith.getCachedJson(book.dataset);if(saved)raw=JSON.parse(saved)}catch(e){}}
  if(!raw){
-  const response=await fetch(book.dataset,{cache:'force-cache'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  raw=await response.json();datasetJsonCache[book.id]=raw;
+  raw=await fetchHadithJson(book.dataset);datasetJsonCache[book.id]=raw;
   if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(book.dataset,JSON.stringify(raw))}catch(e){}}
  }
  const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
@@ -502,7 +500,16 @@ $('globalHadithQ').addEventListener('input',()=>{
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
 async function fetchHadithJson(url){
- if(window.AndroidHadith){try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(saved)}catch(e){}}
+ if(window.AndroidHadith){
+  try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(saved)}catch(e){}
+  // Native HTTPS loading avoids file:// WebView cross-origin failures.
+  try{
+   if(typeof AndroidHadith.fetchJson==='function'){
+    const nativeText=AndroidHadith.fetchJson(url);
+    if(nativeText){const nativeData=JSON.parse(nativeText);if(nativeData&&typeof nativeData==='object')return nativeData;}
+   }
+  }catch(e){}
+ }
  const candidates=[url];
  // Muwatta chapters use a pinned GitHub raw URL. Try jsDelivr as its mirror,
  // then the raw URL; the general Hadith API CDN also keeps its raw fallback.
@@ -697,7 +704,11 @@ function renderBooks(){
 const bookMetaPromises={};
 function warmBookMetadata(){
  const list=books.filter(b=>b.meta&&!bookMetaPromises[b.id]);let index=0;
- const worker=async()=>{while(index<list.length){const book=list[index++];bookMetaPromises[book.id]=fetchHadithJson(book.meta).catch(()=>null);await bookMetaPromises[book.id];}};
+ const worker=async()=>{while(index<list.length){
+  const book=list[index++],request=fetchHadithJson(book.meta);
+  bookMetaPromises[book.id]=request;
+  try{await request}catch(error){if(bookMetaPromises[book.id]===request)delete bookMetaPromises[book.id];}
+ }};
  for(let i=0;i<3;i++)worker();
 }
 async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=current.topicDir?('আরবি হরকতযুক্ত মূল পাঠ · বাংলা স্বয়ংক্রিয় ভাবানুবাদ'+' · '+bn(current.chapters)+'টি অধ্যায়'):(current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ'));const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
@@ -718,9 +729,7 @@ if(current.dataset){
   let raw=datasetJsonCache[current.id]||null;
   if(!raw&&window.AndroidHadith){try{const saved=AndroidHadith.getCachedJson(current.dataset);if(saved)raw=JSON.parse(saved)}catch(e){}}
   if(!raw){
-   const response=await fetch(current.dataset,{cache:'force-cache'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   raw=await response.json();
+   raw=await fetchHadithJson(current.dataset);
    datasetJsonCache[current.id]=raw;
    if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(current.dataset,JSON.stringify(raw))}catch(e){}}
   }else datasetJsonCache[current.id]=raw;
@@ -737,8 +746,14 @@ if(!current.meta){if(current.external){const isMuwatta=current.id==='muwatta';$(
 try{
  const cached=window.AndroidHadith?AndroidHadith.getCachedJson(current.meta):null;
  if(cached){try{metaData=JSON.parse(cached);renderChapters();$('loading').textContent='';}catch(e){}}
- const pending=bookMetaPromises[current.id]||(bookMetaPromises[current.id]=fetchHadithJson(current.meta));
- const fresh=await pending;if(!fresh)throw new Error('Metadata unavailable');
+ let pending=bookMetaPromises[current.id];
+ let fresh=pending?await pending:null;
+ // A failed background prefetch must not poison this book for the whole session.
+ if(!fresh){
+  pending=fetchHadithJson(current.meta);bookMetaPromises[current.id]=pending;
+  fresh=await pending;
+ }
+ if(!fresh)throw new Error('অধ্যায়ের তালিকা পাওয়া যায়নি। আবার চেষ্টা করুন।');
  if(current&&current.id===id){metaData=fresh;renderChapters();$('loading').textContent='';}
 }catch(e){if(!$('chapters').children.length)$('loading').textContent='তথ্য লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'}}
 let preloadRunning={};
