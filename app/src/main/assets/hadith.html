@@ -497,6 +497,7 @@ $('globalHadithQ').addEventListener('input',()=>{
   $('globalWordSuggestions').innerHTML='';
  }
 });let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
+const chapterApiCache={};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
 async function fetchHadithJson(url){
@@ -847,6 +848,49 @@ async function selectChapter(k){
  const start=Math.max(1,a),end=b;
  $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
  if(!start||!end){$('hadiths').innerHTML='<div class="status">হাদীস নম্বর পাওয়া যায়নি</div>';$('loading').textContent='';return}
+ // Prefer the provider's single-request chapter endpoint. It returns the full
+ // chapter array and avoids dozens/hundreds of separate per-Hadith requests.
+ if(current.base){
+  const chapterKey=current.id+':'+String(k);
+  try{
+   let chapterRows=chapterApiCache[chapterKey];
+   if(!chapterRows){
+    $('hadiths').innerHTML='<div class="status">অধ্যায়ের হাদীসগুলো আনা হচ্ছে…</div>';
+    const chapterUrl='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/'+current.base+'/Chapter/'+encodeURIComponent(k)+'.json';
+    const response=await fetchHadithJson(chapterUrl);
+    if(!Array.isArray(response))throw new Error('অধ্যায়ের ডেটা তালিকা আকারে পাওয়া যায়নি');
+    chapterRows=response.map((item,index)=>({
+     hadith_id:item.hadith_id||item.id||start+index,
+     ar:item.ar||item.arabic||item.text_ar||'',
+     bn:pickBanglaTranslation(item.bn,item.bangla?.text,item.bangla?.translation,item.bangla?.bn,item.translation?.bn,item.translation?.text),
+     en:item.en||item.english?.text||'',
+     narrator:item.narrator||'',
+     note:item.note||'',
+     grade:item.grade||'',
+     reference:item.reference||''
+    })).filter(item=>item.ar||item.bn);
+    if(!chapterRows.length)throw new Error('এই অধ্যায়ে প্রদর্শনযোগ্য হাদীস পাওয়া যায়নি');
+    chapterApiCache[chapterKey]=chapterRows;
+   }
+   hadithPageMode='chapter';selectedChapter=String(k);
+   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
+   $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:14px">'+esc(v.title||'অধ্যায়')+'</div><div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
+   const list=$('hadithList');
+   const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
+   renderChapterRows(chapterRows);
+   $('chapterBack').onclick=()=>{hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();window.scrollTo({top:0,behavior:'instant'});};
+   const runChapterSearch=()=>{const query=normalizeHadithSearch($('hadithTextQ').value);renderChapterRows(query?chapterRows.filter(item=>normalizeHadithSearch([item.ar,item.bn,item.en,item.narrator].join(' ')).includes(query)):chapterRows);};
+   $('hadithSearch').onclick=runChapterSearch;
+   $('hadithTextQ').addEventListener('keydown',event=>{if(event.key==='Enter')runChapterSearch()});
+   $('loading').textContent='অধ্যায়ে '+bn(chapterRows.length)+'টি হাদীস দেখানো হচ্ছে।';
+   window.scrollTo({top:0,behavior:'instant'});
+   return;
+  }catch(chapterError){
+   // Keep the existing individual-Hadith loader as a fallback if the chapter
+   // endpoint is temporarily unavailable.
+   $('loading').textContent='বিকল্প পদ্ধতিতে হাদীস লোড হচ্ছে…';
+  }
+ }
  $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:14px">'+esc(v.title||'অধ্যায়')+'</div><div class="dmeta">মোট হাদীস: '+bn(end-start+1)+'টি · '+bn(start)+' – '+bn(end)+'</div><div class="range">এই অধ্যায়ের সকল হাদীস নম্বরসহ নিচে দেখানো হবে।</div><div class="searchrow" style="margin-top:12px"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';
  $('chapterBack').onclick=()=>{hadithPageMode='book';hadithLoadToken++;hadithBatchBusy=false;$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();window.scrollTo({top:0,behavior:'instant'});};
  $('hadithSearch').onclick=searchHadithText;$('hadithTextQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchHadithText()});
