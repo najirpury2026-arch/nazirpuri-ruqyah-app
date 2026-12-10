@@ -746,8 +746,8 @@ if(!current.meta){if(current.external){const isMuwatta=current.id==='muwatta';$(
 try{
  const cached=window.AndroidHadith?AndroidHadith.getCachedJson(current.meta):null;
  if(cached){try{metaData=JSON.parse(cached);renderChapters();$('loading').textContent='';}catch(e){}}
- let pending=bookMetaPromises[current.id];
- let fresh=pending?await pending:null;
+ let pending=bookMetaPromises[current.id],fresh=null;
+ try{fresh=pending?await pending:null;}catch(prefetchError){fresh=null;}
  // A failed background prefetch must not poison this book for the whole session.
  if(!fresh){
   pending=fetchHadithJson(current.meta);bookMetaPromises[current.id]=pending;
