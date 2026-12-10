@@ -1909,7 +1909,7 @@ function hadithWordItems(words,provided){
   const item=typeof words[i]==='string'?{ar:words[i],bn:''}:words[i];
   const supplied=provided&&provided[i]&&provided[i].bn;
   const gloss= i<end ? (HADITH_BN_WORD_LOOKUP[normalizeHadithNarratorName(item.ar)]||'') : hadithWordBn(item.ar);
-  out.push({...item,bn:(i<end&&gloss?gloss:(item.bn||supplied||gloss))});
+  out.push({...item,bn:(i<end&&gloss?gloss:(gloss||item.bn||supplied||''))});
   i++;
  }
  return out;
