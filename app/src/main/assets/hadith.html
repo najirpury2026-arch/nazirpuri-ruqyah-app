@@ -887,7 +887,7 @@ let nextHadithNumber=0,chapterHadithEnd=0,hadithBatchBusy=false,hadithLoadToken=
 function splitArabicHadithWords(value){
  // Keep Arabic diacritics attached to their letters; otherwise every harakat
  // separates the letters and produces the broken single-letter grid seen in the screenshot.
- return String(value||'').match(/[\\u0621-\\u064A\\u066E-\\u06D3\\u0750-\\u077F\\u08A0-\\u08FF\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]+/gu)||[];
+ return String(value||'').match(/[\u0621-\u064A\u066E-\u06D3\u0750-\u077F\u08A0-\u08FF\u064B-\u065F\u0670\u06D6-\u06ED]+/gu)||[];
 }
 function wordByWordHtml(h){
  const raw=h.word_by_word||h.wordByWord||h.words||h.word_meanings;
