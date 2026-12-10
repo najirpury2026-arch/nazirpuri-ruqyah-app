@@ -500,10 +500,39 @@ $('globalHadithQ').addEventListener('input',()=>{
 const chapterApiCache={};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
+let hadithNativeFetchSequence=0;
+window.__hadithNativeFetchCallbacks=window.__hadithNativeFetchCallbacks||{};
+window.__hadithNativeFetchResult=function(id,json,error){
+ const callback=window.__hadithNativeFetchCallbacks[id];
+ if(!callback)return;
+ delete window.__hadithNativeFetchCallbacks[id];
+ callback(json,error);
+};
 async function fetchHadithJson(url){
  // Read an existing local cache first; this is a quick disk lookup.
  if(window.AndroidHadith){
   try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(saved)}catch(e){}
+  if(typeof AndroidHadith.fetchJsonAsync==='function'){
+   try{
+    const nativeJson=await new Promise((resolve,reject)=>{
+     const callbackId='hadith_json_'+(++hadithNativeFetchSequence);
+     const timeout=setTimeout(()=>{
+      delete window.__hadithNativeFetchCallbacks[callbackId];
+      reject(new Error('হাদীস সার্ভার থেকে উত্তর আসতে সময় লাগছে'));
+     },45000);
+     window.__hadithNativeFetchCallbacks[callbackId]=(json,error)=>{
+      clearTimeout(timeout);
+      if(json){try{resolve(JSON.parse(json));}catch(parseError){reject(parseError);}}
+      else reject(new Error(error||'হাদীসের ডেটা পাওয়া যায়নি'));
+     };
+     AndroidHadith.fetchJsonAsync(url,callbackId);
+    });
+    if(nativeJson&&typeof nativeJson==='object')return nativeJson;
+    throw new Error('হাদীস ডেটার ফরম্যাট সঠিক নয়');
+   }catch(nativeError){
+    // Keep the browser request as a fallback for non-Android previews or transient native errors.
+   }
+  }
  }
  const candidates=[url];
  // Muwatta chapters use a pinned GitHub raw URL. Try jsDelivr as its mirror,
