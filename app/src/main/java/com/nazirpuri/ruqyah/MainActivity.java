@@ -3548,22 +3548,70 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return Integer.toHexString(value.hashCode()); }
         }
         private File jsonFile(String url) { return new File(cacheDir(), key(url) + ".json"); }
-        @JavascriptInterface public String getCachedJson(String url) {
-            if (url == null || !(url.startsWith("https://cdn.jsdelivr.net/") || url.startsWith("https://raw.githubusercontent.com/"))) return "";
-            File file = jsonFile(url);
+        private boolean isAllowedHadithJsonUrl(String address) {
+            if (address == null) return false;
+            Uri uri = Uri.parse(address);
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null) return false;
+            host = host.toLowerCase(Locale.US);
+            return host.equals("cdn.jsdelivr.net") ||
+                    host.equals("raw.githubusercontent.com") ||
+                    host.equals("uthumany.github.io") ||
+                    host.equals("alquranbd.com");
+        }
+        private String readHadithCache(String address) {
+            File file = jsonFile(address);
             if (!file.isFile() || file.length() == 0) return "";
-            try {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                InputStream in = new java.io.FileInputStream(file);
+            try (InputStream in = new java.io.FileInputStream(file);
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[8192]; int count;
                 while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
-                in.close();
                 return out.toString("UTF-8");
-            } catch (Exception e) { return ""; }
+            } catch (Exception ignored) { return ""; }
+        }
+        // Android's native HTTP client is the fallback for local-file WebView
+        // pages, where cross-origin fetch can fail even when the device is online.
+        @JavascriptInterface public String fetchJson(String address) {
+            if (!isAllowedHadithJsonUrl(address)) return "";
+            String cached = readHadithCache(address);
+            if (!cached.isEmpty()) return cached;
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(address).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(20000);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroidApp");
+                connection.setRequestProperty("Accept", "application/json");
+                int status = connection.getResponseCode();
+                if (status != HttpURLConnection.HTTP_OK) return "";
+                try (InputStream in = connection.getInputStream();
+                     ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[8192]; int count;
+                    while ((count = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, count);
+                        if (out.size() > 12 * 1024 * 1024) return "";
+                    }
+                    String json = out.toString("UTF-8");
+                    if (json.startsWith("{") || json.startsWith("[")) {
+                        saveCachedJson(address, json);
+                        return json;
+                    }
+                }
+            } catch (Exception error) {
+                android.util.Log.w("NazirpuriHadith", "Native Hadith JSON request failed: " + address, error);
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            return "";
+        }
+        @JavascriptInterface public String getCachedJson(String url) {
+            if (!isAllowedHadithJsonUrl(url)) return "";
+            return readHadithCache(url);
         }
         @JavascriptInterface public void saveCachedJson(String url, String json) {
-            if (url == null || json == null || json.length() < 2 ||
-                !(url.startsWith("https://cdn.jsdelivr.net/") || url.startsWith("https://raw.githubusercontent.com/"))) return;
+            if (!isAllowedHadithJsonUrl(url) || json == null || json.length() < 2) return;
             File target = jsonFile(url), temp = new File(target.getParentFile(), target.getName() + ".part");
             try {
                 java.io.FileOutputStream out = new java.io.FileOutputStream(temp);
