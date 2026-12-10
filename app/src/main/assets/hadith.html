@@ -950,7 +950,7 @@ const HADITH_BN_NAMES={
  'أبو موسى':'আবু মূসা','موسى':'মূসা','أبو قتادة':'আবু কাতাদা','قتادة':'কাতাদা',
  'أبو الدرداء':'আবু দারদা','الدرداء':'দারদা','أبو طلحة':'আবু তালহা','طلحة':'তালহা',
  'معاذ':'মুআয','معاذ بن جبل':'মুআয ইবনু জাবাল','أبو ذر':'আবু যার','ذر':'যার',
- 'سلمان':'সালমান','سلمان الفارسي':'সালমান আল-ফারিসি','الحميدي':'আল-হুমাইদী','سفيان':'সুফিয়ান','الأنصاري':'আল-আনসারী','سعيد الأنصاري':'সাঈদ আল-আনসারী','يحيى بن سعيد الأنصاري':'ইয়াহইয়া ইবনে সাঈদ আল-আনসারী','بن':'ইবনে','علي':'আলী','الحسن':'হাসান',
+ 'سلمان':'সালমান','سلمان الفارسي':'সালমান আল-ফারিসি','الحميدي':'আল-হুমাইদী','سفيان':'সুফিয়ান','الأنصاري':'আল-আনসারী','التيمي':'আত-তাইমী','علقمة':'আলকামা','وقاص':'ওয়াক্কাস','الليثي':'আল-লাইসী','التيمي علقمة بن وقاص الليثي':'আত-তাইমী আলকামা ইবনে ওয়াক্কাস আল-লাইসী','علقمة بن وقاص الليثي':'আলকামা ইবনে ওয়াক্কাস আল-লাইসী','سعيد الأنصاري':'সাঈদ আল-আনসারী','يحيى بن سعيد الأنصاري':'ইয়াহইয়া ইবনে সাঈদ আল-আনসারী','بن':'ইবনে','علي':'আলী','الحسن':'হাসান',
  'الحسين':'হুসাইন','فاطمة':'ফাতিমা','محمد':'মুহাম্মদ','إبراهيم':'ইবরাহিম',
  'القاسم':'কাসিম','الزهري':'যুহরি','ابن شهاب':'ইবনু শিহাব','يحيى':'ইয়াহইয়া',
  'يحيى بن سعيد':'ইয়াহইয়া ইবনু সাঈদ','سعيد بن المسيب':'সাঈদ ইবনুল মুসাইয়্যিব',
@@ -1007,7 +1007,7 @@ function wordByWordHtml(h){
   const merged=[];
   for(let i=0;i<rawWords.length;){
    let match=null,matchLen=0;
-   for(let len=Math.min(6,rawWords.length-i);len>=2;len--){
+   for(let len=Math.min(10,rawWords.length-i);len>=2;len--){
     const phrase=rawWords.slice(i,i+len).map(x=>normalizeHadithNarratorName(x.ar)).join(' ');
     const name=Object.entries(HADITH_BN_NAMES).find(([k])=>normalizeHadithNarratorName(k)===phrase)?.[1];
     if(name){match=name;matchLen=len;break;}
@@ -1022,7 +1022,7 @@ function wordByWordHtml(h){
  const merged=[];
  for(let i=0;i<words.length;){
   let match=null,matchLen=0;
-  for(let len=Math.min(6,words.length-i);len>=2;len--){
+  for(let len=Math.min(10,words.length-i);len>=2;len--){
    const phrase=words.slice(i,i+len).map(normalizeHadithNarratorName).join(' ');
    const name=HADITH_BN_NAMES[phrase];
    if(name){match=name;matchLen=len;break;}
