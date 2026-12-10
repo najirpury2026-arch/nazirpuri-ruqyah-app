@@ -501,15 +501,9 @@ const chapterApiCache={};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
 async function fetchHadithJson(url){
+ // Read an existing local cache first; this is a quick disk lookup.
  if(window.AndroidHadith){
   try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(saved)}catch(e){}
-  // Native HTTPS loading avoids file:// WebView cross-origin failures.
-  try{
-   if(typeof AndroidHadith.fetchJson==='function'){
-    const nativeText=AndroidHadith.fetchJson(url);
-    if(nativeText){const nativeData=JSON.parse(nativeText);if(nativeData&&typeof nativeData==='object')return nativeData;}
-   }
-  }catch(e){}
  }
  const candidates=[url];
  // Muwatta chapters use a pinned GitHub raw URL. Try jsDelivr as its mirror,
@@ -523,6 +517,8 @@ async function fetchHadithJson(url){
  candidates.push(url.replace('cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/','raw.githubusercontent.com/kafelanetwork/hadith-api/main/'));
  const endpoints=[...new Set(candidates)];
  let lastError;
+ // Prefer asynchronous WebView fetch. AndroidHadith.fetchJson is synchronous and
+ // can block the UI thread during first-time downloads, making book taps appear dead.
  for(const endpoint of endpoints){
   for(let attempt=0;attempt<3;attempt++){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
@@ -538,6 +534,19 @@ async function fetchHadithJson(url){
     if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*Math.pow(2,attempt)));
    }finally{clearTimeout(timer)}
   }
+ }
+ // Last-resort native fallback for WebView versions that reject file-origin fetch.
+ // This is intentionally after async requests so ordinary book opening stays responsive.
+ if(window.AndroidHadith){
+  try{
+   if(typeof AndroidHadith.fetchJson==='function'){
+    const nativeText=AndroidHadith.fetchJson(url);
+    if(nativeText){
+     const nativeData=JSON.parse(nativeText);
+     if(nativeData&&typeof nativeData==='object')return nativeData;
+    }
+   }
+  }catch(error){lastError=error;}
  }
  throw lastError||new Error('ডেটা সার্ভার সাড়া দেয়নি');
 }
@@ -700,7 +709,7 @@ function renderBooks(){
   };
   card.style.cursor='pointer';
  });
- warmBookMetadata();
+ // Metadata is loaded asynchronously when a book is selected; avoid synchronous native prefetch on the UI thread.
 }
 const bookMetaPromises={};
 function warmBookMetadata(){
