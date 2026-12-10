@@ -3606,6 +3606,73 @@ public class MainActivity extends Activity {
             }
             return "";
         }
+        // Fetch Hadith JSON off the WebView thread and return it through a JS callback.
+        // This avoids long CORS/retry waits on file:// pages before native networking starts.
+        @JavascriptInterface public void fetchJsonAsync(String address, String callbackId) {
+            if (callbackId == null || callbackId.trim().isEmpty()) return;
+            new Thread(() -> {
+                String result = "";
+                String failure = "হাদীসের সার্ভার থেকে তথ্য পাওয়া যায়নি";
+                if (!isAllowedHadithJsonUrl(address)) {
+                    failure = "হাদীস ডেটার ঠিকানা অনুমোদিত নয়";
+                } else {
+                    result = readHadithCache(address);
+                    if (result.isEmpty()) {
+                        java.util.ArrayList<String> endpoints = new java.util.ArrayList<>();
+                        endpoints.add(address);
+                        if (address.contains("cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/")) {
+                            endpoints.add(address.replace("cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/",
+                                "raw.githubusercontent.com/kafelanetwork/hadith-api/main/"));
+                        } else if (address.contains("raw.githubusercontent.com/kafelanetwork/hadith-api/main/")) {
+                            endpoints.add(address.replace("raw.githubusercontent.com/kafelanetwork/hadith-api/main/",
+                                "cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/"));
+                        }
+                        for (String endpoint : endpoints) {
+                            HttpURLConnection connection = null;
+                            try {
+                                connection = (HttpURLConnection) new URL(endpoint).openConnection();
+                                connection.setRequestMethod("GET");
+                                connection.setConnectTimeout(12000);
+                                connection.setReadTimeout(18000);
+                                connection.setUseCaches(false);
+                                connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroidApp");
+                                connection.setRequestProperty("Accept", "application/json");
+                                int status = connection.getResponseCode();
+                                if (status != HttpURLConnection.HTTP_OK) {
+                                    failure = "সার্ভার উত্তর: HTTP " + status;
+                                    continue;
+                                }
+                                try (InputStream in = connection.getInputStream();
+                                     ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                                    byte[] buffer = new byte[8192]; int count;
+                                    while ((count = in.read(buffer)) != -1) {
+                                        out.write(buffer, 0, count);
+                                        if (out.size() > 12 * 1024 * 1024) throw new java.io.IOException("ডেটা নির্ধারিত সীমার চেয়ে বড়");
+                                    }
+                                    String candidate = out.toString("UTF-8").trim();
+                                    if (candidate.startsWith("{") || candidate.startsWith("[")) {
+                                        result = candidate;
+                                        saveCachedJson(address, result);
+                                        break;
+                                    }
+                                    failure = "সার্ভার সঠিক JSON ডেটা দেয়নি";
+                                }
+                            } catch (Exception error) {
+                                failure = error.getMessage() == null ? "নেটওয়ার্ক সংযোগ ব্যর্থ" : error.getMessage();
+                                android.util.Log.w("NazirpuriHadith", "Async Hadith request failed: " + endpoint, error);
+                            } finally {
+                                if (connection != null) connection.disconnect();
+                            }
+                        }
+                    }
+                }
+                final String response = result;
+                final String errorText = response.isEmpty() ? failure : "";
+                postHadithJs("window.__hadithNativeFetchResult && window.__hadithNativeFetchResult(" +
+                    JSONObject.quote(callbackId) + "," + JSONObject.quote(response) + "," +
+                    JSONObject.quote(errorText) + ");");
+            }, "HadithJsonFetch").start();
+        }
         @JavascriptInterface public String getCachedJson(String url) {
             if (!isAllowedHadithJsonUrl(url)) return "";
             return readHadithCache(url);
