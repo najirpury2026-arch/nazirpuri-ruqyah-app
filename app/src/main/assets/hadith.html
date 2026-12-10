@@ -884,56 +884,23 @@ async function searchHadithText(){
  $('loading').textContent=matches?'মিল পাওয়া গেছে: '+bn(matches)+(matches>=100?' (প্রথম ১০০টি দেখানো হয়েছে)':''):'অনুসন্ধান সম্পন্ন।';
 }
 let nextHadithNumber=0,chapterHadithEnd=0,hadithBatchBusy=false,hadithLoadToken=0;
+function splitArabicHadithWords(value){
+ // Keep Arabic diacritics attached to their letters; otherwise every harakat
+ // separates the letters and produces the broken single-letter grid seen in the screenshot.
+ return String(value||'').match(/[\\u0621-\\u064A\\u066E-\\u06D3\\u0750-\\u077F\\u08A0-\\u08FF\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]+/gu)||[];
+}
 function wordByWordHtml(h){
  const raw=h.word_by_word||h.wordByWord||h.words||h.word_meanings;
  if(Array.isArray(raw)&&raw.length){
-  return '<div class="word-grid">'+raw.map(w=>{const ar=cleanHadithDecorations(typeof w==='string'?w:(w.ar||w.arabic||w.word||w.text||''));const bnMeaning=typeof w==='string'?'':(w.bn||w.meaning||w.translation||w.bengali||'');return '<div class="word-item"><div class="word-ar">'+esc(ar)+'</div><div class="word-bn">'+(bnMeaning?esc(bnMeaning):'অর্থ অনুপস্থিত')+'</div></div>'}).join('')+'</div>';
+  return '<div class="word-grid">'+raw.map(w=>{
+   const ar=cleanHadithDecorations(typeof w==='string'?w:(w.ar||w.arabic||w.word||w.text||''));
+   const meaning=typeof w==='string'?'':(w.bn||w.meaning||w.translation||w.bengali||'');
+   return '<div class="word-item"><div class="word-ar">'+esc(ar)+'</div><div class="word-bn">'+(meaning?esc(meaning):'অর্থের তথ্য নেই')+'</div></div>';
+  }).join('')+'</div>';
  }
- const words=String(h.ar||'').match(/[\u0621-\u064A\u066E-\u06D3\u0750-\u077F\u08A0-\u08FF]+/gu)||[];
+ const words=splitArabicHadithWords(h.ar);
  if(!words.length)return '<div class="word-empty">এই হাদীসে আরবি শব্দ পাওয়া যায়নি।</div>';
- return '<div class="word-grid">'+words.map((word,i)=>'<div class="word-item"><div class="word-ar">'+esc(word)+'</div><div class="word-bn" data-word-index="'+i+'">অর্থ প্রস্তুত হচ্ছে…</div></div>').join('')+'</div><div class="word-empty" data-word-status>শব্দে শব্দে বাংলা অর্থ প্রস্তুত হচ্ছে। প্রথমবার ইন্টারনেট সংযোগ প্রয়োজন।</div>';
-}
-const hadithWordTranslationJobs=new WeakMap();
-async function loadHadithWordMeanings(card){
- if(hadithWordTranslationJobs.has(card))return hadithWordTranslationJobs.get(card);
- const job=(async()=>{
-  const arabicWords=[...card.querySelectorAll('.word-ar')].map(el=>el.textContent.trim());
-  const slots=[...card.querySelectorAll('[data-word-index]')],status=card.querySelector('[data-word-status]');
-  if(!slots.length)return;
-  const cacheKey=w=>'nazir_hadith_word_bn_v1_'+w;
-  let missing=[];
-  for(let i=0;i<arabicWords.length;i++){
-   const word=arabicWords[i];let cached='';
-   try{cached=localStorage.getItem(cacheKey(word))||''}catch(e){}
-   if(!cached&&window.AndroidHadith&&AndroidHadith.getCachedTranslation){try{cached=AndroidHadith.getCachedTranslation('hadith-word:'+word)||''}catch(e){}}
-   if(cached){slots[i].textContent=cached;try{localStorage.setItem(cacheKey(word),cached)}catch(e){}}
-   else{slots[i].textContent='অর্থ প্রস্তুত হচ্ছে…';missing.push({i,word})}
-  }
-  if(!missing.length){if(status)status.textContent='শব্দে শব্দে অর্থ সংরক্ষিত আছে।';return}
-  if(!window.AndroidHadith||!AndroidHadith.prepareArabicBanglaModel||!AndroidHadith.translateArabicToBangla){
-   if(status)status.textContent='বাংলা শব্দার্থ তৈরি করতে ইন্টারনেট সংযোগসহ অ্যাপের অনুবাদ সুবিধা প্রয়োজন।';
-   slots.forEach((el,i)=>{if(el.textContent==='অর্থ প্রস্তুত হচ্ছে…')el.textContent='অর্থ পাওয়া যায়নি'});
-   return;
-  }
-  try{
-   await prepareMuwattaTranslationModel();
-   for(let k=0;k<missing.length;k++){
-    const item=missing[k];
-    try{
-     const meaning=await translateMuwattaArabic(item.word);
-     slots[item.i].textContent=meaning;
-     try{localStorage.setItem(cacheKey(item.word),meaning)}catch(e){}
-     try{AndroidHadith.saveCachedTranslation('hadith-word:'+item.word,meaning)}catch(e){}
-    }catch(e){slots[item.i].textContent='অর্থ পাওয়া যায়নি'}
-    if(status)status.textContent='বাংলা অর্থ প্রস্তুত: '+bn(k+1)+' / '+bn(missing.length);
-   }
-   if(status)status.textContent='শব্দে শব্দে বাংলা অর্থ প্রস্তুত হয়েছে। পরবর্তীতে সংরক্ষিত অর্থ দেখা যাবে।';
-  }catch(e){
-   if(status)status.textContent='অর্থ তৈরি করা যায়নি। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।';
-   slots.forEach(el=>{if(el.textContent==='অর্থ প্রস্তুত হচ্ছে…')el.textContent='অর্থ পাওয়া যায়নি'});
-  }
- })();
- hadithWordTranslationJobs.set(card,job);return job;
+ return '<div class="word-grid">'+words.map(word=>'<div class="word-item"><div class="word-ar">'+esc(word)+'</div><div class="word-bn">যাচাইকৃত অর্থ নেই</div></div>').join('')+'</div><div class="word-empty">আরবি শব্দগুলো সম্পূর্ণভাবে দেখানো হচ্ছে। এই হাদীসের নির্ভরযোগ্য শব্দে-শব্দে বাংলা অর্থের তথ্যসূত্র যুক্ত না থাকায় অনুমানভিত্তিক অর্থ দেখানো হচ্ছে না।</div>';
 }
 function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
  .replace(/[\u06D6-\u06ED\uFD3E\uFD3F\u25A0-\u25FF\u2600-\u26FF\u2B00-\u2BFF●○◉◎⬤⚫۝۞]/gu,'')
