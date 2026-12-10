@@ -1639,12 +1639,48 @@ const HADITH_BN_NAMES={
  'الغفاري':'আল-গিফারী','العدوي':'আল-আদাবী','المخزومي':'আল-মাখযুমী','الزهري':'আয-যুহরী',
 
 };
+// Context-sensitive overrides: a single Arabic form can carry more than one meaning.
+// Show alternatives instead of silently presenting one misleading gloss.
+Object.assign(HADITH_BN_WORDS,{
+ 'السنة':'সুন্নাহ / বছর (প্রসঙ্গভেদে)',
+ 'ولد':'সন্তান / জন্মগ্রহণ করল (প্রসঙ্গভেদে)',
+ 'الحق':'সত্য / অধিকার (প্রসঙ্গভেদে)',
+ 'ذكر':'স্মরণ / উল্লেখ / যিকির (প্রসঙ্গভেদে)',
+ 'رزق':'রিজিক / রিজিক দিলেন (প্রসঙ্গভেদে)',
+ 'الدين':'দ্বীন / ধর্ম / প্রতিদান (প্রসঙ্গভেদে)',
+ 'العالم':'আলেম / জ্ঞানী / জগৎ (প্রসঙ্গভেদে)',
+ 'الباب':'দরজা / অধ্যায় (প্রসঙ্গভেদে)',
+ 'المسألة':'বিষয় / প্রশ্ন / মাসআলা (প্রসঙ্গভেদে)',
+ 'الإحسان':'ইহসান / উত্তম আচরণ (প্রসঙ্গভেদে)',
+ 'الخلق':'সৃষ্টি / সৃষ্টিজীব / চরিত্র (প্রসঙ্গভেদে)',
+ 'الغني':'ধনী / অমুখাপেক্ষী (প্রসঙ্গভেদে)',
+ 'المسكين':'মিসকিন / অভাবী',
+ 'الحشر':'হাশর / সমবেতকরণ',
+ 'أحب':'ভালোবাসলেন / অধিক প্রিয় (প্রসঙ্গভেদে)',
+ 'الظهر':'যোহর / দুপুর (প্রসঙ্গভেদে)',
+ 'استغفر':'ক্ষমা প্রার্থনা করলেন',
+ 'أخبرنا':'আমাদের সংবাদ দিলেন / জানালেন',
+ 'إنما':'কেবল / নিশ্চয়ই (প্রসঙ্গভেদে)'
+});
 // Build normalized lookups once; the old implementation rebuilt both maps for every Arabic token.
 const HADITH_BN_NAME_LOOKUP=Object.keys(HADITH_BN_NAMES).reduce((out,k)=>{out[normalizeHadithNarratorName(k)]=HADITH_BN_NAMES[k];return out;},{});
 const HADITH_BN_WORD_LOOKUP=Object.keys(HADITH_BN_WORDS).reduce((out,k)=>{out[normalizeHadithNarratorName(k)]=HADITH_BN_WORDS[k];return out;},{});
 function hadithWordBn(word){
  const key=normalizeHadithNarratorName(word);
- return HADITH_BN_NAME_LOOKUP[key]||HADITH_BN_WORD_LOOKUP[key]||'';
+ const exact=HADITH_BN_NAME_LOOKUP[key]||HADITH_BN_WORD_LOOKUP[key]||'';
+ if(exact)return exact;
+ // Joined Arabic conjunctions are translated only when the remaining complete word is known.
+ // This avoids guessing the meaning of unknown roots or attached pronoun suffixes.
+ if(key.length>1&&(key[0]==='و'||key[0]==='ف')){
+  const base=HADITH_BN_NAME_LOOKUP[key.slice(1)]||HADITH_BN_WORD_LOOKUP[key.slice(1)]||'';
+  if(base)return (key[0]==='و'?'এবং ':'অতঃপর ')+base;
+ }
+ // The definite article is not normally rendered as a separate Bengali word.
+ if(key.startsWith('ال')&&key.length>2){
+  const base=HADITH_BN_WORD_LOOKUP[key.slice(2)]||'';
+  if(base)return base;
+ }
+ return '';
 }
 function hadithPhraseBn(words,start,maxLen=4){
  for(let len=Math.min(maxLen,words.length-start);len>1;len--){
@@ -1699,11 +1735,7 @@ function hadithWordItems(words,provided){
     const ar=words.slice(i,i+name.len).map(x=>typeof x==='string'?x:x.ar).join(' ');
     out.push({ar,bn:name.bn});i+=name.len;continue;
    }
-   const phrase=hadithPhraseBn(words,i,4);
-   if(phrase){
-    const ar=words.slice(i,i+phrase.len).map(x=>typeof x==='string'?x:x.ar).join(' ');
-    out.push({ar,bn:phrase.bn});i+=phrase.len;continue;
-   }
+   // Keep matn word-by-word: do not collapse several Arabic words into one phrase card.
   }
   const item=typeof words[i]==='string'?{ar:words[i],bn:''}:words[i];
   const supplied=provided&&provided[i]&&provided[i].bn;
@@ -1721,7 +1753,7 @@ function wordByWordHtml(h){
   :splitArabicHadithWords(h.ar).map(ar=>({ar,bn:''}));
  if(!rawWords.length)return '<div class="word-empty">এই হাদীসে আরবি শব্দ পাওয়া যায়নি।</div>';
  const merged=hadithWordItems(rawWords,rawWords);
- return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(cleanHadithDecorations(w.ar))+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থের তথ্য যুক্ত হয়নি')+'</div></div>').join('')+'</div><div class="word-empty">সনদের বর্ণনাকারীদের পরিচিত নাম বাংলা উচ্চারণে দেখানো হয়; মূল হাদীসের শব্দের অর্থ প্রসঙ্গ অনুযায়ী দেওয়া হয়।</div>';
+ return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(cleanHadithDecorations(w.ar))+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থ যাচাইাধীন')+'</div></div>').join('')+'</div><div class="word-empty">সনদের পরিচিত বর্ণনাকারীদের নাম বাংলা উচ্চারণে দেখানো হয়। মূল হাদীসের প্রতিটি শব্দ আলাদাভাবে দেখানো হয়েছে; একাধিক অর্থ হলে প্রসঙ্গভেদে বিকল্প অর্থ দেওয়া হয়।</div>';
 }
 function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
  .replace(/[\u06D6-\u06ED\uFD3E\uFD3F\u25A0-\u25FF\u2600-\u26FF\u2B00-\u2BFF●○◉◎⬤⚫۝۞]/gu,'')
