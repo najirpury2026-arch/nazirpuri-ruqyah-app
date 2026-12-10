@@ -912,7 +912,7 @@ const HADITH_BN_WORDS={
  'ليس':'নয়','لم':'করেনি / হয়নি','لن':'কখনোই নয় / করবে না'
 };
 function hadithWordBn(word){
- const key=String(word||'').normalize('NFC').replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06EDـ]/gu,'');
+ const key=String(word||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/gu,'');
  return HADITH_BN_WORDS[key]||'';
 }
 function wordByWordHtml(h){
