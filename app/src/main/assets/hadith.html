@@ -1013,12 +1013,12 @@ function wordByWordHtml(h){
   const merged=[];
   for(let i=0;i<rawWords.length;){
    let match=null,matchLen=0;
-   for(let len=Math.min(10,rawWords.length-i);len>=2;len--){
+   for(let len=Math.min(10,rawWords.length-i);len>=1;len--){
     const phrase=rawWords.slice(i,i+len).map(x=>normalizeHadithNarratorName(x.ar)).join(' ');
     const name=Object.entries(HADITH_BN_NAMES).find(([k])=>normalizeHadithNarratorName(k)===phrase)?.[1];
-    if(name){match=name;matchLen=len;break;}
+    if(name==='ﷺ'){match=name;matchLen=len;break;}
    }
-   if(match){merged.push({ar:rawWords.slice(i,i+matchLen).map(x=>cleanHadithDecorations(x.ar)).join(' '),bn:match});i+=matchLen;}
+   if(match){merged.push({ar:'ﷺ',bn:'ﷺ'});i+=matchLen;}
    else{const w=rawWords[i];merged.push({...w,bn:w.bn||hadithWordBn(w.ar)});i++;}
   }
   return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(cleanHadithDecorations(w.ar))+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থের তথ্য নেই')+'</div></div>').join('')+'</div>';
@@ -1028,12 +1028,12 @@ function wordByWordHtml(h){
  const merged=[];
  for(let i=0;i<words.length;){
   let match=null,matchLen=0;
-  for(let len=Math.min(10,words.length-i);len>=2;len--){
+  for(let len=Math.min(10,words.length-i);len>=1;len--){
    const phrase=words.slice(i,i+len).map(normalizeHadithNarratorName).join(' ');
-   const name=HADITH_BN_NAMES[phrase];
-   if(name){match=name;matchLen=len;break;}
+   const name=Object.entries(HADITH_BN_NAMES).find(([k])=>normalizeHadithNarratorName(k)===phrase)?.[1];
+   if(name==='ﷺ'){match=name;matchLen=len;break;}
   }
-  if(match){merged.push({ar:words.slice(i,i+matchLen).join(' '),bn:match});i+=matchLen;}
+  if(match){merged.push({ar:'ﷺ',bn:'ﷺ'});i+=matchLen;}
   else{merged.push({ar:words[i],bn:hadithWordBn(words[i])});i++;}
  }
  return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(w.ar)+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থের তথ্য যুক্ত হয়নি')+'</div></div>').join('')+'</div><div class="word-empty">বর্ণনাকারীদের পরিচিত পূর্ণ নাম একত্রে বাংলা উচ্চারণে দেখানো হয়; অন্য শব্দের অর্থ শব্দকোষ অনুযায়ী দেখানো হয়।</div>';
