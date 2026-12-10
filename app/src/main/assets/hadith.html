@@ -1620,43 +1620,59 @@ function normalizeHadithNarratorName(value){
   .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي')
   .replace(/[\u0640]/g,'').replace(/\s+/g,' ').trim();
 }
+function hadithNameMatchAt(words,start,end){
+ const max=Math.min(10,end-start);
+ for(let len=max;len>=1;len--){
+  const phrase=words.slice(start,start+len).map(x=>normalizeHadithNarratorName(typeof x==='string'?x:x.ar)).join(' ');
+  const value=HADITH_BN_NAME_LOOKUP[phrase];
+  if(value)return {len,bn:value};
+ }
+ return null;
+}
+function hadithIsnadEnd(words){
+ // The narrator chain ends when the Prophet's identity is first mentioned.
+ // This avoids treating ordinary words in the actual matn as personal names.
+ const prophetKeys=['رسول الله','رسول الله صلى الله عليه وسلم','رسول الله صلي الله عليه وسلم','النبي','النبي صلى الله عليه وسلم','النبي صلي الله عليه وسلم'];
+ for(let i=0;i<words.length;i++){
+  const remaining=words.slice(i,Math.min(words.length,i+8)).map(normalizeHadithNarratorName).join(' ');
+  if(prophetKeys.some(k=>remaining===normalizeHadithNarratorName(k)||remaining.startsWith(normalizeHadithNarratorName(k)+' ')))return i;
+ }
+ return words.length;
+}
+function hadithWordItems(words,provided){
+ const end=hadithIsnadEnd(words),out=[];
+ for(let i=0;i<words.length;){
+  const token=typeof words[i]==='string'?words[i]:words[i].ar;
+  if(i<end){
+   const name=hadithNameMatchAt(words,i,end);
+   if(name){
+    const ar=words.slice(i,i+name.len).map(x=>typeof x==='string'?x:x.ar).join(' ');
+    out.push({ar,bn:name.bn});i+=name.len;continue;
+   }
+  }else{
+   const name=hadithNameMatchAt(words,i,words.length);
+   if(name&&name.len>1){
+    const ar=words.slice(i,i+name.len).map(x=>typeof x==='string'?x:x.ar).join(' ');
+    out.push({ar,bn:name.bn});i+=name.len;continue;
+   }
+  }
+  const item=typeof words[i]==='string'?{ar:words[i],bn:''}:words[i];
+  const supplied=provided&&provided[i]&&provided[i].bn;
+  const gloss= i<end ? (HADITH_BN_WORD_LOOKUP[normalizeHadithNarratorName(item.ar)]||'') : hadithWordBn(item.ar);
+  out.push({...item,bn:(i<end&&gloss?gloss:(item.bn||supplied||gloss))});
+  i++;
+ }
+ return out;
+}
 function wordByWordHtml(h){
  const raw=h.word_by_word||h.wordByWord||h.words||h.word_meanings;
- if(Array.isArray(raw)&&raw.length){
-  // Ignore standalone tatweel/dash placeholders, then let adjacent Arabic words merge.
-  const rawWords=raw.map(w=>typeof w==='string'?{ar:w,bn:''}:{ar:(w.ar||w.arabic||w.word||w.text||''),bn:(w.bn||w.meaning||w.translation||w.bengali||'')})
-   .filter(w=>String(w.ar||'').replace(/[ـ\s\u06D6-\u06ED]/gu,'')!=='');
-  const merged=[];
-  for(let i=0;i<rawWords.length;){
-   let match=null,matchLen=0;
-   for(let len=Math.min(10,rawWords.length-i);len>=1;len--){
-    const phrase=rawWords.slice(i,i+len).map(x=>normalizeHadithNarratorName(x.ar)).join(' ');
-    const name=Object.entries(HADITH_BN_NAMES).find(([k])=>normalizeHadithNarratorName(k)===phrase)?.[1];
-    if(name==='ﷺ'){match=name;matchLen=len;break;}
-   }
-   if(match){merged.push({ar:'ﷺ',bn:'ﷺ'});i+=matchLen;}
-   else{const w=rawWords[i];merged.push({...w,bn:w.bn||hadithWordBn(w.ar)});i++;}
-  }
-  return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(cleanHadithDecorations(w.ar))+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থের তথ্য নেই')+'</div></div>').join('')+'</div>';
- }
- const words=splitArabicHadithWords(h.ar);
- if(!words.length)return '<div class="word-empty">এই হাদীসে আরবি শব্দ পাওয়া যায়নি।</div>';
- const merged=[];
- for(let i=0;i<words.length;){
-  let match=null,matchLen=0;
-  for(let len=Math.min(10,words.length-i);len>=1;len--){
-   const phrase=words.slice(i,i+len).map(normalizeHadithNarratorName).join(' ');
-   const name=Object.entries(HADITH_BN_NAMES).find(([k])=>normalizeHadithNarratorName(k)===phrase)?.[1];
-   if(name==='ﷺ'){match=name;matchLen=len;break;}
-  }
-  if(match){merged.push({ar:'ﷺ',bn:'ﷺ'});i+=matchLen;}
-  else{
-   const phrase=hadithPhraseBn(words,i,4);
-   if(phrase){merged.push({ar:words.slice(i,i+phrase.len).join(' '),bn:phrase.bn});i+=phrase.len;}
-   else{merged.push({ar:words[i],bn:hadithWordBn(words[i])});i++;}
-  }
- }
- return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(w.ar)+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থের তথ্য যুক্ত হয়নি')+'</div></div>').join('')+'</div><div class="word-empty">বর্ণনাকারীদের পরিচিত পূর্ণ নাম একত্রে বাংলা উচ্চারণে দেখানো হয়; অন্য শব্দের অর্থ শব্দকোষ অনুযায়ী দেখানো হয়।</div>';
+ const rawWords=Array.isArray(raw)&&raw.length
+  ?raw.map(w=>typeof w==='string'?{ar:w,bn:''}:{ar:(w.ar||w.arabic||w.word||w.text||''),bn:(w.bn||w.meaning||w.translation||w.bengali||'')})
+    .filter(w=>String(w.ar||'').replace(/[ـ\\s\\u06D6-\\u06ED]/gu,'')!=='')
+  :splitArabicHadithWords(h.ar).map(ar=>({ar,bn:''}));
+ if(!rawWords.length)return '<div class="word-empty">এই হাদীসে আরবি শব্দ পাওয়া যায়নি।</div>';
+ const merged=hadithWordItems(rawWords,rawWords);
+ return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(cleanHadithDecorations(w.ar))+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থের তথ্য যুক্ত হয়নি')+'</div></div>').join('')+'</div><div class="word-empty">সনদের বর্ণনাকারীদের পরিচিত নাম বাংলা উচ্চারণে দেখানো হয়; মূল হাদীসের শব্দের অর্থ প্রসঙ্গ অনুযায়ী দেওয়া হয়।</div>';
 }
 function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
  .replace(/[\u06D6-\u06ED\uFD3E\uFD3F\u25A0-\u25FF\u2600-\u26FF\u2B00-\u2BFF●○◉◎⬤⚫۝۞]/gu,'')
