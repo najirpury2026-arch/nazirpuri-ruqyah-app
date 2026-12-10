@@ -1005,7 +1005,7 @@ if(!window.nazirHadithLazyScrollBound){
 $('back').onclick=()=>{if(!$('reader').classList.contains('hidden')){$('reader').classList.add('hidden');$('books').classList.remove('hidden');$('headtitle').textContent='হাদীসের কিতাবসমূহ';$('loading').textContent=''}else if(window.AndroidHadith&&AndroidHadith.close){AndroidHadith.close()}else history.back()};
 
 document.addEventListener('click',async function(event){
- const tab=event.target.closest('.hadith-tab');if(tab){const card=tab.closest('.hadith');if(card){card.querySelectorAll('.hadith-tab').forEach(b=>b.classList.toggle('active',b===tab));card.querySelectorAll('.hadith-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==tab.dataset.tab));if(tab.dataset.tab==='words')loadHadithWordMeanings(card);}return;}
+ const tab=event.target.closest('.hadith-tab');if(tab){const card=tab.closest('.hadith');if(card){card.querySelectorAll('.hadith-tab').forEach(b=>b.classList.toggle('active',b===tab));card.querySelectorAll('.hadith-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==tab.dataset.tab));}return;}
  const menuBtn=event.target.closest('.hadith-menu-btn');
  if(menuBtn){const menu=menuBtn.parentElement.querySelector('.hadith-menu');document.querySelectorAll('.hadith-menu').forEach(m=>{if(m!==menu)m.classList.add('hidden')});menu.classList.toggle('hidden');menuBtn.setAttribute('aria-expanded',String(!menu.classList.contains('hidden')));return;}
  const action=event.target.closest('[data-haction]');if(!action)return;
