@@ -1669,16 +1669,29 @@ function hadithWordBn(word){
  const key=normalizeHadithNarratorName(word);
  const exact=HADITH_BN_NAME_LOOKUP[key]||HADITH_BN_WORD_LOOKUP[key]||'';
  if(exact)return exact;
- // Joined Arabic conjunctions are translated only when the remaining complete word is known.
- // This avoids guessing the meaning of unknown roots or attached pronoun suffixes.
+ // Translate attached conjunctions only when the remaining word is already known.
  if(key.length>1&&(key[0]==='و'||key[0]==='ف')){
-  const base=HADITH_BN_NAME_LOOKUP[key.slice(1)]||HADITH_BN_WORD_LOOKUP[key.slice(1)]||'';
+  const base=hadithWordBn(key.slice(1));
   if(base)return (key[0]==='و'?'এবং ':'অতঃপর ')+base;
  }
  // The definite article is not normally rendered as a separate Bengali word.
  if(key.startsWith('ال')&&key.length>2){
   const base=HADITH_BN_WORD_LOOKUP[key.slice(2)]||'';
   if(base)return base;
+ }
+ // Common attached prepositions: keep both plausible Bengali relations visible
+ // instead of silently selecting one context-dependent sense.
+ const prep=key[0],rest=key.slice(1);
+ if(rest.length>1&&(prep==='ب'||prep==='ك')){
+  const stem=rest.startsWith('ال')?rest.slice(2):rest;
+  const base=HADITH_BN_WORD_LOOKUP[stem]||'';
+  if(base)return prep==='ب'?base+'-এর মাধ্যমে / সঙ্গে':base+'-এর মতো';
+ }
+ if(key==='لله')return 'আল্লাহর জন্য / আল্লাহর প্রতি';
+ if(key.startsWith('ل')&&key.length>2){
+  const rest=key.slice(1),stem=rest.startsWith('ال')?rest.slice(2):rest;
+  const base=HADITH_BN_WORD_LOOKUP[stem]||'';
+  if(base)return base+'-এর জন্য / প্রতি';
  }
  return '';
 }
