@@ -986,7 +986,7 @@ const HADITH_BN_NAMES={
  'طلحة بن عبيد الله':'তালহা ইবনে উবাইদুল্লাহ','الزبير بن العوام':'যুবায়ের ইবনুল আওয়াম',
  'عبد الرحمن بن عوف':'আবদুর রহমান ইবনে আউফ','أبو أيوب الأنصاري':'আবু আইয়ুব আল-আনসারী',
  'أبي بن كعب':'উবাই ইবনে কাব',
- 'رضي الله عنه':'রাযিয়াল্লাহু আনহু'
+ 'رضي الله عنه':'রাযিয়াল্লাহু আনহু','رضى الله عنه':'রাযিয়াল্লাহু আনহু'
 };
 function hadithWordBn(word){
  const key=normalizeHadithNarratorName(word);
@@ -1004,8 +1004,9 @@ function normalizeHadithNarratorName(value){
 function wordByWordHtml(h){
  const raw=h.word_by_word||h.wordByWord||h.words||h.word_meanings;
  if(Array.isArray(raw)&&raw.length){
-  const rawWords=raw.map(w=>typeof w==='string'?{ar:w,bn:''}:{ar:(w.ar||w.arabic||w.word||w.text||''),bn:(w.bn||w.meaning||w.translation||w.bengali||'')});
-  .filter(w=>String(w.ar||'').replace(/[ـ\s\u06D6-\u06ED]/gu,'')!=='');
+  // Ignore standalone tatweel/dash placeholders, then let adjacent Arabic words merge.
+  const rawWords=raw.map(w=>typeof w==='string'?{ar:w,bn:''}:{ar:(w.ar||w.arabic||w.word||w.text||''),bn:(w.bn||w.meaning||w.translation||w.bengali||'')})
+   .filter(w=>String(w.ar||'').replace(/[ـ\s\u06D6-\u06ED]/gu,'')!=='');
   const merged=[];
   for(let i=0;i<rawWords.length;){
    let match=null,matchLen=0;
