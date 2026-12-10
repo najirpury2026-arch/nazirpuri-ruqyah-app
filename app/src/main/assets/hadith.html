@@ -1677,7 +1677,7 @@ function hadithIsnadEnd(words){
  for(let i=0;i<words.length;i++){
   for(const key of prophetKeys){
    const parts=splitArabicHadithWords(key);
-   if(parts.length&&i+parts.length<=words.length&&parts.every((p,j)=>normalizeHadithNarratorName(words[i+j])===normalizeHadithNarratorName(p)))return i+parts.length;
+   if(parts.length&&i+parts.length<=words.length&&parts.every((p,j)=>normalizeHadithNarratorName(typeof words[i+j]==='string'?words[i+j]:(words[i+j].ar||words[i+j].arabic||words[i+j].word||''))===normalizeHadithNarratorName(p)))return i+parts.length;
   }
  }
  // Prophet marker না থাকলে সনদের সীমা অনুমান করা হবে না; পুরো লেখাকে মতন ধরে শব্দার্থ দেখানো হবে।
