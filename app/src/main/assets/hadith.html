@@ -988,6 +988,7 @@ const HADITH_BN_NAMES={
  'أبي بن كعب':'উবাই ইবনে কাব',
  'رسول الله صلى الله عليه وسلم':'রাসূলুল্লাহ সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম',
  'رسول الله صلي الله عليه وسلم':'রাসূলুল্লাহ সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম',
+ 'صلى الله عليه وسلم':'ﷺ','صلي الله عليه وسلم':'ﷺ',
  'رضي الله عنه':'রাযিয়াল্লাহু আনহু','رضى الله عنه':'রাযিয়াল্লাহু আনহু'
 };
 function hadithWordBn(word){
@@ -1042,6 +1043,9 @@ function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
  /* Preserve harakat attached to Arabic letters; remove standalone marks that can render with a dotted-circle fallback. */
  .replace(/(^|[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF])[\u064B-\u065F\u0670]+/gu,'$1')
  .replace(/\u25CC/gu,'')
+ // Use the compact salutation symbol throughout the Hadith Arabic display.
+ .replace(/(?:صلى|صلي)\s+الله\s+عليه\s+وسلم/gu,'ﷺ')
+ .replace(/صَلَّى\s+اللَّهُ\s+عَلَيْهِ\s+وَسَلَّمَ/gu,'ﷺ')
  .replace(/[ \t]{2,}/g,' ').trim()}
 let activeGlobalHighlightQuery='';
 function highlightHadithSearchText(value){
