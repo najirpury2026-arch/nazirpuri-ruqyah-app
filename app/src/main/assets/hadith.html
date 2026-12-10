@@ -726,11 +726,13 @@ function activateBookCard(card){
 function renderBooks(){
  document.body.classList.remove('in-reader');
  const container=$('books');
- container.innerHTML=books.map((b,i)=>'<article class="book" role="button" tabindex="0" data-id="'+b.id+'" onclick="activateBookCard(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();activateBookCard(this)}"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.topicDir?'আরবি মূল পাঠ · ইংরেজি অনুবাদ · '+bn(b.chapters)+'টি অধ্যায়':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');
- // Inline handlers are intentional here: Android WebView has intermittently
- // failed to dispatch dynamically assigned card listeners on touch surfaces.
- // Keep a visible pressed response so a tap is never silently ignored.
- container.querySelectorAll('.book[data-id]').forEach(card=>{card.style.cursor='pointer';});
+ container.innerHTML=books.map((b,i)=>'<article class="book" role="button" tabindex="0" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.topicDir?'আরবি মূল পাঠ · ইংরেজি অনুবাদ · '+bn(b.chapters)+'টি অধ্যায়':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');
+ // Bind handlers directly after rendering. This avoids inline-handler failures in some Android WebView versions.
+ container.querySelectorAll('.book[data-id]').forEach(card=>{
+  card.style.cursor='pointer';
+  card.addEventListener('click',function(event){event.preventDefault();activateBookCard(card);});
+  card.addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();activateBookCard(card);}});
+ });
  // Metadata is loaded asynchronously when a book is selected; avoid synchronous native prefetch on the UI thread.
 }
 const bookMetaPromises={};
