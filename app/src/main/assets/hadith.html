@@ -1907,9 +1907,12 @@ function hadithWordItems(words,provided){
    // Keep matn word-by-word: do not collapse several Arabic words into one phrase card.
   }
   const item=typeof words[i]==='string'?{ar:words[i],bn:''}:words[i];
-  const supplied=provided&&provided[i]&&provided[i].bn;
-  const gloss= i<end ? (HADITH_BN_WORD_LOOKUP[normalizeHadithNarratorName(item.ar)]||'') : hadithWordBn(item.ar);
-  out.push({...item,bn:(i<end&&gloss?gloss:(gloss||item.bn||supplied||''))});
+  // A word-level Bengali gloss already supplied with this exact token is the
+  // strongest evidence; use it before the general dictionary. Never replace it
+  // with a broader dictionary meaning that may not fit this narration.
+  const supplied=String(item.bn|| (provided&&provided[i]&&provided[i].bn) || '').trim();
+  const gloss=i<end ? (HADITH_BN_WORD_LOOKUP[normalizeHadithNarratorName(item.ar)]||'') : hadithWordBn(item.ar);
+  out.push({...item,bn:(supplied||gloss||'')});
   i++;
  }
  return out;
@@ -1917,12 +1920,16 @@ function hadithWordItems(words,provided){
 function wordByWordHtml(h){
  const raw=h.word_by_word||h.wordByWord||h.words||h.word_meanings;
  const rawWords=Array.isArray(raw)&&raw.length
-  ?raw.map(w=>typeof w==='string'?{ar:w,bn:''}:{ar:(w.ar||w.arabic||w.word||w.text||''),bn:(w.bn||w.meaning||w.translation||w.bengali||'')})
+  ?raw.map(w=>typeof w==='string'?{ar:w,bn:''}:{ar:(w.ar||w.arabic||w.word||w.text||''),bn:(w.bn||w.bengali||'')})
     .filter(w=>String(w.ar||'').replace(/[ـ\\s\\u06D6-\\u06ED]/gu,'')!=='')
   :splitArabicHadithWords(h.ar).map(ar=>({ar,bn:''}));
  if(!rawWords.length)return '<div class="word-empty">এই হাদীসে আরবি শব্দ পাওয়া যায়নি।</div>';
  const merged=hadithWordItems(rawWords,rawWords);
- return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(cleanHadithDecorations(w.ar))+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থ যাচাইাধীন')+'</div></div>').join('')+'</div><div class="word-empty">সনদের পরিচিত বর্ণনাকারীদের নাম বাংলা উচ্চারণে দেখানো হয়। মূল হাদীসের প্রতিটি শব্দ আলাদাভাবে দেখানো হয়েছে; একাধিক অর্থ হলে প্রসঙ্গভেদে বিকল্প অর্থ দেওয়া হয়।</div>';
+ const pending=merged.filter(w=>!String(w.bn||'').trim()).length;
+ const status=pending
+  ? '<div class="word-empty">এই হাদীসে '+bn(pending)+'টি শব্দের বাংলা অর্থ এখনো নির্ভরযোগ্যভাবে মেলেনি। ভুল অর্থ না দেখিয়ে সেগুলো “অর্থ যাচাইাধীন” রাখা হয়েছে।</div>'
+  : '<div class="word-empty">এই হাদীসের প্রদর্শিত শব্দগুলোর বাংলা অর্থ পাওয়া গেছে। অর্থের যথার্থতা প্রসঙ্গসহ যাচাই করা জরুরি।</div>';
+ return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><div class="word-ar">'+esc(cleanHadithDecorations(w.ar))+'</div><div class="word-bn">'+(w.bn?esc(w.bn):'অর্থ যাচাইাধীন')+'</div></div>').join('')+'</div>'+status;
 }
 function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
  .replace(/[\u06D6-\u06ED\uFD3E\uFD3F\u25A0-\u25FF\u2600-\u26FF\u2B00-\u2BFF●○◉◎⬤⚫۝۞]/gu,'')
