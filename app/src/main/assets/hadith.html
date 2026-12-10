@@ -662,20 +662,35 @@ function activateBookCard(card){
  const id=card&&card.dataset?card.dataset.id:'';
  if(!id||!books.some(book=>book.id===id))return;
  card.setAttribute('aria-busy','true');
+ // Switch the reader into view immediately; keep failures visible instead of
+ // silently returning to the catalogue when a remote book source is unavailable.
+ document.body.classList.add('in-reader');
+ $('books').classList.add('hidden');
+ $('reader').classList.remove('hidden');
+ $('detailPanel').classList.remove('hidden');
+ $('chapters').classList.remove('hidden');
+ $('hadiths').classList.remove('hidden');
  openBook(id).catch(error=>{
-  card.removeAttribute('aria-busy');
-  $('books').classList.remove('hidden');
-  $('reader').classList.add('hidden');
-  $('loading').textContent='কিতাব খুলতে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
+  const message=error&&error.message?error.message:'অজানা সমস্যা';
+  $('loading').innerHTML='<div class="status">কিতাব খুলতে সমস্যা হয়েছে: '+esc(message)+'<br><button class="go" id="retryOpenBook" type="button" style="margin-top:10px">আবার চেষ্টা করুন</button></div>';
+  const retry=$('retryOpenBook');
+  if(retry)retry.onclick=()=>activateBookCard(card);
  });
 }
 function renderBooks(){
  document.body.classList.remove('in-reader');
- $('books').innerHTML=books.map((b,i)=>'<article class="book" role="button" tabindex="0" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.topicDir?'আরবি মূল পাঠ · ইংরেজি অনুবাদ · '+bn(b.chapters)+'টি অধ্যায়':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');
- $('books').querySelectorAll('.book[data-id]').forEach(card=>{
-  card.addEventListener('click',()=>activateBookCard(card));
-  card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activateBookCard(card)}});
- });
+ const container=$('books');
+ container.innerHTML=books.map((b,i)=>'<article class="book" role="button" tabindex="0" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.topicDir?'আরবি মূল পাঠ · ইংরেজি অনুবাদ · '+bn(b.chapters)+'টি অধ্যায়':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');
+ // A single delegated handler remains attached to the book-list container,
+ // so every card surface responds consistently in Android WebView.
+ container.onclick=event=>{
+  const card=event.target.closest('.book[data-id]');
+  if(card)activateBookCard(card);
+ };
+ container.onkeydown=event=>{
+  const card=event.target.closest('.book[data-id]');
+  if(card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();activateBookCard(card);}
+ };
  warmBookMetadata();
 }
 const bookMetaPromises={};
