@@ -1573,6 +1573,29 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
+        public void installArabicVoice() {
+            mainHandler.post(() -> {
+                try {
+                    if (duaTextToSpeech != null) {
+                        duaTextToSpeech.stop();
+                        duaTextToSpeech.shutdown();
+                        duaTextToSpeech = null;
+                    }
+                    duaTtsReady = false;
+                    pendingDuaSpeech = "";
+                    Intent installIntent = new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
+                    if (installIntent.resolveActivity(getPackageManager()) != null) {
+                        startActivity(installIntent);
+                        notifyDuaTts("আরবি কণ্ঠ ইনস্টল স্ক্রিন খুলেছে। Arabic নির্বাচন করে ইনস্টল করুন; ফিরে এসে উচ্চারণ শুনুন।");
+                    } else {
+                        notifyDuaTts("ফোনের TTS ইঞ্জিনে ভাষা ইনস্টল করার স্ক্রিন পাওয়া যায়নি।");
+                    }
+                } catch (Exception e) {
+                    notifyDuaTts("আরবি কণ্ঠ ইনস্টল স্ক্রিন খোলা যায়নি।");
+                }
+            });
+        }
+        @JavascriptInterface
         public void stop() {
             mainHandler.post(() -> {
                 if (duaTextToSpeech != null) duaTextToSpeech.stop();
