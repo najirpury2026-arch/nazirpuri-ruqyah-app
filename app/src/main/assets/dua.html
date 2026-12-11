@@ -214,16 +214,27 @@ async function translateDuaWord(word){const meaning=getContextualWordMeaning(wor
 async function fillWordMeanings(words,container){if(!container)return;const nodes=[...container.querySelectorAll(".word-meaning")];for(const node of nodes){node.textContent=node.dataset.meaning||"পৃথক অর্থ নির্ধারিত নয়";}}
 function renderWordView(x,includeFullArabic=true){const arabic=x.displayArabic||x.a;const segments=segmentArabicForWordMeaning(arabic);const html=segments.map(segment=>'<div class="word-pair"><div class="word-ar" lang="ar">'+escHtml(segment.ar)+'</div><div class="word-bn word-meaning" data-meaning="'+escHtml(segment.bn)+'">'+escHtml(segment.bn)+'</div></div>').join("");return (includeFullArabic?'<div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':''):'')+'<div class="word-grid">'+html+'</div>';}
 
+function currentVisibleDuaIndex(){
+ const cards=[...list.querySelectorAll(".dua-all-card")];
+ if(!cards.length)return null;
+ let best=null,bestDistance=Infinity;
+ cards.forEach(card=>{const r=card.getBoundingClientRect();const d=r.top<=100&&r.bottom>=100?0:Math.min(Math.abs(r.top-100),Math.abs(r.bottom-100));if(d<bestDistance){bestDistance=d;best=card;}});
+ return best?Number(best.dataset.duaIndex):null;
+}
 function setDuaMode(mode){
- if(!["arabic","translation","word"].includes(mode))return;
- let preserveIndex=null;
- const visible=[...list.querySelectorAll(".dua-all-card")].find(card=>{const r=card.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;});
- if(visible)preserveIndex=Number(visible.dataset.duaIndex);
+ if(!["arabic","translation","word"].includes(mode)||mode===activeMode)return;
+ const preserveIndex=currentVisibleDuaIndex();
  activeMode=mode;
- viewModes.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+ viewModes.querySelectorAll("button").forEach(button=>button.classList.toggle("active",button.dataset.mode===mode));
  render(preserveIndex);
 }
 viewModes.style.display="flex";
+viewModes.style.position="sticky";
+viewModes.style.top="0";
+viewModes.style.zIndex="20";
+viewModes.style.background="var(--paper)";
+viewModes.style.padding="8px 0";
+viewModes.style.margin="0 0 8px";
 viewModes.innerHTML=[["arabic","আরবি"],["translation","বাংলা অনুবাদ"],["word","শব্দে শব্দে"]].map(([mode,label])=>'<button type="button" data-mode="'+mode+'" class="'+(mode===activeMode?'active':'')+'">'+label+'</button>').join("");
 viewModes.addEventListener("click",e=>{const button=e.target.closest("[data-mode]");if(button)setDuaMode(button.dataset.mode);});
 function renderFilters(){filters.innerHTML=cats.map(c=>'<button type="button" class="'+(c===active?'active':'')+'" data-c="'+escHtml(c)+'">'+escHtml(c)+'</button>').join("");filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{active=b.dataset.c;renderFilters();render();});}
@@ -257,7 +268,10 @@ function render(preserveIndex=null){
   list.insertAdjacentHTML("beforeend",html);
   cursor+=batch.length;
   if(cursor<rows.length){requestAnimationFrame(appendBatch);return;}
-  if(preserveIndex!==null){const target=list.querySelector('[data-dua-index="'+preserveIndex+'"]');if(target)target.scrollIntoView({block:"start",behavior:"instant"});}
+  if(preserveIndex!==null){
+   const target=list.querySelector('[data-dua-index="'+preserveIndex+'"]');
+   if(target)target.scrollIntoView({block:"start",behavior:"instant"});
+  }
  }
  requestAnimationFrame(appendBatch);
 }
