@@ -217,8 +217,7 @@ function renderWordView(x,includeFullArabic=true){const arabic=x.displayArabic||
 function setDuaMode(mode){
  if(!["arabic","translation","word"].includes(mode))return;
  let preserveIndex=null;
- const visibleCards=[...list.querySelectorAll(".dua-all-card")];
- const visible=visibleCards.find(card=>{const r=card.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;});
+ const visible=[...list.querySelectorAll(".dua-all-card")].find(card=>{const r=card.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;});
  if(visible)preserveIndex=Number(visible.dataset.duaIndex);
  activeMode=mode;
  viewModes.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
@@ -250,24 +249,84 @@ function render(preserveIndex=null){
   const html=batch.map(({x,index})=>{
    const arabic=x.displayArabic||x.a;
    let section="";
-   if(activeMode==="translation"){
-    section='<section class="dua-section"><h3 class="dua-section-title">আরবি অনুবাদ</h3><div class="meaning">'+escHtml(x.m)+'</div></section>';
-   }else if(activeMode==="word"){
-    section='<section class="dua-section"><h3 class="dua-section-title">শব্দে শব্দে</h3>'+renderWordView(x,false)+'</section>';
-   }else{
-    section='<section class="dua-section"><h3 class="dua-section-title">আরবি দুআ</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<div class="translit"><b>বাংলা উচ্চারণ:</b> '+escHtml(x.u)+'</div><div class="dua-pronunciation"><div class="dua-audio-actions"><button type="button" data-dua-speak="'+index+'">▶ উচ্চারণ শুনুন</button><button type="button" class="stop" data-dua-stop>■ বন্ধ করুন</button><button type="button" class="stop" data-dua-install>আরবি কণ্ঠ সেটআপ</button><span class="dua-audio-status" data-dua-status="'+index+'" aria-live="polite"></span></div></div></section>';
-   }
+   if(activeMode==="translation")section='<section class="dua-section"><h3 class="dua-section-title">আরবি অনুবাদ</h3><div class="meaning">'+escHtml(x.m)+'</div></section>';
+   else if(activeMode==="word")section='<section class="dua-section"><h3 class="dua-section-title">শব্দে শব্দে</h3>'+renderWordView(x,false)+'</section>';
+   else section='<section class="dua-section"><h3 class="dua-section-title">আরবি দুআ</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<div class="translit"><b>বাংলা উচ্চারণ:</b> '+escHtml(x.u)+'</div><div class="dua-pronunciation"><div class="dua-audio-actions"><button type="button" data-dua-speak="'+index+'">▶ উচ্চারণ শুনুন</button><button type="button" class="stop" data-dua-stop>■ বন্ধ করুন</button><button type="button" class="stop" data-dua-install>আরবি কণ্ঠ সেটআপ</button><span class="dua-audio-status" data-dua-status="'+index+'" aria-live="polite"></span></div></div></section>';
    return '<article class="item dua-all-card" data-dua-index="'+index+'"><div class="content"><div class="tag">'+escHtml(x.c)+'</div><div class="name">'+(index+1)+'. '+escHtml(x.t)+'</div>'+section+'<div class="source"><b>দলিল:</b> '+escHtml(x.s)+'</div></div></article>';
   }).join("");
   list.insertAdjacentHTML("beforeend",html);
   cursor+=batch.length;
   if(cursor<rows.length){requestAnimationFrame(appendBatch);return;}
-  if(preserveIndex!==null){
-   const target=list.querySelector('[data-dua-index="'+preserveIndex+'"]');
-   if(target)target.scrollIntoView({block:"start",behavior:"instant"});
-  }
+  if(preserveIndex!==null){const target=list.querySelector('[data-dua-index="'+preserveIndex+'"]');if(target)target.scrollIntoView({block:"start",behavior:"instant"});}
  }
  requestAnimationFrame(appendBatch);
 }
- list.addEventListener("click",e=>{const speak=e.target.closest("[data-dua-speak]");if(speak){const index=Number(speak.dataset.duaSpeak),x=data[index],status=list.querySelector('[data-dua-status="'+index+'"]');if(!x)return;activeAudioStatus=status;if(status)status.textContent="আরবি কণ্ঠ প্রস্তুত হচ্ছে…";if(window.AndroidDuaTts&&window.AndroidDuaTts.speak){window.AndroidDuaTts.speak(arabicTokens(x.displayArabic||x.a).join(" "));}else if(status)status.textContent="এই সুবিধার জন্য অ্যাপের Android সংস্করণ ব্যবহার করুন।";return;}if(e.target.closest("[data-dua-stop]")){if(window.AndroidDuaTts&&window.AndroidDuaTts.stop)window.AndroidDuaTts.stop();if(activeAudioStatus)activeAudioStatus.textContent="পাঠ বন্ধ করা হয়েছে।";return;}if(e.target.closest("[data-dua-install]")){const button=e.target.closest("[data-dua-install]"),card=button.closest(".dua-all-card"),status=card&&card.querySelector(".dua-audio-status");activeAudioStatus=status;if(window.AndroidDuaTts&&window.AndroidDuaTts.installArabicVoice){if(status)status.textContent="আরবি কণ্ঠ সেটআপ স্ক্রিন খোলা হচ্ছে…";window.AndroidDuaTts.installArabicVoice();}else if(status)status.textContent="অ্যাপের Android সংস্করণে এই সুবিধা পাওয়া যাবে।";}});
->
+list.addEventListener("click",e=>{const speak=e.target.closest("[data-dua-speak]");if(speak){const index=Number(speak.dataset.duaSpeak),x=data[index],status=list.querySelector('[data-dua-status="'+index+'"]');if(!x)return;activeAudioStatus=status;if(status)status.textContent="আরবি কণ্ঠ প্রস্তুত হচ্ছে…";if(window.AndroidDuaTts&&window.AndroidDuaTts.speak)window.AndroidDuaTts.speak(arabicTokens(x.displayArabic||x.a).join(" "));else if(status)status.textContent="এই সুবিধার জন্য অ্যাপের Android সংস্করণ ব্যবহার করুন।";return;}if(e.target.closest("[data-dua-stop]")){if(window.AndroidDuaTts&&window.AndroidDuaTts.stop)window.AndroidDuaTts.stop();if(activeAudioStatus)activeAudioStatus.textContent="পাঠ বন্ধ করা হয়েছে।";return;}if(e.target.closest("[data-dua-install]")){const button=e.target.closest("[data-dua-install]"),card=button.closest(".dua-all-card"),status=card&&card.querySelector(".dua-audio-status");activeAudioStatus=status;if(window.AndroidDuaTts&&window.AndroidDuaTts.installArabicVoice){if(status)status.textContent="আরবি কণ্ঠ সেটআপ স্ক্রিন খোলা হচ্ছে…";window.AndroidDuaTts.installArabicVoice();}else if(status)status.textContent="অ্যাপের Android সংস্করণে এই সুবিধা পাওয়া যাবে।";}});
+q.addEventListener("input",render);renderFilters();render();
+/* First-use download: Bengali Masnun Dua collection is cached locally for offline reading. */
+(function(){
+ const CACHE_KEY="nazirpuri_masnun_duas_bn_v1";
+ const status=document.createElement("div");
+ status.id="collectionStatus";
+ status.style.cssText="display:none";
+ function showStatus(msg){status.textContent=msg;}
+ function normArabic(s){return String(s||"").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[^\u0600-\u06FF]/g,"");}
+ function appendRows(rows){
+   const seen=new Set(data.map(x=>normArabic(x.a)));
+   let added=0;
+   rows.forEach(x=>{const key=normArabic(x.a);if(key&&x.a&&x.u&&x.m&&x.s&&!seen.has(key)){seen.add(key);data.push(x);added++;}});
+   cats=["সবগুলো",...new Set(data.map(x=>x.c))];
+   renderFilters();render();
+   return added;
+ }
+ async function load(){
+   try{
+     const saved=localStorage.getItem(CACHE_KEY);
+     if(saved){
+       const rows=JSON.parse(saved);
+       const added=appendRows(rows);
+       status.style.display="none";
+       return;
+     }
+   }catch(e){showStatus("ফোনে সংরক্ষিত তথ্য পড়া যায়নি; ইন্টারনেট থাকলে আবার ডাউনলোড হবে।");}
+   if(!navigator.onLine){showStatus("বড় দুআর সংগ্রহ প্রথমবার ডাউনলোড করতে ইন্টারনেট চালু করুন।");return;}
+   showStatus("প্রথমবার দুআর বড় সংগ্রহ ডাউনলোড হচ্ছে। অনুগ্রহ করে ইন্টারনেট চালু রাখুন…");
+   try{
+     const base="https://raw.githubusercontent.com/islamicapi/masnun-dua/main/";
+     const [subRes,catRes]=await Promise.all([fetch(base+"sub-categories/bn.json"),fetch(base+"categories/bn.json")]);
+     if(!subRes.ok||!catRes.ok)throw new Error("বিভাগের তালিকা পাওয়া যায়নি");
+     const subs=await subRes.json(), categoryRows=await catRes.json();
+     const categoryNames={};categoryRows.forEach(c=>categoryNames[c.url]=c.name);
+     const duaMeta={};subs.forEach(s=>(s["dua-ids"]||[]).forEach(id=>{if(!duaMeta[id])duaMeta[id]=(categoryNames[s.category]||"অন্যান্য")+" — "+s.title;}));
+     const ids=Object.keys(duaMeta).map(Number).sort((a,b)=>a-b);
+     const rows=[];let cursor=0,done=0,failed=0;
+     async function worker(){
+       while(true){
+         const index=cursor++;if(index>=ids.length)return;
+         const id=ids[index];
+         try{
+           const response=await fetch(base+"translation/bn/dua_"+id+".json");
+           if(!response.ok)throw new Error("missing");
+           const x=await response.json();
+           if(x.arabic&&x.transliteration&&x.translation&&x.reference){
+             rows.push({c:duaMeta[id],t:x.title||("দুআ "+id),a:x.arabic,u:x.transliteration,m:x.translation,s:x.reference});
+           }else failed++;
+         }catch(e){failed++;}
+         done++;
+         if(done%20===0||done===ids.length)showStatus("দুআ ডাউনলোড হচ্ছে: "+done+" / "+ids.length+"টি • সম্পূর্ণ তথ্যসহ "+rows.length+"টি পাওয়া গেছে");
+       }
+     }
+     await Promise.all(Array.from({length:8},worker));
+     if(rows.length<100)throw new Error("পর্যাপ্ত সম্পূর্ণ দুআ ডাউনলোড হয়নি");
+     const compact=JSON.stringify(rows);
+     try{localStorage.setItem(CACHE_KEY,compact);}catch(e){throw new Error("ফোনে সংরক্ষণের জায়গা পর্যাপ্ত নেই");}
+     const added=appendRows(rows);
+     status.style.display="none";
+   }catch(e){
+     showStatus("দুআর সংগ্রহ ডাউনলোড সম্পূর্ণ হয়নি। ইন্টারনেট ঠিক রেখে পরে আবার খুলুন। ("+(e.message||"ত্রুটি")+")");
+   }
+ }
+ load();
+})();
+
+</script></body></html>
