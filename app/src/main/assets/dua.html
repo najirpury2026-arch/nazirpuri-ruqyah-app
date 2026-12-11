@@ -103,9 +103,26 @@ const contextualWordGlossary={
 };
 const normalizedWordGlossary={};Object.keys(contextualWordGlossary).forEach(k=>{normalizedWordGlossary[cleanArabicWord(k)]=contextualWordGlossary[k];});
 function getContextualWordMeaning(word){const key=cleanArabicWord(word);return normalizedWordGlossary[key]||"";}
+/* একাধিক আরবি শব্দের অর্থ একত্রে নির্ধারিত থাকলে সেগুলোকে একই অর্থ-খণ্ডে দেখাই।
+   এতে "لا إله إلا الله" বা "رب العالمين"-এর মতো বাক্যাংশ আলাদা শব্দে ভেঙে ভুল অর্থ দেখায় না। */
+const phraseGlossaryKeys=Object.keys(normalizedWordGlossary).filter(k=>k.includes(" ")).sort((a,b)=>b.split(" ").length-a.split(" ").length);
+function segmentArabicForWordMeaning(text){
+ const tokens=arabicTokens(text).map(cleanArabicWord).filter(Boolean),segments=[];
+ for(let i=0;i<tokens.length;){
+   let matched=null,matchedCount=0;
+   for(const phrase of phraseGlossaryKeys){
+     const parts=phrase.split(" ");
+     if(parts.length<=matchedCount||i+parts.length>tokens.length)continue;
+     if(parts.every((part,n)=>part===tokens[i+n])){matched=phrase;matchedCount=parts.length;break;}
+   }
+   if(matched){segments.push({ar:tokens.slice(i,i+matchedCount).join(" "),bn:normalizedWordGlossary[matched]});i+=matchedCount;}
+   else{segments.push({ar:tokens[i],bn:getContextualWordMeaning(tokens[i])||"পৃথক অর্থ নির্ধারিত নয়"});i++;}
+ }
+ return segments;
+}
 async function translateDuaWord(word){const meaning=getContextualWordMeaning(word);return meaning||"এই শব্দের নির্ভরযোগ্য পৃথক অর্থ এখনো যোগ করা হয়নি";}
-async function fillWordMeanings(words,container){if(!container)return;const nodes=[...container.querySelectorAll(".word-meaning")];for(const node of nodes){const word=node.dataset.word;node.textContent=getContextualWordMeaning(word)||"পৃথক অর্থ নির্ধারিত নয়";}}
-function renderWordView(x){const words=arabicTokens(x.a);const html=words.map(word=>'<div class="word-pair"><div class="word-ar" lang="ar">'+escHtml(word)+'</div><div class="word-bn word-meaning" data-word="'+escHtml(word)+'"><span class="word-loading">অর্থ প্রস্তুত হচ্ছে…</span></div></div>').join("");return '<div class="ar" lang="ar" dir="rtl">'+x.a+'</div><div class="word-grid" data-word-lazy="1">'+html+'</div>';}
+async function fillWordMeanings(words,container){if(!container)return;const nodes=[...container.querySelectorAll(".word-meaning")];for(const node of nodes){node.textContent=node.dataset.meaning||"পৃথক অর্থ নির্ধারিত নয়";}}
+function renderWordView(x){const segments=segmentArabicForWordMeaning(x.a);const html=segments.map(segment=>'<div class="word-pair"><div class="word-ar" lang="ar">'+escHtml(segment.ar)+'</div><div class="word-bn word-meaning" data-meaning="'+escHtml(segment.bn)+'">'+escHtml(segment.bn)+'</div></div>').join("");return '<div class="ar" lang="ar" dir="rtl">'+x.a+'</div><div class="word-grid">'+html+'</div>';}
 function setDuaMode(mode){activeMode=mode;viewModes.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));render();}
 window.nazirHandleAndroidBack=function(){return false;};
 window.addEventListener("popstate",()=>{});
