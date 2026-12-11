@@ -91,6 +91,7 @@ viewModes.style.display="none";
 const duaReader=document.createElement("section");duaReader.className="dua-reader";duaReader.id="duaReader";duaReader.setAttribute("aria-modal","true");duaReader.setAttribute("role","dialog");document.body.appendChild(duaReader);
 let currentDuaIndex=-1;let currentReaderMode="arabic";
 function escHtml(value){return String(value==null?"":value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function toBanglaDigits(value){return String(value).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[Number(d)]);}
 const WORD_CACHE_KEY="nazirpuri_dua_word_bn_v2";let duaWordCache={};try{duaWordCache=JSON.parse(localStorage.getItem(WORD_CACHE_KEY)||"{}")}catch(e){}
 function cleanArabicWord(word){return String(word||"").normalize("NFC").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ\u060C\u061B\u061F.,!?؛،()\[\]{}]/g,"").trim();}
 function arabicTokens(text){const box=document.createElement("div");box.innerHTML=String(text||"").replace(/<br\s*\/?\s*>/gi," ");return (box.textContent||"").match(/[\u0600-\u06FF]+/g)||[];}
@@ -263,7 +264,7 @@ function render(preserveIndex=null){
    if(activeMode==="translation")section='<section class="dua-section"><h3 class="dua-section-title">আরবি দুআ</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<h3 class="dua-section-title">বাংলা অনুবাদ</h3><div class="meaning">'+escHtml(x.m)+'</div></section>';
    else if(activeMode==="word")section='<section class="dua-section"><h3 class="dua-section-title">শব্দে শব্দে</h3>'+renderWordView(x,false)+'</section>';
    else section='<section class="dua-section"><h3 class="dua-section-title">আরবি দুআ</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<div class="translit"><b>বাংলা উচ্চারণ:</b> '+escHtml(x.u)+'</div><div class="dua-pronunciation"><div class="dua-audio-actions"><button type="button" data-dua-speak="'+index+'">▶ উচ্চারণ শুনুন</button><button type="button" class="stop" data-dua-stop>■ বন্ধ করুন</button><button type="button" class="stop" data-dua-install>আরবি কণ্ঠ সেটআপ</button><span class="dua-audio-status" data-dua-status="'+index+'" aria-live="polite"></span></div></div></section>';
-   return '<article class="item dua-all-card" data-dua-index="'+index+'"><div class="content"><div class="tag">'+escHtml(x.c)+'</div><div class="name">'+(index+1)+'. '+escHtml(x.t)+'</div>'+section+'<div class="source"><b>দলিল:</b> '+escHtml(x.s)+'</div></div></article>';
+   return '<article class="item dua-all-card" data-dua-index="'+index+'"><div class="content"><div class="tag">'+escHtml(x.c)+'</div><div class="name">'+toBanglaDigits(String(index+1).padStart(2,"0"))+'. '+escHtml(x.t)+'</div>'+section+'<div class="source"><b>দলিল:</b> '+escHtml(x.s)+'</div></div></article>';
   }).join("");
   list.insertAdjacentHTML("beforeend",html);
   cursor+=batch.length;
