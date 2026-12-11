@@ -259,7 +259,10 @@ function render(preserveIndex=null){
   if(sequence!==renderSequence)return;
   const batch=rows.slice(cursor,cursor+12);
   const html=batch.map(({x,index})=>{
-   const arabic=x.displayArabic||x.a;
+   let arabic=x.displayArabic||x.a;
+   /* সূরা নাসে বিসমিল্লাহ আলাদা লাইনে থাকবে; সূরার প্রথম আয়াত قُلْ أَعُوذُ থেকে শুরু হবে। */
+   const isSurahNas=/সূরা\s*নাস/.test(x.t||"") || (arabic.includes("الْخَنَّاسِ") && arabic.includes("قُلْ") && arabic.includes("بِسْمِ"));
+   if(isSurahNas){const firstAyah=arabic.indexOf("قُلْ");if(firstAyah>0 && arabic.slice(0,firstAyah).includes("بِسْمِ")){arabic='<div class="surah-title">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>'+arabic.slice(firstAyah);}}
    let section="";
    if(activeMode==="translation")section='<section class="dua-section"><h3 class="dua-section-title">আরবি দুআ</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<h3 class="dua-section-title">বাংলা অনুবাদ</h3><div class="meaning">'+escHtml(x.m)+'</div></section>';
    else if(activeMode==="word")section='<section class="dua-section"><h3 class="dua-section-title">শব্দে শব্দে</h3>'+renderWordView(x,false)+'</section>';
