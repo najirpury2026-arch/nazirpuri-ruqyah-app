@@ -268,11 +268,12 @@ function render(preserveIndex=null){
   }).join("");
   list.insertAdjacentHTML("beforeend",html);
   cursor+=batch.length;
-  if(cursor<rows.length){requestAnimationFrame(appendBatch);return;}
+  /* নির্বাচিত দুআটি DOM-এ আসামাত্রই সেখানে ফিরুন; পুরো তালিকা রেন্ডার শেষ হওয়ার অপেক্ষা নয়। */
   if(preserveIndex!==null){
    const target=list.querySelector('[data-dua-index="'+preserveIndex+'"]');
-   if(target){const title=target.querySelector(".name");(title||target).scrollIntoView({block:"start",behavior:"instant"});}
+   if(target){const title=target.querySelector(".name");(title||target).scrollIntoView({block:"start",behavior:"instant"});preserveIndex=null;}
   }
+  if(cursor<rows.length){requestAnimationFrame(appendBatch);return;}
  }
  requestAnimationFrame(appendBatch);
 }
