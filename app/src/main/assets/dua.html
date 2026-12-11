@@ -17,7 +17,7 @@ header .mark{color:var(--gold);font-size:25px}h1{font-size:23px;margin:5px 0}hea
 .surah-block{background:#fbfdfb;border:1px solid #e3ebe4;border-radius:12px;padding:12px 11px;margin:9px 0 12px}.surah-title{font-family:'SolaimanLipi',sans-serif;font-size:17px;font-weight:700;color:#176044;text-align:center;padding:2px 0 9px;border-bottom:1px solid #e6eee7;margin-bottom:8px}.surah-arabic{font-family:'Noorehuda',serif;font-size:25px;line-height:2.15;text-align:right;direction:rtl;color:#172f23}
 .translit{font-size:14px;line-height:1.8;color:#496252;margin:4px 0}.meaning{font-size:14px;line-height:1.85;background:#f6f9f6;border-radius:10px;padding:10px 11px;margin:8px 0}.source{font-size:12px;color:#66786d;line-height:1.7;margin-top:9px;border-top:1px dashed #dce6de;padding-top:8px}.source b{color:#315b42}
 .empty{text-align:center;color:var(--muted);padding:25px}.footer{text-align:center;color:#758479;font-size:11px;line-height:1.7;padding:18px 8px}
-</style><style>@font-face{font-family:'Noorehuda';src:url('Noorehuda.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+ .dua-section{margin:12px 0 15px;padding-top:10px;border-top:1px solid #e3ebe4}.dua-section-title{font:700 16px SolaimanLipi,sans-serif;color:#176044;margin:0 0 8px;text-align:center}.dua-section .meaning{font-size:15px;line-height:2}.dua-section .word-grid{margin-top:8px}</style><style>@font-face{font-family:'Noorehuda';src:url('Noorehuda.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 /* App-wide bundled Bengali font: SolaimanLipi */
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
@@ -212,7 +212,7 @@ function segmentArabicForWordMeaning(text){
 }
 async function translateDuaWord(word){const meaning=getContextualWordMeaning(word);return meaning||"এই শব্দের নির্ভরযোগ্য পৃথক অর্থ এখনো যোগ করা হয়নি";}
 async function fillWordMeanings(words,container){if(!container)return;const nodes=[...container.querySelectorAll(".word-meaning")];for(const node of nodes){node.textContent=node.dataset.meaning||"পৃথক অর্থ নির্ধারিত নয়";}}
-function renderWordView(x){const arabic=x.displayArabic||x.a;const segments=segmentArabicForWordMeaning(arabic);const html=segments.map(segment=>'<div class="word-pair"><div class="word-ar" lang="ar">'+escHtml(segment.ar)+'</div><div class="word-bn word-meaning" data-meaning="'+escHtml(segment.bn)+'">'+escHtml(segment.bn)+'</div></div>').join("");return '<div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<div class="word-grid">'+html+'</div>';}
+function renderWordView(x,includeFullArabic=true){const arabic=x.displayArabic||x.a;const segments=segmentArabicForWordMeaning(arabic);const html=segments.map(segment=>'<div class="word-pair"><div class="word-ar" lang="ar">'+escHtml(segment.ar)+'</div><div class="word-bn word-meaning" data-meaning="'+escHtml(segment.bn)+'">'+escHtml(segment.bn)+'</div></div>').join("");return (includeFullArabic?'<div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':''):'')+'<div class="word-grid">'+html+'</div>';}
 
 function renderDuaReader(){
  const x=data[currentDuaIndex];if(!x)return;
@@ -238,7 +238,7 @@ window.addEventListener("popstate",()=>{if(currentDuaIndex>=0)closeDuaReader();}
 function setDuaMode(mode){activeMode=mode;viewModes.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));render();}
 window.nazirHandleAndroidBack=function(){return false;};
 window.addEventListener("popstate",()=>{});
-viewModes.innerHTML=[["arabic","আরবি দুআ"],["translation","বাংলা অনুবাদ"],["word","শব্দে শব্দে"]].map(([mode,label])=>'<button type="button" data-mode="'+mode+'" class="'+(mode===activeMode?'active':'')+'">'+label+'</button>').join("");
+viewModes.style.display="none";
 viewModes.addEventListener("click",e=>{const button=e.target.closest("[data-mode]");if(button)setDuaMode(button.dataset.mode);});
 function renderFilters(){filters.innerHTML=cats.map(c=>'<button type="button" class="'+(c===active?'active':'')+'" data-c="'+escHtml(c)+'">'+escHtml(c)+'</button>').join("");filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{active=b.dataset.c;renderFilters();render();});}
 let renderSequence=0;
@@ -251,25 +251,21 @@ function observeWordGrids(){
 function render(){
  const sequence=++renderSequence;
  if(wordObserver)wordObserver.disconnect();
- let term=q.value.trim().toLowerCase();
- let rows=data.map((x,index)=>({x,index})).filter(({x})=>(active==="সবগুলো"||x.c===active)&&(!term||[x.c,x.t,x.a,x.u,x.m,x.s].join(" ").toLowerCase().includes(term)));
+ const term=q.value.trim().toLowerCase();
+ const rows=data.map((x,index)=>({x,index})).filter(({x})=>(active==="সবগুলো"||x.c===active)&&(!term||[x.c,x.t,x.a,x.u,x.m,x.s].join(" ").toLowerCase().includes(term)));
  count.textContent=rows.length+"টি দু‘আ/যিকির এক পৃষ্ঠায় দেখানো হচ্ছে";
  list.innerHTML="";
  if(!rows.length){list.innerHTML='<div class="empty">কোনো দু‘আ পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।</div>';return;}
  let cursor=0;
  function appendBatch(){
   if(sequence!==renderSequence)return;
-  const batch=rows.slice(cursor,cursor+24);
+  const batch=rows.slice(cursor,cursor+12);
   const html=batch.map(({x,index})=>{
-   let modeContent="";
-   if(activeMode==="translation")modeContent='<div class="meaning"><b>বাংলা অনুবাদ:</b> '+escHtml(x.m)+'</div>';
-   else if(activeMode==="word")modeContent=renderWordView(x);
-   else modeContent='<div class="translit"><b>আরবি উচ্চারণ:</b> '+escHtml(x.u)+'</div>';
-   return '<article class="item dua-all-card" data-dua-index="'+index+'"><div class="content"><div class="tag">'+escHtml(x.c)+'</div><div class="name">'+(index+1)+'. '+escHtml(x.t)+'</div><button type="button" class="dua-open-button" data-open-dua="'+index+'">দুআটি খুলুন — আরবি • বাংলা অনুবাদ • শব্দে শব্দে</button>'+(activeMode==="word"?'':('<div class="ar" lang="ar" dir="rtl">'+(x.displayArabic||x.a)+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')))+modeContent+'<div class="source"><b>দলিল:</b> '+escHtml(x.s)+'</div><div class="dua-pronunciation"><div class="dua-audio-actions"><button type="button" data-dua-speak="'+index+'">▶ উচ্চারণ শুনুন</button><button type="button" class="stop" data-dua-stop>■ বন্ধ করুন</button><button type="button" class="stop" data-dua-install>আরবি কণ্ঠ সেটআপ</button><span class="dua-audio-status" data-dua-status="'+index+'" aria-live="polite"></span></div></div></div></article>';
+   const arabic=x.displayArabic||x.a;
+   return '<article class="item dua-all-card" data-dua-index="'+index+'"><div class="content"><div class="tag">'+escHtml(x.c)+'</div><div class="name">'+(index+1)+'. '+escHtml(x.t)+'</div><section class="dua-section"><h3 class="dua-section-title">আরবি</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'</section><section class="dua-section"><h3 class="dua-section-title">বাংলা অনুবাদ</h3><div class="meaning">'+escHtml(x.m)+'</div><div class="translit"><b>বাংলা উচ্চারণ:</b> '+escHtml(x.u)+'</div></section><section class="dua-section"><h3 class="dua-section-title">শব্দে শব্দে</h3>'+renderWordView(x,false)+'</section><div class="source"><b>দলিল:</b> '+escHtml(x.s)+'</div><div class="dua-pronunciation"><div class="dua-audio-actions"><button type="button" data-dua-speak="'+index+'">▶ উচ্চারণ শুনুন</button><button type="button" class="stop" data-dua-stop>■ বন্ধ করুন</button><button type="button" class="stop" data-dua-install>আরবি কণ্ঠ সেটআপ</button><span class="dua-audio-status" data-dua-status="'+index+'" aria-live="polite"></span></div></div></div></article>';
   }).join("");
   list.insertAdjacentHTML("beforeend",html);
   cursor+=batch.length;
-  if(activeMode==="word")observeWordGrids();
   if(cursor<rows.length)requestAnimationFrame(appendBatch);
  }
  requestAnimationFrame(appendBatch);
