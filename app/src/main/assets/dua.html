@@ -89,7 +89,7 @@ let cats=["সবগুলো",...new Set(data.map(x=>x.c))];let active="সব�
 const filters=document.getElementById("filters"),list=document.getElementById("list"),q=document.getElementById("q"),count=document.getElementById("count"),viewModes=document.getElementById("viewModes");
 function escHtml(value){return String(value==null?"":value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 const WORD_CACHE_KEY="nazirpuri_dua_word_bn_v2";let duaWordCache={};try{duaWordCache=JSON.parse(localStorage.getItem(WORD_CACHE_KEY)||"{}")}catch(e){}
-function cleanArabicWord(word){return String(word||"").normalize("NFC").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,"").trim();}
+function cleanArabicWord(word){return String(word||"").normalize("NFC").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ\u060C\u061B\u061F.,!?؛،()\[\]{}]/g,"").trim();}
 function arabicTokens(text){const box=document.createElement("div");box.innerHTML=String(text||"").replace(/<br\s*\/?\s*>/gi," ");return (box.textContent||"").match(/[\u0600-\u06FF]+/g)||[];}
 /* শব্দার্থগুলো বাংলা পূর্ণ অনুবাদের ভাব ও দোয়ার বাক্য-প্রসঙ্গ ধরে সাজানো। */
 const contextualWordGlossary={
