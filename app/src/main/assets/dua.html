@@ -22,6 +22,17 @@ header .mark{color:var(--gold);font-size:25px}h1{font-size:23px;margin:5px 0}hea
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
 button,input,select,textarea{font-family:inherit}
+
+/* সব দুআর আরবি লেখা মাঝখানে; RTL অক্ষর বিন্যাস অক্ষুণ্ণ */
+.ar,
+.surah-arabic,
+.word-ar,
+.dua-reader-content .ar {
+  direction: rtl !important;
+  text-align: center !important;
+  unicode-bidi: plaintext;
+}
+
 </style></head><body>
 <header><div class="mark">۞</div><h1>দৈনন্দিন মাসনূন দু‘আ</h1><p>কুরআন ও সহীহ সুন্নাহর আলোকে • আরবি, উচ্চারণ, অর্থ ও দলিলসহ</p></header>
 <main class="wrap">
