@@ -17,7 +17,7 @@ header .mark{color:var(--gold);font-size:25px}h1{font-size:23px;margin:5px 0}hea
 .surah-block{background:#fbfdfb;border:1px solid #e3ebe4;border-radius:12px;padding:12px 11px;margin:9px 0 12px}.surah-title{font-family:'SolaimanLipi',sans-serif;font-size:17px;font-weight:700;color:#176044;text-align:center;padding:2px 0 9px;border-bottom:1px solid #e6eee7;margin-bottom:8px}.surah-arabic{font-family:'Noorehuda',serif;font-size:25px;line-height:2.15;text-align:right;direction:rtl;color:#172f23}
 .translit{font-size:14px;line-height:1.8;color:#496252;margin:4px 0}.meaning{font-size:14px;line-height:1.85;background:#f6f9f6;border-radius:10px;padding:10px 11px;margin:8px 0}.source{font-size:12px;color:#66786d;line-height:1.7;margin-top:9px;border-top:1px dashed #dce6de;padding-top:8px}.source b{color:#315b42}
 .empty{text-align:center;color:var(--muted);padding:25px}.footer{text-align:center;color:#758479;font-size:11px;line-height:1.7;padding:18px 8px}
- .dua-section{margin:12px 0 15px;padding-top:10px;border-top:1px solid #e3ebe4}.dua-section-title{font:700 16px SolaimanLipi,sans-serif;color:#176044;margin:0 0 8px;text-align:center}.dua-section .meaning{font-size:15px;line-height:2}.dua-section.virtue .meaning{white-space:pre-line}.dua-section .word-grid{margin-top:8px}</style><style>@font-face{font-family:'Noorehuda';src:url('Noorehuda.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+ .dua-section{margin:12px 0 15px;padding-top:10px;border-top:1px solid #e3ebe4}.dua-section-title{font:700 16px SolaimanLipi,sans-serif;color:#176044;margin:0 0 8px;text-align:center}.dua-section .meaning{font-size:15px;line-height:2}.dua-section.virtue{margin-top:14px;padding-top:10px;border-top:1px solid #f0dfb5}.dua-section.virtue .dua-section-title{color:#9a6810;font-size:17px;letter-spacing:.1px}.dua-section.virtue .meaning{white-space:pre-line;background:linear-gradient(135deg,#fff9e9 0%,#fffdf6 100%);border:1px solid #f0dfb5;border-left:4px solid #d49a22;border-radius:11px;padding:11px 12px;color:#59451e;font-size:14px;line-height:1.85;box-shadow:0 2px 7px rgba(128,92,24,.07)}.dua-section.virtue .meaning b{color:#865b0b}.dua-section.virtue .virtue-ref{display:block;text-align:right;color:#866b39;font-size:12px;margin-top:6px}.dua-section .word-grid{margin-top:8px}</style><style>@font-face{font-family:'Noorehuda';src:url('Noorehuda.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 /* App-wide bundled Bengali font: SolaimanLipi */
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
@@ -268,22 +268,23 @@ function observeWordGrids(){
 }
 function virtueBlock(x){
  const specific={
-  "সাইয়্যিদুল ইস্তিগফার":"রাসূলুল্লাহ ﷺ জানিয়েছেন, যে ব্যক্তি সকালে দৃঢ় বিশ্বাসের সঙ্গে এটি পড়ে সেদিন সন্ধ্যার আগে মারা যায়, সে জান্নাতিদের অন্তর্ভুক্ত হবে; আর সন্ধ্যায় পড়ে সকাল হওয়ার আগে মারা গেলে সেও জান্নাতিদের অন্তর্ভুক্ত হবে। (সহীহ আল-বুখারী ৬৩০৬)",
-  "দুশ্চিন্তা ও দুঃখ থেকে আশ্রয়":"দুর্বল বর্ণনায় এসেছে: এক সাহাবি দুশ্চিন্তা ও ঋণের কষ্টের কথা জানালে রাসূলুল্লাহ ﷺ তাঁকে এ দুআটি সকাল-সন্ধ্যায় পড়তে শিক্ষা দেন। বর্ণনায় আছে, তিনি তা পড়ার পর আল্লাহ তাঁর দুশ্চিন্তা দূর করেন এবং ঋণ পরিশোধের ব্যবস্থা করে দেন। (সুনান আবু দাউদ ১৫৫৫)।",
-  "সর্বপ্রকার অনিষ্ট থেকে হেফাজত":"সকাল ও সন্ধ্যায় তিনবার এ দুআ পড়লে আল্লাহর ইচ্ছায় সেদিন কোনো কিছু তার ক্ষতি করতে পারবে না। (সুনান আবু দাউদ ৫০৮৮; জামে‘ আত-তিরমিযী ৩৩৮৮)",
-  "সৃষ্টির অনিষ্ট থেকে আশ্রয়":"কোনো স্থানে অবস্থান করে এ দুআ পড়লে সেখান থেকে চলে যাওয়া পর্যন্ত কোনো কিছু তার ক্ষতি করতে পারবে না—এ মর্মে সহীহ হাদীস বর্ণিত হয়েছে। (সহীহ মুসলিম ২৭০৮)",
-  "তিন কুল পড়ে আত্মরক্ষা":"সূরা ইখলাস, ফালাক ও নাস সকাল-সন্ধ্যায় তিনবার পড়লে তা পাঠকারীর জন্য যথেষ্ট হবে—এ মর্মে হাদীস বর্ণিত হয়েছে। (সুনান আবু দাউদ ৫০৮২; জামে‘ আত-তিরমিযী ৩৫৭৫)",
-  "আযানের পর":"আযানের পর নবী ﷺ-এর জন্য নির্ধারিত ওসীলা প্রার্থনার দুআ পড়লে কিয়ামতের দিন তাঁর শাফাআত লাভের সুসংবাদ এসেছে। (সহীহ আল-বুখারী ৬১৪)",
-  "অজুর পর":"যে ব্যক্তি সুন্দরভাবে অজু করে এ সাক্ষ্য পাঠ করে, তার জন্য জান্নাতের আটটি দরজা খুলে দেওয়ার সুসংবাদ হাদীসে এসেছে। (সহীহ মুসলিম ২৩৪)",
-  "টয়লেটে প্রবেশের আগে":"এ দুআ পাঠের মাধ্যমে জিন ও শয়তানের অনিষ্ট থেকে আল্লাহর আশ্রয় চাওয়া হয়। (সহীহ আল-বুখারী ১৪২; সহীহ মুসলিম ৩৭৫)\n\nদুর্বল বর্ণনায় এসেছে: টয়লেটে প্রবেশের সময় ‘বিসমিল্লাহ’ বললে তা জিনের দৃষ্টি থেকে আড়াল/পর্দা হয়। (জামে‘ আত-তিরমিযী ৬০৬)।",
-  "ঘুমানোর সময়":"দুর্বল বর্ণনায় এসেছে: যে ব্যক্তি পবিত্র অবস্থায় আল্লাহর যিকির করতে করতে শয্যা গ্রহণ করে ঘুমিয়ে পড়ে, এরপর রাতে জেগে দুনিয়া ও আখিরাতের কল্যাণ প্রার্থনা করে, আল্লাহ তাকে তা দান করেন। (জামে‘ আত-তিরমিযী ৩৫২৬)।",
-  "বাড়ি থেকে বের হওয়ার সময়":"এ দুআ পড়ে বের হলে তাকে বলা হয়: তোমাকে হিদায়াত দেওয়া হয়েছে, তোমার জন্য যথেষ্ট করা হয়েছে এবং তোমাকে রক্ষা করা হয়েছে; শয়তান তার থেকে দূরে সরে যায়। (সুনান আবু দাউদ ৫০৯৫; জামে‘ আত-তিরমিযী ৩৪২৬)",
-  "বাড়িতে প্রবেশের সময়":"ঘরে প্রবেশের সময় আল্লাহর নাম স্মরণ করলে শয়তান সেখানে রাতযাপনের সুযোগ পায় না; খাবারের সময়ও আল্লাহর নাম নিলে তার খাবারের অংশ থাকে না। (সহীহ মুসলিম ২০১৮)",
-  "বিপদে ইউনুস (আ.)-এর দুআ":"ইউনুস (আ.)-এর এ দুআর মাধ্যমে কোনো মুসলিম আল্লাহর কাছে প্রার্থনা করলে আল্লাহ তার প্রার্থনায় সাড়া দেন—এ মর্মে হাদীস বর্ণিত হয়েছে। (জামে‘ আত-তিরমিযী ৩৫০৫)",
-  "ঘুমানোর আগে আয়াতুল কুরসি":"ঘুমানোর আগে আয়াতুল কুরসি পাঠ করলে আল্লাহর পক্ষ থেকে একজন রক্ষক নিযুক্ত থাকেন এবং সকাল পর্যন্ত শয়তান কাছে আসতে পারে না—এ মর্মে সহীহ বুখারীতে বর্ণিত হয়েছে। (সহীহ আল-বুখারী ২৩১১)"
+  "সাইয়্যিদুল ইস্তিগফার":"সকালে দৃঢ় বিশ্বাসের সঙ্গে এ দুআ পড়ে সেদিন সন্ধ্যার আগে মারা গেলে, অথবা সন্ধ্যায় পড়ে সকাল হওয়ার আগে মারা গেলে জান্নাত লাভের সুসংবাদ এসেছে। (সহীহ আল-বুখারী ৬৩০৬)",
+  "দুশ্চিন্তা ও দুঃখ থেকে আশ্রয়":"এক সাহাবি দুশ্চিন্তা ও ঋণের কষ্টের কথা জানালে রাসূলুল্লাহ ﷺ তাঁকে এ দুআ সকাল-সন্ধ্যায় পড়তে শিক্ষা দেন। বর্ণনায় আছে, এতে তাঁর দুশ্চিন্তা দূর হয় এবং ঋণ পরিশোধের ব্যবস্থা হয়। (সুনান আবু দাউদ ১৫৫৫)",
+  "সর্বপ্রকার অনিষ্ট থেকে হেফাজত":"সকাল-সন্ধ্যায় তিনবার এ দুআ পড়লে আল্লাহর ইচ্ছায় সেদিন কোনো কিছু তার ক্ষতি করতে পারবে না। (সুনান আবু দাউদ ৫০৮৮; জামে‘ আত-তিরমিযী ৩৩৮৮)",
+  "সৃষ্টির অনিষ্ট থেকে আশ্রয়":"কোনো স্থানে এ দুআ পড়লে সেখান থেকে চলে যাওয়া পর্যন্ত অনিষ্ট থেকে নিরাপদ থাকার কথা বর্ণিত হয়েছে। (সহীহ মুসলিম ২৭০৮)",
+  "তিন কুল পড়ে আত্মরক্ষা":"সূরা ইখলাস, ফালাক ও নাস সকাল-সন্ধ্যায় তিনবার পড়া যথেষ্ট হওয়ার কথা বর্ণিত হয়েছে। (সুনান আবু দাউদ ৫০৮২; জামে‘ আত-তিরমিযী ৩৫৭৫)",
+  "আযানের পর":"আযানের পর এ দুআ পড়লে কিয়ামতের দিন রাসূলুল্লাহ ﷺ-এর শাফাআত লাভের সুসংবাদ এসেছে। (সহীহ আল-বুখারী ৬১৪)",
+  "অজুর পর":"সুন্দরভাবে অজু করে এ সাক্ষ্য পাঠ করলে জান্নাতের আটটি দরজা খুলে দেওয়ার সুসংবাদ এসেছে। (সহীহ মুসলিম ২৩৪)",
+  "টয়লেটে প্রবেশের আগে":"এ দুআ পড়ে জিন ও শয়তানের অনিষ্ট থেকে আল্লাহর আশ্রয় চাওয়া হয়। (সহীহ আল-বুখারী ১৪২; সহীহ মুসলিম ৩৭৫)\n\nবর্ণনায় এসেছে, প্রবেশের সময় ‘বিসমিল্লাহ’ বললে তা জিনের দৃষ্টি থেকে আড়াল হয়। (জামে‘ আত-তিরমিযী ৬০৬)",
+  "ঘুমানোর সময়":"বর্ণনায় এসেছে, পবিত্র অবস্থায় যিকির করে ঘুমালে এবং রাতে জেগে কল্যাণ প্রার্থনা করলে আল্লাহ তা দান করেন। (জামে‘ আত-তিরমিযী ৩৫২৬)",
+  "বাড়ি থেকে বের হওয়ার সময়":"এ দুআ পড়ে বের হলে হিদায়াত, যথেষ্টতা ও নিরাপত্তার সুসংবাদ দেওয়া হয় এবং শয়তান দূরে সরে যায়। (সুনান আবু দাউদ ৫০৯৫; জামে‘ আত-তিরমিযী ৩৪২৬)",
+  "বাড়িতে প্রবেশের সময়":"ঘরে প্রবেশের সময় আল্লাহর নাম নিলে শয়তান সেখানে রাতযাপন ও খাবারের সুযোগ পায় না। (সহীহ মুসলিম ২০১৮)",
+  "বিপদে ইউনুস (আ.)-এর দুআ":"এ দুআর মাধ্যমে কোনো মুসলিম আল্লাহর কাছে প্রার্থনা করলে তাঁর ডাকে সাড়া দেওয়া হয়—এ মর্মে বর্ণনা এসেছে। (জামে‘ আত-তিরমিযী ৩৫০৫)",
+  "ঘুমানোর আগে আয়াতুল কুরসি":"ঘুমানোর আগে আয়াতুল কুরসি পড়লে সকাল পর্যন্ত শয়তান কাছে আসতে পারে না—এ সুসংবাদ বর্ণিত হয়েছে। (সহীহ আল-বুখারী ২৩১১)"
  };
- const general='<div>দুআ নিজেই একটি মহান ইবাদত। আল্লাহ তাআলা তাঁকে ডাকতে নির্দেশ দিয়েছেন এবং দুআ কবুলের প্রতিশ্রুতি দিয়েছেন। তাই বিনয় ও আন্তরিকতার সঙ্গে তাঁর কাছে প্রার্থনা করুন।</div><div style="font-family:Noorehuda,serif;font-size:25px;line-height:2.1;text-align:center;direction:rtl;margin:12px 0 8px;color:#172f23">وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ ۚ إِنَّ الَّذِينَ يَسْتَكْبِرُونَ عَنْ عِبَادَتِي سَيَدْخُلُونَ جَهَنَّمَ دَاخِرِينَ</div><div><b>অর্থ:</b> “তোমাদের রব বলেছেন, তোমরা আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেব। নিশ্চয়ই যারা অহংকারবশত আমার ইবাদত থেকে বিমুখ হয়, তারা অপমানিত অবস্থায় জাহান্নামে প্রবেশ করবে।”</div><div style="text-align:center;color:#66786d;font-size:13px;margin-top:8px">— আল-কুরআন, সূরা গাফির, আয়াত ৬০</div><div style="font-size:12px;color:#68796e;margin-top:8px">এ দুআর জন্য আলাদা কোনো নির্দিষ্ট সওয়াব বা ফলাফল সহিহ দলিলে উল্লেখ না থাকলে তা নির্দিষ্ট করে বলা হয়নি।</div>';
- return '<section class="dua-section virtue"><h3 class="dua-section-title">ফজিলত</h3><div class="meaning">'+escHtml(specific[x.t]||general)+'</div></section>';
+ const general='<div>দুআ একটি মহান ইবাদত। আল্লাহ বলেন:</div><div style="font-family:Noorehuda,serif;font-size:23px;line-height:2;text-align:center;direction:rtl;margin:8px 0;color:#172f23">ادْعُونِي أَسْتَجِبْ لَكُمْ</div><div><b>অর্থ:</b> “তোমরা আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেব।”</div><span class="virtue-ref">— আল-কুরআন, সূরা গাফির, আয়াত ৬০</span>';
+ const body=specific[x.t]?escHtml(specific[x.t]):general;
+ return '<section class="dua-section virtue"><h3 class="dua-section-title">✦ ফজিলত ও শিক্ষা</h3><div class="meaning">'+body+'</div></section>';
 }
 function render(preserveIndex=null){
  const sequence=++renderSequence;
