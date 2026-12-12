@@ -217,16 +217,17 @@ function getContextualWordMeaning(word){const key=cleanArabicWord(word);return n
    এতে "لا إله إلا الله" বা "رب العالمين"-এর মতো বাক্যাংশ আলাদা শব্দে ভেঙে ভুল অর্থ দেখায় না। */
 const phraseGlossaryKeys=Object.keys(normalizedWordGlossary).filter(k=>k.includes(" ")).sort((a,b)=>b.split(" ").length-a.split(" ").length);
 function segmentArabicForWordMeaning(text){
- const tokens=arabicTokens(text).map(cleanArabicWord).filter(Boolean),segments=[];
+ /* প্রদর্শনে মূল আরবি টোকেনের হরকত অক্ষুণ্ণ থাকবে; শুধু অর্থ মেলানোর সময় হরকত বাদ দিয়ে তুলনা হবে। */
+ const tokens=arabicTokens(text).filter(Boolean),normalizedTokens=tokens.map(cleanArabicWord),segments=[];
  for(let i=0;i<tokens.length;){
    let matched=null,matchedCount=0;
    for(const phrase of phraseGlossaryKeys){
      const parts=phrase.split(" ");
-     if(parts.length<=matchedCount||i+parts.length>tokens.length)continue;
-     if(parts.every((part,n)=>part===tokens[i+n])){matched=phrase;matchedCount=parts.length;break;}
+     if(parts.length<=matchedCount||i+parts.length>normalizedTokens.length)continue;
+     if(parts.every((part,n)=>part===normalizedTokens[i+n])){matched=phrase;matchedCount=parts.length;break;}
    }
    if(matched){segments.push({ar:tokens.slice(i,i+matchedCount).join(" "),bn:normalizedWordGlossary[matched]});i+=matchedCount;}
-   else{segments.push({ar:tokens[i],bn:getContextualWordMeaning(tokens[i])||"পৃথক অর্থ নির্ধারিত নয়"});i++;}
+   else{segments.push({ar:tokens[i],bn:getContextualWordMeaning(normalizedTokens[i])||"পৃথক অর্থ নির্ধারণ করা হয়নি"});i++;}
  }
  return segments;
 }
