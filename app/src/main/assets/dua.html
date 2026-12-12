@@ -35,14 +35,16 @@ button,input,select,textarea{font-family:inherit}
 
 
 /* ডান পাশে দ্রুত উপর-নিচে যাওয়ার স্থির স্ক্রল নিয়ন্ত্রণ */
-.dua-scroll-tools{position:fixed;right:7px;top:50%;transform:translateY(-50%);z-index:10020;display:flex;flex-direction:column;align-items:center;gap:7px;padding:7px 5px;border:1px solid #d5e3d8;border-radius:22px;background:#ffffffed;box-shadow:0 3px 14px #173d2526;backdrop-filter:blur(5px)}
-.dua-scroll-tools button{width:38px;height:42px;border:0;border-radius:16px;background:linear-gradient(145deg,#0c4934,#19734f);color:#fff;font:700 25px Arial,sans-serif;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px #0c493433;touch-action:manipulation}
+/* সরু ও হালকা স্ক্রল নিয়ন্ত্রণ; মূল লেখার জায়গা দখল করবে না */
+.dua-scroll-tools{position:fixed;right:2px;top:50%;transform:translateY(-50%);z-index:10020;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;border:1px solid #d5e3d899;border-radius:14px;background:#ffffffa8;box-shadow:0 1px 5px #173d2518;backdrop-filter:blur(2px)}
+.dua-scroll-tools button{width:22px;height:24px;border:0;border-radius:8px;background:#0c4934b8;color:#fff;font:700 15px Arial,sans-serif;line-height:1;display:grid;place-items:center;box-shadow:none;touch-action:manipulation;padding:0}
 .dua-scroll-tools button:active{transform:scale(.94)}
-.dua-scroll-tools span{font:10px SolaimanLipi,sans-serif;color:#315b42;writing-mode:vertical-rl;letter-spacing:.3px}
-.dua-scroll-track{position:relative;width:28px;height:150px;border-radius:16px;background:#e7efe9;border:1px solid #cbdccf;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize}
-.dua-scroll-thumb{position:absolute;left:3px;top:0;width:20px;height:34px;border-radius:12px;background:linear-gradient(145deg,#d8b66b,#b58b3d);border:2px solid #fff;box-shadow:0 1px 5px #173d2540;touch-action:none;pointer-events:none}
-@media(max-height:520px){.dua-scroll-track{height:100px}}
-@media(max-width:420px){.dua-scroll-tools{right:4px;padding:6px 4px;gap:5px}.dua-scroll-tools button{width:34px;height:38px;font-size:23px}}
+.dua-scroll-tools span{display:none}
+.dua-scroll-track{position:relative;width:12px;height:104px;border-radius:8px;background:#e7efe988;border:1px solid #cbdccf88;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize}
+.dua-scroll-thumb{position:absolute;left:2px;top:0;width:6px;height:22px;border-radius:6px;background:#b58b3dcc;border:1px solid #fff;box-shadow:0 1px 2px #173d2520;touch-action:none;pointer-events:none}
+.wrap,.dua-reader-content{padding-right:34px}
+@media(max-height:520px){.dua-scroll-track{height:76px}}
+@media(max-width:420px){.dua-scroll-tools{right:1px;padding:3px 1px;gap:3px}.dua-scroll-tools button{width:20px;height:22px;font-size:14px}.dua-scroll-track{width:10px}.dua-scroll-thumb{left:1px;width:6px}}
 </style></head><body>
 <header><div class="mark">۞</div><h1>দৈনন্দিন মাসনূন দু‘আ</h1><p>কুরআন ও সহীহ সুন্নাহর আলোকে • আরবি, উচ্চারণ, অর্থ ও দলিলসহ</p></header>
 <main class="wrap">
