@@ -297,10 +297,11 @@ function formatHadithRefs(value){
   "মুসনাদ আহমাদ","মুয়াত্তা ইমাম মালিক","মুয়াত্তা ইমাম মালিক"
  ];
  const re=new RegExp("("+books.join("|")+")\\s*(?:,?\\s*(?:(?:হাদীস|হাদিস)\\s*)?(?:নং|নম্বর)\\s*)?[:：,]?\\s*([০-৯0-9]+)","g");
- return escHtml(String(value||"").replace(re,(match,book,number)=>{
+ const formatted=String(value||"").replace(re,(match,book,number)=>{
   const canonical=/^(?:সুনান|সুনানে) আবু দাউদ$/.test(book) ? "সুনানে আবু দাউদ" : book;
   return canonical+" হাদীস নং - "+number;
- }));
+ });
+ return escHtml(formatted).replace(/\\(([^()]*হাদীস নং -[^()]*)\\)/g,"$1");
 }
 function render(preserveIndex=null){
  const sequence=++renderSequence;
