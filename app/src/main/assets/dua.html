@@ -301,7 +301,7 @@ function formatHadithRefs(value){
   const canonical=/^(?:সুনান|সুনানে) আবু দাউদ$/.test(book) ? "সুনানে আবু দাউদ" : book;
   return canonical+" হাদীস নং - "+number;
  });
- return escHtml(formatted).replace(/\\(([^()]*হাদীস নং -[^()]*)\\)/g,"$1");
+ return escHtml(formatted).replace(/\(([^()]*)\)/g,(match,inside)=>inside.includes("হাদীস নং -")?inside:match);
 }
 function render(preserveIndex=null){
  const sequence=++renderSequence;
