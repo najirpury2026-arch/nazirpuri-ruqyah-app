@@ -282,9 +282,14 @@ function virtueBlock(x){
   "বিপদে ইউনুস (আ.)-এর দুআ":"এ দুআর মাধ্যমে কোনো মুসলিম আল্লাহর কাছে প্রার্থনা করলে তাঁর ডাকে সাড়া দেওয়া হয়—এ মর্মে বর্ণনা এসেছে। (জামে‘ আত-তিরমিযী ৩৫০৫)",
   "ঘুমানোর আগে আয়াতুল কুরসি":"ঘুমানোর আগে আয়াতুল কুরসি পড়লে সকাল পর্যন্ত শয়তান কাছে আসতে পারে না—এ সুসংবাদ বর্ণিত হয়েছে। (সহীহ আল-বুখারী ২৩১১)"
  };
- const general='<div>দুআ শুধু প্রার্থনা নয়; এটি আল্লাহর প্রতি বান্দার গভীর ইবাদত ও নির্ভরতার প্রকাশ। আল্লাহ তাআলা বান্দাদের তাঁকে ডাকতে আদেশ করেছেন এবং দুআ কবুলের আশ্বাস দিয়েছেন। তাই বিনয়, আন্তরিকতা ও পূর্ণ আশাবাদ নিয়ে তাঁর কাছেই প্রার্থনা করুন।</div><div style="font-family:Noorehuda,serif;font-size:23px;line-height:2;text-align:center;direction:rtl;margin:8px 0;color:#172f23">ادْعُونِي أَسْتَجِبْ لَكُمْ</div><div><b>অর্থ:</b> “তোমরা আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেব।”</div><span class="virtue-ref">— আল-কুরআন, সূরা গাফির, আয়াত ৬০</span>';
+ const general='<div>দুআ শুধু প্রার্থনা নয়; বরং এটি আল্লাহর প্রতি বান্দার গভীর ইবাদত, ভালোবাসা ও নির্ভরতার এক অনন্য প্রকাশ। মহান আল্লাহ তাঁর বান্দাদের তাঁকে ডাকতে আদেশ করেছেন এবং দুআ কবুলের প্রতিশ্রুতি দিয়েছেন। তাই বিনয়, আন্তরিকতা ও অটুট আশাবাদ নিয়ে একমাত্র তাঁর কাছেই প্রার্থনা করুন।</div><div style="font-family:Noorehuda,serif;font-size:23px;line-height:2;text-align:center;direction:rtl;margin:8px 0;color:#172f23">ادْعُونِي أَسْتَجِبْ لَكُمْ</div><div><b>অর্থ:</b> “তোমরা আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেব।”</div><span class="virtue-ref">— আল-কুরআন, সূরা গাফির, আয়াত ৬০</span>';
  const body=specific[x.t]?escHtml(specific[x.t]):general;
  return '<section class="dua-section virtue"><h3 class="dua-section-title">✦ ফজিলত ও শিক্ষা</h3><div class="meaning">'+body+'</div></section>';
+}
+function formatHadithRefs(value){
+ const books="সহীح আল-বухاري|সহীহ আল-বুখারী|সহীহ মুসলিম|সুনান আবু দাউদ|জামে‘ আত-তিরমিযী|জামে' আত-তিরমিযী|সুনান আন-নাসাঈ|সুনান ইবনে মাজাহ|মুসনাদ আহমাদ|মুয়াত্তা ইমাম মালিক|মুয়াত্তা ইমাম মালিক";
+ const re=new RegExp("("+books+")\\s+([০-৯0-9]+)","g");
+ return escHtml(String(value||"").replace(re,"$1, হাদীস নং: $2"));
 }
 function render(preserveIndex=null){
  const sequence=++renderSequence;
@@ -307,7 +312,7 @@ function render(preserveIndex=null){
    if(activeMode==="translation")section='<section class="dua-section"><h3 class="dua-section-title">আরবি দুআ</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<h3 class="dua-section-title">বাংলা অনুবাদ</h3><div class="meaning">'+escHtml(x.m)+'</div></section>';
    else if(activeMode==="word")section='<section class="dua-section"><h3 class="dua-section-title">শব্দে শব্দে</h3>'+renderWordView(x,false)+'</section>';
    else section='<section class="dua-section"><h3 class="dua-section-title">আরবি দুআ</h3><div class="ar" lang="ar" dir="rtl">'+arabic+'</div>'+(x.displayArabic?'<div class="source">শব্দ বোঝার সুবিধার্থে সাজানো প্রদর্শন-ক্রম; মূল হাদীসের শব্দক্রম: '+escHtml(x.a)+'</div>':'')+'<div class="translit"><b>বাংলা উচ্চারণ:</b> '+escHtml(x.u)+'</div><div class="dua-pronunciation"><div class="dua-audio-actions"><button type="button" data-dua-speak="'+index+'">▶ উচ্চারণ শুনুন</button><button type="button" class="stop" data-dua-stop>■ বন্ধ করুন</button><button type="button" class="stop" data-dua-install>আরবি কণ্ঠ সেটআপ</button><span class="dua-audio-status" data-dua-status="'+index+'" aria-live="polite"></span></div></div></section>';
-   return '<article class="item dua-all-card" data-dua-index="'+index+'"><div class="content"><div class="tag">'+escHtml(x.c)+'</div><div class="name">'+toBanglaDigits(String(index+1).padStart(2,"0"))+'. '+escHtml(x.t)+'</div>'+section+'<div class="source"><b>দলিল:</b> '+escHtml(x.s)+'</div>'+virtueBlock(x)+'</div></article>';
+   return '<article class="item dua-all-card" data-dua-index="'+index+'"><div class="content"><div class="tag">'+escHtml(x.c)+'</div><div class="name">'+toBanglaDigits(String(index+1).padStart(2,"0"))+'. '+escHtml(x.t)+'</div>'+section+'<div class="source"><b>দলিল:</b> '+formatHadithRefs(x.s)+'</div>'+virtueBlock(x)+'</div></article>';
   }).join("");
   list.insertAdjacentHTML("beforeend",html);
   cursor+=batch.length;
