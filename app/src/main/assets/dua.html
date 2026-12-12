@@ -295,14 +295,29 @@ function render(preserveIndex=null){
 }
 list.addEventListener("click",e=>{const speak=e.target.closest("[data-dua-speak]");if(speak){const index=Number(speak.dataset.duaSpeak),x=data[index],status=list.querySelector('[data-dua-status="'+index+'"]');if(!x)return;activeAudioStatus=status;if(status)status.textContent="আরবি কণ্ঠ প্রস্তুত হচ্ছে…";if(window.AndroidDuaTts&&window.AndroidDuaTts.speak)window.AndroidDuaTts.speak(arabicTokens(x.displayArabic||x.a).join(" "));else if(status)status.textContent="এই সুবিধার জন্য অ্যাপের Android সংস্করণ ব্যবহার করুন।";return;}if(e.target.closest("[data-dua-stop]")){if(window.AndroidDuaTts&&window.AndroidDuaTts.stop)window.AndroidDuaTts.stop();if(activeAudioStatus)activeAudioStatus.textContent="পাঠ বন্ধ করা হয়েছে।";return;}if(e.target.closest("[data-dua-install]")){const button=e.target.closest("[data-dua-install]"),card=button.closest(".dua-all-card"),status=card&&card.querySelector(".dua-audio-status");activeAudioStatus=status;if(window.AndroidDuaTts&&window.AndroidDuaTts.installArabicVoice){if(status)status.textContent="আরবি কণ্ঠ সেটআপ স্ক্রিন খোলা হচ্ছে…";window.AndroidDuaTts.installArabicVoice();}else if(status)status.textContent="অ্যাপের Android সংস্করণে এই সুবিধা পাওয়া যাবে।";}});
 
-// আরবি, বাংলা অনুবাদ ও শব্দে-শব্দে—তিন প্রদর্শন ধরনেই ডান পাশের দ্রুত স্ক্রল কাজ করবে।
+// আরবি, বাংলা অনুবাদ ও শব্দে-শব্দে—যে কনটেইনারে পৃষ্ঠা স্ক্রল হচ্ছে, সেটিতেই দ্রুত যাওয়া।
 (function(){
  const topBtn=document.getElementById("duaScrollTop");
  const bottomBtn=document.getElementById("duaScrollBottom");
- function scrollTarget(){const reader=document.querySelector(".dua-reader");return reader&&getComputedStyle(reader).display!=="none"?reader:null;}
- function goTo(edge){const target=scrollTarget();const top=edge==="top"?0:(target?Math.max(0,target.scrollHeight-target.clientHeight):Math.max(0,document.documentElement.scrollHeight-window.innerHeight));if(target)target.scrollTo({top,behavior:"smooth"});else window.scrollTo({top,behavior:"smooth"});}
- if(topBtn)topBtn.addEventListener("click",()=>goTo("top"));
- if(bottomBtn)bottomBtn.addEventListener("click",()=>goTo("bottom"));
+ function getScrollTarget(){
+   const reader=document.getElementById("duaReader");
+   if(reader && reader.getClientRects().length && getComputedStyle(reader).display!=="none" && reader.clientHeight>0 && reader.scrollHeight>reader.clientHeight+2) return reader;
+   return document.scrollingElement || document.documentElement || document.body;
+ }
+ function goTo(edge){
+   const target=getScrollTarget();
+   const max=Math.max(0,target.scrollHeight-target.clientHeight);
+   const destination=edge==="top"?0:max;
+   try{target.scrollTo({top:destination,left:0,behavior:"smooth"});}catch(e){}
+   target.scrollTop=destination;
+   if(target===document.scrollingElement || target===document.documentElement || target===document.body){
+     try{window.scrollTo({top:destination,left:0,behavior:"smooth"});}catch(e){}
+     document.documentElement.scrollTop=destination;
+     document.body.scrollTop=destination;
+   }
+ }
+ if(topBtn)topBtn.addEventListener("click",function(e){e.preventDefault();goTo("top");});
+ if(bottomBtn)bottomBtn.addEventListener("click",function(e){e.preventDefault();goTo("bottom");});
 })();
 
 q.addEventListener("input",render);renderFilters();render();
