@@ -20,8 +20,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import android.view.View;
@@ -1547,6 +1545,7 @@ public class MainActivity extends Activity {
     }
 
     private final class DuaTtsBridge {
+        private final java.util.Set<String> activeAudioDownloads = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
         @JavascriptInterface
         public void speak(String text) {
             if (text == null || text.trim().isEmpty()) return;
@@ -1608,6 +1607,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void downloadAudio(String audioId, String audioUrl) {
+            if (!activeAudioDownloads.add(audioId == null ? "" : audioId)) {
+                notifyDuaAudioDownloaded(audioId, "", false, "এই অডিওটি ইতিমধ্যে ডাউনলোড হচ্ছে…");
+                return;
+            }
             if (audioId == null || !audioId.matches("OD-[0-9]{3}(-[0-9]+)?")
                     || audioUrl == null || !audioUrl.matches("https://audio\\.opendua\\.org/hisn/v0\\.0\\.3/OD-[0-9]{3}(-[0-9]+)?\\.mp3")) {
                 notifyDuaAudioDownloaded(audioId, "", false, "অডিওর ঠিকানা যাচাই করা যায়নি.");
@@ -1644,7 +1647,10 @@ public class MainActivity extends Activity {
                     if (temp.exists()) temp.delete();
                     notifyDuaAudioDownloaded(audioId, "", false, "অডিও ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
                     android.util.Log.w("NazirpuriDuaAudio", "Download failed: " + audioId, error);
-                } finally { if (connection != null) connection.disconnect(); }
+                } finally {
+                    if (connection != null) connection.disconnect();
+                    activeAudioDownloads.remove(audioId);
+                }
             }).start();
         }
 
