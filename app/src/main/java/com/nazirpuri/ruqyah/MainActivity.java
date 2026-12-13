@@ -1600,7 +1600,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public String getCachedAudioUrl(String audioId) {
-            if (audioId == null || !audioId.matches("OD-[0-9]{3}(-[0-9]+)?")) return "";
+            if (audioId == null || !audioId.matches("(?:OD-[0-9]{3}(-[0-9]+)?|IA-[0-9]{1,4})")) return "";
             File cached = new File(new File(getFilesDir(), "dua_audio"), audioId + ".mp3");
             return cached.isFile() && cached.length() > 1024 ? android.net.Uri.fromFile(cached).toString() : "";
         }
@@ -1611,8 +1611,12 @@ public class MainActivity extends Activity {
                 notifyDuaAudioDownloaded(audioId, "", false, "এই অডিওটি ইতিমধ্যে ডাউনলোড হচ্ছে…");
                 return;
             }
-            if (audioId == null || !audioId.matches("OD-[0-9]{3}(-[0-9]+)?")
-                    || audioUrl == null || !audioUrl.matches("https://audio\\.opendua\\.org/hisn/v0\\.0\\.3/OD-[0-9]{3}(-[0-9]+)?\\.mp3")) {
+            boolean openDuaAudio = audioId != null && audioId.matches("OD-[0-9]{3}(-[0-9]+)?")
+                    && audioUrl != null && audioUrl.matches("https://audio\\.opendua\\.org/hisn/v0\\.0\\.3/OD-[0-9]{3}(-[0-9]+)?\\.mp3");
+            boolean islamicApiAudio = audioId != null && audioId.matches("IA-[0-9]{1,4}")
+                    && audioUrl != null && audioUrl.matches("https://raw\\.githubusercontent\\.com/islamicapi/masnun-dua/main/audio/[0-9]{1,4}\\.mp3")
+                    && audioId.substring(3).equals(audioUrl.replaceAll(".*/audio/([0-9]{1,4})\\.mp3", "$1"));
+            if (!openDuaAudio && !islamicApiAudio) {
                 notifyDuaAudioDownloaded(audioId, "", false, "অডিওর ঠিকানা যাচাই করা যায়নি.");
                 return;
             }
