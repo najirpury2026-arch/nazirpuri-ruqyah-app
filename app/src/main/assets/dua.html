@@ -55,6 +55,7 @@ button,input,select,textarea{font-family:inherit}
 <nav class="view-modes" id="viewModes" aria-label="দুআ দেখার ধরন"></nav><nav class="filters" id="filters"></nav><div class="count" id="count"></div><section id="list"></section>
 
 <div class="footer">দলিলের হাদীস নম্বর সংস্করণভেদে কিছুটা ভিন্ন হতে পারে। আমলের ক্ষেত্রে কুরআন ও নির্ভরযোগ্য হাদীসকে অগ্রাধিকার দিন।</div>
+<div class="footer">অডিও রেকর্ডিং: Muhammad Jumah for OpenDua • CC BY 4.0<br><a href="https://opendua.org/licence/audio" target="_blank" rel="noopener">অডিও লাইসেন্স ও কৃতিত্ব</a></div>
 </main>
 
 <div class="dua-scroll-tools" aria-label="দ্রুত স্ক্রল">
@@ -339,7 +340,109 @@ function render(preserveIndex=null){
  }
  requestAnimationFrame(appendBatch);
 }
-list.addEventListener("click",e=>{const speak=e.target.closest("[data-dua-speak]");if(speak){const index=Number(speak.dataset.duaSpeak),x=data[index],status=list.querySelector('[data-dua-status="'+index+'"]');if(!x)return;activeAudioStatus=status;if(status)status.textContent="আরবি কণ্ঠ প্রস্তুত হচ্ছে…";if(window.AndroidDuaTts&&window.AndroidDuaTts.speak)window.AndroidDuaTts.speak(arabicTokens(x.displayArabic||x.a).join(" "));else if(status)status.textContent="এই সুবিধার জন্য অ্যাপের Android সংস্করণ ব্যবহার করুন।";return;}if(e.target.closest("[data-dua-stop]")){if(window.AndroidDuaTts&&window.AndroidDuaTts.stop)window.AndroidDuaTts.stop();if(activeAudioStatus)activeAudioStatus.textContent="পাঠ বন্ধ করা হয়েছে।";return;}if(e.target.closest("[data-dua-install]")){const button=e.target.closest("[data-dua-install]"),card=button.closest(".dua-all-card"),status=card&&card.querySelector(".dua-audio-status");activeAudioStatus=status;if(window.AndroidDuaTts&&window.AndroidDuaTts.installArabicVoice){if(status)status.textContent="আরবি কণ্ঠ সেটআপ স্ক্রিন খোলা হচ্ছে…";window.AndroidDuaTts.installArabicVoice();}else if(status)status.textContent="অ্যাপের Android সংস্করণে এই সুবিধা পাওয়া যাবে।";}});
+
+/* OpenDua CC BY 4.0 recitations: attach only exact Arabic-text matches */
+const OPEN_DUA_CATALOGUE="https://opendua.org/v0.0.5/catalogue.json";
+const OPEN_DUA_MAP_KEY="nazirpuri_opendua_audio_map_v1";
+let openDuaAudioMap={};
+let openDuaAudioLoadPromise=null;
+let duaAudioPlayer=null;
+let activeDuaAudioIndex=null;
+
+function normalizeDuaAudioArabic(value){
+ return String(value||"").replace(/<[^>]*>/g," ").normalize("NFKD")
+  .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/[^\u0600-\u06FF]/g,"");
+}
+function buildOpenDuaAudioMap(catalogue){
+ const map={};
+ (catalogue.entries||[]).forEach(entry=>(entry.variations||[]).forEach(variation=>(variation.steps||[]).forEach(step=>{
+  if(step.type!=="recitation")return;
+  const items=(step.items||[]).filter(item=>item&&item.dua&&item.dua.arabic);
+  const recordings=step.recordings||[];
+  if(items.length!==1||recordings.length!==1)return;
+  const key=normalizeDuaAudioArabic(items[0].dua.arabic),url=String(recordings[0].url||"");
+  if(key&&/^https:\/\/audio\.opendua\.org\/hisn\/v0\.0\.3\/OD-\d{3}(?:-\d+)?\.mp3$/.test(url))
+   map[key]={id:url.split("/").pop().replace(/\.mp3$/,""),url};
+ })));
+ return map;
+}
+async function loadOpenDuaAudioMap(){
+ if(openDuaAudioLoadPromise)return openDuaAudioLoadPromise;
+ openDuaAudioLoadPromise=(async()=>{
+  try{const saved=localStorage.getItem(OPEN_DUA_MAP_KEY);if(saved)openDuaAudioMap=JSON.parse(saved)||{};}catch(e){openDuaAudioMap={};}
+  if(Object.keys(openDuaAudioMap).length)return true;
+  if(!navigator.onLine)return false;
+  try{
+   const response=await fetch(OPEN_DUA_CATALOGUE,{cache:"force-cache"});
+   if(!response.ok)throw new Error("catalogue unavailable");
+   openDuaAudioMap=buildOpenDuaAudioMap(await response.json());
+   if(Object.keys(openDuaAudioMap).length)localStorage.setItem(OPEN_DUA_MAP_KEY,JSON.stringify(openDuaAudioMap));
+   return Object.keys(openDuaAudioMap).length>0;
+  }catch(e){return false;}
+ })();
+ return openDuaAudioLoadPromise;
+}
+function setDuaAudioStatus(index,message){
+ const status=list.querySelector('[data-dua-status="'+index+'"]');
+ if(status)status.textContent=message;
+ if(activeDuaAudioIndex===index)activeAudioStatus=status;
+}
+function stopDuaAudioPlayback(){
+ if(duaAudioPlayer){try{duaAudioPlayer.pause();duaAudioPlayer.currentTime=0;}catch(e){}duaAudioPlayer=null;}
+ if(window.AndroidDuaTts&&window.AndroidDuaTts.stop)window.AndroidDuaTts.stop();
+}
+function playDuaAudioFile(index,uri){
+ stopDuaAudioPlayback();activeDuaAudioIndex=index;
+ if(!data[index])return;
+ duaAudioPlayer=new Audio(uri);duaAudioPlayer.preload="auto";
+ duaAudioPlayer.onplaying=()=>setDuaAudioStatus(index,"রেকর্ডিং চলছে — কণ্ঠ: Muhammad Jumah");
+ duaAudioPlayer.onended=()=>setDuaAudioStatus(index,"পাঠ শেষ হয়েছে।");
+ duaAudioPlayer.onerror=()=>setDuaAudioStatus(index,"অডিও চালানো যায়নি। আবার চেষ্টা করুন।");
+ const result=duaAudioPlayer.play();
+ if(result&&result.catch)result.catch(()=>setDuaAudioStatus(index,"অডিও চালু হয়নি। আবার চাপুন।"));
+}
+window.onDuaAudioDownloaded=function(audioId,uri,success,message){
+ const index=activeDuaAudioIndex;if(index===null)return;
+ if(success&&uri)playDuaAudioFile(index,uri);
+ else setDuaAudioStatus(index,message||"অডিও ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+};
+async function speakDua(index){
+ const x=data[index];if(!x)return;
+ activeDuaAudioIndex=index;setDuaAudioStatus(index,"শুদ্ধ পাঠের রেকর্ডিং খোঁজা হচ্ছে…");
+ const ready=await loadOpenDuaAudioMap(),match=openDuaAudioMap[normalizeDuaAudioArabic(x.a)];
+ if(match&&window.AndroidDuaTts&&window.AndroidDuaTts.getCachedAudioUrl){
+  const cached=window.AndroidDuaTts.getCachedAudioUrl(match.id);
+  if(cached){playDuaAudioFile(index,cached);return;}
+  if(!navigator.onLine){setDuaAudioStatus(index,"প্রথমবার এই অডিও ডাউনলোড করতে ইন্টারনেট প্রয়োজন।");return;}
+  setDuaAudioStatus(index,"প্রথমবার অডিও ডাউনলোড হচ্ছে; পরে অফলাইনে শোনা যাবে…");
+  window.AndroidDuaTts.downloadAudio(match.id,match.url);return;
+ }
+ if(!ready||!match){
+  setDuaAudioStatus(index,"মিলে যাওয়া রেকর্ডিং নেই। সাধারণ ফোনের TTS চালানো হচ্ছে—তাজবিদের শুদ্ধতা নিশ্চিত নয়।");
+  if(window.AndroidDuaTts&&window.AndroidDuaTts.speak)window.AndroidDuaTts.speak(arabicTokens(x.displayArabic||x.a).join(" "));
+  return;
+ }
+ setDuaAudioStatus(index,"অডিও ডাউনলোড সুবিধা এই অ্যাপ সংস্করণে নেই।");
+}
+list.addEventListener("click",e=>{
+ const speak=e.target.closest("[data-dua-speak]");
+ if(speak){speakDua(Number(speak.dataset.duaSpeak));return;}
+ if(e.target.closest("[data-dua-stop]")){
+  stopDuaAudioPlayback();
+  if(activeDuaAudioIndex!==null)setDuaAudioStatus(activeDuaAudioIndex,"পাঠ বন্ধ করা হয়েছে।");
+  else if(activeAudioStatus)activeAudioStatus.textContent="পাঠ বন্ধ করা হয়েছে।";
+  return;
+ }
+ if(e.target.closest("[data-dua-install]")){
+  const button=e.target.closest("[data-dua-install]"),card=button.closest(".dua-all-card"),status=card&&card.querySelector(".dua-audio-status");
+  activeAudioStatus=status;
+  if(window.AndroidDuaTts&&window.AndroidDuaTts.installArabicVoice){if(status)status.textContent="সাধারণ ফোনের TTS কণ্ঠ সেটআপ হচ্ছে…";window.AndroidDuaTts.installArabicVoice();}
+  else if(status)status.textContent="অ্যাপের Android সংস্করণে এই সুবিধা পাওয়া যাবে।";
+ }
+});
+
 
 // আরবি, বাংলা অনুবাদ ও শব্দে-শব্দে—যে কনটেইনারে পৃষ্ঠা স্ক্রল হচ্ছে, সেটিতেই দ্রুত যাওয়া।
 (function(){
