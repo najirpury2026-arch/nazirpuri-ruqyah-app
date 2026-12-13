@@ -55,7 +55,7 @@ button,input,select,textarea{font-family:inherit}
 <nav class="view-modes" id="viewModes" aria-label="দুআ দেখার ধরন"></nav><nav class="filters" id="filters"></nav><div class="count" id="count"></div><section id="list"></section>
 
 <div class="footer">দলিলের হাদীস নম্বর সংস্করণভেদে কিছুটা ভিন্ন হতে পারে। আমলের ক্ষেত্রে কুরআন ও নির্ভরযোগ্য হাদীসকে অগ্রাধিকার দিন।</div>
-<div class="footer">অডিও রেকর্ডিং: Muhammad Jumah for OpenDua • CC BY 4.0<br><a href="https://opendua.org/licence/audio" target="_blank" rel="noopener">অডিও লাইসেন্স ও কৃতিত্ব</a></div>
+<div class="footer">অডিও উৎস: IslamicAPI Masnun Dua (উন্মুক্ত লাইসেন্স) • বিকল্প: Muhammad Jumah for OpenDua • CC BY 4.0<br><a href="https://github.com/islamicapi/masnun-dua" target="_blank" rel="noopener">IslamicAPI ডেটাসেট ও লাইসেন্স</a> • <a href="https://opendua.org/licence/audio" target="_blank" rel="noopener">OpenDua অডিও লাইসেন্স</a></div>
 </main>
 
 <div class="dua-scroll-tools" aria-label="দ্রুত স্ক্রল">
@@ -393,11 +393,11 @@ function stopDuaAudioPlayback(){
  if(duaAudioPlayer){try{duaAudioPlayer.pause();duaAudioPlayer.currentTime=0;}catch(e){}duaAudioPlayer=null;}
  if(window.AndroidDuaTts&&window.AndroidDuaTts.stop)window.AndroidDuaTts.stop();
 }
-function playDuaAudioFile(index,uri){
+function playDuaAudioFile(index,uri,voiceLabel){
  stopDuaAudioPlayback();activeDuaAudioIndex=index;
  if(!data[index])return;
  duaAudioPlayer=new Audio(uri);duaAudioPlayer.preload="auto";
- duaAudioPlayer.onplaying=()=>setDuaAudioStatus(index,"রেকর্ডিং চলছে — কণ্ঠ: Muhammad Jumah");
+ duaAudioPlayer.onplaying=()=>setDuaAudioStatus(index,"রেকর্ডিং চলছে — উৎস: "+(voiceLabel||"OpenDua"));
  duaAudioPlayer.onended=()=>setDuaAudioStatus(index,"পাঠ শেষ হয়েছে।");
  duaAudioPlayer.onerror=()=>setDuaAudioStatus(index,"অডিও চালানো যায়নি। আবার চেষ্টা করুন।");
  const result=duaAudioPlayer.play();
@@ -412,14 +412,18 @@ async function speakDua(index){
  const x=data[index];if(!x)return;
  activeDuaAudioIndex=index;setDuaAudioStatus(index,"শুদ্ধ পাঠের রেকর্ডিং খোঁজা হচ্ছে…");
  const ready=await loadOpenDuaAudioMap(),match=openDuaAudioMap[normalizeDuaAudioArabic(x.a)];
- if(match&&window.AndroidDuaTts&&window.AndroidDuaTts.getCachedAudioUrl){
-  const cached=window.AndroidDuaTts.getCachedAudioUrl(match.id);
-  if(cached){playDuaAudioFile(index,cached);return;}
+ // IslamicAPI audio is used only for rows carrying its own published audio reference.
+ const iaId=x.islamicApiAudioId||"";
+ const iaUrl=iaId?"https://raw.githubusercontent.com/islamicapi/masnun-dua/main/audio/"+iaId.slice(3)+".mp3":"";
+ const selected=iaId?{id:iaId,url:iaUrl,voice:"IslamicAPI Masnun Dua"}:match?{id:match.id,url:match.url,voice:"Muhammad Jumah (OpenDua)"}:null;
+ if(selected&&window.AndroidDuaTts&&window.AndroidDuaTts.getCachedAudioUrl){
+  const cached=window.AndroidDuaTts.getCachedAudioUrl(selected.id);
+  if(cached){playDuaAudioFile(index,cached,selected.voice);return;}
   if(!navigator.onLine){setDuaAudioStatus(index,"প্রথমবার এই অডিও ডাউনলোড করতে ইন্টারনেট প্রয়োজন।");return;}
   setDuaAudioStatus(index,"প্রথমবার অডিও ডাউনলোড হচ্ছে; পরে অফলাইনে শোনা যাবে…");
-  window.AndroidDuaTts.downloadAudio(match.id,match.url);return;
+  window.AndroidDuaTts.downloadAudio(selected.id,selected.url);return;
  }
- if(!ready||!match){
+ if(!selected){
   setDuaAudioStatus(index,"মিলে যাওয়া রেকর্ডিং নেই। সাধারণ ফোনের TTS চালানো হচ্ছে—তাজবিদের শুদ্ধতা নিশ্চিত নয়।");
   if(window.AndroidDuaTts&&window.AndroidDuaTts.speak)window.AndroidDuaTts.speak(arabicTokens(x.displayArabic||x.a).join(" "));
   return;
@@ -563,7 +567,7 @@ q.addEventListener("input",render);renderFilters();render();
            if(!response.ok)throw new Error("missing");
            const x=await response.json();
            if(x.arabic&&x.transliteration&&x.translation&&x.reference){
-             rows.push({c:duaMeta[id],t:x.title||("দুআ "+id),a:x.arabic,u:x.transliteration,m:x.translation,s:x.reference});
+             rows.push({c:duaMeta[id],t:x.title||("দুআ "+id),a:x.arabic,u:x.transliteration,m:x.translation,s:x.reference,islamicApiAudioId:x.audio?("IA-"+id):""});
            }else failed++;
          }catch(e){failed++;}
          done++;
