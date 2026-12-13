@@ -1,5 +1,9 @@
 package com.nazirpuri.ruqyah;
 
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -1596,11 +1600,70 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
+        public String getCachedAudioUrl(String audioId) {
+            if (audioId == null || !audioId.matches("OD-[0-9]{3}(-[0-9]+)?")) return "";
+            File cached = new File(new File(getFilesDir(), "dua_audio"), audioId + ".mp3");
+            return cached.isFile() && cached.length() > 1024 ? android.net.Uri.fromFile(cached).toString() : "";
+        }
+
+        @JavascriptInterface
+        public void downloadAudio(String audioId, String audioUrl) {
+            if (audioId == null || !audioId.matches("OD-[0-9]{3}(-[0-9]+)?")
+                    || audioUrl == null || !audioUrl.matches("https://audio\\.opendua\\.org/hisn/v0\\.0\\.3/OD-[0-9]{3}(-[0-9]+)?\\.mp3")) {
+                notifyDuaAudioDownloaded(audioId, "", false, "অডিওর ঠিকানা যাচাই করা যায়নি.");
+                return;
+            }
+            new Thread(() -> {
+                File folder = new File(getFilesDir(), "dua_audio");
+                File target = new File(folder, audioId + ".mp3");
+                File temp = new File(folder, audioId + ".part");
+                HttpURLConnection connection = null;
+                try {
+                    if (!folder.exists() && !folder.mkdirs()) throw new IOException("cache folder unavailable");
+                    if (target.isFile() && target.length() > 1024) {
+                        notifyDuaAudioDownloaded(audioId, android.net.Uri.fromFile(target).toString(), true, "");
+                        return;
+                    }
+                    connection = (HttpURLConnection) new URL(audioUrl).openConnection();
+                    connection.setConnectTimeout(20000);
+                    connection.setReadTimeout(30000);
+                    connection.setInstanceFollowRedirects(true);
+                    connection.setRequestProperty("User-Agent", "NazirpuriRuqyahApp/1.0");
+                    if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException("audio server response");
+                    try (java.io.InputStream input = new java.io.BufferedInputStream(connection.getInputStream());
+                         java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
+                        byte[] buffer = new byte[8192]; int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                        output.getFD().sync();
+                    }
+                    if (!temp.isFile() || temp.length() < 1024) throw new IOException("empty audio");
+                    if (target.exists() && !target.delete()) throw new IOException("cannot replace audio");
+                    if (!temp.renameTo(target)) throw new IOException("cannot save audio");
+                    notifyDuaAudioDownloaded(audioId, android.net.Uri.fromFile(target).toString(), true, "");
+                } catch (Exception error) {
+                    if (temp.exists()) temp.delete();
+                    notifyDuaAudioDownloaded(audioId, "", false, "অডিও ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+                    android.util.Log.w("NazirpuriDuaAudio", "Download failed: " + audioId, error);
+                } finally { if (connection != null) connection.disconnect(); }
+            }).start();
+        }
+
+        @JavascriptInterface
         public void stop() {
             mainHandler.post(() -> {
                 if (duaTextToSpeech != null) duaTextToSpeech.stop();
             });
         }
+    }
+
+    private void notifyDuaAudioDownloaded(String audioId, String uri, boolean success, String message) {
+        if (webView == null) return;
+        String js = "if(window.onDuaAudioDownloaded)window.onDuaAudioDownloaded("
+                + JSONObject.quote(audioId == null ? "" : audioId) + ","
+                + JSONObject.quote(uri == null ? "" : uri) + ","
+                + (success ? "true" : "false") + ","
+                + JSONObject.quote(message == null ? "" : message) + ");";
+        mainHandler.post(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
     }
 
     private void speakPendingDua() {
