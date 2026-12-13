@@ -348,6 +348,7 @@ let openDuaAudioMap={};
 let openDuaAudioLoadPromise=null;
 let duaAudioPlayer=null;
 let activeDuaAudioIndex=null;
+let activeDuaAudioVoice='OpenDua';
 
 function normalizeDuaAudioArabic(value){
  return String(value||"").replace(/<[^>]*>/g," ").normalize("NFKD")
@@ -397,7 +398,8 @@ function playDuaAudioFile(index,uri,voiceLabel){
  stopDuaAudioPlayback();activeDuaAudioIndex=index;
  if(!data[index])return;
  duaAudioPlayer=new Audio(uri);duaAudioPlayer.preload="auto";
- duaAudioPlayer.onplaying=()=>setDuaAudioStatus(index,"রেকর্ডিং চলছে — উৎস: "+(voiceLabel||"OpenDua"));
+ activeDuaAudioVoice=voiceLabel||activeDuaAudioVoice;
+ duaAudioPlayer.onplaying=()=>setDuaAudioStatus(index,"রেকর্ডিং চলছে — উৎস: "+activeDuaAudioVoice);
  duaAudioPlayer.onended=()=>setDuaAudioStatus(index,"পাঠ শেষ হয়েছে।");
  duaAudioPlayer.onerror=()=>setDuaAudioStatus(index,"অডিও চালানো যায়নি। আবার চেষ্টা করুন।");
  const result=duaAudioPlayer.play();
@@ -405,7 +407,7 @@ function playDuaAudioFile(index,uri,voiceLabel){
 }
 window.onDuaAudioDownloaded=function(audioId,uri,success,message){
  const index=activeDuaAudioIndex;if(index===null)return;
- if(success&&uri)playDuaAudioFile(index,uri);
+ if(success&&uri)playDuaAudioFile(index,uri,activeDuaAudioVoice);
  else setDuaAudioStatus(index,message||"অডিও ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
 };
 async function speakDua(index){
@@ -417,6 +419,7 @@ async function speakDua(index){
  const iaUrl=iaId?"https://raw.githubusercontent.com/islamicapi/masnun-dua/main/audio/"+iaId.slice(3)+".mp3":"";
  const selected=iaId?{id:iaId,url:iaUrl,voice:"IslamicAPI Masnun Dua"}:match?{id:match.id,url:match.url,voice:"Muhammad Jumah (OpenDua)"}:null;
  if(selected&&window.AndroidDuaTts&&window.AndroidDuaTts.getCachedAudioUrl){
+  activeDuaAudioVoice=selected.voice;
   const cached=window.AndroidDuaTts.getCachedAudioUrl(selected.id);
   if(cached){playDuaAudioFile(index,cached,selected.voice);return;}
   if(!navigator.onLine){setDuaAudioStatus(index,"প্রথমবার এই অডিও ডাউনলোড করতে ইন্টারনেট প্রয়োজন।");return;}
