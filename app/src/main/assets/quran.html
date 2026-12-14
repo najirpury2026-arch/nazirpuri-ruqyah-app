@@ -719,7 +719,7 @@ var body=paragraphs.map(renderTafsirParagraph).join('');
 }
 var tafsirAya=Number(sura)===1?([2,3,4,5,6,7,7][Number(aya)-1]||Number(aya)):Number(aya);
 var tafsirUrl='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+tafsirAya+'.json';
-var tafsirFallback='https://raw.githubusercontent.com/spa5k/tafsir_api/v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+aya+'.json';
+var tafsirFallback='https://raw.githubusercontent.com/spa5k/tafsir_api/v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+tafsirAya+'.json';
 nqOfflineJson(tafsirUrl).catch(function(firstError){
  return nqOfflineJson(tafsirFallback).catch(function(secondError){
   throw new Error('বাংলা তাফসীরের উভয় উৎসে সংযোগ ব্যর্থ। CDN: '+(firstError&&firstError.message||'ব্যর্থ')+'; বিকল্প উৎস: '+(secondError&&secondError.message||'ব্যর্থ'));
