@@ -567,6 +567,11 @@ function formatTafsirText(value){
     : esc(part);
   }).join('');
 }
+function tafsirArabicOnly(value){
+ var text=String(value||'').trim();
+ if(!text||!/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(text))return false;
+ return !/[\\u0980-\\u09FF\\u0041-\\u005A\\u0061-\\u007A]/.test(text);
+}
 function renderTafsirParagraph(p){
   var refs=tafsirEvidenceLines(p),statement=String(p||'');
   refs.forEach(function(ref){statement=statement.replace(ref,'').replace(/\s{2,}/g,' ').trim()});
