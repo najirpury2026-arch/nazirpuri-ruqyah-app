@@ -602,7 +602,10 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   if(/(^|\|)2MS(\||$)/.test(features))out.push('مخاطب مفرد مذكر — সম্বোধিত একবচন পুংলিঙ্গ');
   return out;
  }
- return getCorpus().then(function(corpus){
+ var indoPakUrl='https://quran-json.risanb.com/text/indopak/chapters/'+Number(suraNo)+'.json';
+ return Promise.all([getCorpus(),cachedJson(indoPakUrl).catch(function(){return cachedJson('https://risan.workers.dev/text/indopak/chapters/'+Number(suraNo)+'.json')})]).then(function(results){
+  var corpus=results[0],chapter=results[1],verse=(chapter.verses||[]).filter(function(v,i){return Number(v.id)===Number(displayAya)})[0]||(chapter.verses||[])[Number(displayAya)-1];
+  var indoPakWords=String(verse&&verse.text||'').trim().split(/\s+/).filter(Boolean);
   var lines=corpus.split(/\r?\n/),groups={},order=[];
   lines.forEach(function(line){
    if(!line||line.charAt(0)==='#')return;
@@ -619,6 +622,8 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    if(cols[2]==='N'||cols[2]==='V'||cols[2]==='PRON'||cols[2]==='PN'||cols[2]==='ADJ')row.pos=cols[2];
   });
   if(!order.length)throw new Error('এই আয়াতের morphology তথ্য পাওয়া যায়নি');
+  /* The morphology corpus stores Uthmani surface forms. Replace only the displayed Quran word with the matching Indo-Pak token from the app's Indo-Pak Quran text; keep QAC roots/features unchanged. */
+  if(indoPakWords.length){order.forEach(function(key,index){if(indoPakWords[index])groups[key].arabic=indoPakWords[index]})}
   var html=order.map(function(key){
    var w=groups[key],details=labelFeatures(w.features,w.pos),items=[];
    items.push('<div><b>শব্দের প্রকার:</b> '+morphArabicHtml(labelPos(w.pos))+'</div>');
