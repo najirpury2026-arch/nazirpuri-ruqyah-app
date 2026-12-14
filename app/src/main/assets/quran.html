@@ -153,7 +153,19 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-tafsir-text{font-size:16px;line-height:2;text-align:justify;color:#263f32;white-space:normal;overflow-wrap:anywhere}
 .nq-tafsir-text p{margin:0 0 13px}.nq-tafsir-text p:last-child{margin-bottom:0}
 .nq-tafsir-proof{display:block;margin:5px 0 12px;padding:7px 10px;border-left:3px solid #43845f;border-radius:6px;background:#f0f7f1;color:#245b3b;font-size:14px;line-height:1.8;text-align:left}.nq-tafsir-proof b{font-weight:700;color:#174d35}
-</style>
+
+/* Tafsir-only Arabic typography and clear, colored topic hierarchy. */
+.nq-tafsir-ar{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:1.16em!important;line-height:2!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;color:#174d35!important}
+.nq-tafsir-numbered{display:flex!important;align-items:flex-start!important;gap:9px!important;width:100%!important;margin:10px 0!important;padding:9px 10px!important;border:1px solid #e0eae2!important;border-radius:10px!important;background:#fbfdfb!important;line-height:2!important;text-align:justify!important;overflow-wrap:anywhere!important}
+.nq-tafsir-number{display:inline-flex!important;flex:0 0 28px!important;width:28px!important;height:28px!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#176344!important;color:#fff!important;font-weight:700!important;line-height:1!important;margin-top:3px!important}
+.nq-tafsir-numbered>div{min-width:0!important;flex:1!important}
+.nq-tafsir-text p{display:block!important;width:100%!important}
+.nq-tafsir-outline:nth-of-type(1) .nq-tafsir-section-title{color:#176344!important;border-color:#b8d9c3!important}
+.nq-tafsir-outline:nth-of-type(2) .nq-tafsir-section-title{color:#245ca6!important;border-color:#c6d9f1!important}
+.nq-tafsir-outline:nth-of-type(3) .nq-tafsir-section-title{color:#8a5b13!important;border-color:#ead8ae!important}
+.nq-tafsir-outline:nth-of-type(4) .nq-tafsir-section-title{color:#9a477b!important;border-color:#edcfe3!important}
+.nq-tafsir-outline:nth-of-type(5) .nq-tafsir-section-title{color:#187a82!important;border-color:#c0e2e2!important}
+.nq-tafsir-outline:nth-of-type(6) .nq-tafsir-section-title{color:#8a4d2b!important;border-color:#ead0bd!important}</style>
 </head>
 <body>
 <div id="naz-own-quran" aria-hidden="false">
@@ -517,10 +529,24 @@ function showDetailedTafsir(raw,sourceName,wordData){
   while((m=quran.exec(text))!==null){var q=m[1].trim();if(refs.indexOf(q)<0)refs.push(q)}
   return refs;
 }
+function formatTafsirText(value){
+  return String(value||'').split(/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)/g).map(function(part){
+   return /^[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+$/.test(part)
+    ? '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(part)+'</span>'
+    : esc(part);
+  }).join('');
+}
 function renderTafsirParagraph(p){
   var refs=tafsirEvidenceLines(p),statement=String(p||'');
-  refs.forEach(function(ref){statement=statement.replace(ref,'').replace(/\s{2,}/g,' ').trim()});
-  return (statement?'<p>'+esc(statement)+'</p>':'')+refs.map(function(ref){return '<div class="nq-tafsir-proof"><b>দলীল:</b> '+esc(ref)+'</div>'}).join('');
+  refs.forEach(function(ref){statement=statement.replace(ref,'').replace(/\\s{2,}/g,' ').trim()});
+  // Numbered points become separate block rows, not inline text.
+  var pieces=statement.split(/\\s+(?=[০-৯0-9]{1,2}[.)।]\\s*)/).map(function(x){return x.trim()}).filter(Boolean);
+  var textHtml=pieces.map(function(piece){
+   var numbered=piece.match(/^([০-৯0-9]{1,2})[.)।]\\s*(.*)$/);
+   if(numbered)return '<div class="nq-tafsir-numbered"><span class="nq-tafsir-number">'+esc(numbered[1])+'</span><div>'+formatTafsirText(numbered[2])+'</div></div>';
+   return '<p>'+formatTafsirText(piece)+'</p>';
+  }).join('');
+  return textHtml+refs.map(function(ref){return '<div class="nq-tafsir-proof"><b>দলীল:</b> '+formatTafsirText(ref)+'</div>'}).join('');
 }
 var body=paragraphs.map(renderTafsirParagraph).join('');
  var wordsHtml='';
