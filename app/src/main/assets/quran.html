@@ -365,7 +365,7 @@ document.addEventListener('click',function(ev){
  if(idx>=0&&idx<=3){ev.preventDefault();ev.stopImmediatePropagation();if(idx===0)window.nqTabSurah(tab);else if(idx===1)window.nqTabPara(tab);else if(idx===2)window.nqTabTopic(tab);else window.nqTabBookmark(tab)}
 },true);
 window.addEventListener('hashchange',function(){
- var match=String(window.location.hash||'').match(/^#nq-surah-(\\d+)$/);
+ var match=String(window.location.hash||'').match(/^#nq-surah-([0-9]+)$/);
  if(match&&typeof window.nqOpenSurah==='function')window.nqOpenSurah(Number(match[1]));
 });
 var nqBookmarkMemory=[];
