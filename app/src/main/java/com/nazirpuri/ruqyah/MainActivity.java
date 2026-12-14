@@ -1304,6 +1304,24 @@ public class MainActivity extends Activity {
     private volatile boolean quranAudioDownloading = false;
 
     private final class QuranBridge {
+        // Open a selected Surah from the native Android WebView touch/click path.
+        // The reader remains in the existing Quran page; this does not navigate away.
+        @JavascriptInterface
+        public void openSurah(int number) {
+            if (number < 1 || number > 114) return;
+            mainHandler.post(() -> {
+                WebView target = webView;
+                if (target == null || target != displayedWebView && target.getParent() == null) {
+                    target = webView;
+                }
+                if (target == null || target.isDestroyed()) return;
+                final int surahNumber = number;
+                target.evaluateJavascript(
+                    "(function(){if(typeof window.nqOpenSurah==='function'){window.nqOpenSurah(" + surahNumber + ");return 'opened';}return 'missing-handler';})();",
+                    result -> android.util.Log.d("NazirpuriQuran", "Native Surah tap " + surahNumber + ": " + result)
+                );
+            });
+        }
         private File quranAudioDir() {
             File dir = new File(getFilesDir(), "quran_audio");
             if (!dir.exists()) dir.mkdirs();
