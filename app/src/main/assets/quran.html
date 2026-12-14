@@ -598,6 +598,7 @@ var body=paragraphs.map(renderTafsirParagraph).join('');
    if(ar&&tr&&String(tr).trim())rows.push('<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(tr)+'</small></span>');
   });
   if(rows.length)wordsHtml='<div class="nq-word-grid">'+rows.join('')+'</div>';
+  if(!wordsHtml&&Number(sura)===1)wordsHtml=nqFatihaWordHtml(sura,Number(aya));
  }catch(e){}
  var context=paragraphs.filter(function(p){return /শানে নুযুল|অবতীর্ণ|নাযিল|নাজিল|প্রেক্ষাপট|ঘটনা|কারণ.*নাযিল|নাযিল.*কারণ/i.test(p)}).join(' ');
  var virtues=paragraphs.filter(function(p){return /ফজিলত|ফযিলত|সওয়াব|সওয়াব|পুরস্কার|বিশেষ আমল|নির্দিষ্ট আমল|হাদীস|হাদিস/i.test(p)}).join(' ');
@@ -617,7 +618,8 @@ var body=paragraphs.map(renderTafsirParagraph).join('');
   panel('৬. আমাদের শিক্ষা ও করণীয়',lessons?'<p>'+esc(lessons)+'</p>':'','মূল তাফসীরের আলোচনার ভিত্তিতে শিক্ষা নির্ধারণ করতে হবে; উৎসে স্পষ্ট তথ্য না থাকলে অনুমানভিত্তিক বক্তব্য যোগ করা হয়নি।')+
   '<div class="nq-detail-note">তাফসীরের উৎস: '+esc(sourceName||'Quran.com-এর বাংলা তাফসীর')+'. শব্দার্থ ও ব্যাখ্যা আলাদা করে দেখানো হয়েছে। ফজিলত, আমল ও শানে নুযুলের ক্ষেত্রে নির্ভরযোগ্য সূত্র ছাড়া কোনো দাবি যোগ করা হয়নি।</div>';
 }
-var tafsirUrl='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+aya+'.json';
+var tafsirAya=Number(sura)===1?([2,3,4,5,6,7,7][Number(aya)-1]||Number(aya)):Number(aya);
+var tafsirUrl='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+tafsirAya+'.json';
 var tafsirFallback='https://raw.githubusercontent.com/spa5k/tafsir_api/v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+aya+'.json';
 nqOfflineJson(tafsirUrl).catch(function(firstError){
  return nqOfflineJson(tafsirFallback).catch(function(secondError){
