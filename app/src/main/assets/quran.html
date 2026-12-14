@@ -560,7 +560,7 @@ nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs?language=bn')
  if(r){try{showDetailedTafsir(r,'কুরআনের অনুবাদকের টীকা',null)}catch(e){box.innerHTML='<b>আয়াত '+bn(aya)+'-এর তাফসীর</b><p>এই আয়াতের ব্যাখ্যা এই মুহূর্তে পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।</p><button class="nq-detail-link" type="button" onclick="window.nqAyahAction(2,'+sura+','+aya+',this)">আবার চেষ্টা করুন</button>'}}
  else{box.innerHTML='<b>আয়াত '+bn(aya)+'-এর তাফসীর</b><p>এই আয়াতের বিস্তারিত ব্যাখ্যা এই মুহূর্তে পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।</p><button class="nq-detail-link" type="button" onclick="window.nqAyahAction(2,'+sura+','+aya+',this)">আবার চেষ্টা করুন</button>'}
 });
-return}
+return}};
 window.nqShowHome=function(){home.hidden=false;reader.hidden=true;home.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
 window.openNazQuran=function(){root.style.display='block';root.style.visibility='visible';root.setAttribute('aria-hidden','false');window.nqShowHome();loadSurahs().then(renderSurahs).catch(function(){})};
 window.nazirHandleAndroidBack=function(){
