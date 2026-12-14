@@ -619,6 +619,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    items.push('<div><b>শব্দের প্রকার:</b> '+esc(labelPos(w.pos))+'</div>');
    if(w.root)items.push('<div><b>মাদ্দাহ/মূল অক্ষর:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.root)+'</span></div>');
    if(w.lemma)items.push('<div><b>লেমা/অভিধানিক রূপ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma)+'</span></div>');
+   if(/(^|\\|)VN(\\||$)/.test(w.features))items.push('<div><b>মাসদার:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma||w.arabic)+'</span> — উৎসে এই শব্দটিকে মাসদার হিসেবে চিহ্নিত করা হয়েছে।</div>');
    if(details.length)items.push('<div><b>সিগাহ, প্রকার ও ই‘রাব:</b> '+details.map(esc).join('؛ ')+'</div>');
    var affixes=w.segments.filter(function(seg){return /(^|\|)(PREF|SUFF|DET)(\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).join(' + ');
    if(affixes)items.push('<div><b>যুক্ত অংশ/হরফ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(affixes)+'</span></div>');
@@ -630,7 +631,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    '<br><b>فعل (ফে’ল):</b> কাজ বা অবস্থা এবং তার কাল বোঝায়।'+
    '<br><b>حرف (হরফ):</b> অন্য শব্দের সঙ্গে যুক্ত হয়ে অর্থ প্রকাশ করে।</p>'+
    '<p>নিচে এই আয়াতের প্রতিটি শব্দের উৎসে-নথিভুক্ত শ্রেণি, মাদ্দাহ, লেমা, সিগাহ, ই‘রাব ও প্রযোজ্য গঠন দেখানো হলো।</p>'+html+
-   '<p class="nq-detail-note">উৎস: Quranic Arabic Corpus morphology v0.4 (Kais Dukes)। কোনো শব্দের মাসদার, নির্দিষ্ট ওজন বা নামকরণের কারণ উৎসে আলাদাভাবে নথিভুক্ত না থাকলে তা অনুমান করে যোগ করা হয়নি। প্রথমবার প্রায় ৬ MB তথ্য ইন্টারনেট থেকে নামিয়ে অফলাইনে সংরক্ষণ করা হবে।</p>';
+   '<p class="nq-detail-note">উৎস: <a href="https://corpus.quran.com" target="_blank" rel="noopener">Quranic Arabic Corpus morphology v0.4 (Kais Dukes)</a>। কোনো শব্দের মাসদার, নির্দিষ্ট ওজন বা নামকরণের কারণ উৎসে আলাদাভাবে নথিভুক্ত না থাকলে তা অনুমান করে যোগ করা হয়নি। প্রথমবার প্রায় ৬ MB তথ্য ইন্টারনেট থেকে নামিয়ে অফলাইনে সংরক্ষণ করা হবে।</p>';
  }).catch(function(error){
   target.innerHTML='<h4 class="nq-tafsir-section-title">সরফ-নাহু ও শব্দের গঠন</h4><p class="nq-detail-note">শব্দের ব্যাকরণিক তথ্য আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন। ('+esc(error&&error.message||'তথ্য পাওয়া যায়নি')+')</p><button type="button" class="nq-detail-link" onclick="window.nqRetryQacMorphology&&window.nqRetryQacMorphology()">আবার চেষ্টা করুন</button>';
   window.nqRetryQacMorphology=function(){window.nqQacMorphologyPromise=null;nqLoadQacMorphology(suraNo,displayAya,target)};
