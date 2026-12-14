@@ -524,6 +524,7 @@ function showDetailedTafsir(raw,sourceName,wordData){
  var context=paragraphs.filter(function(p){return /শানে নুযুল|অবতীর্ণ|নাযিল|নাজিল|প্রেক্ষাপট|ঘটনা|কারণ.*নাযিল|নাযিল.*কারণ/i.test(p)}).join(' ');
  var virtues=paragraphs.filter(function(p){return /ফজিলত|ফযিলত|সওয়াব|সওয়াব|পুরস্কার|বিশেষ আমল|নির্দিষ্ট আমল|হাদীস|হাদিস/i.test(p)}).join(' ');
  var lessons=paragraphs.filter(function(p){return /শিক্ষা|করণীয়|করণীয়|আমল|উপদেশ|নির্দেশ|বর্জন|পালন|মেনে চলা/i.test(p)}).join(' ');
+ var hadithRefs=paragraphs.filter(function(p){return /হাদীস|হাদিস|সহীহ বুখারী|সহিহ বুখারি|সহীহ মুসলিম|সহিহ মুসলিম|তিরমিযী|তিরমিজি|আবু দাউদ|নাসাঈ|ইবনে মাজাহ|মুসনাদ আহমদ/i.test(p)});
  function panel(title,content,note){
   var inner=content||'<p class="nq-detail-note">'+note+'</p>';
   return '<section class="nq-tafsir-outline"><h3 class="nq-tafsir-section-title">'+title+'</h3><div class="nq-tafsir-text">'+inner+'</div></section>';
@@ -534,7 +535,8 @@ function showDetailedTafsir(raw,sourceName,wordData){
   panel('২. আয়াতের বিস্তারিত ব্যাখ্যা',body,'এই আয়াতের ব্যাখ্যা বর্তমানে পাওয়া যায়নি।')+
   panel('৩. শানে নুযুল ও প্রেক্ষাপট',context?'<p>'+esc(context)+'</p>':'','বর্তমান তাফসীরের প্রদর্শিত পাঠে এ বিষয়ে পৃথক তথ্য শনাক্ত হয়নি; অনুমান করে কোনো ঘটনা যোগ করা হয়নি।')+
   panel('৪. ফজিলত ও সংশ্লিষ্ট আমল',virtues?'<p>'+esc(virtues)+'</p>':'','এই আয়াতের জন্য নির্দিষ্ট ফজিলত বা আমল কেবল নির্ভরযোগ্য দলিল পাওয়া গেলে যুক্ত করা হবে; প্রমাণহীন বিশেষ আমল উল্লেখ করা হবে না।')+
-  panel('৫. আমাদের শিক্ষা ও করণীয়',lessons?'<p>'+esc(lessons)+'</p>':'','মূল তাফসীরের আলোচনার ভিত্তিতে শিক্ষা নির্ধারণ করতে হবে; উৎসে স্পষ্ট তথ্য না থাকলে অনুমানভিত্তিক বক্তব্য যোগ করা হয়নি।')+
+  panel('৫. আয়াত-সংশ্লিষ্ট হাদীস',hadithRefs.length?hadithRefs.map(function(p){return '<p>'+esc(p)+'</p>'}).join(''):'','বর্তমান বাংলা তাফসীরের পাঠে এই আয়াতের সঙ্গে সরাসরি সম্পর্কিত হাদীসের পূর্ণ আরবি متن, অনুবাদ, কিতাব-নম্বর ও তাহকীকসহ নির্দিষ্ট উদ্ধৃতি শনাক্ত হয়নি। তাই কোনো হাদীস বা নম্বর বানিয়ে দেখানো হয়নি; নির্ভরযোগ্য সূত্র নিশ্চিত হলে তবেই যুক্ত হবে।')+
+  panel('৬. আমাদের শিক্ষা ও করণীয়',lessons?'<p>'+esc(lessons)+'</p>':'','মূল তাফসীরের আলোচনার ভিত্তিতে শিক্ষা নির্ধারণ করতে হবে; উৎসে স্পষ্ট তথ্য না থাকলে অনুমানভিত্তিক বক্তব্য যোগ করা হয়নি।')+
   '<div class="nq-detail-note">তাফসীরের উৎস: '+esc(sourceName||'Quran.com-এর বাংলা তাফসীর')+'. শব্দার্থ ও ব্যাখ্যা আলাদা করে দেখানো হয়েছে। ফজিলত, আমল ও শানে নুযুলের ক্ষেত্রে নির্ভরযোগ্য সূত্র ছাড়া কোনো দাবি যোগ করা হয়নি।</div>';
 }
 nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs?language=bn').then(function(j){
