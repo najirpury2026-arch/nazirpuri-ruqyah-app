@@ -1332,6 +1332,13 @@ public class MainActivity extends Activity {
                     return path.startsWith("/api/proxy/content/api/qdc/");
                 }
                 if (host.equals("api.quran.com")) return path.startsWith("/api/v4/");
+                // Pinned public Bengali Tafsir dataset (QUL Resource 267).
+                if (host.equals("cdn.jsdelivr.net")) {
+                    return path.startsWith("/gh/spa5k/tafsir_api@v1.2.3/tafsir/bengali-mokhtasar/");
+                }
+                if (host.equals("raw.githubusercontent.com")) {
+                    return path.startsWith("/spa5k/tafsir_api/v1.2.3/tafsir/bengali-mokhtasar/");
+                }
                 return false;
             } catch (Exception ignored) { return false; }
         }
