@@ -569,7 +569,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
  function morphArabicHtml(value){return esc(value).replace(/[؀-ۿݐ-ݿࠀ-ࣿ]+/g,function(word){return '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+word+'</span>'})}
  function splitIndoPakSegments(token,segments){
   var chars=Array.from(String(token||'')),counts=segments.map(function(seg){
-   return Array.from(String(seg.text||'')).filter(function(ch){return /[\\u0620-\\u064A\\u066E-\\u06D3\\u0750-\\u077F\\u08A0-\\u08FF]/.test(ch)}).length;
+   return Array.from(String(seg.text||'')).filter(function(ch){return /[\u0620-\u064A\u066E-\u06D3\u0750-\u077F\u08A0-\u08FF]/.test(ch)}).length;
   });
   var total=counts.reduce(function(a,b){return a+b},0);
   if(!total||!chars.length)return;
@@ -578,7 +578,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    var need=counts[index],part='',got=0;
    while(cursor<chars.length&&(got<need||need===0)){
     var ch=chars[cursor++];part+=ch;
-    if(/[\\u0620-\\u064A\\u066E-\\u06D3\\u0750-\\u077F\\u08A0-\\u08FF]/.test(ch))got++;
+    if(/[\u0620-\u064A\u066E-\u06D3\u0750-\u077F\u08A0-\u08FF]/.test(ch))got++;
     if(need===0)break;
    }
    seg.text=part;
@@ -706,8 +706,8 @@ function formatTafsirText(value){
 }
 function tafsirArabicOnly(value){
  var text=String(value||'').trim();
- if(!text||!/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(text))return false;
- return !/[\\u0980-\\u09FF\\u0041-\\u005A\\u0061-\\u007A]/.test(text);
+ if(!text||!/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text))return false;
+ return !/[\u0980-\u09FF\u0041-\u005A\u0061-\u007A]/.test(text);
 }
 function renderTafsirParagraph(p){
   var refs=tafsirEvidenceLines(p),statement=String(p||'');
@@ -895,7 +895,7 @@ function nqRenderSearchHistory(){
  if(!nqQuranSearchHistory.length){box.hidden=true;box.innerHTML='';return}
  box.hidden=false;
  box.innerHTML='<div class="nq-search-history-head"><span>সার্চ হিস্ট্রি</span><button type="button" class="nq-search-history-clear">সব মুছুন</button></div>'+nqQuranSearchHistory.map(function(x,i){
-  var ar=x.lang==='ar'||/[\\u0600-\\u06FF]/.test(x.q);
+  var ar=x.lang==='ar'||/[\u0600-\u06FF]/.test(x.q);
   return '<span class="nq-search-history-item"><button type="button" class="nq-history-word '+(ar?'nq-history-ar':'')+'" data-nq-history="'+i+'" dir="'+(ar?'rtl':'auto')+'">'+esc(x.q)+'</button><button type="button" aria-label="এই সার্চ মুছুন" class="nq-history-remove" data-nq-remove="'+i+'">×</button></span>';
  }).join('');
 }
