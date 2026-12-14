@@ -612,38 +612,19 @@ var body=paragraphs.map(renderTafsirParagraph).join('');
   panel('৬. আমাদের শিক্ষা ও করণীয়',lessons?'<p>'+esc(lessons)+'</p>':'','মূল তাফসীরের আলোচনার ভিত্তিতে শিক্ষা নির্ধারণ করতে হবে; উৎসে স্পষ্ট তথ্য না থাকলে অনুমানভিত্তিক বক্তব্য যোগ করা হয়নি।')+
   '<div class="nq-detail-note">তাফসীরের উৎস: '+esc(sourceName||'Quran.com-এর বাংলা তাফসীর')+'. শব্দার্থ ও ব্যাখ্যা আলাদা করে দেখানো হয়েছে। ফজিলত, আমল ও শানে নুযুলের ক্ষেত্রে নির্ভরযোগ্য সূত্র ছাড়া কোনো দাবি যোগ করা হয়নি।</div>';
 }
-nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/resources/tafsirs?language=bn').then(function(j){
- var list=j.tafsirs||j.data&&j.data.tafsirs||[];
- var item=list.find(function(x){
-  var lang=String(x.language_name||x.language||'').toLowerCase();
-  return lang.indexOf('bengali')>=0||lang.indexOf('bangla')>=0;
+var tafsirUrl='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+aya+'.json';
+var tafsirFallback='https://raw.githubusercontent.com/spa5k/tafsir_api/v1.2.3/tafsir/bengali-mokhtasar/'+sura+'/'+aya+'.json';
+nqOfflineJson(tafsirUrl).catch(function(firstError){
+ return nqOfflineJson(tafsirFallback).catch(function(secondError){
+  throw new Error('বাংলা তাফসীরের উভয় উৎসে সংযোগ ব্যর্থ। CDN: '+(firstError&&firstError.message||'ব্যর্থ')+'; বিকল্প উৎস: '+(secondError&&secondError.message||'ব্যর্থ'));
  });
- if(!item)throw new Error('no Bengali tafsir');
- var slug=item.slug||item.id,sourceName=item.name||item.author_name||item.translator_name||'Quran.com বাংলা তাফসীর';
- var apiAya=Number(sura)===1?([2,3,4,5,6,7,7][Number(aya)-1]||Number(aya)):Number(aya);
- var wordUrl='https://api.quran.com/api/v4/verses/by_key/'+sura+':'+apiAya+'?words=true&language=bn&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
- return Promise.all([
-  nqOfflineJson('https://api.quran.com/api/v4/tafsirs/'+encodeURIComponent(item.id||slug)+'/by_ayah/'+sura+':'+aya).catch(function(){return nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs/'+encodeURIComponent(slug)+'/by_ayah/'+sura+':'+aya+'?locale=bn')}),
-  nqOfflineJson(wordUrl).catch(function(){return null})
- ]).then(function(ds){
-  var j=ds[0],rootT=j.tafsir||j.data&&j.data.tafsir||j;
-  var verseKey=String(sura)+':'+String(aya);
-  var verseRecord=(rootT&&rootT.verses&&rootT.verses[verseKey])||
-        (rootT&&rootT.verses&&rootT.verses[String(sura)+':'+String(apiAya)]);
-  var t=(rootT&&rootT.text?rootT:
-        (verseRecord&&verseRecord.text?verseRecord:
-        (j.verse&&j.verse.tafsirs&&j.verse.tafsirs[0])||
-        (j.data&&j.data.verse&&j.data.verse.tafsirs&&j.data.verse.tafsirs[0])||
-        (j.tafsirs&&j.tafsirs[0])||
-        (j.data&&j.data.tafsirs&&j.data.tafsirs[0])));
-  if(!t||!t.text)throw new Error('no tafsir text for '+verseKey);
-  showDetailedTafsir(t.text,sourceName,ds[1]);
- });
+}).then(function(j){
+ if(!j||typeof j.text!=='string'||!j.text.trim())throw new Error('এই আয়াতের জন্য উৎসে তাফসীরের পাঠ পাওয়া যায়নি');
+ showDetailedTafsir(j.text,'বাংলা সংক্ষিপ্ত তাফসীর — Bengali Abridged Explanation of the Quran (QUL, Resource 267)',null);
 }).catch(function(err){
- console.warn('Nazirpuri Tafsir load failed',err);
- var r=window.nqFootnotes&&window.nqFootnotes[sura]&&window.nqFootnotes[sura][aya];
- if(r){try{showDetailedTafsir(r,'কুরআনের অনুবাদকের টীকা',null)}catch(e){box.innerHTML='<b>আয়াত '+bn(aya)+'-এর তাফসীর</b><p>এই আয়াতের ব্যাখ্যা এই মুহূর্তে পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।</p><button class="nq-detail-link" type="button" onclick="window.nqAyahAction(2,'+sura+','+aya+',this)">আবার চেষ্টা করুন</button>'}}
- else{box.innerHTML='<b>আয়াত '+bn(aya)+'-এর তাফসীর</b><p>এই আয়াতের বিস্তারিত ব্যাখ্যা এই মুহূর্তে পাওয়া যাচ্ছে না।</p><p>কারণ: '+esc(err&&err.message?err.message:'তথ্য আনা যায়নি')+'</p><button class="nq-detail-link" type="button" onclick="window.nqAyahAction(2,'+sura+','+aya+',this)">আবার চেষ্টা করুন</button>'}
+ console.warn('Nazirpuri Bengali Tafsir load failed',err);
+ var message=err&&err.message?err.message:'তথ্য আনা যায়নি';
+ box.innerHTML='<b>আয়াত '+bn(aya)+'-এর তাফসীর</b><p>এই আয়াতের ব্যাখ্যা আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p><p class="nq-detail-note">কারণ: '+esc(message)+'</p><button class="nq-detail-link" type="button" onclick="window.nqAyahAction(2,'+sura+','+aya+',this)">আবার চেষ্টা করুন</button>';
 });
 return}};
 window.nqShowHome=function(){home.hidden=false;reader.hidden=true;home.style.display='block';reader.style.display='none';window.scrollTo(0,0)};
