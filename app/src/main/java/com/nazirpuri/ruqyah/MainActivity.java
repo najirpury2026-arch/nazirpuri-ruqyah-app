@@ -1319,6 +1319,74 @@ public class MainActivity extends Activity {
                 );
             });
         }
+        private boolean isAllowedQuranJsonUrl(String address) {
+            if (address == null) return false;
+            try {
+                Uri uri = Uri.parse(address);
+                if (!"https".equalsIgnoreCase(uri.getScheme())) return false;
+                String host = uri.getHost();
+                String path = uri.getPath();
+                if (host == null || path == null) return false;
+                host = host.toLowerCase(Locale.US);
+                if (host.equals("quran.com") || host.equals("www.quran.com")) {
+                    return path.startsWith("/api/proxy/content/api/qdc/");
+                }
+                if (host.equals("api.quran.com")) return path.startsWith("/api/v4/");
+                return false;
+            } catch (Exception ignored) { return false; }
+        }
+
+        // Quran pages are loaded from file:// URLs. Fetch Quran Foundation JSON
+        // natively to avoid WebView cross-origin/CORS failures, then return it to JS.
+        @JavascriptInterface
+        public void fetchJsonAsync(String address, String callbackId) {
+            if (callbackId == null || callbackId.trim().isEmpty()) return;
+            final WebView target = webView;
+            new Thread(() -> {
+                HttpURLConnection connection = null;
+                String payload = "";
+                String failure = "";
+                try {
+                    if (!isAllowedQuranJsonUrl(address)) throw new IllegalArgumentException("কুরআন তথ্যের ঠিকানা অনুমোদিত নয়");
+                    connection = (HttpURLConnection) new URL(address).openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(25000);
+                    connection.setInstanceFollowRedirects(true);
+                    connection.setUseCaches(false);
+                    connection.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroidApp");
+                    connection.setRequestProperty("Accept", "application/json");
+                    int status = connection.getResponseCode();
+                    if (status != HttpURLConnection.HTTP_OK) throw new java.io.IOException("Quran API HTTP " + status);
+                    try (InputStream input = connection.getInputStream();
+                         ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                        byte[] buffer = new byte[16384];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                        payload = output.toString("UTF-8");
+                    }
+                    if (payload.trim().isEmpty()) throw new java.io.IOException("কুরআন সার্ভার খালি তথ্য পাঠিয়েছে");
+                    Object parsed = new org.json.JSONTokener(payload).nextValue();
+                    if (!(parsed instanceof JSONObject) && !(parsed instanceof JSONArray))
+                        throw new java.io.IOException("কুরআন সার্ভারের JSON তথ্য সঠিক নয়");
+                } catch (Exception e) {
+                    failure = e.getMessage() == null ? "কুরআন সার্ভার থেকে তথ্য আনা যায়নি" : e.getMessage();
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                final String response = payload;
+                final String error = failure;
+                mainHandler.post(() -> {
+                    if (target == null || target != webView || target.isDestroyed()) return;
+                    String script = "window.nqJsonFetchResult && window.nqJsonFetchResult("
+                        + JSONObject.quote(callbackId) + ","
+                        + JSONObject.quote(response) + ","
+                        + (error.isEmpty() ? "null" : JSONObject.quote(error)) + ");";
+                    target.evaluateJavascript(script, null);
+                });
+            }, "QuranJsonFetch").start();
+        }
+
         private File quranAudioDir() {
             File dir = new File(getFilesDir(), "quran_audio");
             if (!dir.exists()) dir.mkdirs();
