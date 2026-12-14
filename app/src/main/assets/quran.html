@@ -155,6 +155,10 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-tafsir-proof{display:block;margin:5px 0 12px;padding:7px 10px;border-left:3px solid #43845f;border-radius:6px;background:#f0f7f1;color:#245b3b;font-size:14px;line-height:1.8;text-align:left}.nq-tafsir-proof b{font-weight:700;color:#174d35}
 
 /* Tafsir-only Arabic typography and clear, colored topic hierarchy. */
+/* Arabic word from the Quran verse: Bangladeshi Indo-Pak script in NooreHuda. Other Arabic terms below retain NooreHuda via .nq-tafsir-ar. */
+.nq-tafsir-morphology .nq-morph-ayah-word{font-family:'NooreHuda',serif!important;font-size:1.55em!important;font-weight:400!important;line-height:2.35!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:center!important;font-feature-settings:normal!important;font-variant-ligatures:normal!important;}
+.nq-tafsir-morphology .nq-tafsir-ar{font-family:'NooreHuda',serif!important;}
+
 .nq-tafsir-text .nq-tafsir-ar,.nq-tafsir-proof .nq-tafsir-ar{font-family:'NooreHuda',serif!important;font-weight:400!important;font-style:normal!important;font-synthesis:none!important;}
 .nq-tafsir-ar{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:1.16em!important;line-height:2!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline!important;width:auto!important;text-align:initial!important;white-space:normal!important;color:#174d35!important}.nq-tafsir-ar-only{text-align:center!important;direction:rtl!important;unicode-bidi:plaintext!important}.nq-tafsir-ar-only .nq-tafsir-ar{display:inline-block!important;direction:rtl!important;text-align:center!important;unicode-bidi:isolate!important}
 .nq-tafsir-numbered{display:flex!important;align-items:flex-start!important;gap:9px!important;width:100%!important;margin:10px 0!important;padding:9px 10px!important;border:1px solid #e0eae2!important;border-radius:10px!important;background:#fbfdfb!important;line-height:2!important;text-align:justify!important;overflow-wrap:anywhere!important}
@@ -623,7 +627,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    if(details.length)items.push('<div><b>সিগাহ, প্রকার, ই‘রাব ও বাহাস:</b> '+details.map(esc).join('؛ ')+'</div>');
    var affixes=w.segments.filter(function(seg){return /(^|\|)(PREF|SUFF|DET)(\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).join(' + ');
    if(affixes)items.push('<div><b>যুক্ত অংশ/হরফ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(affixes)+'</span></div>');
-   return '<div class="nq-tafsir-lexical-entry" style="padding:10px 0;border-bottom:1px solid var(--border-color,#ddd)"><div class="nq-tafsir-ar-only" lang="ar" dir="rtl">'+esc(w.arabic)+'</div><div class="nq-tafsir-morph-details" style="line-height:1.9">'+items.join('')+'</div></div>';
+   return '<div class="nq-tafsir-lexical-entry" style="padding:10px 0;border-bottom:1px solid var(--border-color,#ddd)"><div class="nq-tafsir-ar-only nq-morph-ayah-word" lang="ar" dir="rtl">'+esc(w.arabic)+'</div><div class="nq-tafsir-morph-details" style="line-height:1.9">'+items.join('')+'</div></div>';
   }).join('');
   target.innerHTML='<h4 class="nq-tafsir-section-title">সরফ-নাহু ও শব্দের গঠন</h4>'+
    '<p>আরবি কালিমা মূলত <b>৩ প্রকার</b>: <span class="nq-tafsir-ar" lang="ar" dir="rtl">اسم، فعل، حرف</span>।'+
