@@ -569,39 +569,39 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   var out=[];
   if(features.indexOf('ACT_PCPL')>=0)out.push('اسم فاعل — ইসমে ফায়েল: কাজের কর্তা বা সম্পাদনকারী বোঝায়');
   if(features.indexOf('PASS_PCPL')>=0)out.push('اسم مفعول — ইসমে মাফউল: যার ওপর কাজ সংঘটিত হয়');
-  if(/(^|\\|)VN(\\||$)/.test(features))out.push('مصدر — মাসদার: ক্রিয়ার মূল কাজ বা ঘটনার নাম');
-  if(/(^|\\|)ADJ(\\||$)/.test(features))out.push('نعت/صفة — নাত বা বিশেষণ');
-  if(/(^|\\|)PERF(\\||$)/.test(features))out.push('فعل ماضٍ — অতীতকালীন ক্রিয়া');
-  if(/(^|\\|)IMPF(\\||$)/.test(features))out.push('فعل مضارع — বর্তমান/ভবিষ্যৎ ক্রিয়া');
-  if(/(^|\\|)IMPV(\\||$)/.test(features))out.push('فعل أمر — আদেশবাচক ক্রিয়া');
-  var vf=features.match(/(?:^|\\|)VF:(\\d+)/);
+  if(/(^|\|)VN(\||$)/.test(features))out.push('مصدر — মাসদার: ক্রিয়ার মূল কাজ বা ঘটনার নাম');
+  if(/(^|\|)ADJ(\||$)/.test(features))out.push('نعت/صفة — নাত বা বিশেষণ');
+  if(/(^|\|)PERF(\||$)/.test(features))out.push('فعل ماضٍ — অতীতকালীন ক্রিয়া');
+  if(/(^|\|)IMPF(\||$)/.test(features))out.push('فعل مضارع — বর্তমান/ভবিষ্যৎ ক্রিয়া');
+  if(/(^|\|)IMPV(\||$)/.test(features))out.push('فعل أمر — আদেশবাচক ক্রিয়া');
+  var vf=features.match(/(?:^|\|)VF:(\d+)/);
   if(vf){
    var n=Number(vf[1]),patterns={2:'فَعَّلَ',3:'فَاعَلَ',4:'أَفْعَلَ',5:'تَفَعَّلَ',6:'تَفَاعَلَ',7:'اِنْفَعَلَ',8:'اِفْتَعَلَ',9:'اِفْعَلَّ',10:'اِسْتَفْعَلَ'};
    out.push('باب '+vf[1]+' — ক্রিয়ার বাব/রূপ'+(patterns[n]?' ('+patterns[n]+')':n===1?' (মূল ত্রিলিত ধাতুর বাব)':''));
   }
-  if(/(^|\\|)NOM(\\||$)/.test(features))out.push('مرفوع — মারফূ‘ (রফা/উচ্চাবস্থা)');
-  if(/(^|\\|)ACC(\\||$)/.test(features))out.push('منصوب — মানসূব (নসব)');
-  if(/(^|\\|)GEN(\\||$)/.test(features))out.push('مجرور — মাজরূর (জর)');
-  if(/(^|\\|)IND(\\||$)/.test(features))out.push('مرفوع — مضارع-এর রফা অবস্থা');
-  if(/(^|\\|)SUBJ(\\||$)/.test(features))out.push('منصوب — مضارع-এর নসব অবস্থা');
-  if(/(^|\\|)JUS(\\||$)/.test(features))out.push('مجزوم — مضارع-এর জযম অবস্থা');
-  if(/(^|\\|)M(\\||$)/.test(features))out.push('مذكر — পুংলিঙ্গ');
-  if(/(^|\\|)F(\\||$)/.test(features))out.push('مؤنث — স্ত্রীলিঙ্গ');
-  if(/(^|\\|)S(\\||$)/.test(features))out.push('مفرد — একবচন');
-  if(/(^|\\|)D(\\||$)/.test(features))out.push('مثنى — দ্বিবচন');
-  if(/(^|\\|)MP(\\||$)/.test(features))out.push('جمع مذكر — পুংলিঙ্গ বহুবচন');
-  if(/(^|\\|)FP(\\||$)/.test(features))out.push('جمع مؤنث — স্ত্রীলিঙ্গ বহুবচন');
-  if(/(^|\\|)DET(\\||$)/.test(features))out.push('معرفة بـ(ال) — ال যুক্ত নির্দিষ্ট/মা‘রিফা রূপ');
-  if(/(^|\\|)INDEF(\\||$)/.test(features))out.push('نكرة — অনির্দিষ্ট/নাকিরা');
-  if(/(^|\\|)1P(\\||$)/.test(features))out.push('متكلم — প্রথম পুরুষ');
-  if(/(^|\\|)2MS(\\||$)/.test(features))out.push('مخاطب مفرد مذكر — সম্বোধিত একবচন পুংলিঙ্গ');
+  if(/(^|\|)NOM(\||$)/.test(features))out.push('مرفوع — মারফূ‘ (রফা/উচ্চাবস্থা)');
+  if(/(^|\|)ACC(\||$)/.test(features))out.push('منصوب — মানসূব (নসব)');
+  if(/(^|\|)GEN(\||$)/.test(features))out.push('مجرور — মাজরূর (জর)');
+  if(/(^|\|)IND(\||$)/.test(features))out.push('مرفوع — مضارع-এর রফা অবস্থা');
+  if(/(^|\|)SUBJ(\||$)/.test(features))out.push('منصوب — مضارع-এর নসব অবস্থা');
+  if(/(^|\|)JUS(\||$)/.test(features))out.push('مجزوم — مضارع-এর জযম অবস্থা');
+  if(/(^|\|)M(\||$)/.test(features))out.push('مذكر — পুংলিঙ্গ');
+  if(/(^|\|)F(\||$)/.test(features))out.push('مؤنث — স্ত্রীলিঙ্গ');
+  if(/(^|\|)S(\||$)/.test(features))out.push('مفرد — একবচন');
+  if(/(^|\|)D(\||$)/.test(features))out.push('مثنى — দ্বিবচন');
+  if(/(^|\|)MP(\||$)/.test(features))out.push('جمع مذكر — পুংলিঙ্গ বহুবচন');
+  if(/(^|\|)FP(\||$)/.test(features))out.push('جمع مؤنث — স্ত্রীলিঙ্গ বহুবচন');
+  if(/(^|\|)DET(\||$)/.test(features))out.push('معرفة بـ(ال) — ال যুক্ত নির্দিষ্ট/মা‘রিফা রূপ');
+  if(/(^|\|)INDEF(\||$)/.test(features))out.push('نكرة — অনির্দিষ্ট/নাকিরা');
+  if(/(^|\|)1P(\||$)/.test(features))out.push('متكلم — প্রথম পুরুষ');
+  if(/(^|\|)2MS(\||$)/.test(features))out.push('مخاطب مفرد مذكر — সম্বোধিত একবচন পুংলিঙ্গ');
   return out;
  }
  return getCorpus().then(function(corpus){
-  var lines=corpus.split(/\\r?\\n/),groups={},order=[];
+  var lines=corpus.split(/\r?\n/),groups={},order=[];
   lines.forEach(function(line){
    if(!line||line.charAt(0)==='#')return;
-   var cols=line.split('\\t');if(cols.length<4)return;
+   var cols=line.split('\t');if(cols.length<4)return;
    var loc=cols[0].match(/^([0-9]+):([0-9]+):([0-9]+):([0-9]+)$/);
    if(!loc||Number(loc[1])!==Number(suraNo)||Number(loc[2])!==qacAya)return;
    var key=loc[3],features=cols[3]||'',row=groups[key];
@@ -609,7 +609,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    row.arabic+=cols[1]||'';
    row.segments.push({text:cols[1]||'',pos:cols[2]||'',tags:features});
    if(features.indexOf('ROOT:')>=0||(!row.features&&features.indexOf('LEM:')>=0)||cols[2]==='V')row.features=features;
-   var root=features.match(/(?:^|\\|)ROOT:([^|]+)/),lemma=features.match(/(?:^|\\|)LEM:([^|]+)/);
+   var root=features.match(/(?:^|\|)ROOT:([^|]+)/),lemma=features.match(/(?:^|\|)LEM:([^|]+)/);
    if(root)row.root=root[1];if(lemma)row.lemma=lemma[1];
    if(cols[2]==='N'||cols[2]==='V'||cols[2]==='PRON'||cols[2]==='PN'||cols[2]==='ADJ')row.pos=cols[2];
   });
@@ -620,7 +620,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    if(w.root)items.push('<div><b>মাদ্দাহ/মূল অক্ষর:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.root)+'</span></div>');
    if(w.lemma)items.push('<div><b>লেমা/অভিধানিক রূপ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma)+'</span></div>');
    if(details.length)items.push('<div><b>সিগাহ, প্রকার ও ই‘রাব:</b> '+details.map(esc).join('؛ ')+'</div>');
-   var affixes=w.segments.filter(function(seg){return /(^|\\|)(PREF|SUFF|DET)(\\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).join(' + ');
+   var affixes=w.segments.filter(function(seg){return /(^|\|)(PREF|SUFF|DET)(\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).join(' + ');
    if(affixes)items.push('<div><b>যুক্ত অংশ/হরফ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(affixes)+'</span></div>');
    return '<div class="nq-tafsir-lexical-entry" style="padding:10px 0;border-bottom:1px solid var(--border-color,#ddd)"><div class="nq-tafsir-ar-only" lang="ar" dir="rtl">'+esc(w.arabic)+'</div><div class="nq-tafsir-morph-details" style="line-height:1.9">'+items.join('')+'</div></div>';
   }).join('');
