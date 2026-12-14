@@ -597,8 +597,14 @@ nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs?language=bn')
   nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs/'+encodeURIComponent(slug)+'/by_ayah/'+sura+':'+aya+'?locale=bn'),
   nqOfflineJson(wordUrl).catch(function(){return null})
  ]).then(function(ds){
-  var j=ds[0],t=j.tafsir||j.verse&&j.verse.tafsirs&&j.verse.tafsirs[0]||j.data&&j.data.tafsir;
-  if(!t||!t.text)throw new Error('no tafsir text');
+  var j=ds[0],rootT=j.tafsir||j.data&&j.data.tafsir||j;
+  var verseKey=String(sura)+':'+String(aya);
+  var t=(rootT&&rootT.verses&&rootT.verses[verseKey])||
+        (rootT&&rootT.verses&&rootT.verses[String(sura)+':'+String(apiAya)])||
+        (j.verse&&j.verse.tafsirs&&j.verse.tafsirs[0])||
+        (j.data&&j.data.verse&&j.data.verse.tafsirs&&j.data.verse.tafsirs[0])||
+        rootT;
+  if(!t||!t.text)throw new Error('no tafsir text for '+verseKey);
   showDetailedTafsir(t.text,sourceName,ds[1]);
  });
 }).catch(function(){
