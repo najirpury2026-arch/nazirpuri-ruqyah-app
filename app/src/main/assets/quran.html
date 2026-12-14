@@ -155,6 +155,14 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-tafsir-proof{display:block;margin:5px 0 12px;padding:7px 10px;border-left:3px solid #43845f;border-radius:6px;background:#f0f7f1;color:#245b3b;font-size:14px;line-height:1.8;text-align:left}.nq-tafsir-proof b{font-weight:700;color:#174d35}
 
 /* Tafsir-only Arabic typography and clear, colored topic hierarchy. */
+.nq-tafsir-morphology .nq-tafsir-morph-details{font-size:18px!important;line-height:2.25!important;text-align:start!important;direction:rtl!important;unicode-bidi:plaintext!important;overflow-wrap:anywhere!important}
+.nq-tafsir-morphology .nq-tafsir-morph-details>div{display:block!important;width:100%!important;margin:7px 0!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:start!important}
+.nq-tafsir-morphology .nq-tafsir-morph-details b{font-size:18px!important}
+.nq-tafsir-morphology .nq-tafsir-morph-details .nq-tafsir-ar{font-size:1.35em!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important}
+.nq-tafsir-morphology .nq-morph-ayah-word{font-size:2em!important;line-height:2.5!important}
+.nq-tafsir-morphology .nq-tafsir-section-title{font-size:21px!important}
+.nq-tafsir-morphology p{font-size:18px!important;line-height:2.15!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:start!important}
+.nq-tafsir-morphology p .nq-tafsir-ar{direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important}
 /* Arabic word from the Quran verse: Bangladeshi Indo-Pak script in NooreHuda. Other Arabic terms below retain NooreHuda via .nq-tafsir-ar. */
 .nq-tafsir-morphology .nq-morph-ayah-word{font-family:'NooreHuda',serif!important;font-size:1.55em!important;font-weight:400!important;line-height:2.35!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:center!important;font-feature-settings:normal!important;font-variant-ligatures:normal!important;}
 .nq-tafsir-morphology .nq-tafsir-ar{font-family:'NooreHuda',serif!important;}
@@ -559,6 +567,24 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   return window.nqQacMorphologyPromise;
  }
  function morphArabicHtml(value){return esc(value).replace(/[؀-ۿݐ-ݿࠀ-ࣿ]+/g,function(word){return '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+word+'</span>'})}
+ function splitIndoPakSegments(token,segments){
+  var chars=Array.from(String(token||'')),counts=segments.map(function(seg){
+   return Array.from(String(seg.text||'')).filter(function(ch){return /[\\u0620-\\u064A\\u066E-\\u06D3\\u0750-\\u077F\\u08A0-\\u08FF]/.test(ch)}).length;
+  });
+  var total=counts.reduce(function(a,b){return a+b},0);
+  if(!total||!chars.length)return;
+  var cursor=0;
+  segments.forEach(function(seg,index){
+   var need=counts[index],part='',got=0;
+   while(cursor<chars.length&&(got<need||need===0)){
+    var ch=chars[cursor++];part+=ch;
+    if(/[\\u0620-\\u064A\\u066E-\\u06D3\\u0750-\\u077F\\u08A0-\\u08FF]/.test(ch))got++;
+    if(need===0)break;
+   }
+   seg.text=part;
+  });
+  if(cursor<chars.length&&segments.length)segments[segments.length-1].text+=chars.slice(cursor).join('');
+ }
  function labelPos(pos){
   var labels={
    N:'اسم — ইসম/বিশেষ্য',
@@ -623,7 +649,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   });
   if(!order.length)throw new Error('এই আয়াতের morphology তথ্য পাওয়া যায়নি');
   /* The morphology corpus stores Uthmani surface forms. Replace only the displayed Quran word with the matching Indo-Pak token from the app's Indo-Pak Quran text; keep QAC roots/features unchanged. */
-  if(indoPakWords.length){order.forEach(function(key,index){if(indoPakWords[index])groups[key].arabic=indoPakWords[index]})}
+  if(indoPakWords.length){order.forEach(function(key,index){if(indoPakWords[index]){groups[key].arabic=indoPakWords[index];splitIndoPakSegments(indoPakWords[index],groups[key].segments)}})}
   var html=order.map(function(key){
    var w=groups[key],details=labelFeatures(w.features,w.pos),items=[];
    items.push('<div><b>শব্দের প্রকার:</b> '+morphArabicHtml(labelPos(w.pos))+'</div>');
