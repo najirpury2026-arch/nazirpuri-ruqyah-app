@@ -587,18 +587,22 @@ function renderTafsirParagraph(p){
   return textHtml+refs.map(function(ref){return '<div class="nq-tafsir-proof"><b>দলীল:</b> '+formatTafsirText(ref)+'</div>'}).join('');
 }
 var body=paragraphs.map(renderTafsirParagraph).join('');
+ // Show only explanations of words/phrases that are actually discussed in the tafsir.
+ // Do not show dictionary-style word-by-word translations here.
  var wordsHtml='';
  try{
-  var v=wordData&&(wordData.verse||wordData.data&&wordData.data.verse||wordData.data||wordData);
-  var words=v&&v.words||[],rows=[];
-  words.forEach(function(w){
-   if(w.char_type_name==='end'||w.char_type==='end')return;
-   var ar=w.text_indopak||w.text_indopak_nastaleeq||w.text_uthmani||w.text||'';
-   var tr=w.translation&&typeof w.translation==='object'?(w.translation.text||w.translation.name||''):typeof w.translation==='string'?w.translation:'';
-   if(ar&&tr&&String(tr).trim())rows.push('<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(tr)+'</small></span>');
+  var lexicalSentences=[];
+  paragraphs.forEach(function(paragraph){
+   var sentences=String(paragraph).split(/(?<=[।!?])\\s+/);
+   for(var i=0;i<sentences.length;i++){
+    if(/শব্দটি|শব্দের|শব্দের অর্থ|শব্দটির অর্থ|অর্থাৎ|মানে|বহুবচন|বহু বচন|ব্যুৎপত্তি/i.test(sentences[i])){
+     var note=sentences[i].trim();
+     if(i+1<sentences.length&&/^(তা হলো|এর অর্থ|অর্থ হলো|এটি হলো)/.test(sentences[i+1].trim()))note+=' '+sentences[i+1].trim();
+     if(note&&lexicalSentences.indexOf(note)<0)lexicalSentences.push(note);
+    }
+   }
   });
-  if(rows.length)wordsHtml='<div class="nq-word-grid">'+rows.join('')+'</div>';
-  if(!wordsHtml&&Number(sura)===1)wordsHtml=nqFatihaWordHtml(sura,Number(aya));
+  if(lexicalSentences.length)wordsHtml=lexicalSentences.map(function(note){return '<p>'+formatTafsirText(note)+'</p>'}).join('');
  }catch(e){}
  var context=paragraphs.filter(function(p){return /শানে নুযুল|অবতীর্ণ|নাযিল|নাজিল|প্রেক্ষাপট|ঘটনা|কারণ.*নাযিল|নাযিল.*কারণ/i.test(p)}).join(' ');
  var virtues=paragraphs.filter(function(p){return /ফজিলত|ফযিলত|সওয়াব|সওয়াব|পুরস্কার|বিশেষ আমল|নির্দিষ্ট আমল|হাদীস|হাদিস/i.test(p)}).join(' ');
