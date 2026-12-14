@@ -562,11 +562,11 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   if(features.indexOf('PERF')>=0)out.push('فعل ماضٍ — অতীতকালীন ক্রিয়া');
   if(features.indexOf('IMPF')>=0)out.push('فعل مضارع — বর্তমান/ভবিষ্যৎ ক্রিয়া');
   if(features.indexOf('IMPV')>=0)out.push('فعل أمر — আদেশবাচক ক্রিয়া');
-  var vf=features.match(/(?:^|\\|)VF:(\\d+)/);
+  var vf=features.match(/(?:^|\|)VF:(\d+)/);
   if(vf)out.push('باب '+vf[1]+' — ক্রিয়ার রূপ/বাব '+vf[1]);
-  if(features.indexOf('|NOM')>=0||/(^|\\|)NOM(\\||$)/.test(features))out.push('مرفوع — মারফূ‘');
-  if(features.indexOf('|ACC')>=0||/(^|\\|)ACC(\\||$)/.test(features))out.push('منصوب — মানসূব');
-  if(features.indexOf('|GEN')>=0||/(^|\\|)GEN(\\||$)/.test(features))out.push('مجرور — মাজরূর');
+  if(features.indexOf('|NOM')>=0||/(^|\|)NOM(\||$)/.test(features))out.push('مرفوع — মারফূ‘');
+  if(features.indexOf('|ACC')>=0||/(^|\|)ACC(\||$)/.test(features))out.push('منصوب — মানসূব');
+  if(features.indexOf('|GEN')>=0||/(^|\|)GEN(\||$)/.test(features))out.push('مجرور — মাজরূর');
   if(features.indexOf('|M')>=0)out.push('مذكر — পুংলিঙ্গ');
   if(features.indexOf('|F')>=0)out.push('مؤنث — স্ত্রীলিঙ্গ');
   if(features.indexOf('|S')>=0)out.push('مفرد — একবচন');
@@ -576,10 +576,10 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   return out;
  }
  return getCorpus().then(function(corpus){
-  var lines=corpus.split(/\\r?\\n/),groups={},order=[];
+  var lines=corpus.split(/\r?\n/),groups={},order=[];
   lines.forEach(function(line){
    if(!line||line.charAt(0)==='#')return;
-   var cols=line.split('\\t');if(cols.length<4)return;
+   var cols=line.split('\t');if(cols.length<4)return;
    var loc=cols[0].match(/^([0-9]+):([0-9]+):([0-9]+):([0-9]+)$/);
    if(!loc||Number(loc[1])!==Number(suraNo)||Number(loc[2])!==qacAya)return;
    var key=loc[3],features=cols[3]||'',row=groups[key];
@@ -587,7 +587,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    row.arabic+=cols[1]||'';
    row.segments.push(cols[1]||'');
    if(features.indexOf('ROOT:')>=0||features.indexOf('LEM:')>=0||cols[2]==='N'||cols[2]==='V')row.features=features;
-   var root=features.match(/(?:^|\\|)ROOT:([^|]+)/),lemma=features.match(/(?:^|\\|)LEM:([^|]+)/);
+   var root=features.match(/(?:^|\|)ROOT:([^|]+)/),lemma=features.match(/(?:^|\|)LEM:([^|]+)/);
    if(root)row.root=root[1];if(lemma)row.lemma=lemma[1];
    if(cols[2]==='N'||cols[2]==='V'||cols[2]==='PRON'||cols[2]==='PN'||cols[2]==='ADJ')row.pos=cols[2];
   });
