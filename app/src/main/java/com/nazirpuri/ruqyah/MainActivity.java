@@ -1377,7 +1377,7 @@ public class MainActivity extends Activity {
                 final String response = payload;
                 final String error = failure;
                 mainHandler.post(() -> {
-                    if (target == null || target != webView || target.isDestroyed()) return;
+                    if (target == null || target != webView) return;
                     String script = "window.nqJsonFetchResult && window.nqJsonFetchResult("
                         + JSONObject.quote(callbackId) + ","
                         + JSONObject.quote(response) + ","
