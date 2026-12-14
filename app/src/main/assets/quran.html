@@ -558,7 +558,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   }).catch(function(error){window.nqQacMorphologyPromise=null;throw error});
   return window.nqQacMorphologyPromise;
  }
- function morphArabicHtml(value){return esc(value).replace(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+(?:[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]*)/g,function(word){return '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+word+'</span>'})}
+ function morphArabicHtml(value){return esc(value).replace(/[؀-ۿݐ-ݿࠀ-ࣿ]+/g,function(word){return '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+word+'</span>'})}
  function labelPos(pos){
   var labels={
    N:'اسم — ইসম/বিশেষ্য',
