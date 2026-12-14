@@ -587,23 +587,40 @@ function renderTafsirParagraph(p){
   return textHtml+refs.map(function(ref){return '<div class="nq-tafsir-proof"><b>দলীল:</b> '+formatTafsirText(ref)+'</div>'}).join('');
 }
 var body=paragraphs.map(renderTafsirParagraph).join('');
- // Show only explanations of words/phrases that are actually discussed in the tafsir.
- // Do not show dictionary-style word-by-word translations here.
+ // Render only source-backed word/phrase explanations as Arabic heading + Bengali explanation.
+ // Never create dictionary translations or infer an Arabic word when the source phrase is unclear.
  var wordsHtml='';
  try{
-  var lexicalSentences=[];
+  var lexicalEntries=[];
+  var arabicTermMap={
+   'আলামীন':'الْعَالَمِينَ','আ-লামীন':'الْعَالَمِينَ','আল-আমীন':'الْعَالَمِينَ',
+   'রব':'رَبّ','রব্ব':'رَبّ','রব্বুল':'رَبّ',
+   'রহমান':'الرَّحْمَٰنُ','রহীম':'الرَّحِيمُ','মালিক':'مَالِكِ',
+   'দীন':'الدِّينِ','ইয়্যাকা':'إِيَّاكَ','ইয়্যাকা নাবুদু':'إِيَّاكَ نَعْبُدُ',
+   'ইয়্যাকা নাস্তাঈন':'وَإِيَّاكَ نَسْتَعِينُ'
+  };
+  function cleanLexicalKey(v){return String(v||'').replace(/[“”"'‘’]/g,'').replace(/শব্দটি|শব্দের|শব্দটির|শব্দ|অর্থাৎ|মানে/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
   paragraphs.forEach(function(paragraph){
-   var sentences=String(paragraph).split(/(?<=[।!?])\\s+/);
+   var sentences=String(paragraph).split(/[।!?]+/).map(function(x){return x.trim()}).filter(Boolean);
    for(var i=0;i<sentences.length;i++){
-    if(/শব্দটি|শব্দের|শব্দের অর্থ|শব্দটির অর্থ|অর্থাৎ|মানে|বহুবচন|বহু বচন|ব্যুৎপত্তি/i.test(sentences[i])){
-     var note=sentences[i].trim();
-     if(i+1<sentences.length&&/^(তা হলো|এর অর্থ|অর্থ হলো|এটি হলো)/.test(sentences[i+1].trim()))note+=' '+sentences[i+1].trim();
-     if(note&&lexicalSentences.indexOf(note)<0)lexicalSentences.push(note);
+    var sentence=sentences[i];
+    if(!/শব্দটি|শব্দের|শব্দের অর্থ|শব্দটির অর্থ|বহুবচন|বহু বচন|ব্যুৎপত্তি|অর্থাৎ|মানে/i.test(sentence))continue;
+    var quoted=sentence.match(/[“"‘]([^”"’]{2,40})[”"’]/);
+    var phrase=quoted?quoted[1]:'';
+    var key=cleanLexicalKey(phrase);
+    var arabic=arabicTermMap[key]||'';
+    var explanation=sentence;
+    if(i+1<sentences.length&&/^(তা হলো|এর অর্থ|অর্থ হলো|এটি হলো)/.test(sentences[i+1]))explanation+='। '+sentences[i+1];
+    if(!arabic){
+     var known=Object.keys(arabicTermMap).sort(function(a,b){return b.length-a.length});
+     for(var k=0;k<known.length;k++){if(sentence.toLowerCase().indexOf(known[k])>=0){arabic=arabicTermMap[known[k]];break}}
     }
+    var entry=(arabic?'<div class="nq-tafsir-ar-only nq-lexical-ar" lang="ar" dir="rtl">'+formatTafsirText(arabic)+'</div>':'')+'<p>'+formatTafsirText(explanation)+'</p>';
+    if(lexicalEntries.indexOf(entry)<0)lexicalEntries.push(entry);
    }
   });
-  if(lexicalSentences.length)wordsHtml=lexicalSentences.map(function(note){return '<p>'+formatTafsirText(note)+'</p>'}).join('');
- }catch(e){}
+  if(lexicalEntries.length)wordsHtml=lexicalEntries.map(function(entry){return '<div class="nq-tafsir-lexical-entry">'+entry+'</div>'}).join('');
+ }catch(e){console.warn('Tafsir lexical explanation formatting failed',e)}
  var context=paragraphs.filter(function(p){return /শানে নুযুল|অবতীর্ণ|নাযিল|নাজিল|প্রেক্ষাপট|ঘটনা|কারণ.*নাযিল|নাযিল.*কারণ/i.test(p)}).join(' ');
  var virtues=paragraphs.filter(function(p){return /ফজিলত|ফযিলত|সওয়াব|সওয়াব|পুরস্কার|বিশেষ আমল|নির্দিষ্ট আমল|হাদীস|হাদিস/i.test(p)}).join(' ');
  var lessons=paragraphs.filter(function(p){return /শিক্ষা|করণীয়|করণীয়|আমল|উপদেশ|নির্দেশ|বর্জন|পালন|মেনে চলা/i.test(p)}).join(' ');
