@@ -567,11 +567,11 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   if(features.indexOf('|NOM')>=0||/(^|\|)NOM(\||$)/.test(features))out.push('مرفوع — মারফূ‘');
   if(features.indexOf('|ACC')>=0||/(^|\|)ACC(\||$)/.test(features))out.push('منصوب — মানসূব');
   if(features.indexOf('|GEN')>=0||/(^|\|)GEN(\||$)/.test(features))out.push('مجرور — মাজরূর');
-  if(/(^|\\|)M(\\||$)/.test(features))out.push('مذكر — পুংলিঙ্গ');
-  if(/(^|\\|)F(\\||$)/.test(features))out.push('مؤنث — স্ত্রীলিঙ্গ');
-  if(/(^|\\|)S(\\||$)/.test(features))out.push('مفرد — একবচন');
-  if(/(^|\\|)D(\\||$)/.test(features))out.push('مثنى — দ্বিবচন');
-  if(/(^|\\|)P(\\||$)/.test(features))out.push('جمع — বহুবচন');
+  if(/(^|\|)M(\||$)/.test(features))out.push('مذكر — পুংলিঙ্গ');
+  if(/(^|\|)F(\||$)/.test(features))out.push('مؤنث — স্ত্রীলিঙ্গ');
+  if(/(^|\|)S(\||$)/.test(features))out.push('مفرد — একবচন');
+  if(/(^|\|)D(\||$)/.test(features))out.push('مثنى — দ্বিবচন');
+  if(/(^|\|)P(\||$)/.test(features))out.push('جمع — বহুবচন');
   if(pos==='V'&&features.indexOf('1P')>=0)out.push('متكلم مع الغير — প্রথম পুরুষ, বহুবচন');
   return out;
  }
