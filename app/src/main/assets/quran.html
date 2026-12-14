@@ -156,7 +156,7 @@ html,body{background:#edf4fb;color:#344b48}
 
 /* Tafsir-only Arabic typography and clear, colored topic hierarchy. */
 .nq-tafsir-text .nq-tafsir-ar,.nq-tafsir-proof .nq-tafsir-ar{font-family:'NooreHuda',serif!important;font-weight:400!important;font-style:normal!important;font-synthesis:none!important;}
-.nq-tafsir-ar{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:1.16em!important;line-height:2!important;direction:rtl!important;unicode-bidi:isolate!important;display:block!important;width:100%!important;text-align:right!important;white-space:normal!important;color:#174d35!important}
+.nq-tafsir-ar{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:1.16em!important;line-height:2!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline!important;width:auto!important;text-align:initial!important;white-space:normal!important;color:#174d35!important}.nq-tafsir-ar-only{text-align:center!important;direction:rtl!important;unicode-bidi:plaintext!important}.nq-tafsir-ar-only .nq-tafsir-ar{display:inline-block!important;direction:rtl!important;text-align:center!important;unicode-bidi:isolate!important}
 .nq-tafsir-numbered{display:flex!important;align-items:flex-start!important;gap:9px!important;width:100%!important;margin:10px 0!important;padding:9px 10px!important;border:1px solid #e0eae2!important;border-radius:10px!important;background:#fbfdfb!important;line-height:2!important;text-align:justify!important;overflow-wrap:anywhere!important}
 .nq-tafsir-number{display:inline-flex!important;flex:0 0 28px!important;width:28px!important;height:28px!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#176344!important;color:#fff!important;font-weight:700!important;line-height:1!important;margin-top:3px!important}
 .nq-tafsir-numbered>div{min-width:0!important;flex:1!important}
@@ -547,8 +547,8 @@ function renderTafsirParagraph(p){
   var pieces=statement.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
   var textHtml=pieces.map(function(piece){
    var numbered=piece.match(/^([০-৯0-9]{1,2})[.)।]\\s*(.*)$/);
-   if(numbered)return '<div class="nq-tafsir-numbered"><span class="nq-tafsir-number">'+esc(numbered[1])+'</span><div>'+formatTafsirText(numbered[2])+'</div></div>';
-   return '<p>'+formatTafsirText(piece)+'</p>';
+   if(numbered)return '<div class="nq-tafsir-numbered"><span class="nq-tafsir-number">'+esc(numbered[1])+'</span><div class="'+(tafsirArabicOnly(numbered[2])?'nq-tafsir-ar-only':'')+'">'+formatTafsirText(numbered[2])+'</div></div>';
+   return '<p class="'+(tafsirArabicOnly(piece)?'nq-tafsir-ar-only':'')+'">'+formatTafsirText(piece)+'</p>';
   }).join('');
   return textHtml+refs.map(function(ref){return '<div class="nq-tafsir-proof"><b>দলীল:</b> '+formatTafsirText(ref)+'</div>'}).join('');
 }
