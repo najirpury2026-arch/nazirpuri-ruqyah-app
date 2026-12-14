@@ -583,14 +583,14 @@ var body=paragraphs.map(renderTafsirParagraph).join('');
   panel('৬. আমাদের শিক্ষা ও করণীয়',lessons?'<p>'+esc(lessons)+'</p>':'','মূল তাফসীরের আলোচনার ভিত্তিতে শিক্ষা নির্ধারণ করতে হবে; উৎসে স্পষ্ট তথ্য না থাকলে অনুমানভিত্তিক বক্তব্য যোগ করা হয়নি।')+
   '<div class="nq-detail-note">তাফসীরের উৎস: '+esc(sourceName||'Quran.com-এর বাংলা তাফসীর')+'. শব্দার্থ ও ব্যাখ্যা আলাদা করে দেখানো হয়েছে। ফজিলত, আমল ও শানে নুযুলের ক্ষেত্রে নির্ভরযোগ্য সূত্র ছাড়া কোনো দাবি যোগ করা হয়নি।</div>';
 }
-nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/tafsirs?language=bn').then(function(j){
+nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/resources/tafsirs?language=bn').then(function(j){
  var list=j.tafsirs||j.data&&j.data.tafsirs||[];
  var item=list.find(function(x){
   var lang=String(x.language_name||x.language||'').toLowerCase();
   return lang.indexOf('bengali')>=0||lang.indexOf('bangla')>=0;
  });
  if(!item)throw new Error('no Bengali tafsir');
- var slug=item.id||item.slug,sourceName=item.name||item.author_name||item.translator_name||'Quran.com বাংলা তাফসীর';
+ var slug=item.slug||item.id,sourceName=item.name||item.author_name||item.translator_name||'Quran.com বাংলা তাফসীর';
  var apiAya=Number(sura)===1?([2,3,4,5,6,7,7][Number(aya)-1]||Number(aya)):Number(aya);
  var wordUrl='https://api.quran.com/api/v4/verses/by_key/'+sura+':'+apiAya+'?words=true&language=bn&word_fields=text_indopak,text_indopak_nastaleeq,text_uthmani,translation';
  return Promise.all([
