@@ -348,22 +348,41 @@ window.nqOpenJuz=function(n){
  home.hidden=true;reader.hidden=false;home.style.display='none';reader.style.display='block';
  status.innerHTML='';window.scrollTo(0,0);nqImdadiaShowPage();
 };
-/* Android WebView: capture taps on tabs and surah rows before inline handlers. */
+/* Android WebView: route Surah taps through the native bridge, then open the reader in this same page. */
+function nqDispatchSurahTap(number){
+ number=Number(number);if(!(number>=1&&number<=114))return;
+ if(window.AndroidQuran&&typeof window.AndroidQuran.openSurah==='function'){
+  window.AndroidQuran.openSurah(number);
+ }else if(typeof window.nqOpenSurah==='function'){
+  window.nqOpenSurah(number);
+ }
+}
 document.addEventListener('click',function(ev){
  var target=ev.target;
  var surahButton=target&&target.closest?target.closest('.nq-surah[data-open-surah]'):null;
  if(surahButton){
-  ev.stopImmediatePropagation();
+  ev.preventDefault();ev.stopImmediatePropagation();
   var number=parseInt(surahButton.getAttribute('data-open-surah'),10);
-  if(number>=1&&number<=114&&typeof window.nqOpenSurah==='function')window.nqOpenSurah(number);
+  nqDispatchSurahTap(number);
   return;
  }
  var tab=target&&target.closest?target.closest('.nq-tabs button'):null;
  if(!tab)return;
  var tabs=Array.prototype.slice.call(document.querySelectorAll('.nq-tabs button')),idx=tabs.indexOf(tab);
-
  if(idx>=0&&idx<=3){ev.preventDefault();ev.stopImmediatePropagation();if(idx===0)window.nqTabSurah(tab);else if(idx===1)window.nqTabPara(tab);else if(idx===2)window.nqTabTopic(tab);else window.nqTabBookmark(tab)}
 },true);
+/* Android touch fallback: some WebView builds fail to synthesize a click for anchors inside a fixed overlay. */
+document.addEventListener('touchend',function(ev){
+ var target=ev.target;
+ var surahButton=target&&target.closest?target.closest('.nq-surah[data-open-surah]'):null;
+ if(!surahButton)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ var number=parseInt(surahButton.getAttribute('data-open-surah'),10);
+ var now=Date.now();
+ if(window.__nqLastSurahTap&&now-window.__nqLastSurahTap<650)return;
+ window.__nqLastSurahTap=now;
+ nqDispatchSurahTap(number);
+}, {capture:true,passive:false});
 window.addEventListener('hashchange',function(){
  var match=String(window.location.hash||'').match(/^#nq-surah-([0-9]+)$/);
  if(match&&typeof window.nqOpenSurah==='function')window.nqOpenSurah(Number(match[1]));
