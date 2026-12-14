@@ -3261,6 +3261,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
         webView.addJavascriptInterface(new PrayerAlarmBridge(), "AndroidPrayerAlarm");
         webView.addJavascriptInterface(new HadithBridge(), "AndroidHadith");
+        webView.addJavascriptInterface(new QuranBridge(), "AndroidQuran");
         // Only keep the Blogger landing page hidden when opening the in-app Quran.
         // Hadith must remain visible: waiting for document.fonts.ready can leave
         // the entire WebView permanently white if a font request never resolves.
