@@ -567,11 +567,11 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   if(features.indexOf('|NOM')>=0||/(^|\|)NOM(\||$)/.test(features))out.push('مرفوع — মারফূ‘');
   if(features.indexOf('|ACC')>=0||/(^|\|)ACC(\||$)/.test(features))out.push('منصوب — মানসূব');
   if(features.indexOf('|GEN')>=0||/(^|\|)GEN(\||$)/.test(features))out.push('مجرور — মাজরূর');
-  if(features.indexOf('|M')>=0)out.push('مذكر — পুংলিঙ্গ');
-  if(features.indexOf('|F')>=0)out.push('مؤنث — স্ত্রীলিঙ্গ');
-  if(features.indexOf('|S')>=0)out.push('مفرد — একবচন');
-  if(features.indexOf('|D')>=0)out.push('مثنى — দ্বিবচন');
-  if(features.indexOf('|P')>=0)out.push('جمع — বহুবচন');
+  if(/(^|\\|)M(\\||$)/.test(features))out.push('مذكر — পুংলিঙ্গ');
+  if(/(^|\\|)F(\\||$)/.test(features))out.push('مؤنث — স্ত্রীলিঙ্গ');
+  if(/(^|\\|)S(\\||$)/.test(features))out.push('مفرد — একবচন');
+  if(/(^|\\|)D(\\||$)/.test(features))out.push('مثنى — দ্বিবচন');
+  if(/(^|\\|)P(\\||$)/.test(features))out.push('جمع — বহুবচন');
   if(pos==='V'&&features.indexOf('1P')>=0)out.push('متكلم مع الغير — প্রথম পুরুষ, বহুবচন');
   return out;
  }
@@ -586,7 +586,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    if(!row){row={arabic:'',features:'',pos:cols[2]||'',root:'',lemma:'',segments:[]};groups[key]=row;order.push(key)}
    row.arabic+=cols[1]||'';
    row.segments.push(cols[1]||'');
-   if(features.indexOf('ROOT:')>=0||features.indexOf('LEM:')>=0||cols[2]==='N'||cols[2]==='V')row.features=features;
+   if(features.indexOf('ROOT:')>=0||(!row.features&&features.indexOf('LEM:')>=0)||cols[2]==='V')row.features=features;
    var root=features.match(/(?:^|\|)ROOT:([^|]+)/),lemma=features.match(/(?:^|\|)LEM:([^|]+)/);
    if(root)row.root=root[1];if(lemma)row.lemma=lemma[1];
    if(cols[2]==='N'||cols[2]==='V'||cols[2]==='PRON'||cols[2]==='PN'||cols[2]==='ADJ')row.pos=cols[2];
@@ -600,7 +600,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    if(details.length)items.push('<div><b>সিগাহ ও ই‘রাব:</b> '+details.map(esc).join('؛ ')+'</div>');
    return '<div class="nq-tafsir-lexical-entry" style="padding:9px 0;border-bottom:1px solid var(--border-color,#ddd)"><div class="nq-tafsir-ar-only" lang="ar" dir="rtl">'+esc(w.arabic)+'</div><div class="nq-tafsir-morph-details">'+items.join('')+'</div></div>';
   }).join('');
-  target.innerHTML='<h4 class="nq-tafsir-section-title">সরফ-নাহু ও শব্দের গঠন</h4>'+html+'<p class="nq-detail-note">উৎস: Quranic Arabic Corpus morphology v0.4 (Kais Dukes)। এই উৎসে যে শব্দের মাসদার, নামকরণের কারণ বা অতিরিক্ত বাহাস সরাসরি দেওয়া নেই, তা অনুমান করে যোগ করা হয়নি। প্রথমবার তথ্য আনতে ইন্টারনেট লাগবে; পরে অফলাইনে সংরক্ষিত তথ্য ব্যবহার হবে।</p>';
+  target.innerHTML='<h4 class="nq-tafsir-section-title">সরফ-নাহু ও শব্দের গঠন</h4><p>আরবি কালিমা মূলত তিন প্রকার: <span class="nq-tafsir-ar" lang="ar" dir="rtl">اسم، فعل، حرف</span> — ইসম, ফে’ল ও হরফ। নিচে প্রতিটি শব্দের উৎসে-নথিভুক্ত শ্রেণি, মাদ্দাহ, অভিধানিক রূপ, সিগাহ ও ই‘রাব দেখানো হলো।</p>'+html+'<p class="nq-detail-note">উৎস: Quranic Arabic Corpus morphology v0.4 (Kais Dukes)। এই তথ্যভান্ডারে মাসদার বা নামকরণের কারণ পৃথকভাবে না থাকলে তা অনুমান করে যোগ করা হয়নি। প্রথমবার প্রায় ৬ MB তথ্য ইন্টারনেট থেকে নামিয়ে অফলাইনে সংরক্ষণ করা হবে।</p>';
  }).catch(function(error){
   target.innerHTML='<h4 class="nq-tafsir-section-title">সরফ-নাহু ও শব্দের গঠন</h4><p class="nq-detail-note">শব্দের ব্যাকরণিক তথ্য আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন। ('+esc(error&&error.message||'তথ্য পাওয়া যায়নি')+')</p><button type="button" class="nq-detail-link" onclick="window.nqRetryQacMorphology&&window.nqRetryQacMorphology()">আবার চেষ্টা করুন</button>';
   window.nqRetryQacMorphology=function(){window.nqQacMorphologyPromise=null;nqLoadQacMorphology(suraNo,displayAya,target)};
@@ -712,6 +712,7 @@ var body=paragraphs.map(renderTafsirParagraph).join('');
  if(lexicalPanel){
   var morphologyTarget=document.createElement('div');
   morphologyTarget.className='nq-tafsir-morphology';
+  morphologyTarget.innerHTML='<h4 class="nq-tafsir-section-title">সরফ-নাহু ও শব্দের গঠন</h4><p class="nq-detail-note">শব্দের ব্যাকরণিক তথ্য প্রস্তুত হচ্ছে… প্রথমবার তথ্য নামাতে কিছু সময় লাগতে পারে।</p>';
   lexicalPanel.querySelector('.nq-tafsir-text').appendChild(morphologyTarget);
   nqLoadQacMorphology(sura,aya,morphologyTarget);
  }
