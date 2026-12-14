@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600&display=swap');
 @font-face{font-family:SolaimanLipi;src:url('file:///android_asset/SolaimanLipi.ttf') format('truetype')}
-@font-face{font-family:NooreHuda;src:url('Noorehuda.ttf') format('truetype')}
+@font-face{font-family:'NooreHuda';src:url('file:///android_asset/Noorehuda.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:KFGQPC;src:url('KFGQPC-UthmanTN1.woff2') format('woff2');font-weight:400;font-style:normal}
 .nq-arabic.nq-indopak{font-family:var(--nq-arabic-font,NooreHuda),serif!important;line-height:2.15}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f4f8f5;font-family:SolaimanLipi,sans-serif;color:#203b2d}
@@ -155,6 +155,7 @@ html,body{background:#edf4fb;color:#344b48}
 .nq-tafsir-proof{display:block;margin:5px 0 12px;padding:7px 10px;border-left:3px solid #43845f;border-radius:6px;background:#f0f7f1;color:#245b3b;font-size:14px;line-height:1.8;text-align:left}.nq-tafsir-proof b{font-weight:700;color:#174d35}
 
 /* Tafsir-only Arabic typography and clear, colored topic hierarchy. */
+.nq-tafsir-text .nq-tafsir-ar,.nq-tafsir-proof .nq-tafsir-ar{font-family:'NooreHuda',serif!important;font-weight:400!important;font-style:normal!important;font-synthesis:none!important;}
 .nq-tafsir-ar{font-family:NooreHuda,'Noto Naskh Arabic',serif!important;font-size:1.16em!important;line-height:2!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;color:#174d35!important}
 .nq-tafsir-numbered{display:flex!important;align-items:flex-start!important;gap:9px!important;width:100%!important;margin:10px 0!important;padding:9px 10px!important;border:1px solid #e0eae2!important;border-radius:10px!important;background:#fbfdfb!important;line-height:2!important;text-align:justify!important;overflow-wrap:anywhere!important}
 .nq-tafsir-number{display:inline-flex!important;flex:0 0 28px!important;width:28px!important;height:28px!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#176344!important;color:#fff!important;font-weight:700!important;line-height:1!important;margin-top:3px!important}
@@ -530,8 +531,9 @@ function showDetailedTafsir(raw,sourceName,wordData){
   return refs;
 }
 function formatTafsirText(value){
-  return String(value||'').split(/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)/g).map(function(part){
-   return /^[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+$/.test(part)
+  try{if(document.fonts&&document.fonts.load)document.fonts.load('18px NooreHuda')}catch(e){}
+  return String(value||'').split(/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+)/g).map(function(part){
+   return /^[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+$/.test(part)
     ? '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(part)+'</span>'
     : esc(part);
   }).join('');
