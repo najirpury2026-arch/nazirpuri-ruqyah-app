@@ -259,7 +259,7 @@ window.nqStartOfflineDownload=async function(force){
 function nqAddSurahOfflineAudio(sura){
  if(document.getElementById('nq-surah-audio-'+sura))return;
  var wrap=document.createElement('div');wrap.id='nq-surah-audio-'+sura;wrap.className='nq-note';
- wrap.innerHTML='<b>সম্পূর্ণ সূরার তেলাওয়াত · মিশারি আল-আফাসি</b><button type="button" class="nq-surah-play" style="display:block;width:100%;border:0;border-radius:10px;background:#dcebf0;color:#315b52;padding:11px;margin-top:9px;font:inherit">▶ সম্পূর্ণ তেলাওয়াত চালু করুন</button><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:7px"></audio><small class="nq-surah-audio-status">অফলাইনে শুনতে প্রথমবারের ডাউনলোড সম্পন্ন হতে হবে · Al Quran Cloud</small>';
+ wrap.innerHTML='<b>সম্পূর্ণ সূরার তেলাওয়াত · মিশারি আল-আফাসি</b><button type="button" class="nq-surah-play" style="display:block;width:100%;border:0;border-radius:10px;background:#dcebf0;color:#315b52;padding:11px;margin-top:9px;font:inherit">▶ সম্পূর্ণ তেলাওয়াত চালু করুন</button><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:7px"></audio>';
  var audio=wrap.querySelector('audio'),play=wrap.querySelector('.nq-surah-play'),note=wrap.querySelector('.nq-surah-audio-status'),title=content.querySelector('.nq-surah-title');
  var url128='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+sura+'.mp3',url64='https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/'+sura+'.mp3',usingFallback=false;
  function setAudioSource(url){audio.src=url;audio.load()}
