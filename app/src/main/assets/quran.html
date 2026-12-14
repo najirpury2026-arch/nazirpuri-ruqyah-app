@@ -156,6 +156,7 @@ html,body{background:#edf4fb;color:#344b48}
 
 /* Tafsir-only Arabic typography and clear, colored topic hierarchy. */
 .nq-tafsir-morphology .nq-tafsir-morph-details{font-size:18px!important;line-height:2.25!important;text-align:start!important;direction:rtl!important;unicode-bidi:plaintext!important;overflow-wrap:anywhere!important}
+.nq-tafsir-morphology .nq-tafsir-morph-details .nq-morph-field{display:block!important;width:100%!important;margin:8px 0!important;padding:5px 0!important;border-bottom:1px dashed #d9e5dc!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:start!important}
 .nq-tafsir-morphology .nq-tafsir-morph-details>div{display:block!important;width:100%!important;margin:7px 0!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:start!important}
 .nq-tafsir-morphology .nq-tafsir-morph-details b{font-size:18px!important}
 .nq-tafsir-morphology .nq-tafsir-morph-details .nq-tafsir-ar{font-size:1.35em!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important}
@@ -656,9 +657,14 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    if(w.root)items.push('<div><b>মাদ্দাহ/মূল অক্ষর:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.root)+'</span></div>');
    if(w.lemma)items.push('<div><b>লেমা/অভিধানিক রূপ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma)+'</span></div>');
    if(/(^|\\|)VN(\\||$)/.test(w.features))items.push('<div><b>মাসদার:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma||w.arabic)+'</span> — উৎসে এই শব্দটিকে মাসদার হিসেবে চিহ্নিত করা হয়েছে।</div>');
-   if(details.length)items.push('<div><b>সিগাহ, প্রকার, ই‘রাব ও বাহাস:</b> '+details.map(morphArabicHtml).join('؛ ')+'</div>');
-   var affixes=w.segments.filter(function(seg){return /(^|\|)(PREF|SUFF|DET)(\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).join(' + ');
-   if(affixes)items.push('<div><b>যুক্ত অংশ/হরফ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(affixes)+'</span></div>');
+   if(details.length){
+    details.forEach(function(detail){
+     var heading=/باب|فعل ماضٍ|فعل مضارع|فعل أمر|اسم فاعل|اسم مفعول|مصدر/.test(detail)?'সিগাহ/বাহাস:':'জিনস/ই‘রাব:';
+     items.push('<div class="nq-morph-field"><b>'+heading+'</b> '+morphArabicHtml(detail)+'</div>');
+    });
+   }
+   var affixes=w.segments.filter(function(seg){return /(^|\\|)(PREF|SUFF|DET)(\\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).filter(Boolean).join(' + ');
+   if(affixes)items.push('<div class="nq-morph-field"><b>যুক্ত অংশ/হরফ:</b> <span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(affixes)+'</span></div>');
    return '<div class="nq-tafsir-lexical-entry" style="padding:10px 0;border-bottom:1px solid var(--border-color,#ddd)"><div class="nq-tafsir-ar-only nq-morph-ayah-word" lang="ar" dir="rtl">'+esc(w.arabic)+'</div><div class="nq-tafsir-morph-details" style="line-height:1.9">'+items.join('')+'</div></div>';
   }).join('');
   target.innerHTML='<h4 class="nq-tafsir-section-title">সরফ-নাহু ও শব্দের গঠন</h4>'+
