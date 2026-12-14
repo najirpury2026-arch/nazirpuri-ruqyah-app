@@ -599,11 +599,14 @@ nqOfflineJson('https://quran.com/api/proxy/content/api/qdc/resources/tafsirs?lan
  ]).then(function(ds){
   var j=ds[0],rootT=j.tafsir||j.data&&j.data.tafsir||j;
   var verseKey=String(sura)+':'+String(aya);
-  var t=(rootT&&rootT.verses&&rootT.verses[verseKey])||
-        (rootT&&rootT.verses&&rootT.verses[String(sura)+':'+String(apiAya)])||
+  var verseRecord=(rootT&&rootT.verses&&rootT.verses[verseKey])||
+        (rootT&&rootT.verses&&rootT.verses[String(sura)+':'+String(apiAya)]);
+  var t=(rootT&&rootT.text?rootT:
+        (verseRecord&&verseRecord.text?verseRecord:
         (j.verse&&j.verse.tafsirs&&j.verse.tafsirs[0])||
         (j.data&&j.data.verse&&j.data.verse.tafsirs&&j.data.verse.tafsirs[0])||
-        rootT;
+        (j.tafsirs&&j.tafsirs[0])||
+        (j.data&&j.data.tafsirs&&j.data.tafsirs[0])));
   if(!t||!t.text)throw new Error('no tafsir text for '+verseKey);
   showDetailedTafsir(t.text,sourceName,ds[1]);
  });
