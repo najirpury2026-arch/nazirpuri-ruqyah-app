@@ -540,9 +540,11 @@ function formatTafsirText(value){
 }
 function renderTafsirParagraph(p){
   var refs=tafsirEvidenceLines(p),statement=String(p||'');
-  refs.forEach(function(ref){statement=statement.replace(ref,'').replace(/\\s{2,}/g,' ').trim()});
-  // Numbered points become separate block rows, not inline text.
-  var pieces=statement.split(/\\s+(?=[০-৯0-9]{1,2}[.)।]\\s*)/).map(function(x){return x.trim()}).filter(Boolean);
+  refs.forEach(function(ref){statement=statement.replace(ref,'').replace(/\s{2,}/g,' ').trim()});
+  // Normalize numbered list markers: every Bengali/Arabic numeral item starts a new block.
+  statement=statement.replace(/([।.!?])\s*(?=[০-৯0-9]{1,2}[.)।]\s*)/g,'$1\n');
+  statement=statement.replace(/\s+(?=[০-৯0-9]{1,2}[.)।]\s*)/g,'\n');
+  var pieces=statement.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
   var textHtml=pieces.map(function(piece){
    var numbered=piece.match(/^([০-৯0-9]{1,2})[.)।]\\s*(.*)$/);
    if(numbered)return '<div class="nq-tafsir-numbered"><span class="nq-tafsir-number">'+esc(numbered[1])+'</span><div>'+formatTafsirText(numbered[2])+'</div></div>';
