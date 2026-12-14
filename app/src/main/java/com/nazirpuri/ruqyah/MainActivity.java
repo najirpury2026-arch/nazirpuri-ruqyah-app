@@ -1310,11 +1310,8 @@ public class MainActivity extends Activity {
         public void openSurah(int number) {
             if (number < 1 || number > 114) return;
             mainHandler.post(() -> {
-                WebView target = webView;
-                if (target == null || target != displayedWebView && target.getParent() == null) {
-                    target = webView;
-                }
-                if (target == null || target.isDestroyed()) return;
+                final WebView target = webView;
+                if (target == null) return;
                 final int surahNumber = number;
                 target.evaluateJavascript(
                     "(function(){if(typeof window.nqOpenSurah==='function'){window.nqOpenSurah(" + surahNumber + ");return 'opened';}return 'missing-handler';})();",
