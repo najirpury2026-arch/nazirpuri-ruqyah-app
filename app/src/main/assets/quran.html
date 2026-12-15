@@ -630,9 +630,9 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
   if(features.indexOf('PASS_PCPL')>=0)out.push('اسم مفعول — ইসমে মাফউল: যার ওপর কাজ সংঘটিত হয়');
   if(/(^|\|)VN(\||$)/.test(features))out.push('مصدر — মাসদার: ক্রিয়ার মূল কাজ বা ঘটনার নাম');
   if(/(^|\|)ADJ(\||$)/.test(features))out.push('نعت/صفة — নাত বা বিশেষণ');
-  if(/(^|\|)PERF(\||$)/.test(features))out.push('فعل ماضٍ — অতীতকালীন ক্রিয়া');
-  if(/(^|\|)IMPF(\||$)/.test(features))out.push('فعل مضارع — বর্তমান/ভবিষ্যৎ ক্রিয়া');
-  if(/(^|\|)IMPV(\||$)/.test(features))out.push('فعل أمر — আদেশবাচক ক্রিয়া');
+  if(/(^|\|)PERF(\||$)/.test(features))out.push(/(^|\\|)(PASS|PVS)(\\||$)/.test(features)?'فعل ماضٍ مجهول — ফে’ল মাযী মাজহুল':'فعل ماضٍ معروف — ফে’ল মাযী মারুফ');
+  if(/(^|\|)IMPF(\||$)/.test(features))out.push(/(^|\\|)(PASS|PVS)(\\||$)/.test(features)?'فعل مضارع مجهول — ফে’ল মুযারে মাজহুল':'فعل مضارع معروف — ফে’ল মুযারে মারুফ');
+  if(/(^|\|)IMPV(\||$)/.test(features))out.push('فعل أمر — ফে’ল আমর');
   var vf=features.match(/(?:^|\|)VF:(\d+)/);
   if(vf){
    var n=Number(vf[1]),patterns={2:'فَعَّلَ',3:'فَاعَلَ',4:'أَفْعَلَ',5:'تَفَعَّلَ',6:'تَفَاعَلَ',7:'اِنْفَعَلَ',8:'اِفْتَعَلَ',9:'اِفْعَلَّ',10:'اِسْتَفْعَلَ'};
