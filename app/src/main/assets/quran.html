@@ -692,7 +692,7 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
    if(w.root)addField('মাদ্দাহ', '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.root)+'</span>');
    var jins=details.filter(function(d){return /مذكر|مؤنث/.test(d)});
    addField('জিনস',jins.map(morphArabicHtml).join('<br>')||'উৎসে আলাদাভাবে উল্লেখ নেই');
-   addField('অর্থ','এই ব্যাকরণিক উৎসে বাংলা শব্দার্থ দেওয়া নেই; তাই অনুমান করে অর্থ যোগ করা হয়নি।');
+
    if(w.lemma)addField('লেমা/অভিধানিক রূপ','<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma)+'</span>');
    var affixes=w.segments.filter(function(seg){return /(^|\\|)(PREF|SUFF|DET)(\\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).filter(Boolean).join(' + ');
    if(affixes)addField('যুক্ত অংশ/হরফ','<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(affixes)+'</span>');
