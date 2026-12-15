@@ -684,16 +684,12 @@ function nqLoadQacMorphology(suraNo,displayAya,target){
     if(content)items.push('<div class="nq-morph-field"><b>'+label+':</b><div class="nq-morph-field-value">'+content+'</div></div>');
    }
    addField('শব্দের প্রকার',morphArabicHtml(labelPos(w.pos)));
-   var sigah=details.filter(function(d){return /باب|فعل ماضٍ|فعل مضارع|فعل أمر|اسم فاعل|اسم مفعول|مصدر/.test(d)});
-   if(/(^|\\|)VN(\\||$)/.test(w.features))sigah.push('مصدر — মাসদার: ক্রিয়ার মূল কাজ বা ঘটনার নাম');
-   addField('ছিগা/সীগাহ',sigah.map(morphArabicHtml).join('<br>'));
-   var bahas=details.filter(function(d){return !/باب|فعل ماضٍ|فعل مضارع|فعل أمر|اسم فاعل|اسم مفعول|مصدر/.test(d)&&!/مذكر|مؤنث/.test(d)});
-   addField('বাহাস',bahas.map(morphArabicHtml).join('<br>'));
-   if(w.root)addField('মাদ্দাহ', '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.root)+'</span>');
-   var jins=details.filter(function(d){return /مذكر|مؤنث/.test(d)});
-   addField('জিনস',jins.map(morphArabicHtml).join('<br>')||'উৎসে আলাদাভাবে উল্লেখ নেই');
-
-   if(w.lemma)addField('লেমা/অভিধানিক রূপ','<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma)+'</span>');
+   var sarf=details.filter(function(d){return !/مرفوع|منصوب|مجرور|مجزوم/.test(d)});
+    addField('সরফ (صرف)',sarf.map(morphArabicHtml).join('<br>')||'উৎসে সরফের অতিরিক্ত তথ্য আলাদাভাবে উল্লেখ নেই');
+    var nahw=details.filter(function(d){return /مرفوع|منصوب|مجرور|مجزوم/.test(d)});
+    addField('নাহু (نحو) — ই‘রাব',nahw.map(morphArabicHtml).join('<br>')||'এই শব্দের ই‘রাবের অবস্থা উৎসে আলাদাভাবে উল্লেখ নেই');
+    if(w.root)addField('মাদ্দাহ', '<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.root)+'</span>');
+    if(w.lemma)addField('লেমা/অভিধানিক রূপ','<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(w.lemma)+'</span>');
    var affixes=w.segments.filter(function(seg){return /(^|\\|)(PREF|SUFF|DET)(\\||$)/.test(seg.tags)}).map(function(seg){return seg.text}).filter(Boolean).join(' + ');
    if(affixes)addField('যুক্ত অংশ/হরফ','<span class="nq-tafsir-ar" lang="ar" dir="rtl">'+esc(affixes)+'</span>');
    return '<div class="nq-tafsir-lexical-entry" style="padding:12px 0;border-bottom:1px solid var(--border-color,#ddd)"><div class="nq-tafsir-ar-only nq-morph-ayah-word" lang="ar" dir="rtl">'+esc(w.arabic)+'</div><div class="nq-tafsir-morph-details">'+items.join('')+'</div></div>';
