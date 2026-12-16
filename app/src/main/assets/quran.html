@@ -904,7 +904,7 @@ function nqRememberVisibleAyah(){
  if(!cards.length)return;
  var sr=scroller.getBoundingClientRect(),target=sr.top+Math.min(190,scroller.clientHeight*.32),best=null,bestDistance=Infinity;
  cards.forEach(function(card){
-  var key=card.getAttribute('data-nq-ayah')||((card.id||'').match(/nq-ayah-\\d+-(\\d+)/)||[])[1];
+  var key=card.getAttribute('data-nq-ayah')||((card.id||'').match(/nq-ayah-\d+-(\d+)/)||[])[1];
   if(!key)return;
   var r=card.getBoundingClientRect();
   if(r.bottom<=sr.top+80||r.top>=sr.bottom)return;
