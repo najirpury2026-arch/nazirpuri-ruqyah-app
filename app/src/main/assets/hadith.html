@@ -870,9 +870,10 @@ async function selectChapter(k){
   if(!list||loadToken!==datasetChapterLoadToken)return;
   list.innerHTML=rows.map(h=>hadithCard(h,h.hadith_id)).join('');
   if(banglaAutoBooks.has(current.id)){
+   const bookId=current.id;
    const translationStatus=$('riyadVocalizeStatus');
    ensureBookBanglaTranslations(rows,current.id,message=>{if(loadToken===datasetChapterLoadToken&&translationStatus)translationStatus.textContent=message;}).then(result=>{
-    if(loadToken!==datasetChapterLoadToken||current?.id!==id)return;
+    if(loadToken!==datasetChapterLoadToken||current?.id!==bookId)return;
     list.innerHTML=rows.map(h=>hadithCard(h,h.hadith_id)).join('');
     if(translationStatus)translationStatus.textContent=result.failed
      ?'কিছু হাদীসের স্বয়ংক্রিয় বাংলা ভাবানুবাদ তৈরি হয়নি ('+bn(result.failed)+'টি)। ইন্টারনেট সংযোগ রেখে পরে আবার খুলুন।'
