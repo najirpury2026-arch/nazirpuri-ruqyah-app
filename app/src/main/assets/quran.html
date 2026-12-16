@@ -305,32 +305,6 @@ window.nqStartOfflineDownload=async function(force){
  }catch(e){nqOfflineFailed++;nqOfflineUi('ডাউনলোডে সমস্যা হয়েছে। ইন্টারনেট ও ফোনের খালি জায়গা পরীক্ষা করে আবার চেষ্টা করুন।')}
  nqOfflineRunning=false;
 };
-function nqAddSurahOfflineAudio(sura){
- if(document.getElementById('nq-surah-audio-'+sura))return;
- var wrap=document.createElement('div');wrap.id='nq-surah-audio-'+sura;wrap.className='nq-note';
- wrap.innerHTML='<b>সম্পূর্ণ সূরার তেলাওয়াত · মিশারি আল-আফাসি</b><button type="button" class="nq-surah-play" style="display:block;width:100%;border:0;border-radius:10px;background:#dcebf0;color:#315b52;padding:11px;margin-top:9px;font:inherit">▶ সম্পূর্ণ তেলাওয়াত চালু করুন</button><audio controls preload="none" playsinline style="display:block;width:100%;margin-top:7px"></audio>';
- var audio=wrap.querySelector('audio'),play=wrap.querySelector('.nq-surah-play'),note=wrap.querySelector('.nq-surah-audio-status'),title=content.querySelector('.nq-surah-title');
- var url128='https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+sura+'.mp3',url64='https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/'+sura+'.mp3',usingFallback=false;
- function setAudioSource(url){audio.src=url;audio.load()}
- // Set a playable network source immediately; cached audio replaces it when available.
- setAudioSource(url128);
- audio.addEventListener('error',function(){
-  if(!usingFallback){usingFallback=true;setAudioSource(url64);if(note)note.textContent='বিকল্প অডিও উৎস দিয়ে চেষ্টা করা হচ্ছে…'}
-  else if(note)note.textContent='অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
- });
- play.addEventListener('click',function(){
-  if(!audio.src)setAudioSource(url128);
-  var result=audio.play();
-  if(result&&typeof result.catch==='function')result.catch(function(){if(note)note.textContent='অডিও চালু হয়নি। প্লেয়ারের ▶ বোতামে আবার চাপুন অথবা ইন্টারনেট সংযোগ পরীক্ষা করুন।'});
- });
- if(title&&title.nextSibling)content.insertBefore(wrap,title.nextSibling);else content.insertBefore(wrap,content.firstChild);
- Promise.all([nqStoreGet('audio:surah:128:'+sura),nqStoreGet('audio:surah:64:'+sura),nqStoreGet('audio:surah:'+sura)]).then(function(files){
-  var blob=files[0]||files[1]||files[2];if(blob&&blob.size>15000){audio.src=URL.createObjectURL(blob);audio.load();if(note)note.textContent='অফলাইনে সংরক্ষিত তেলাওয়াত · মিশারি আল-আফাসি'}
- }).catch(function(){});
-}
-
-window.nqTabSurah=function(b){nqTabActive(b);showSurahs('full')};
-window.nqTabPara=function(b){try{nqTabActive(b)}catch(e){};panel.innerHTML='';showJuzList();};
 function showJuzList(){panel.innerHTML='<div class="nq-surah-list">'+Array.from({length:30},function(_,i){var n=i+1;return '<button type="button" class="nq-surah" data-nq-juz="'+n+'" onclick="window.nqOpenJuz('+n+')"><span class="nq-num">'+bn(n)+'</span><span><b>পারা '+bn(n)+'</b><small>৩০ পারার মধ্যে '+bn(n)+' নম্বর পারা</small></span></button>'}).join('')+'</div>'}
 
 /* Render the Juz using the Imdadia 15-line page/ayah map. */
@@ -960,7 +934,7 @@ function renderSurahView(which){
 }
 content.querySelectorAll('.nq-surah-view-tabs button').forEach(function(b){b.addEventListener('click',function(){renderSurahView(b.getAttribute('data-view'))})});
 renderSurahView('ayah');
-nqAddSurahOfflineAudio(n);status.innerHTML='';window.nqOpeningSurah=null}).catch(function(){window.nqOpeningSurah=null;status.innerHTML='<div class="nq-status">এই সূরাটি লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। <button class="nq-primary" onclick="nqOpenSurah('+n+')">আবার চেষ্টা করুন</button></div>'})};
+status.innerHTML='';window.nqOpeningSurah=null}).catch(function(){window.nqOpeningSurah=null;status.innerHTML='<div class="nq-status">এই সূরাটি লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। <button class="nq-primary" onclick="nqOpenSurah('+n+')">আবার চেষ্টা করুন</button></div>'})};
 window.showSearch=function(){panel.innerHTML='<h3>কুরআনের শব্দ খুঁজুন</h3><p>আরবি অথবা বাংলা শব্দ লিখে অনুসন্ধান করুন।</p><div class="nq-searchbox"><input id="nq-search-input" type="search" placeholder="যেমন: الله অথবা আল্লাহ"><select id="nq-search-language"><option value="bn">বাংলা</option><option value="ar">আরবি</option></select><button onclick="nqSearchWord()">খুঁজুন</button></div><div id="nq-search-history" class="nq-search-history" hidden></div><div id="nq-search-status"></div><div id="nq-search-results"></div>';nqRenderSearchHistory();nqApplySearchInputFont(document.getElementById('nq-search-input'))};
 function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[.,،؛:!?؟()\[\]{}"'“”]/g,' ').replace(/\s+/g,' ').trim()}
 var nqSuggestionCache={bn:null,ar:null},nqSuggestionPending={bn:null,ar:null},nqSuggestionRequest=0;
