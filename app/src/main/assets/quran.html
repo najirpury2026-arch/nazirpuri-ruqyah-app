@@ -897,35 +897,49 @@ window.nqOpenSurah=function(n){n=Number(n);if(!n||n<1||n>114)return;if(window.nq
 var tabBar='<div class="nq-surah-view-tabs" role="tablist"><button type="button" class="active" data-view="ayah">আয়াত</button><button type="button" data-view="translation">বাংলা ও উর্দু অনুবাদ</button><button type="button" data-view="word">শব্দে শব্দে</button></div>';
 content.innerHTML='<div class="nq-surah-title"><b>'+esc(bnName)+'</b><span>মোট '+bn(verses.length)+' আয়াত</span></div>'+tabBar+'<div id="nq-surah-view-body"></div>';
 var viewBody=document.getElementById('nq-surah-view-body'),viewMode='ayah';
-var nqSelectedAyah=1,nqSelectedAyahOffset=190;
+var nqSelectedAyah=1,nqSelectedAyahOffset=190,nqScrollRememberQueued=false;
 function nqAyahCardNumber(card){
- var key=card.getAttribute('data-nq-ayah')||((card.id||'').match(/nq-ayah-\d+-(\d+)/)||[])[1];
+ var key=card.getAttribute('data-nq-ayah')||((card.id||'').match(/nq-ayah-\\d+-(\\d+)/)||[])[1];
  return key?Number(key):0;
 }
-/* Save the verse actually crossing a stable viewport anchor, plus its exact
-   vertical offset. This avoids selecting the neighbouring verse merely
-   because its card top happens to be closer. */
+/* Track the actual ayah at the reading line continuously, not only when a tab is tapped. */
 function nqRememberVisibleAyah(){
  var scroller=document.getElementById('naz-own-quran')||root;
- var cards=Array.prototype.slice.call(viewBody.querySelectorAll('.nq-card'));
+ var cards=Array.prototype.slice.call(viewBody.querySelectorAll('.nq-card[id^="nq-ayah-"],.nq-card[data-nq-ayah]'));
  if(!cards.length)return;
- var sr=scroller.getBoundingClientRect(),anchor=sr.top+Math.min(230,Math.max(150,scroller.clientHeight*.38)),chosen=null,chosenRect=null,best=Infinity;
+ var sr=scroller.getBoundingClientRect();
+ var anchor=sr.top+Math.min(205,Math.max(145,scroller.clientHeight*.30));
+ var chosen=null,chosenRect=null,best=Infinity;
  cards.forEach(function(card){
-  var key=nqAyahCardNumber(card);
-  if(!key)return;
+  var key=nqAyahCardNumber(card);if(!key)return;
   var r=card.getBoundingClientRect();
-  if(r.bottom<=sr.top+70||r.top>=sr.bottom)return;
+  if(r.bottom<=sr.top+95||r.top>=sr.bottom-8)return;
   if(r.top<=anchor&&r.bottom>anchor){chosen=key;chosenRect=r;best=-1;return}
-  if(best!==-1){var d=r.top>anchor?r.top-anchor:anchor-r.bottom;if(d<best){best=d;chosen=key;chosenRect=r}}
+  if(best!==-1){
+   var d=r.top>anchor?r.top-anchor:anchor-r.bottom;
+   if(d<best){best=d;chosen=key;chosenRect=r}
+  }
  });
  if(chosen&&chosenRect){nqSelectedAyah=chosen;nqSelectedAyahOffset=chosenRect.top-sr.top}
 }
+function nqQueueRememberVisibleAyah(){
+ if(nqScrollRememberQueued)return;
+ nqScrollRememberQueued=true;
+ requestAnimationFrame(function(){nqScrollRememberQueued=false;nqRememberVisibleAyah()});
+}
+root.addEventListener('scroll',nqQueueRememberVisibleAyah,{passive:true});
 function nqRestoreSelectedAyah(){
  var scroller=document.getElementById('naz-own-quran')||root;
  var card=viewBody.querySelector('[data-nq-ayah="'+nqSelectedAyah+'"],#nq-ayah-'+n+'-'+nqSelectedAyah);
  if(!card)return;
  var sr=scroller.getBoundingClientRect(),r=card.getBoundingClientRect();
  scroller.scrollTop+=r.top-(sr.top+nqSelectedAyahOffset);
+}
+function nqRestoreSelectedAyahStable(){
+ requestAnimationFrame(function(){
+  nqRestoreSelectedAyah();
+  nqRestoreSelectedAyahStable();
+ });
 }
 function renderSurahView(which){
  nqRememberVisibleAyah();
