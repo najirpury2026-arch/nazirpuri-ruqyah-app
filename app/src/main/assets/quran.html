@@ -949,13 +949,13 @@ function renderSurahView(which){
  if(which==='ayah'){
   viewBody.innerHTML=basmala+html;
   Array.prototype.forEach.call(viewBody.querySelectorAll('.nq-translation-set'),function(x){x.style.display='none'});
-  requestAnimationFrame(nqRestoreSelectedAyah);
+  nqRestoreSelectedAyahStable();
   return;
  }
  if(which==='translation'){
   viewBody.innerHTML=html;
   Array.prototype.forEach.call(viewBody.querySelectorAll('.nq-ayah-actions,.nq-ayah-detail'),function(x){x.style.display='none'});
-  requestAnimationFrame(nqRestoreSelectedAyah);
+  nqRestoreSelectedAyahStable();
   return;
  }
  if(which==='tafsir'){
@@ -983,7 +983,7 @@ function renderSurahView(which){
     return '<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(bt||'বাংলা অর্থ নেই')+'</small><small class="nq-word-ur" lang="ur" dir="rtl">'+esc(uw[i]||'اردو معنی دستیاب نہیں')+'</small></span>';
    }).join('')+'</div></article>';
   }).join('');
-  if(viewMode==='word'){viewBody.innerHTML=output;requestAnimationFrame(nqRestoreSelectedAyah);}
+  if(viewMode==='word'){viewBody.innerHTML=output;nqRestoreSelectedAyahStable();}
  }).catch(function(){if(viewMode==='word')viewBody.innerHTML='<div class="nq-status">শব্দে শব্দে বাংলা ও উর্দু অর্থ আনতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</div>'});
 }
 content.querySelectorAll('.nq-surah-view-tabs button').forEach(function(b){b.addEventListener('click',function(){renderSurahView(b.getAttribute('data-view'))})});
