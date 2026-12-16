@@ -674,7 +674,7 @@ async function ensureMuwattaBanglaTranslations(rows,onProgress){
  if(!window.AndroidHadith||!AndroidHadith.prepareArabicBanglaModel||!AndroidHadith.getCachedTranslation)throw new Error('বাংলা ভাবানুবাদের জন্য ইন্টারনেট সংযোগ দিন');
  let completed=0,failed=0;const missing=[];
  rows.forEach(h=>{
-  const cacheKey='hadith-bn:'+String(current?.id||'book')+':'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
+  let cacheKey='hadith-bn:'+String(current?.id||'book')+':'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
   if(current?.id==='muwatta')cacheKey='muwatta:'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
   try{const cached=AndroidHadith.getCachedTranslation(cacheKey);if(cached){h.bn=cached;completed++;}else missing.push({h,cacheKey});}
   catch(e){missing.push({h,cacheKey});}
