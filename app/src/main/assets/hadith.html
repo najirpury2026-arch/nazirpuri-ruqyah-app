@@ -670,12 +670,12 @@ async function translateMuwattaArabic(arabic){
  }
  throw lastError||new Error('বাংলা অনুবাদ তৈরি হয়নি');
 }
-async function ensureMuwattaBanglaTranslations(rows,onProgress){
+async function ensureMuwattaBanglaTranslations(rows,onProgress,bookId='muwatta'){
  if(!window.AndroidHadith||!AndroidHadith.prepareArabicBanglaModel||!AndroidHadith.getCachedTranslation)throw new Error('বাংলা ভাবানুবাদের জন্য ইন্টারনেট সংযোগ দিন');
  let completed=0,failed=0;const missing=[];
  rows.forEach(h=>{
-  let cacheKey='hadith-bn:'+String(current?.id||'book')+':'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
-  if(current?.id==='muwatta')cacheKey='muwatta:'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
+  let cacheKey='hadith-bn:'+String(bookId||'book')+':'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
+  if(bookId==='muwatta')cacheKey='muwatta:'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
   try{const cached=AndroidHadith.getCachedTranslation(cacheKey);if(cached){h.bn=cached;completed++;}else missing.push({h,cacheKey});}
   catch(e){missing.push({h,cacheKey});}
  });
@@ -704,7 +704,7 @@ async function ensureMuwattaBanglaTranslations(rows,onProgress){
 const banglaAutoBooks=new Set(['muwatta','shamail','mishkat','riyad','bulugh','adab']);
 async function ensureBookBanglaTranslations(rows,bookId,onProgress){
  if(!banglaAutoBooks.has(bookId))return {rows,failed:0,completed:rows.length};
- return ensureMuwattaBanglaTranslations(rows,onProgress);
+ return ensureMuwattaBanglaTranslations(rows,onProgress,bookId);
 }
 
 function pickBanglaTranslation(...values){for(const value of values){if(typeof value==='string'&&/[\u0980-\u09FF]/.test(value)&&value.trim())return value.trim()}return ''}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
