@@ -899,7 +899,7 @@ content.innerHTML='<div class="nq-surah-title"><b>'+esc(bnName)+'</b><span>à¦®à§
 var viewBody=document.getElementById('nq-surah-view-body'),viewMode='ayah';
 var nqSelectedAyah=1,nqSelectedAyahOffset=190,nqScrollRememberQueued=false;
 function nqAyahCardNumber(card){
- var key=card.getAttribute('data-nq-ayah')||((card.id||'').match(/nq-ayah-\\d+-(\\d+)/)||[])[1];
+ var key=card.getAttribute('data-nq-ayah')||((card.id||'').match(/nq-ayah-\d+-(\d+)/)||[])[1];
  return key?Number(key):0;
 }
 /* Track the actual ayah at the reading line continuously, not only when a tab is tapped. */
@@ -938,7 +938,7 @@ function nqRestoreSelectedAyah(){
 function nqRestoreSelectedAyahStable(){
  requestAnimationFrame(function(){
   nqRestoreSelectedAyah();
-  nqRestoreSelectedAyahStable();
+  requestAnimationFrame(nqRestoreSelectedAyah);
  });
 }
 function renderSurahView(which){
