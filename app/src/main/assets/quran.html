@@ -908,7 +908,8 @@ function nqRememberVisibleAyah(){
  var cards=Array.prototype.slice.call(viewBody.querySelectorAll('.nq-card[id^="nq-ayah-"],.nq-card[data-nq-ayah]'));
  if(!cards.length)return;
  var sr=scroller.getBoundingClientRect();
- var anchor=sr.top+Math.min(205,Math.max(145,scroller.clientHeight*.30));
+ /* Use the first reading line below the fixed header, not a deep viewport anchor. */
+ var anchor=sr.top+112;
  var chosen=null,chosenRect=null,best=Infinity;
  cards.forEach(function(card){
   var key=nqAyahCardNumber(card);if(!key)return;
@@ -937,9 +938,10 @@ function nqRestoreSelectedAyah(){
  scroller.scrollTop+=r.top-(sr.top+nqSelectedAyahOffset);
 }
 function nqRestoreSelectedAyahStable(){
+ /* Restore after the new tab has completed layout; never schedule an endless RAF loop. */
  requestAnimationFrame(function(){
   nqRestoreSelectedAyah();
-  nqRestoreSelectedAyahStable();
+  requestAnimationFrame(function(){nqRestoreSelectedAyah();});
  });
 }
 function renderSurahView(which){
