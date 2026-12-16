@@ -928,8 +928,8 @@ function renderSurahView(which){
    var aid=Number(a.numberInSurah),key=n+':'+aid,bv=bm[key],uv=um[key],uw={};
    (uv&&uv.words||[]).forEach(function(w,i){uw[i]=w.translation&&typeof w.translation==='object'?(w.translation.text||w.translation.name||''):w.translation||''});
    var words=(bv&&bv.words||[]).filter(function(w){return w.char_type_name!=='end'&&w.char_type!=='end'});
-   if(!words.length)return '<article class="nq-card"><b>آیت '+bn(aid)+'</b><p>اس آیت کے لفظی معنی دستیاب نہیں۔</p></article>';
-   return '<article class="nq-card"><b>آیت '+bn(aid)+' · لفظ بہ لفظ</b><div class="nq-word-grid">'+words.map(function(w,i){
+   if(!words.length)return '<article class="nq-card"><b>শব্দে শব্দে অর্থ — আয়াত নং - '+bn(aid)+'</b><p>এই আয়াতের শব্দার্থ বর্তমানে পাওয়া যাচ্ছে না।</p></article>';
+   return '<article class="nq-card"><b>শব্দে শব্দে অর্থ — আয়াত নং - '+bn(aid)+'</b><div class="nq-word-grid">'+words.map(function(w,i){
     var ar=w.text_indopak_nastaleeq||w.text_indopak||w.text_uthmani||w.text||'';
     var bt=w.translation&&typeof w.translation==='object'?(w.translation.text||w.translation.name||''):w.translation||'';
     return '<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(bt||'বাংলা অর্থ নেই')+'</small><small class="nq-word-ur" lang="ur" dir="rtl">'+esc(uw[i]||'اردو معنی دستیاب نہیں')+'</small></span>';
