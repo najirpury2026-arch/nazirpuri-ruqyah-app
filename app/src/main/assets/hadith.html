@@ -630,6 +630,22 @@ async function loadTopicDirectoryBook(book,onProgress){
  topicBookCache[book.id]=task;
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
+async function loadCuratedMuwattaBanglaTranslations(rows){
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json';
+ const data=await fetchHadithJson(url);
+ const entries=data&&data.entries&&typeof data.entries==='object'?data.entries:{};
+ let applied=0;
+ for(const h of rows){
+  const key=String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id||'');
+  const translation=entries[key];
+  if(typeof translation==='string'&&translation.trim()){
+   h.bn=translation.trim();
+   h.bnTranslationType='independent-draft';
+   applied++;
+  }
+ }
+ return applied;
+}
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
 let hadithNativeCallbackSeq=0;
 const hadithNativePending=new Map();
@@ -676,6 +692,11 @@ async function ensureMuwattaBanglaTranslations(rows,onProgress,bookId='muwatta')
  rows.forEach(h=>{
   let cacheKey='hadith-bn:'+String(bookId||'book')+':'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
   if(bookId==='muwatta')cacheKey='muwatta:'+String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id);
+  if(typeof h.bn==='string'&&h.bn.trim()){
+   completed++;
+   try{AndroidHadith.saveCachedTranslation(cacheKey,h.bn.trim())}catch(e){}
+   return;
+  }
   try{const cached=AndroidHadith.getCachedTranslation(cacheKey);if(cached){h.bn=cached;completed++;}else missing.push({h,cacheKey});}
   catch(e){missing.push({h,cacheKey});}
  });
@@ -752,8 +773,16 @@ if(current.topicDir){
     
   if(!current||current.id!==id)return;
   datasetRows=loaded.rows;metaData=loaded.metaData;datasetRowsBook=current.id;
+  let curatedCount=0;
+  if(current.id==='muwatta'){
+   $('loading').textContent='মুয়াত্তার নির্বাচিত স্বতন্ত্র বাংলা অনুবাদ আনা হচ্ছে…';
+   try{curatedCount=await loadCuratedMuwattaBanglaTranslations(datasetRows)}catch(translationError){}
+   if(!current||current.id!==id)return;
+  }
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
-  $('loading').textContent='আরবি হাদীস ও বাংলা স্বয়ংক্রিয় ভাবানুবাদ প্রস্তুত। ডাউনলোড করা পাঠ ও অনুবাদ অফলাইনে সংরক্ষিত হয়েছে।';
+  $('loading').textContent=curatedCount
+   ?'আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedCount)+'টি স্বতন্ত্র বাংলা অনুবাদ (প্রাথমিক খসড়া) যুক্ত হয়েছে।'
+   :'আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
   renderChapters();return;
  }catch(error){$('loading').textContent='মুয়াত্তা ইমাম মালিকের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন');return}
 }
