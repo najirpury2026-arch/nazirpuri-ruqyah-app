@@ -383,6 +383,8 @@ function nqDispatchSurahTap(number){
 }
 document.addEventListener('click',function(ev){
  var target=ev.target;
+ var juzButton=target&&target.closest?target.closest('.nq-surah[data-nq-juz]'):null;
+ if(juzButton){ev.preventDefault();ev.stopImmediatePropagation();window.nqOpenJuz(Number(juzButton.getAttribute('data-nq-juz')));return;}
  var surahButton=target&&target.closest?target.closest('.nq-surah[data-open-surah]'):null;
  if(surahButton){
   ev.preventDefault();ev.stopImmediatePropagation();
@@ -435,6 +437,9 @@ window.nqTabBookmark=function(b){nqTabActive(b);var a=nqReadBookmarks();if(!a.le
 window.nqRemoveBookmark=function(surah,ayah){var a=nqReadBookmarks().filter(function(x){return !(x.surah===Number(surah)&&x.ayah===Number(ayah))});nqWriteBookmarks(a);window.nqTabBookmark(document.querySelector('.nq-tabs button.active'))};
 
 function nqTabActive(b){document.querySelectorAll('.nq-tabs button').forEach(function(x){x.classList.remove('active')});b.classList.add('active')}
+/* Restore the missing home-tab handlers: the Para tab must render the 30 Juz list. */
+window.nqTabSurah=function(b){nqTabActive(b);window.showSurahs('full')};
+window.nqTabPara=function(b){nqTabActive(b);showJuzList()};
 window.nqToggleBottom=function(b){b.classList.toggle('active');document.querySelectorAll('.nq-arabic').forEach(function(x){x.classList.toggle('nq-tajweed-on')})};
 window.nqFontDown=function(){document.querySelectorAll('.nq-arabic').forEach(function(x){var z=parseInt(getComputedStyle(x).fontSize)||27;x.style.fontSize=Math.max(18,z-2)+'px'})};
 window.nqAudioInfo=function(){alert('অডিও শুনতে সূরা খুলে ইন্টারনেট সংযোগ চালু রাখুন।')};
