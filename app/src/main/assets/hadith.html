@@ -2301,7 +2301,7 @@ function footnoteTextHtml(value){
   // Keep headings as independent paragraphs.
   const sectionNames='শব্দার্থ|শব্দের\s*অর্থ|শব্দে\s*শব্দে|বিস্তারিত\s*ব্যাখ্যা|ব্যাখ্যা|শানে\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
   const sectionRe=new RegExp('(^|[\\s।;])((?:[০-৯0-9]+[.)।]\\s*)?(?:'+sectionNames+'))\\s*[:：]','g');
-  clean=clean.replace(sectionRe,(m,before,heading)=>'\\n'+heading+': ');
+  clean=clean.replace(sectionRe,(m,before,heading)=>'\n'+heading+': ');
   if(hasGlossary){
    // Split glossary entries separated by semicolons, bullets, or asterisk markers.
    clean=clean.replace(/\s*[•*]\s*/g,'\n');
