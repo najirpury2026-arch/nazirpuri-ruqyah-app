@@ -2283,7 +2283,13 @@ function highlightHadithSearchText(value){
  return out.join('');
 }
 function footnoteTextHtml(value){
-  const clean=cleanHadithDecorations(value==null?'':String(value));
+  let clean=cleanHadithDecorations(value==null?'':String(value));
+  // In glossary passages, keep every term and its Bengali meaning on a separate line.
+  if(/শব্দার্থ|শব্দের\s*অর্থ|শব্দে\s*শব্দে/i.test(clean)){
+   clean=clean.replace(/\s*\*\s*(?=[^\s*]+\s*অর্থ)/g,'\n');
+   clean=clean.replace(/([^\s*]+)\s*অর্থ/g,'\n$1 অর্থ').replace(/^\n/,'');
+   clean=clean.replace(/\*+/g,'').replace(/\n{2,}/g,'\n');
+  }
   return clean.split(/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)/g).map(part=>{
    if(!part)return '';
    if(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
