@@ -2284,15 +2284,20 @@ function highlightHadithSearchText(value){
 }
 function footnoteTextHtml(value){
   let clean=cleanHadithDecorations(value==null?'':String(value));
+  // Give every new subject/section its own line in notes and footnotes.
+  const sectionNames='শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
+  const sectionRe=new RegExp('(^|[\\s।;])((?:[০-৯0-9]+[.)।]\\s*)?(?:'+sectionNames+'))\\s*[:：]','g');
+  clean=clean.replace(sectionRe,(match,before,heading)=>'\\n'+heading+':');
   // In glossary passages, keep every term and its Bengali meaning on a separate line.
-  if(/শব্দার্থ|শব্দের\s*অর্থ|শব্দে\s*শব্দে/i.test(clean)){
-   clean=clean.replace(/\s*\*\s*(?=[^\s*]+\s*অর্থ)/g,'\n');
-   clean=clean.replace(/([^\s*]+)\s*অর্থ/g,'\n$1 অর্থ').replace(/^\n/,'');
-   clean=clean.replace(/\*+/g,'').replace(/\n{2,}/g,'\n');
+  if(/শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে/i.test(clean)){
+   clean=clean.replace(/\\s*\\*\\s*(?=[^\\s*]+\\s*অর্থ)/g,'\\n');
+   clean=clean.replace(/([^\\s*]+)\\s*অর্থ/g,'\\n$1 অর্থ').replace(/^\\n/,'');
+   clean=clean.replace(/\\*+/g,'');
   }
-  return clean.split(/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)/g).map(part=>{
+  clean=clean.replace(/\\n{2,}/g,'\\n').trim();
+  return clean.split(/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+)/g).map(part=>{
    if(!part)return '';
-   if(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
+   if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
    return esc(part);
   }).join('');
  }
