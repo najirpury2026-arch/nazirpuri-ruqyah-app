@@ -2284,9 +2284,9 @@ function highlightHadithSearchText(value){
 }
 function footnoteTextHtml(value){
   const clean=cleanHadithDecorations(value==null?'':String(value));
-  return clean.split(/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+)/g).map(part=>{
+  return clean.split(/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)/g).map(part=>{
    if(!part)return '';
-   if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
+   if(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
    return esc(part);
   }).join('');
  }
