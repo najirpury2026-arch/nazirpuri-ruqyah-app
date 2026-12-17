@@ -2308,7 +2308,7 @@ function footnoteTextHtml(value){
    clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
   }
   // Put glossary terms and their Bengali meanings on separate Arabic = Bengali lines.
-  clean=clean.replace(/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+)\s+অর্থ\s+([^;।\n]+)[;؛]?/g,
+  clean=clean.replace(/\\*?([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)\\*?\\s+অর্থ\\s+([^;।\\n]+)[;؛]?/g,
    (match,term,meaning)=>term+' = '+meaning.trim()+'\n');
   // Put each topic heading on a new line.
   const sectionNames='শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
