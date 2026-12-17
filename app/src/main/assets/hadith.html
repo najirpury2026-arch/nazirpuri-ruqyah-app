@@ -2284,12 +2284,33 @@ function highlightHadithSearchText(value){
 }
 function footnoteTextHtml(value){
   let clean=cleanHadithDecorations(value==null?'':String(value));
-  // Normalize the specific glossary lemma to its requested Arabic root form.
-  // Compare after removing harakat so alternate vocalization/Unicode spellings also match.
-  clean=clean.replace(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+/g,word=>{
-   const bare=word.normalize('NFD').replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g,'').normalize('NFC');
-   return /^(?:ال)?(?:إ|ا)يتار(?:ة|ات)?$/.test(bare)?'وتر':word;
-  });
+  // Convert Bengali transliterations of Arabic technical terms to correct Arabic script
+  // throughout hadith notes, not only in one glossary entry.
+  const ArabicTermMap={
+   'ইস্তিনশাক':'اِسْتِنْشَاق',
+   'ইস্তিনসাক':'اِسْتِنْثَار',
+   'ইস্তিনসার':'اِسْتِنْثَار',
+   'ইস্তিজমার':'اِسْتِجْمَار',
+   'ইতার':'وِتْر',
+   'ইস্তিতাবা':'اِسْتِطَابَة',
+   'আহজার':'أَحْجَار',
+   'কাসসী':'الْقَسِّيّ',
+   'তাখাত্তুম':'تَخَتُّم',
+   'আত-তাহূর':'الطَّهُور',
+   'তাহূর':'طَهُور',
+   'মাইতাতুহু':'مَيْتَتُهُ',
+   'খুফাইন':'الْخُفَّيْنِ',
+   'রাআফা':'رَعَفَ',
+   'ইনসারাফ':'انْصَرَفَ',
+   'বানা':'بَنَى',
+   'বালাগাহু':'بَلَغَهُ'
+  };
+  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap)){
+   clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
+  }
+  // Put glossary terms and their Bengali meanings on separate Arabic = Bengali lines.
+  clean=clean.replace(/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+)\s+অর্থ\s+([^;।\n]+)[;؛]?/g,
+   (match,term,meaning)=>term+' = '+meaning.trim()+'\n');
   // Put each topic heading on a new line.
   const sectionNames='শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
   const sectionRe=new RegExp('(^|[\\s।;])((?:[০-৯0-9]+[.)।]\\s*)?(?:'+sectionNames+'))\\s*[:：]','g');
