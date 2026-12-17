@@ -2284,47 +2284,35 @@ function highlightHadithSearchText(value){
 }
 function footnoteTextHtml(value){
   let clean=cleanHadithDecorations(value==null?'':String(value));
-  // Convert Bengali transliterations of Arabic technical terms to correct Arabic script
-  // throughout hadith notes, not only in one glossary entry.
   const ArabicTermMap={
-   'ইস্তিনশাক':'اِسْتِنْشَاق',
-   'ইস্তিনসাক':'اِسْتِنْثَار',
-   'ইস্তিনসার':'اِسْتِنْثَار',
-   'ইস্তিজমার':'اِسْتِجْمَار',
-   'ইতার':'وِتْر',
-   'ইস্তিতাবা':'اِسْتِطَابَة',
-   'আহজার':'أَحْجَار',
-   'কাসসী':'الْقَسِّيّ',
-   'তাখাত্তুম':'تَخَتُّم',
-   'আত-তাহূর':'الطَّهُور',
-   'তাহূর':'طَهُور',
-   'মাইতাতুহু':'مَيْتَتُهُ',
-   'খুফাইন':'الْخُفَّيْنِ',
-   'রাআফা':'رَعَفَ',
-   'ইনসারাফ':'انْصَرَفَ',
-   'বালাগাহু':'بَلَغَهُ'
+   'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار',
+   'ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة',
+   'আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم',
+   'আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ',
+   'খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'
   };
   for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap)){
    clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
   }
-  // Put glossary terms and their Bengali meanings on separate Arabic = Bengali lines.
-  clean=clean.replace(/\\*?([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)\\*?\\s+অর্থ\\s+([^;।\\n]+)[;؛]?/g,
-   (match,term,meaning)=>term+' = '+meaning.trim()+'\n');
-  // Put each topic heading on a new line.
-  const sectionNames='শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
+  const hasGlossary=/শব্দার্থ|শব্দের\s*অর্থ|শব্দে\s*শব্দে/i.test(clean);
+  // Normalize Arabic glossary forms such as "TERM অর্থ MEANING" to "TERM = MEANING".
+  clean=clean.replace(/([ء-يٱ-ۿ][ء-يٱ-ۿًٌٍَُِّْٰٕٓٔـ\s]{0,55}?)\s+অর্থ\s+([^;؛।\n]+)/g,
+   (m,term,meaning)=>term.trim()+' = '+meaning.trim());
+  // Keep headings as independent paragraphs.
+  const sectionNames='শব্দার্থ|শব্দের\s*অর্থ|শব্দে\s*শব্দে|বিস্তারিত\s*ব্যাখ্যা|ব্যাখ্যা|শানে\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
   const sectionRe=new RegExp('(^|[\\s।;])((?:[০-৯0-9]+[.)।]\\s*)?(?:'+sectionNames+'))\\s*[:：]','g');
-  clean=clean.replace(sectionRe,(match,before,heading)=>'\\n'+heading+':');
-  // In word glossaries, each Arabic term = Bengali meaning pair gets its own line.
-  if(/শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে/i.test(clean)){
-   clean=clean.replace(/\\s*\\*\\s*/g,'\\n');
-   clean=clean.replace(/\\s*(?=[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF][^\\n=]{0,60}\\s*=)/g,'\\n');
-   clean=clean.replace(/\\s*([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF][^\\n=]{0,60})\\s*=\\s*/g,'\\n$1 = ');
-   clean=clean.replace(/\\n{2,}/g,'\\n').trim();
+  clean=clean.replace(sectionRe,(m,before,heading)=>'\\n'+heading+': ');
+  if(hasGlossary){
+   // Split glossary entries separated by semicolons, bullets, or asterisk markers.
+   clean=clean.replace(/\s*[•*]\s*/g,'\n');
+   clean=clean.replace(/\s*[;؛]\s*(?=(?:[ء-يٱ-ۿ]|[০-৯0-9]+)\S)/g,'\n');
+   // Every Arabic = Bengali pair starts at the left edge of its own line.
+   clean=clean.replace(/\s*([ء-يٱ-ۿ][ء-يٱ-ۿًٌٍَُِّْٰٕٓٔـ\s]{0,55}?)\s*=\s*/g,'\n$1 = ');
   }
-  clean=clean.replace(/\\n{2,}/g,'\\n').trim();
-  return clean.split(/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]+)/g).map(part=>{
+  clean=clean.replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n').trim();
+  return clean.split(/([ء-يٱ-ۿ]+)/g).map(part=>{
    if(!part)return '';
-   if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
+   if(/[ء-يٱ-ۿ]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
    return esc(part);
   }).join('');
  }
