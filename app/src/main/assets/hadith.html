@@ -2284,8 +2284,12 @@ function highlightHadithSearchText(value){
 }
 function footnoteTextHtml(value){
   let clean=cleanHadithDecorations(value==null?'':String(value));
-  // Use the verified Arabic root/lemma form in glossary notes (not a vocalized derived form).
-  clean=clean.replace(/اَلْإِيتَارُ|الْإِيتَارُ|الإيتار|الايتار/g,'وتر');
+  // Normalize the specific glossary lemma to its requested Arabic root form.
+  // Compare after removing harakat so alternate vocalization/Unicode spellings also match.
+  clean=clean.replace(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+/g,word=>{
+   const bare=word.normalize('NFD').replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g,'').normalize('NFC');
+   return /^(?:ال)?(?:إ|ا)يتار(?:ة|ات)?$/.test(bare)?'وتر':word;
+  });
   // Put each topic heading on a new line.
   const sectionNames='শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
   const sectionRe=new RegExp('(^|[\\s।;])((?:[০-৯0-9]+[.)।]\\s*)?(?:'+sectionNames+'))\\s*[:：]','g');
