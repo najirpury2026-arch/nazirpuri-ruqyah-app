@@ -2340,18 +2340,18 @@ function footnoteTextHtml(value){
  clean=clean.replace(new RegExp('([ \\t]+)('+titleSource+')(?=\\s*[:：])','gu'),'\n$2');
  const renderInline=value=>String(value).split(/([\p{Script=Arabic}\p{M}]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
  const rawLines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),lines=[],out=[];
- // Rejoin Muwatta headings that may arrive as separate editor lines.
+ // Rejoin split headings robustly, including numbered partial headings such as "১. হাদীসের".
  for(let i=0;i<rawLines.length;i++){
-  let line=rawLines[i];
-  if(/^[০-৯0-9]+[.)।]$/u.test(line)&&rawLines[i+1]&&/^(?:গুরুত্বপূর্ণ|বর্ণনার|হাদীসের|মূল|শব্দার্থ|ব্যাখ্যা|শানে|ফজিলত|আমল|সমান্তরাল)$/u.test(rawLines[i+1])){
-   line+=' '+rawLines[++i];
-  }
-  if(line==='গুরুত্বপূর্ণ'&&rawLines[i+1]==='টিকা')line+=' '+rawLines[++i];
-  else if(line==='বর্ণনার'&&rawLines[i+1]==='ধরন')line+=' '+rawLines[++i];
-  else if(line==='হাদীসের'&&rawLines[i+1]){
-   line+=' '+rawLines[++i];
-   if(line==='হাদীসের মূল'&&rawLines[i+1]==='বক্তব্য')line+=' '+rawLines[++i];
-  }else if(line==='মূল'&&rawLines[i+1]==='বক্তব্য')line+=' '+rawLines[++i];
+  let line=rawLines[i].replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
+  const next=()=>rawLines[i+1]||'';
+  if(/^[০-৯0-9]+[.)।]$/u.test(line)&&next()) line+=' '+rawLines[++i];
+  if(/^(?:গুরুত্বপূর্ণ|বর্ণনার)$/u.test(line)&&next()) line+=' '+rawLines[++i];
+  if(/^(?:গুরুত্বপূর্ণ\\s+টিকা|বর্ণনার\\s+ধরন)$/u.test(line)) {
+   // Complete heading; keep it as one indivisible heading below.
+  } else if(/^(?:[০-৯0-9]+[.)।]\\s*)?হাদীসের$/u.test(line)&&/^মূল(?:\\s|$)/u.test(next())){
+   line+=' '+rawLines[++i].trim();
+   if(/^বক্তব্য(?:\\s|$)/u.test(next())) line+=' '+rawLines[++i].trim();
+  } else if(/^মূল$/u.test(line)&&/^ب?বক্তব্য(?:\\s|$)/u.test(next())) line+=' '+rawLines[++i].trim();
   lines.push(line);
  }
  const isArabicLine=s=>/^[\p{Script=Arabic}\p{M}\u0640\s،؛,.!?()\[\]{}]+$/u.test(s)&&/[\p{Script=Arabic}]/u.test(s);
