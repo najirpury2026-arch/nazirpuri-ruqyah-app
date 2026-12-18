@@ -1059,7 +1059,19 @@ async function selectChapter(k){
    $('loading').textContent='অধ্যায় '+bn(k)+'-এ কোনো হাদীস নেই; ডেটা পুনরায় যাচাই করুন।';
    return;
   }
+  let muwattaChapterNotesApplied=0,muwattaChapterNotesError='';
+  if(current.id==='muwatta'){
+   try{muwattaChapterNotesApplied=await ensureMuwattaNotesForRows(rows);}
+   catch(noteError){muwattaChapterNotesError=String(noteError&&noteError.message||noteError);}
+   if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta')return;
+  }
   showRows(rows);
+  if(current.id==='muwatta'){
+   const noteStatus=$('riyadVocalizeStatus');
+   if(noteStatus)noteStatus.textContent=muwattaChapterNotesError
+    ?'ফুটনোট লোড করা যায়নি: '+muwattaChapterNotesError
+    :'এই অধ্যায়ে '+bn(muwattaChapterNotesApplied)+'টি সংরক্ষিত ফুটনোট/অন্যান্য সূত্র প্রস্তুত।';
+  }
   if(banglaAutoBooks.has(current.id)){
    const bookId=current.id;
    const translationStatus=$('riyadVocalizeStatus');
