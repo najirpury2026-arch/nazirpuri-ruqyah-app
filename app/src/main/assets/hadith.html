@@ -210,6 +210,65 @@ body.in-reader .hadith .footnote .footnote-text .note-heading-warning{background
 body.in-reader .hadith .footnote .footnote-text .note-heading-source{background:#e9edff!important;border-color:#d4daf6!important;border-left-color:#596bc2!important;color:#303f87!important}
 body.in-reader .hadith .footnote .footnote-text .note-heading-summary{background:#edf0f2!important;border-color:#d9dfe3!important;border-left-color:#687780!important;color:#39474f!important}
 </style>
+
+<style id="muwatta-note-layout-v8">
+/* Final correction: topic headings stay on the LEFT; Bengali note paragraphs are RTL and justified. */
+body.in-reader .hadith .footnote .footnote-text .note-section-heading,
+body.in-reader .hadith .footnote>.note-section-heading,
+body.in-reader .hadith .footnote>.note-section-heading.note-heading-important {
+ display:block!important;float:none!important;clear:both!important;
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ direction:ltr!important;unicode-bidi:plaintext!important;
+ text-align:left!important;text-align-last:left!important;
+ white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
+ margin:15px 0 8px!important;padding:8px 10px!important;
+ border-left:5px solid currentColor!important;border-right:0!important;
+ border-radius:8px!important;font-size:15px!important;font-weight:800!important;line-height:1.55!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-section-heading:first-child {margin-top:2px!important}
+body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .footnote-text .note-bn {
+ direction:rtl!important;unicode-bidi:plaintext!important;
+ text-align:justify!important;text-align-last:justify!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph {
+ display:block!important;float:none!important;clear:both!important;
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ margin:0 0 12px!important;padding:2px 2px 10px!important;
+ border-bottom:1px solid #e2eee9!important;
+ line-height:2!important;white-space:normal!important;
+ word-break:normal!important;overflow-wrap:anywhere!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-pair {
+ display:flex!important;float:none!important;clear:both!important;width:100%!important;
+ direction:rtl!important;text-align:right!important;justify-content:flex-start!important;
+ flex-wrap:wrap!important;margin:5px 0 12px!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-pair .note-bn {
+ flex:1 1 55%!important;min-width:0!important;
+ direction:rtl!important;text-align:justify!important;text-align-last:justify!important;
+}
+/* Distinct heading colors, with the accent stripe on the LEFT. */
+body.in-reader .hadith .footnote .footnote-text .note-heading-kind{background:#e8f2ff!important;border-color:#d1e1f5!important;border-left-color:#3478b8!important;color:#174b7a!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-main{background:#fff0e8!important;border-color:#f2d7c8!important;border-left-color:#d56b3c!important;color:#853c20!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-fiqh{background:#f1eaff!important;border-color:#dfd2f1!important;border-left-color:#8758b5!important;color:#59347f!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-madhhab{background:#e5f6e9!important;border-color:#cce8d2!important;border-left-color:#26834b!important;color:#17633f!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-context{background:#fff5d9!important;border-color:#f0e2b5!important;border-left-color:#c39522!important;color:#76570d!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-virtue{background:#e8f7f8!important;border-color:#cce8e9!important;border-left-color:#238b91!important;color:#145d62!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-practice{background:#e3f5ee!important;border-color:#c8e8dc!important;border-left-color:#27866a!important;color:#145b48!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-evidence{background:#fff0df!important;border-color:#f0dcc3!important;border-left-color:#c47a2e!important;color:#7c4817!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-learning{background:#fce9f1!important;border-color:#f0d0df!important;border-left-color:#bd5684!important;color:#78304f!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-warning{background:#ffe9e7!important;border-color:#f1cfcb!important;border-left-color:#c84e45!important;color:#842b25!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-source{background:#e9edff!important;border-color:#d4daf6!important;border-left-color:#596bc2!important;color:#303f87!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-summary{background:#edf0f2!important;border-color:#d9dfe3!important;border-left-color:#687780!important;color:#39474f!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-explain{background:#f4eafa!important;border-color:#e4d4f0!important;border-left-color:#9562b5!important;color:#613b7d!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-important{background:#e5f4ef!important;border-color:#cde8df!important;border-left-color:#258675!important;color:#145f54!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-general{background:#eaf4f7!important;border-color:#d0e5eb!important;border-left-color:#4a879b!important;color:#285d70!important}
+</style>
+
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
