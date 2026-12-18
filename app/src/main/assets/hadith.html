@@ -922,6 +922,47 @@ body.in-reader .hadith .footnote [dir="rtl"].note-ar {
   font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
 }
 </style>
+
+<style id="muwatta-footnote-ltr-justify-v1">
+/* Bengali full notes and references: natural left-to-right flow with justified paragraphs. */
+body.in-reader .hadith .footnote,
+body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .footnote-text .note-subpoint-text,
+body.in-reader .hadith .footnote .footnote-text .note-bn {
+  direction:ltr!important;
+  unicode-bidi:plaintext!important;
+  text-align:justify!important;
+  text-align-last:left!important;
+  writing-mode:horizontal-tb!important;
+  word-break:normal!important;
+  overflow-wrap:anywhere!important;
+  hyphens:none!important;
+}
+/* Section titles remain clearly left-starting; Arabic citations retain RTL. */
+body.in-reader .hadith .footnote .note-section-heading,
+body.in-reader .hadith .footnote>.note-section-heading {
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  text-align:left!important;
+  text-align-last:left!important;
+}
+body.in-reader .hadith .footnote .note-ar,
+body.in-reader .hadith .footnote .note-pair .note-ar,
+body.in-reader .hadith .footnote [dir="rtl"].note-ar {
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  display:inline-block!important;
+}
+body.in-reader .hadith .footnote .note-pair {
+  direction:ltr!important;
+  flex-direction:row!important;
+  justify-content:flex-start!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
