@@ -33,7 +33,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader
 .hadith{background:linear-gradient(145deg,#effbf8,#def3ee);border:1px solid #b8ded7;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 4px 12px #286c5d10}.search-hit{color:#d00000!important;font-weight:800;background:#ffe2e2;border-radius:3px;padding:0 1px}.hno{color:#287e6d;font-size:15px;font-weight:bold}.har{font-family:'Noorehuda','Noto Naskh Arabic',serif!important;direction:rtl;unicode-bidi:plaintext;text-align:justify;text-justify:inter-word;font-size:25px;line-height:2;margin:12px 0;color:#172f2d;word-spacing:normal;overflow-wrap:anywhere}.hbn{font-size:18px;line-height:1.9;color:#244a44;text-align:justify;text-justify:inter-word;overflow-wrap:anywhere}.english-translation{direction:ltr;text-align:left;font-family:Arial,sans-serif}.urdu-translation{direction:rtl;text-align:right;font-family:'Noorehuda','Noto Naskh Arabic',serif;font-size:21px;line-height:2}.translation-label{margin:10px 0 5px;color:#087565;font-size:12px;font-weight:700;direction:ltr;text-align:left}.hadith-topic-title{display:block;margin:7px 0 13px;padding:10px 13px;border:1px solid #d9c58a;border-left:5px solid #b78624;border-radius:12px;background:linear-gradient(115deg,#fff8df 0%,#f4fbf5 55%,#e5f4ef 100%);color:#176454;font-size:19px;font-weight:800;line-height:1.6;box-shadow:0 2px 7px #785c1912}.hadith-topic-kicker{display:block;margin:0 0 3px;color:#a16d13;font-size:12px;font-weight:800;letter-spacing:.2px}.footnote{margin-top:12px;padding-top:9px;border-top:1px solid #e9e9e9;color:#929292;font-size:13px;line-height:1.65}.footnote-label{display:none}.footnote-text{font-size:15px;color:#526b65;white-space:pre-wrap;line-height:1.85;direction:ltr!important;text-align:left!important;text-align-last:left!important}.footnote-text{word-break:normal!important;overflow-wrap:break-word!important;hyphens:none!important}
 /* Footnote: strong visual separation between every heading and its paragraph. */
 .note-section-heading{display:block!important;clear:both;margin:16px 0 7px!important;padding:8px 11px!important;border-left:4px solid #398f7b!important;border-radius:7px!important;background:#edf7f3!important;color:#145c50!important;font-size:16px!important;font-weight:800!important;line-height:1.65!important}
-.note-section-heading:first-child{margin-top:2px!important}.note-section-heading{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;max-width:100%!important}
+.note-section-heading:first-child{margin-top:2px!important}.note-section-heading{display:block!important;box-sizing:border-box!important;width:max-content!important;max-width:100%!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;font-size:clamp(12px,3.6vw,16px)!important;line-height:1.5!important;}
 .note-heading-hanafi{color:#17633f!important;background:#e8f5eb!important;border-left-color:#27834c!important}
 .note-heading-shafii{color:#245b91!important;background:#eaf2fc!important;border-left-color:#397ac0!important}
 .note-heading-maliki{color:#80501b!important;background:#fbf1df!important;border-left-color:#b77a2d!important}
@@ -2320,6 +2320,8 @@ function footnoteTextHtml(value){
  clean=clean.replace(/\*\*/g,'').replace(/\u00a0|&nbsp;/gi,' ');
  // Convert HTML/editor line-break markup and Unicode paragraph separators into real lines.
  clean=clean.replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/(?:p|div|li|h[1-6])\s*>/gi,'\n').replace(/<[^>]+>/g,' ');
+ // Some stored notes contain literal escaped line breaks rather than actual newline characters.
+ clean=clean.replace(/\\r\\n|\\n|\\r/g,'\n');
  clean=clean.replace(/&lt;br\s*\/?&gt;/gi,'\n').replace(/[\u2028\u2029]/g,'\n').replace(/\r\n?/g,'\n');
  // Normalize the split title words regardless of whether the source used a newline, HTML break, or repeated spaces.
  clean=clean.replace(/গুরুত্বপূর্ণ[\s\u200B]+টিকা/gu,'গুরুত্বপূর্ণ টিকা');
@@ -2328,6 +2330,12 @@ function footnoteTextHtml(value){
  clean=clean.replace(/দলিল[\s\u200B]+ও[\s\u200B]+সমান্তরাল[\s\u200B]+সূত্র/gu,'দলিল ও সমান্তরাল সূত্র');
  clean=clean.replace(/হাদীসের[\s\u200B]+মূল[\s\u200B]+বক্তব্য/gu,'হাদীসের মূল বক্তব্য');
  clean=clean.replace(/আমল[\s\u200B]+ও[\s\u200B]+শিক্ষা/gu,'আমল ও শিক্ষা');
+ // Join numbered section titles even when editors split every word onto separate lines.
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*(ফিকহি)\s*(ব্যাখ্যা)/gu,'$1 $2 $3');
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*(দলিল)\s*(ও)\s*(সমান্তরাল)\s*(সূত্র)/gu,'$1 $2 $3 $4 $5');
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*(আমল)\s*(ও)\s*(শিক্ষা)/gu,'$1 $2 $3 $4');
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*(হাদীসের)\s*(মূল)\s*(বক্তব্য)/gu,'$1 $2 $3 $4');
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*(চার)\s*(মাযহাবের)\s*(দৃষ্টিভঙ্গি)/gu,'$1 $2 $3 $4');
  clean=clean.replace(/সমান্তরাল[\s\u200B]+সূত্র/gu,'সমান্তরাল সূত্র');
  // Normalize numbered Muwatta headings across source line breaks before splitting blocks.
  clean=clean.replace(/(^|\\n)([০-৯0-9]+[.)।][ \\t]*)?ফিকহি[ \\t]*\\n[ \\t]*ব্যাখ্যা(?=\\s|$)/gu,'$1$2ফিকহি ব্যাখ্যা');
@@ -2341,7 +2349,7 @@ function footnoteTextHtml(value){
  clean=clean.replace(/(বর্ণনার)\s*\n\s*(ধরন)(?=\s|$)/gu,'$1 $2');
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(হাদীসের\s*মূল\s*বক্তব্য|মূল\s*বক্তব্য|শব্দার্থ|বিস্তারিত\s*ব্যাখ্যা|ব্যাখ্যা|শানে\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\s*ও\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|সমান্তরাল\s*সূত্র|অন্যান্য\s*মাযহাব|হানাফি\s*মাযহাব)(?=\s|[:：]|$)/gu,'$1 $2');
  // A heading starts a new block even if its number or title follows another sentence.
- const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
+ const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  const titleSource='(?:'+names+')';
  clean=clean.replace(new RegExp('([ \\t]+)([০-৯0-9]+[.)।])?\\s*('+titleSource+')(?=\\s*[:：]|\\s*$)','gu'),'\n$2$3');
  clean=clean.replace(new RegExp('([ \\t]+)('+titleSource+')(?=\\s*[:：])','gu'),'\n$2');
