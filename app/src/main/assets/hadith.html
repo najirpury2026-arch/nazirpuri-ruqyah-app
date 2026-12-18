@@ -525,7 +525,7 @@ window.__hadithNativeFetchResult=function(id,json,error){
  delete window.__hadithNativeFetchCallbacks[id];
  callback(json,error);
 };
-async function fetchHadithJson(url){
+async function fetchHadithJsonUncached(url){
  // Read an existing local cache first; this is a quick disk lookup.
  if(window.AndroidHadith){
   try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(saved)}catch(e){}
@@ -544,7 +544,7 @@ async function fetchHadithJson(url){
      };
      AndroidHadith.fetchJsonAsync(url,callbackId);
     });
-    if(nativeJson&&typeof nativeJson==='object')return nativeJson;
+    if(nativeJson&&typeof nativeJson==='object'){if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(nativeJson))}catch(cacheError){}}return nativeJson;}
     throw new Error('হাদীস ডেটার ফরম্যাট সঠিক নয়');
    }catch(nativeError){
     // Keep the browser request as a fallback for non-Android previews or transient native errors.
@@ -595,6 +595,16 @@ async function fetchHadithJson(url){
   }catch(error){lastError=error;}
  }
  throw lastError||new Error('ডেটা সার্ভার সাড়া দেয়নি');
+}
+// Share one in-flight request for the same dataset URL. This prevents metadata preloading,
+// book opening and search from starting duplicate downloads at the same time.
+const hadithFetchInflight=new Map();
+function fetchHadithJson(url){
+ const key=String(url||'');
+ if(hadithFetchInflight.has(key))return hadithFetchInflight.get(key);
+ const pending=fetchHadithJsonUncached(key).finally(()=>{if(hadithFetchInflight.get(key)===pending)hadithFetchInflight.delete(key)});
+ hadithFetchInflight.set(key,pending);
+ return pending;
 }
 const topicBookCache={};
 async function loadTopicDirectoryBook(book,onProgress){
@@ -771,7 +781,11 @@ function activateBookCard(card){
  $('detailPanel').classList.remove('hidden');
  $('chapters').classList.remove('hidden');
  $('hadiths').classList.remove('hidden');
- openBook(id).catch(error=>{
+ openBook(id).then(()=>{
+  // Allow the same book card to be opened again after returning to the catalogue.
+  card.removeAttribute('aria-busy');
+ }).catch(error=>{
+  card.removeAttribute('aria-busy');
   const message=error&&error.message?error.message:'অজানা সমস্যা';
   $('loading').innerHTML='<div class="status">কিতাব খুলতে সমস্যা হয়েছে: '+esc(message)+'<br><button class="go" id="retryOpenBook" type="button" style="margin-top:10px">আবার চেষ্টা করুন</button></div>';
   const retry=$('retryOpenBook');
@@ -828,7 +842,7 @@ if(current.topicDir){
    ?'আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedCount)+'টি স্বতন্ত্র বাংলা অনুবাদ (প্রাথমিক খসড়া) যুক্ত হয়েছে।'
    :'আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
   renderChapters();return;
- }catch(error){$('loading').textContent='মুয়াত্তা ইমাম মালিকের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন');return}
+ }catch(error){$('loading').textContent=current&&current.id==='riyad'?'রিয়াদুস সালেহীনের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন'):'মুয়াত্তা ইমাম মালিকের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন');return}
 }
 if(current.dataset){
  try{
