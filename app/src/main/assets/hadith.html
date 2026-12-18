@@ -370,36 +370,27 @@ body.in-reader .hadith .footnote .note-section .note-bn{
 }
 </style>
 
-<style id="hadith-amol-shikkha-left-align-v1">
-/* Keep Bengali practice/learning points on the left without breaking their natural line flow. */
+<style id="hadith-amol-shikkha-left-align-v2">
+/* Bengali subpoints: stable left marker column and natural left-to-right text flow. */
 body.in-reader .hadith .footnote .footnote-text .note-subpoint{
- display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;
- grid-auto-flow:row!important;direction:ltr!important;
- align-items:start!important;justify-content:start!important;
- width:100%!important;max-width:100%!important;box-sizing:border-box!important;
- text-align:left!important;text-align-last:left!important;
+ display:flex!important;flex-direction:row!important;direction:ltr!important;
+ align-items:flex-start!important;justify-content:flex-start!important;
+ gap:7px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+ text-align:left!important;text-align-last:left!important;unicode-bidi:isolate!important;
  white-space:normal!important;word-spacing:normal!important;letter-spacing:normal!important;
- word-break:normal!important;overflow-wrap:normal!important;
+ word-break:normal!important;overflow-wrap:break-word!important;margin:4px 0 10px!important;padding:0 0 7px!important;
 }
 body.in-reader .hadith .footnote .footnote-text .note-subpoint-marker{
- display:block!important;grid-column:1!important;grid-row:1!important;
- direction:ltr!important;unicode-bidi:normal!important;
- text-align:left!important;text-align-last:left!important;
- width:28px!important;min-width:28px!important;white-space:nowrap!important;
+ display:block!important;flex:0 0 28px!important;width:28px!important;min-width:28px!important;
+ direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important;white-space:nowrap!important;
+ margin:0!important;padding:0!important;
 }
 body.in-reader .hadith .footnote .footnote-text .note-subpoint-text{
- display:block!important;grid-column:2!important;grid-row:1!important;
- min-width:0!important;width:100%!important;max-width:100%!important;
- direction:ltr!important;unicode-bidi:normal!important;writing-mode:horizontal-tb!important;
- text-align:left!important;text-align-last:left!important;
- margin:0!important;padding:0!important;
- white-space:normal!important;word-spacing:normal!important;letter-spacing:normal!important;
- word-break:normal!important;overflow-wrap:break-word!important;
-}
-body.in-reader .hadith .footnote .footnote-text .note-line,
-body.in-reader .hadith .footnote .footnote-text .note-paragraph{
- direction:rtl!important;unicode-bidi:plaintext!important;
- text-align:left!important;text-align-last:left!important;
+ display:block!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;
+ direction:ltr!important;unicode-bidi:isolate!important;writing-mode:horizontal-tb!important;
+ text-align:left!important;text-align-last:left!important;text-indent:0!important;
+ margin:0!important;padding:0!important;white-space:normal!important;word-spacing:normal!important;
+ letter-spacing:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
 }
 </style>
 </head><body>
@@ -3008,13 +2999,17 @@ function footnoteTextHtml(value){
   const inline=line.match(/^([\\p{Script=Arabic}\\p{M}\\u0640\\s]+?)\\s+(?:অর্থ\\s*[:：]?|=|—|–)\\s*(.+)$/u);
   if(inline&&/[\\p{Script=Arabic}]/u.test(inline[1])){addContent(pair(inline[1],inline[2]));continue;}
   if(/^অর্থ\\s*[:：]?$/u.test(line)&&lines[i+1]){addContent('<div class="note-line note-paragraph">অর্থ: '+esc(lines[++i])+'</div>');continue;}
-  const subpoint=line.match(/^[（(]([কখগঘঙচছজঝঞ])[）)]\s*(.*)$/u);
+  const subpoint=line.match(/^[（(]([কখগঘঙচছজঝঞ])[）)]\\s*(.*)$/u);
   if(subpoint){
    closeSection();
-   // Sources sometimes put the Bengali marker on its own line and the sentence
-   // on the following line. Join them into one stable marker/text row.
-   let pointText=subpoint[2]||'';
-   if(!pointText&&next&&!/^[（(][কখগঘঙজঝঞঞ][）)]\s*$/u.test(next)&&!new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+'\\s*[:：]?\\s*
+   let pointText=(subpoint[2]||'').trim();
+   if(!pointText&&next.trim()&&!/^[（(][কখগঘঙচছজঝঞ][）)]\\s*$/u.test(next)){
+    const nextIsHeading=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+'\\s*[:：]?\\s*$','u').test(next.trim());
+    if(!nextIsHeading){pointText=next.trim();i++;}
+   }
+   addContent('<div class="note-subpoint"><span class="note-subpoint-marker">('+esc(subpoint[1])+')</span><span class="note-subpoint-text">'+renderInline(pointText)+'</span></div>');
+   continue;
+  }
   const heading=line.match(new RegExp('^((?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+')\\s*[:：]?\\s*(.*)$','u'));
   if(heading){
    const sourceTitle=heading[1].trim().replace(/^[০-৯0-9]+[.)।]\s*/u,'').trim();
