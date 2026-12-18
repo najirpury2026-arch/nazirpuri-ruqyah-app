@@ -3338,6 +3338,24 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String pageUrl){
                 super.onPageFinished(view, pageUrl);
                 if ((view == webView || view == displayedWebView) && pageUrl != null) displayedWebUrl = pageUrl;
+                // Install a page-load-independent capture handler for Hadith book cards.
+                // This runs after the document has loaded and does not depend on the
+                // page's own inline onclick/renderBooks initialization.
+                if (pageUrl != null && pageUrl.startsWith("file:///android_asset/hadith.html")) {
+                    view.evaluateJavascript(
+                        "(function(){if(window.__nazHadithCardTapInstalled)return;window.__nazHadithCardTapInstalled=true;" +
+                        "function showDiag(msg){var d=document.getElementById('nazHadithTapDiag');if(!d){d=document.createElement('div');d.id='nazHadithTapDiag';" +
+                        "d.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:2147483647;padding:10px 12px;border-radius:10px;background:#fff3cd;color:#573d00;font:14px sans-serif;box-shadow:0 2px 12px #0003';document.body.appendChild(d);}d.textContent=msg;}" +
+                        "document.addEventListener('click',function(ev){var t=ev.target,c=t&&t.closest?t.closest('.book[data-id]'):null;if(!c)return;" +
+                        "ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();" +
+                        "var id=c.getAttribute('data-id');if(!id){showDiag('কিতাবের পরিচয় পাওয়া যায়নি');return;}" +
+                        "try{if(typeof window.activateBookCard==='function'){window.activateBookCard(c);return;}" +
+                        "if(typeof window.openBook==='function'){var p=window.openBook(id);if(p&&p.catch)p.catch(function(err){showDiag('কিতাব খুলতে সমস্যা: '+(err&&err.message||err));});return;}" +
+                        "showDiag('হাদীস পৃষ্ঠার স্ক্রিপ্ট চালু হয়নি। অ্যাপের ত্রুটি পরীক্ষা প্রয়োজন।');" +
+                        "}catch(err){showDiag('কিতাব খুলতে সমস্যা: '+(err&&err.message||err));}" +
+                        "},true);})();",
+                        null);
+                }
                 // Some book pages use target=_blank or window.open; force those links
                 // to navigate the current WebView instead of creating an unhandled window.
                 view.evaluateJavascript("(function(){if(window.__nazirInAppLinks)return;window.__nazirInAppLinks=true;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a&&/^https?:/i.test(a.href)&&!a.hasAttribute('onclick')){e.preventDefault();e.stopPropagation();window.location.href=a.href;}},true);var oldOpen=window.open;window.open=function(u){if(u&&/^https?:/i.test(String(u))){window.location.href=String(u);return window;}return oldOpen?oldOpen.apply(window,arguments):null;};})();", null);
