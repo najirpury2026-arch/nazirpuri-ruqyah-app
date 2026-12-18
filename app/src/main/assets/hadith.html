@@ -373,22 +373,28 @@ body.in-reader .hadith .footnote .note-section .note-bn{
 <style id="hadith-amol-shikkha-left-align-v1">
 /* Keep Bengali practice/learning points on the left without breaking their natural line flow. */
 body.in-reader .hadith .footnote .footnote-text .note-subpoint{
- display:flex!important;flex-direction:row!important;direction:ltr!important;
- align-items:flex-start!important;justify-content:flex-start!important;
+ display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;
+ grid-auto-flow:row!important;direction:ltr!important;
+ align-items:start!important;justify-content:start!important;
  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
  text-align:left!important;text-align-last:left!important;
- white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+ white-space:normal!important;word-spacing:normal!important;letter-spacing:normal!important;
+ word-break:normal!important;overflow-wrap:normal!important;
 }
 body.in-reader .hadith .footnote .footnote-text .note-subpoint-marker{
- direction:ltr!important;text-align:left!important;text-align-last:left!important;
- flex:0 0 28px!important;min-width:28px!important;white-space:nowrap!important;
+ display:block!important;grid-column:1!important;grid-row:1!important;
+ direction:ltr!important;unicode-bidi:normal!important;
+ text-align:left!important;text-align-last:left!important;
+ width:28px!important;min-width:28px!important;white-space:nowrap!important;
 }
 body.in-reader .hadith .footnote .footnote-text .note-subpoint-text{
- display:block!important;flex:1 1 auto!important;min-width:0!important;
- direction:ltr!important;unicode-bidi:isolate!important;writing-mode:horizontal-tb!important;
+ display:block!important;grid-column:2!important;grid-row:1!important;
+ min-width:0!important;width:100%!important;max-width:100%!important;
+ direction:ltr!important;unicode-bidi:normal!important;writing-mode:horizontal-tb!important;
  text-align:left!important;text-align-last:left!important;
- margin-left:0!important;margin-right:auto!important;
- white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+ margin:0!important;padding:0!important;
+ white-space:normal!important;word-spacing:normal!important;letter-spacing:normal!important;
+ word-break:normal!important;overflow-wrap:break-word!important;
 }
 body.in-reader .hadith .footnote .footnote-text .note-line,
 body.in-reader .hadith .footnote .footnote-text .note-paragraph{
