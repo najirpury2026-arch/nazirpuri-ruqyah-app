@@ -962,11 +962,23 @@ async function selectChapter(k){
   // Render in small batches because each card also builds a word-by-word panel.
   // This prevents large Muwatta chapters from freezing the Android WebView.
   const renderBatchSize=10;
-  let activeRows=rows,renderedCount=0;
+  let activeRows=rows,renderedCount=0,renderErrors=0;
+  // Render each narration independently. A single malformed record or a
+  // word-by-word formatter exception must never cancel the entire chapter batch.
+  const renderDatasetHadithSafely=(h)=>{
+   try{return hadithCard(h,h.hadith_id||h.local_id||1);}
+   catch(error){
+    renderErrors++;
+    const ar=esc(String(h&&h.ar||''));
+    const translation=esc(String(h&&(h.bn||h.en)||''));
+    const number=esc(String(h&&(h.local_id||h.hadith_id)||''));
+    return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+'<div class="footnote-text">এই হাদীসের অতিরিক্ত বিন্যাসে সমস্যা হয়েছে; মূল পাঠ দেখানো হয়েছে।</div></article>';
+   }
+  };
   const renderNextBatch=()=>{
    if(loadToken!==datasetChapterLoadToken||!document.documentElement.contains(list))return;
    const batch=activeRows.slice(renderedCount,renderedCount+renderBatchSize);
-   if(batch.length)list.insertAdjacentHTML('beforeend',batch.map(h=>hadithCard(h,h.hadith_id)).join(''));
+   if(batch.length)list.insertAdjacentHTML('beforeend',batch.map(renderDatasetHadithSafely).join(''));
    renderedCount+=batch.length;
    const oldMore=$('loadMoreDatasetHadiths');if(oldMore)oldMore.remove();
    if(renderedCount<activeRows.length){
@@ -977,7 +989,7 @@ async function selectChapter(k){
     list.insertAdjacentElement('afterend',more);
    }
    const status=$('riyadVocalizeStatus');
-   if(status&&current?.id==='muwatta')status.textContent='দেখানো হচ্ছে '+bn(renderedCount)+' / '+bn(activeRows.length)+'টি হাদীস';
+   if(status&&current?.id==='muwatta')status.textContent='দেখানো হচ্ছে '+bn(renderedCount)+' / '+bn(activeRows.length)+'টি হাদীস'+(renderErrors?' · '+bn(renderErrors)+'টি হাদীসের অতিরিক্ত বিন্যাসে সমস্যা; মূল পাঠ দেখানো হয়েছে':'');
   };
   const showRows=nextRows=>{
    activeRows=nextRows;renderedCount=0;list.innerHTML='';
@@ -985,6 +997,11 @@ async function selectChapter(k){
    if(!activeRows.length){list.innerHTML='<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';return;}
    renderNextBatch();
   };
+  if(!rows.length){
+   list.innerHTML='<div class="status">এই অধ্যায়ের ডেটা পাওয়া যায়নি। কিতাবের ডেটা পুনরায় লোড করে আবার চেষ্টা করুন।</div>';
+   $('loading').textContent='অধ্যায় '+bn(k)+'-এ কোনো হাদীস নেই; ডেটা পুনরায় যাচাই করুন।';
+   return;
+  }
   showRows(rows);
   if(banglaAutoBooks.has(current.id)){
    const bookId=current.id;
