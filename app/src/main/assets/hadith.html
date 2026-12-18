@@ -1055,6 +1055,19 @@ async function selectChapter(k){
   }
   const list=$('hadithList');
   if(!list||loadToken!==datasetChapterLoadToken)return;
+  // The chapter list has its own renderer; hydrate Muwatta notes and Arabic before rendering.
+  if(current.id==='muwatta'){
+   const status=$('riyadVocalizeStatus');
+   try{
+    await ensureMuwattaNotesForRows(rows);
+    if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta')return;
+    const notesVisible=rows.filter(row=>typeof row.note==='string'&&row.note.trim()).length;
+    const arabicVisible=rows.filter(row=>typeof row.ar==='string'&&row.ar.trim()).length;
+    if(status)status.textContent='আরবি মূল পাঠ: '+bn(arabicVisible)+' / '+bn(rows.length)+' · সংরক্ষিত ফুলনোট: '+bn(notesVisible)+' / '+bn(rows.length);
+   }catch(noteError){
+    if(status)status.textContent='ফুলনোট/আরবি পাঠ লোডে সমস্যা: '+String(noteError&&noteError.message||noteError);
+   }
+  }
   // Render in small batches because each card also builds a word-by-word panel.
   // This prevents large Muwatta chapters from freezing the Android WebView.
   const renderBatchSize=10;
@@ -1067,14 +1080,14 @@ async function selectChapter(k){
     renderErrors++;
     const fallbackChapterId=String(h&&(h.chapterId||h.chapter?.chapter_number||selectedChapter)||1);const fallbackHadithId=String(h&&(h.local_id||h.hadith_id)||'');const fallbackArabicKey=String(Number(fallbackChapterId))+':'+String(Number(fallbackHadithId));const fallbackSavedArabic=(current&&current.id==='muwatta'&&curatedMuwattaArabicEntries)?curatedMuwattaArabicEntries[fallbackArabicKey]:'';const ar=esc(cleanHadithDecorations(String(h&&h.ar||fallbackSavedArabic||(h&&h.native&&h.native.arabic)||'')));
     const translation=esc(String(h&&(h.bn||h.en)||''));
-    const number=esc(String(h&&(h.local_id||h.hadith_id)||''));
+    const number=esc(String(h&&(h._globalHadithNumber||h.local_id||h.hadith_id)||''));
     const chapterId=String(h&& (h.chapterId||h.chapter?.chapter_number||selectedChapter)||1);
     const hadithId=String(h&&(h.local_id||h.hadith_id)||'');
     const noteKey=String(Number(chapterId))+':'+String(Number(hadithId));
-    const savedNote=(h&&typeof h.note==='string'&&h.note.trim())?h.note:(curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[noteKey]||'');
+    const savedNote=(current&&current.id==='muwatta'&&curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[noteKey])||(h&&typeof h.note==='string'&&h.note.trim()?h.note:'');
     let noteHtml='';
     try{if(savedNote)noteHtml='<div class="footnote"><div class="note-section-heading note-heading-important">ফুলনোট ও অন্যান্য সূত্র</div><div class="footnote-text">'+footnoteTextHtml(savedNote)+'</div></div>';}catch(noteRenderError){}
-    return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';
+    return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'<div class="translation-label">আরবি মূল পাঠ</div><div class="status">এই হাদীসের সংরক্ষিত আরবি মূল পাঠ পাওয়া যায়নি।</div>')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';
    }
   };
   const renderNextBatch=()=>{
