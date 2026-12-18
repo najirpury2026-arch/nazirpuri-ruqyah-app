@@ -2339,7 +2339,7 @@ function footnoteTextHtml(value){
   const inline=line.match(/^([\p{Script=Arabic}\p{M}\u0640\s]+?)\s+(?:অর্থ\s*[:：]?|=|—|–)\s*(.+)$/u);
   if(inline&&/[\p{Script=Arabic}]/u.test(inline[1])){out.push(pair(inline[1],inline[2]));continue;}
   if(/^অর্থ\s*[:：]?$/u.test(line)&&lines[i+1]){out.push('<div class="note-line">অর্থ: '+esc(lines[++i])+'</div>');continue;}
-  const heading=line.match(/^((?:[০-৯0-9]+[.)।]\s*)?(?:'+names+'))\s*[:：]\s*(.*)$/u);
+  const heading=line.match(new RegExp('^((?:[০-৯0-9]+[.)।]\\s*)?(?:'+names+'))\\s*[:：]\\s*(.*)$','u'));
   if(heading){
    out.push('<div class="note-section-heading '+headingClass(heading[1])+'">'+esc(heading[1].trim())+'</div>');
    if(heading[2])out.push('<div class="note-line note-paragraph">'+renderInline(heading[2])+'</div>');
