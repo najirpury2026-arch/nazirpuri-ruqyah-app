@@ -2644,6 +2644,17 @@ function footnoteTextHtml(value){
  }
  return out.join('');
 }
+function renderSavedMuwattaNoteHtml(value){
+ const raw=String(value==null?'':value).trim();
+ if(!raw)return '';
+ // Keep the original formatter when it succeeds; never silently drop a saved note
+ // if a malformed line or formatting edge case makes the rich formatter fail.
+ try{
+  const formatted=footnoteTextHtml(raw);
+  if(formatted&&String(formatted).trim())return formatted;
+ }catch(error){console.warn('Muwatta saved-note formatter fallback:',error);}
+ return '<div class="note-line note-paragraph">'+esc(cleanHadithDecorations(raw)).replace(/\\r\\n|\\n|\\r/g,'<br>')+'</div>';
+}
 function hadithCard(h,n){
  // Muwatta's upstream chapter JSON has blank Arabic for some narrations (including 2:4).
  // Resolve the saved Arabic entry again at render time instead of relying only on row mutation.
@@ -2681,7 +2692,7 @@ function hadithCard(h,n){
  }).filter(Boolean).join('');
  const refText=String(h.reference||'').trim();
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
- const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+footnoteTextHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুলনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
+ const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+renderSavedMuwattaNoteHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুলনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
  const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুলনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
  const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  // Keep the optional word-by-word formatter isolated. The combined panel and its footnotes
