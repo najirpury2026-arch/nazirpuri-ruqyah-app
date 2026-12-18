@@ -2390,9 +2390,9 @@ function footnoteTextHtml(value){
   const next=()=>rawLines[i+1]||'';
   if(/^[০-৯0-9]+[.)।]$/u.test(line)&&next()) line+=' '+rawLines[++i];
   // Final-pass repair for headings whose number/title words arrive on separate source lines.
-  const headingPrefix=(line.match(/^([০-৯0-9]+[.)।]\\s*)/u)||['',''])[1];
+  const headingPrefix=(line.match(/^([০-৯0-9]+[.)।]\s*)/u)||['',''])[1];
   const headingBody=line.slice(headingPrefix.length).trim();
-  const takeHeadingWord=()=>rawLines[++i].replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
+  const takeHeadingWord=()=>rawLines[++i].replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
   if(headingBody==='ফিকহি' && next()==='ব্যাখ্যা') line=headingPrefix+headingBody+' '+takeHeadingWord();
   else if(headingBody==='দলিল' && next()==='ও'){
    line=headingPrefix+headingBody+' '+takeHeadingWord();
