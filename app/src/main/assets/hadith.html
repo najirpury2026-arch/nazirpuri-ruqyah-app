@@ -666,7 +666,7 @@ async function loadTopicDirectoryBook(book,onProgress){
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218';
+ const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218b';
  const data=await fetchHadithJson(url);
  const entries=data&&data.entries&&typeof data.entries==='object'?data.entries:{};
  const arabicEntries=data&&data.arabicEntries&&typeof data.arabicEntries==='object'?data.arabicEntries:{};
@@ -681,14 +681,9 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(typeof topicTitle==='string'&&topicTitle.trim())h.topicTitle=topicTitle.trim();
   if(Array.isArray(crossReferences[key]))h.crossReferences=crossReferences[key];
   const curatedNote=importantNotes[key];
-  if(typeof curatedNote==='string'&&curatedNote.trim()){
-   h.importantNote=curatedNote.trim();
-   h.note=curatedNote.trim();
-  }else if(curatedNote&&typeof curatedNote==='object'){
-   const noteText=String(curatedNote.text||curatedNote.note||curatedNote.content||'').trim();
-   if(noteText){h.importantNote=noteText;h.note=noteText;}
-  }
-  if(data.footnotes&&typeof data.footnotes[key]==='string'&&data.footnotes[key].trim())h.footnote=data.footnotes[key].trim();
+  // Keep the curated note text verbatim and in its own field. Do not alias it to h.note,
+  // because the renderer displays h.note and h.importantNote as separate sections.
+  if(typeof curatedNote==='string'&&curatedNote.trim())h.importantNote=curatedNote;
   const translation=entries[key];
   if(typeof translation==='string'&&translation.trim()){
    h.bn=translation.trim();
