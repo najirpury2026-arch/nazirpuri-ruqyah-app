@@ -2758,7 +2758,9 @@ function footnoteTextHtml(value){
   const valid=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?(?:'+savedHeadingNames+')$','u').test(title);
   return valid?'\n'+title+':\n':whole;
  });
- let clean=cleanHadithDecorations(source); // Consume the Bengali locative suffix when this term is rendered in Arabic, so it cannot remain as a stray "ে" after the Arabic word.\n clean=clean.replace(/ইস্তিজমার[ে]?/gu,'اِسْتِجْمَار');\n const ArabicTermMap={'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار','ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة','আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم','আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ','খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'};
+ let clean=cleanHadithDecorations(source);
+ // Consume the Bengali locative suffix when this term is rendered in Arabic, so it cannot remain as a stray "ে" after the Arabic word.
+ clean=clean.replace(/ইস্তিজমার[ে]?/gu,'اِسْتِجْمَار');\n const ArabicTermMap={'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار','ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة','আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم','আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ','খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'};
  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap))clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
  clean=clean.replace(/\*\*/g,'').replace(/\u00a0|&nbsp;/gi,' ');
  // Convert HTML/editor line-break markup and Unicode paragraph separators into real lines.
