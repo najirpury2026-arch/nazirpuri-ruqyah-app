@@ -865,6 +865,63 @@ body.in-reader .hadith .footnote .note-pair .note-equals {
   flex:0 0 auto!important;
 }
 </style>
+
+<style id="muwatta-footnote-bengali-direction-stable-v1">
+/* Bengali footnotes and source notes use normal LTR flow; Arabic runs remain RTL. */
+body.in-reader .hadith .footnote,
+body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .footnote-text *,
+body.in-reader .hadith .footnote .note-section,
+body.in-reader .hadith .footnote .note-line,
+body.in-reader .hadith .footnote .note-paragraph,
+body.in-reader .hadith .footnote .note-subpoint,
+body.in-reader .hadith .footnote .note-subpoint-text,
+body.in-reader .hadith .footnote .note-subpoint-marker,
+body.in-reader .hadith .footnote .note-section-heading,
+body.in-reader .hadith .footnote .note-pair,
+body.in-reader .hadith .footnote .note-bn,
+body.in-reader .hadith .footnote .bn-ref {
+  direction:ltr!important;
+  unicode-bidi:plaintext!important;
+  text-align:left!important;
+  text-align-last:left!important;
+  writing-mode:horizontal-tb!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:anywhere!important;
+  hyphens:none!important;
+  float:none!important;
+  clear:both!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+body.in-reader .hadith .footnote .note-pair {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  align-items:baseline!important;
+  justify-content:flex-start!important;
+  gap:5px 8px!important;
+  width:100%!important;
+}
+body.in-reader .hadith .footnote .note-pair .note-bn {
+  flex:1 1 55%!important;
+  min-width:0!important;
+}
+body.in-reader .hadith .footnote .note-ar,
+body.in-reader .hadith .footnote .note-pair .note-ar,
+body.in-reader .hadith .footnote [dir="rtl"].note-ar {
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  writing-mode:horizontal-tb!important;
+  display:inline-block!important;
+  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
