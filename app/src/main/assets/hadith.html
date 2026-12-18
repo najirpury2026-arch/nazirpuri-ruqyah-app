@@ -2750,13 +2750,15 @@ function highlightHadithSearchText(value){
 }
 function footnoteTextHtml(value){
  // Preserve bold HTML section titles before the general HTML cleaner strips their tags.
- // The saved Muwatta notes commonly store headings as <b>১. শিরোনাম:</b>.
+ // Saved Muwatta notes commonly store each topic as <b>১. শিরোনাম:</b>.
  let source=String(value==null?'':value);
  const savedHeadingNames='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
- source=source.replace(/<(b|strong)\\b[^>]*>([\\s\\S]*?)<\\/\\1>/giu,(whole,tag,inner)=>{
+ source=source.replace(/<(b|strong)\b[^>]*>([\s\S]*?)<\/\1>/giu,(whole,tag,inner)=>{
   const title=inner.replace(/<[^>]+>/g,'').replace(/&nbsp;/gi,' ').trim().replace(/[:：]+$/u,'').trim();
-  const valid=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?(?:'+savedHeadingNames+')
- // Consume the Bengali locative suffix when this term is rendered in Arabic, so it cannot remain as a stray "ে" after the Arabic word.\n clean=clean.replace(/ইস্তিজমার[ে]?/gu,'اِسْتِجْمَار');\n const ArabicTermMap={'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار','ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة','আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم','আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ','খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'};
+  const valid=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?(?:'+savedHeadingNames+')$','u').test(title);
+  return valid?'\n'+title+':\n':whole;
+ });
+ let clean=cleanHadithDecorations(source); // Consume the Bengali locative suffix when this term is rendered in Arabic, so it cannot remain as a stray "ে" after the Arabic word.\n clean=clean.replace(/ইস্তিজমার[ে]?/gu,'اِسْتِجْمَار');\n const ArabicTermMap={'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار','ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة','আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم','আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ','খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'};
  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap))clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
  clean=clean.replace(/\*\*/g,'').replace(/\u00a0|&nbsp;/gi,' ');
  // Convert HTML/editor line-break markup and Unicode paragraph separators into real lines.
@@ -2898,7 +2900,7 @@ function footnoteTextHtml(value){
   if(heading){
    closeSection();
    // Re-number every detected topic from ১ in display order, ignoring old source numbering.
-   const sourceTitle=heading[1].trim().replace(/^[০-৯0-9]+[.)।]\\s*/u,'').trim();
+   const sourceTitle=heading[1].trim().replace(/^[০-৯0-9]+[.)।]\s*/u,'').trim();
    const serial=String(++sectionSerial).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
    const title=serial+'. '+sourceTitle;
    out.push('<section class="note-section"><div class="note-section-heading '+headingClass(title)+'">'+esc(title)+'</div>');
