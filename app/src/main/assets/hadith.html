@@ -960,7 +960,7 @@ async function selectChapter(k){
   const renderBatchSize=10;
   let activeRows=rows,renderedCount=0;
   const renderNextBatch=()=>{
-   if(loadToken!==datasetChapterLoadToken||!list.isConnected)return;
+   if(loadToken!==datasetChapterLoadToken||!document.documentElement.contains(list))return;
    const batch=activeRows.slice(renderedCount,renderedCount+renderBatchSize);
    if(batch.length)list.insertAdjacentHTML('beforeend',batch.map(h=>hadithCard(h,h.hadith_id)).join(''));
    renderedCount+=batch.length;
