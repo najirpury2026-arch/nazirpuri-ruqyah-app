@@ -105,27 +105,57 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{direction:rtl!importan
 body.in-reader .hadith .footnote-text .note-pair .note-bn{direction:rtl!important;text-align:right!important;flex:1 1 55%!important}
 body.in-reader .hadith .footnote>.note-section-heading.note-heading-important{display:block!important;width:100%!important;white-space:normal!important;text-align:right!important;margin:0 0 9px!important}
 </style>
-<style id="muwatta-bengali-rtl-v3">
-/* Bengali prose must begin at the right edge and wrap right-to-left. */
+<style id="muwatta-note-layout-v4">
+/* Keep Bengali explanation RTL, but place every topic heading at the left. */
 body.in-reader .footnote,
 body.in-reader .footnote-text,
 body.in-reader .footnote-text .note-line,
 body.in-reader .footnote-text .note-paragraph,
-body.in-reader .footnote-text .note-section-heading,
 body.in-reader .footnote-text .note-bn {
  direction:rtl!important;
  unicode-bidi:plaintext!important;
  text-align:right!important;
  text-align-last:right!important;
 }
-body.in-reader .footnote-text .note-section-heading {
- display:block!important;width:100%!important;max-width:100%!important;
- white-space:normal!important;word-break:normal!important;
- overflow-wrap:anywhere!important;box-sizing:border-box!important;
+body.in-reader .footnote-text .note-section-heading,
+body.in-reader .footnote>.note-section-heading {
+ display:block!important;
+ clear:both!important;
+ width:100%!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ direction:ltr!important;
+ unicode-bidi:plaintext!important;
+ text-align:left!important;
+ text-align-last:left!important;
+ white-space:normal!important;
+ word-break:normal!important;
+ overflow-wrap:anywhere!important;
+ margin:18px 0 9px!important;
+ padding:9px 12px!important;
+ border-left:4px solid #398f7b!important;
+ border-right:0!important;
+ border-radius:8px!important;
+ line-height:1.65!important;
+}
+body.in-reader .footnote-text .note-section-heading:first-child {
+ margin-top:3px!important;
+}
+body.in-reader .footnote-text .note-line,
+body.in-reader .footnote-text .note-paragraph {
+ display:block!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ margin:0 0 16px!important;
+ padding:0 2px 12px!important;
+ border-bottom:1px solid #e2eee9!important;
+ line-height:2!important;
 }
 body.in-reader .footnote-text .note-pair {
- direction:rtl!important;text-align:right!important;
+ direction:rtl!important;
+ text-align:right!important;
  justify-content:flex-start!important;
+ margin:5px 0 12px!important;
 }
 </style>
 </head><body>
