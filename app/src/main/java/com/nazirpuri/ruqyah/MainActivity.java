@@ -3263,6 +3263,33 @@ public class MainActivity extends Activity {
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(190,150,55)));
         root.addView(progressBar,new LinearLayout.LayoutParams(-1,dp(3)));
         webView=new WebView(this);
+        // Native touch fallback for the Hadith book catalogue. Some Android
+        // System WebView builds display the cards but fail to dispatch DOM click
+        // handlers consistently; resolve the touched card from the WebView
+        // viewport on a short tap while leaving normal scrolling untouched.
+        if (url != null && url.endsWith("/hadith.html")) {
+            final float[] hadithTouchDown = new float[2];
+            webView.setOnTouchListener((view, event) -> {
+                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    hadithTouchDown[0] = event.getX();
+                    hadithTouchDown[1] = event.getY();
+                } else if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                    float dx = event.getX() - hadithTouchDown[0];
+                    float dy = event.getY() - hadithTouchDown[1];
+                    if (Math.abs(dx) < dp(18) && Math.abs(dy) < dp(18)) {
+                        float cssScale = getResources().getDisplayMetrics().density * webView.getScale();
+                        float cssX = event.getX() / cssScale;
+                        float cssY = event.getY() / cssScale;
+                        String script = "(function(x,y){var e=document.elementFromPoint(x,y);" +
+                            "var c=e&&e.closest?e.closest('.book[data-id]'):null;" +
+                            "if(c&&typeof activateBookCard==='function')activateBookCard(c);" +
+                            "})(" + cssX + "," + cssY + ");";
+                        webView.evaluateJavascript(script, null);
+                    }
+                }
+                return false;
+            });
+        }
         webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
         webView.addJavascriptInterface(new DuaTtsBridge(), "AndroidDuaTts");
         webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
