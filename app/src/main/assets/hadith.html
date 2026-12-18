@@ -673,6 +673,7 @@ async function loadTopicDirectoryBook(book,onProgress){
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
 let curatedMuwattaImportantNotes=(window.__NAZIRPURI_MUWATTA_NOTES__&&typeof window.__NAZIRPURI_MUWATTA_NOTES__==='object')?window.__NAZIRPURI_MUWATTA_NOTES__:{};
+let curatedMuwattaArabicEntries={};
 async function fetchFreshMuwattaNotes(url){
  // Footnotes must not be silently served from a stale native WebView cache.
  // Fetch the current source directly with no-store; retain native cache as an offline fallback.
@@ -703,6 +704,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}
  const entries=data&&data.entries&&typeof data.entries==='object'?data.entries:{};
  const arabicEntries=data&&data.arabicEntries&&typeof data.arabicEntries==='object'?data.arabicEntries:{};
+ curatedMuwattaArabicEntries=arabicEntries;
  const crossReferences=data&&data.crossReferences&&typeof data.crossReferences==='object'?data.crossReferences:{};
  const importantNotes=data&&data.importantNotes&&typeof data.importantNotes==='object'?data.importantNotes:{};
  let applied=0,notesApplied=0;
@@ -2603,7 +2605,13 @@ function footnoteTextHtml(value){
  return out.join('');
 }
 function hadithCard(h,n){
- const ar=cleanHadithDecorations(h.ar),bnText=cleanHadithDecorations((h.narrator||'')+' '+(h.bn||'')),enText=cleanHadithDecorations(h.en||''),urText=cleanHadithDecorations(h.ur||'');
+ // Muwatta's upstream chapter JSON has blank Arabic for some narrations (including 2:4).
+ // Resolve the saved Arabic entry again at render time instead of relying only on row mutation.
+ const muwattaChapterCandidates=[h.chapterId,h.chapter&&h.chapter.chapter_number,selectedChapter].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
+ const muwattaHadithCandidates=[h.local_id,h.hadith_id,n,h.native&&h.native.id].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
+ let savedMuwattaArabic='';
+ if(current&&(current.id==='muwatta'||current.topicDir==='Sunnah/malik'))for(const chapterId of muwattaChapterCandidates){for(const hadithId of muwattaHadithCandidates){const value=curatedMuwattaArabicEntries&&curatedMuwattaArabicEntries[chapterId+':'+hadithId];if(typeof value==='string'&&value.trim()){savedMuwattaArabic=value.trim();break;}}if(savedMuwattaArabic)break;}
+ const ar=cleanHadithDecorations(h.ar||savedMuwattaArabic||(h.native&&h.native.arabic)||''),bnText=cleanHadithDecorations((h.narrator||'')+' '+(h.bn||'')),enText=cleanHadithDecorations(h.en||''),urText=cleanHadithDecorations(h.ur||'');
  const topicHtml=h.topicTitle?'<div class="hadith-topic-title"><span class="hadith-topic-kicker">✦ বিষয়বস্তু</span>'+esc(h.topicTitle)+'</div>':'';
  const arHtml=highlightHadithSearchText(ar);
  const bnHtml=highlightHadithSearchText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
