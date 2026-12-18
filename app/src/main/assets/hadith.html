@@ -2877,7 +2877,7 @@ function footnoteTextHtml(value){
  // Unnumbered headings are parsed at line boundaries below; do not split arbitrary words inside a sentence.
 
  // Split inline Bengali parenthesized sub-points so each marker starts a new line.
- clean=clean.replace(/[ \\t]+(?=\\([কখগঘঙচছজঝঞ]\\)\\s*)/gu,'\\n');
+ clean=clean.replace(/[ \t]+(?=\([কখগঘঙচছজঝঞ]\)\s*)/gu,'\n');
  const renderInline=value=>String(value).split(/([\\p{Script=Arabic}\\p{M}]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
  // Keep numbered Muwatta section titles together when the number and title were stored on separate source lines.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:ফিকহি\s+ব্যাখ্যা|দলিল\s+ও\s+সমান্তরাল\s+সূত্র|আমল\s+ও\s+শিক্ষা)(?=\s|[:：]|$))/gu,'$1 ');
@@ -2975,7 +2975,7 @@ function footnoteTextHtml(value){
   const inline=line.match(/^([\\p{Script=Arabic}\\p{M}\\u0640\\s]+?)\\s+(?:অর্থ\\s*[:：]?|=|—|–)\\s*(.+)$/u);
   if(inline&&/[\\p{Script=Arabic}]/u.test(inline[1])){addContent(pair(inline[1],inline[2]));continue;}
   if(/^অর্থ\\s*[:：]?$/u.test(line)&&lines[i+1]){addContent('<div class="note-line note-paragraph">অর্থ: '+esc(lines[++i])+'</div>');continue;}
-  const subpoint=line.match(/^[（(]([কখগঘঙচছজঝঞ])[）)]\\s*(.*)$/u);
+  const subpoint=line.match(/^[（(]([কখগঘঙচছজঝঞ])[）)]\s*(.*)$/u);
   if(subpoint){
    closeSection();
    addContent('<div class="note-subpoint"><span class="note-subpoint-marker">('+esc(subpoint[1])+')</span><span class="note-subpoint-text">'+renderInline(subpoint[2])+'</span></div>');
