@@ -2299,9 +2299,12 @@ function footnoteTextHtml(value){
   clean=clean.replace(sectionRe,(m,before,heading)=>'\n'+heading+': ');
   if(hasGlossary){
    clean=clean.replace(/[•*]/g,'\n');
+   // Explicit separators and sentence endings mark the start of the next glossary item.
    clean=clean.replace(/\s*[;؛]\s*(?=\p{Script=Arabic})/gu,'\n');
-   // Split every Arabic term + Bengali meaning pair, including pairs stored on one source line.
-   clean=clean.replace(/\s*([\p{Script=Arabic}][\p{Script=Arabic}\s]{0,65}?)\s*(?:=|—|–)\s*(?=\p{Script=Bengali})/gu,'\n$1 = ');
+   clean=clean.replace(/([।.!?])[	 ]*(?=\p{Script=Arabic})/gu,'$1\n');
+   // Preserve Arabic letters + combining marks in term matching; only horizontal spaces
+   // may occur inside a term so this cannot swallow neighboring lines or Bengali prose.
+   clean=clean.replace(/[	 ]*([\p{Script=Arabic}\p{M}][\p{Script=Arabic}\p{M}\u0640]*(?:[  ]+[\p{Script=Arabic}\p{M}\u0640]+){0,8})[	 ]*(?:=|—|–)\s*(?=\p{Script=Bengali})/gu,'\n$1 = ');
    clean=clean.replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n');
   }
   clean=clean.trim();
