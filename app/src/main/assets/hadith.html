@@ -357,6 +357,13 @@ body.in-reader .hadith .footnote .note-section>.note-paragraph,
 body.in-reader .hadith .footnote .note-section .note-bn{
   word-spacing:-0.55px!important;
 }
+
+<style id="hadith-bengali-translation-word-gap">
+/* Reduce excessive gaps between words in Bengali hadith translations; keep justified alignment. */
+.hadith .hbn:not(.english-translation):not(.urdu-translation){
+  word-spacing:-0.65px!important;
+}
+</style>
 </style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
