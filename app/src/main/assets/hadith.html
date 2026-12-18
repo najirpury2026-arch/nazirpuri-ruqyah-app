@@ -105,7 +105,7 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{direction:rtl!importan
 body.in-reader .hadith .footnote-text .note-pair .note-bn{direction:rtl!important;text-align:right!important;flex:1 1 55%!important}
 body.in-reader .hadith .footnote>.note-section-heading.note-heading-important{display:block!important;width:100%!important;white-space:normal!important;text-align:right!important;margin:0 0 9px!important}
 </style>
-<style id="muwatta-note-layout-v6">
+<style id="muwatta-note-layout-v7">
 /* Muwatta notes: colorful topic labels, left aligned; Bengali explanations remain RTL. */
 body.in-reader .hadith .footnote .footnote-text,
 body.in-reader .hadith .footnote .footnote-text .note-line,
@@ -195,6 +195,20 @@ body.in-reader .hadith .footnote .footnote-text .note-pair {
  display:flex!important;direction:rtl!important;text-align:right!important;
  justify-content:flex-start!important;margin:5px 0 12px!important;
 }
+
+/* Every subject heading receives its own distinct color family. */
+body.in-reader .hadith .footnote .footnote-text .note-heading-kind{background:#e8f2ff!important;border-color:#d1e1f5!important;border-left-color:#3478b8!important;color:#174b7a!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-main{background:#fff0e8!important;border-color:#f2d7c8!important;border-left-color:#d56b3c!important;color:#853c20!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-fiqh{background:#f1eaff!important;border-color:#dfd2f1!important;border-left-color:#8758b5!important;color:#59347f!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-madhhab{background:#e5f6e9!important;border-color:#cce8d2!important;border-left-color:#26834b!important;color:#17633f!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-context{background:#fff5d9!important;border-color:#f0e2b5!important;border-left-color:#c39522!important;color:#76570d!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-virtue{background:#e8f7f8!important;border-color:#cce8e9!important;border-left-color:#238b91!important;color:#145d62!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-practice{background:#e3f5ee!important;border-color:#c8e8dc!important;border-left-color:#27866a!important;color:#145b48!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-evidence{background:#fff0df!important;border-color:#f0dcc3!important;border-left-color:#c47a2e!important;color:#7c4817!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-learning{background:#fce9f1!important;border-color:#f0d0df!important;border-left-color:#bd5684!important;color:#78304f!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-warning{background:#ffe9e7!important;border-color:#f1cfcb!important;border-left-color:#c84e45!important;color:#842b25!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-source{background:#e9edff!important;border-color:#d4daf6!important;border-left-color:#596bc2!important;color:#303f87!important}
+body.in-reader .hadith .footnote .footnote-text .note-heading-summary{background:#edf0f2!important;border-color:#d9dfe3!important;border-left-color:#687780!important;color:#39474f!important}
 </style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
@@ -2761,11 +2775,19 @@ function footnoteTextHtml(value){
   if(/শাফেয়ি/u.test(t))return 'note-heading-shafii';
   if(/মালিকি/u.test(t))return 'note-heading-maliki';
   if(/হাম্বলি/u.test(t))return 'note-heading-hanbali';
-  if(/সূত্র|রেফারেন্স|দলিল|সমান্তরাল/u.test(t))return 'note-heading-source';
-  if(/ফজিলত|আমল/u.test(t))return 'note-heading-practice';
+  if(/বর্ণনার ধরন/u.test(t))return 'note-heading-kind';
+  if(/মূল বক্তব্য/u.test(t))return 'note-heading-main';
+  if(/ফিকহি ব্যাখ্যা|ব্যাখ্যা/u.test(t))return 'note-heading-fiqh';
+  if(/চার মাযহাব|অন্যান্য মাযহাব/u.test(t))return 'note-heading-madhhab';
+  if(/শানে নুযুল|প্রেক্ষাপট/u.test(t))return 'note-heading-context';
+  if(/ফজিলত/u.test(t))return 'note-heading-virtue';
+  if(/আমল/u.test(t))return 'note-heading-practice';
+  if(/দলিল|সূত্র|রেফারেন্স|সমান্তরাল/u.test(t))return 'note-heading-evidence';
   if(/শিক্ষা|করণীয়|করণীয়/u.test(t))return 'note-heading-learning';
-  if(/শব্দার্থ|শব্দের|ব্যাখ্যা/u.test(t))return 'note-heading-explain';
-  if(/গুরুত্বপূর্ণ|বর্ণনার|মূল বক্তব্য|হাদীসের/u.test(t))return 'note-heading-important';
+  if(/সতর্কতা|সাবধানতা/u.test(t))return 'note-heading-warning';
+  if(/শব্দার্থ|শব্দের/u.test(t))return 'note-heading-explain';
+  if(/উপসংহার|সারকথা/u.test(t))return 'note-heading-summary';
+  if(/গুরুত্বপূর্ণ|হাদীসের/u.test(t))return 'note-heading-important';
   return 'note-heading-general';
  };
  for(let i=0;i<lines.length;i++){
