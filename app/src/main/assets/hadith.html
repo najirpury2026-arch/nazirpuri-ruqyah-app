@@ -2346,7 +2346,7 @@ function footnoteTextHtml(value){
  clean=clean.replace(new RegExp('([ \\t]+)([০-৯0-9]+[.)।])?\\s*('+titleSource+')(?=\\s*[:：]|\\s*$)','gu'),'\n$2$3');
  clean=clean.replace(new RegExp('([ \\t]+)('+titleSource+')(?=\\s*[:：])','gu'),'\n$2');
  const renderInline=value=>String(value).split(/([\p{Script=Arabic}\p{M}]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
- const rawLines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),lines=[],out=[];
+ // Keep numbered Muwatta section titles together when the number and title were stored on separate source lines.\n clean=clean.replace(/([০-৯0-9]+[.)।])\\s*\\n\\s*(?=(?:ফিকহি\\s+ব্যাখ্যা|দলিল\\s+ও\\s+সমান্তরাল\\s+সূত্র|আমল\\s+ও\\s+শিক্ষা)(?=\\s|[:：]|$))/gu,'$1 ');\n const rawLines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),lines=[],out=[];
  // Repair multi-line Muwatta headings before the heading parser sees them.
  // Some source notes store each word on a separate line (e.g. "৪. দলিল" / "ও" / "সমান্তরাল" / "সূত্র").
  for(let i=0;i<rawLines.length;i++){
