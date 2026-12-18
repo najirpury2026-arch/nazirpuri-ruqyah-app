@@ -1034,9 +1034,13 @@ async function selectChapter(k){
     const ar=esc(String(h&&h.ar||''));
     const translation=esc(String(h&&(h.bn||h.en)||''));
     const number=esc(String(h&&(h.local_id||h.hadith_id)||''));
-    let wordPanelHtml='';
-  try{wordPanelHtml=wordByWordHtml(h);}catch(wordPanelError){wordPanelHtml='<div class="word-empty">শব্দে শব্দে বিন্যাস সাময়িকভাবে দেখানো যায়নি; মূল হাদীস ও ফুটনোট অক্ষত আছে।</div>';}
-  return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+'<div class="footnote-text">এই হাদীসের অতিরিক্ত বিন্যাসে সমস্যা হয়েছে; মূল পাঠ দেখানো হয়েছে।</div></article>';
+    const chapterId=String(h&& (h.chapterId||h.chapter?.chapter_number||selectedChapter)||1);
+    const hadithId=String(h&&(h.local_id||h.hadith_id)||'');
+    const noteKey=String(Number(chapterId))+':'+String(Number(hadithId));
+    const savedNote=(h&&typeof h.note==='string'&&h.note.trim())?h.note:(curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[noteKey]||'');
+    let noteHtml='';
+    try{if(savedNote)noteHtml='<div class="footnote"><div class="note-section-heading note-heading-important">ফুটনোট ও অন্যান্য সূত্র</div><div class="footnote-text">'+footnoteTextHtml(savedNote)+'</div></div>';}catch(noteRenderError){}
+    return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';<div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+'<div class="footnote-text">এই হাদীসের অতিরিক্ত বিন্যাসে সমস্যা হয়েছে; মূল পাঠ দেখানো হয়েছে।</div></article>';
    }
   };
   const renderNextBatch=()=>{
@@ -2626,6 +2630,10 @@ function hadithCard(h,n){
  const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+footnoteTextHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুটনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
  const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুটনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
  const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
+ // Keep the optional word-by-word formatter isolated. The combined panel and its footnotes
+ // must render even if this secondary panel encounters malformed word data.
+ let wordPanelHtml='';
+ try{wordPanelHtml=wordByWordHtml(h);}catch(wordPanelError){wordPanelHtml='<div class="word-empty">শব্দে শব্দে বিন্যাস সাময়িকভাবে দেখানো যায়নি।</div>';}
  return '<article class="hadith"><div class="hadith-head"><div class="hno">'+esc(h._globalBookName||current?.bn||'হাদীস')+' হাদীস '+bn(h.hadith_id||n)+'</div><div class="hadith-grade">'+esc(h.grade||'')+'</div><div class="hadith-menu-wrap"><button class="hadith-menu-btn" type="button" aria-label="হাদীসের মেনু" aria-expanded="false">⋮</button><div class="hadith-menu hidden"><button type="button" data-haction="arabic"><span class="mi">ع</span><span>আরবি কপি</span></button><button type="button" data-haction="translation"><span class="mi">文</span><span>অনুবাদ কপি</span></button><button type="button" data-haction="all"><span class="mi">▤</span><span>হাদীস কপি</span></button><button type="button" data-haction="share"><span class="mi">↗</span><span>টেক্সট শেয়ার</span></button><button type="button" data-haction="screenshot"><span class="mi">▣</span><span>স্ক্রিনশট</span></button><button type="button" data-haction="comment"><span class="mi">✎</span><span>মন্তব্য</span></button></div></div></div><div class="hadith-tabs"><button class="hadith-tab active" data-tab="combined">'+tabTitle+'</button><button class="hadith-tab" data-tab="words">শব্দে শব্দে</button></div><div class="hadith-panel" data-panel="combined">'+topicHtml+'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+arHtml+'</div>'+translationHtml+footnote+'</div><div class="hadith-panel hidden" data-panel="words">'+wordPanelHtml+'</div></article>';
 }
 async function loadHadith(n){
