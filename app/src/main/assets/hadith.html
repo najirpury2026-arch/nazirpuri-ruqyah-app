@@ -1080,7 +1080,10 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const chapterId=String(Number(h.chapterId||h.chapter?.chapter_number||1));
   const ordinal=(chapterOrdinals.get(chapterId)||0)+1;
   chapterOrdinals.set(chapterId,ordinal);
-  const ids=[h.local_id,h.hadith_id,ordinal].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
+  // Never use the row's position to guess a hadith number when a source ID exists.
+  // Positional fallback is safe only for rows that genuinely have no local/source ID.
+  const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
+  const ids=sourceIds.length?[...new Set(sourceIds)]:[String(ordinal)];
   const keys=[...new Set(ids.map(id=>chapterId+':'+id))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
   const arabicKey=keys.find(candidate=>typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim());
@@ -1127,11 +1130,14 @@ async function ensureMuwattaNotesForRows(rows){
  let applied=0,arabicApplied=0;
  const chapterOrdinals=new Map();
  for(const h of rows){
-  const chapterCandidates=[selectedChapter,h.chapterId,h.chapter&&h.chapter.chapter_number].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
-  const chapter=chapterCandidates[0]||'1';
+  // The chapter on the hadith row is authoritative; the UI selection is fallback only.
+  const rowChapter=h.chapterId??h.chapter?.chapter_number??selectedChapter??1;
+  const chapter=String(Number(rowChapter)||1);
   const ordinal=(chapterOrdinals.get(chapter)||0)+1;
   chapterOrdinals.set(chapter,ordinal);
-  const ids=[h.local_id,h.hadith_id,ordinal].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
+  const chapterCandidates=[chapter,...[selectedChapter].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)))];
+  const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
+  const ids=sourceIds.length?[...new Set(sourceIds)]:[String(ordinal)];
   const keys=[...new Set(chapterCandidates.flatMap(ch=>ids.map(id=>ch+':'+id)))];
   let arabicKey=keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim());
   if(!arabicKey&&h.ar)arabicKey=arabicKeyByText.get(normalizeArabicKey(h.ar))||'';
