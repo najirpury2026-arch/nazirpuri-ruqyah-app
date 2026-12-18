@@ -360,11 +360,15 @@ body.in-reader .hadith .footnote .note-section .note-bn{
 </style>
 
 <style id="hadith-bengali-translation-word-gap">
-/* Slightly tighten word spacing in Bengali hadith translations without changing paragraph alignment. */
+/* Keep Bengali translation text comfortably inset from both sides of the hadith card. */
 .hadith .hbn:not(.english-translation):not(.urdu-translation){
   word-spacing:-0.80px!important;
+  padding-left:8px!important;
+  padding-right:8px!important;
+  box-sizing:border-box!important;
 }
 </style>
+
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
