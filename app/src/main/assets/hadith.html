@@ -2302,17 +2302,18 @@ function footnoteTextHtml(value){
  let clean=cleanHadithDecorations(value==null?'':String(value));
  const ArabicTermMap={'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار','ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة','আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم','আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ','খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'};
  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap))clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
- // Normalize Markdown emphasis and headings accidentally broken across lines.
- clean=clean.replace(/\*\*/g,'').replace(/\r/g,'');
- clean=clean.replace(/([০-৯0-9]+[.)।]\s*(?:সমান্তরাল|আমল ও|বর্ণনার|মূল))\s*\n\s*(সূত্র|শিক্ষা|ধরন|বক্তব্য)\s*:/gu,'$1 $2:');
- clean=clean.replace(/([^\n])\n(?=(?:সূত্র|শিক্ষা|করণীয়|করণীয়)\s*:)/gu,'$1 ');
- // A numbered heading is a new section even if it follows text on the same source line.
- clean=clean.replace(/([ \t]+)([০-৯0-9]+[.)।]\s*[^:\n]{2,58}\s*:)/gu,'\n$2');
- // Recognized unnumbered labels also become their own headings.
- const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|সূত্র|রেফারেন্স|হানাফি\\s+মাযহাব|শাফেয়ি\\s+মাযহাব|মালিকি\\s+মাযহাব|হাম্বলি\\s+মাযহাব';
- const labelPattern=new RegExp('([ \\t]+)('+names+')\\s*[:：]','gu');
- clean=clean.replace(labelPattern,'\n$2:');
- const renderInline=value=>String(value).split(/([\p{Script=Arabic}\p{M}]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
+ clean=clean.replace(/\*\*/g,'').replace(/\r/g,'').replace(/\u00a0/g,' ');
+ // Join headings that were split by an editor or source line-wrap.
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:হাদীসের|সমান্তরাল|আমল\s*ও|বর্ণনার|মূল)\b)/gu,'$1 ');
+ clean=clean.replace(/(হাদীসের|আমল\s*ও|সমান্তরাল)\s*\n\s*(মূল\s*বক্তব্য|শিক্ষা|সূত্র)\b/gu,'$1 $2');
+ clean=clean.replace(/(গুরুত্বপূর্ণ)\s*\n\s*(টিকা)\b/gu,'$1 $2');
+ clean=clean.replace(/(বর্ণনার)\s*\n\s*(ধরন)\b/gu,'$1 $2');
+ // A heading starts a new block even if its number or title follows another sentence.
+ const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
+ const titleSource='(?:'+names+')';
+ clean=clean.replace(new RegExp('([ \\t]+)([০-৯0-9]+[.)।])?\\s*('+titleSource+')(?=\\s*[:：]|\\s*$)','gu'),'\n$2$3');
+ clean=clean.replace(new RegExp('([ \\t]+)('+titleSource+')(?=\\s*[:：])','gu'),'\n$2');
+ const renderInline=value=>String(value).split(/([\p{Script=Arabic}\p{M}]+)/gu).map(part=>!part?'':(/[\\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
  const lines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];
  const isArabicLine=s=>/^[\p{Script=Arabic}\p{M}\u0640\s،؛,.!?()\[\]{}]+$/u.test(s)&&/[\p{Script=Arabic}]/u.test(s);
  const pair=(term,meaning)=>'<div class="note-pair"><span class="note-ar" lang="ar" dir="rtl">'+esc(term.trim())+'</span><span class="note-equals">=</span><span class="note-bn">'+esc(meaning.trim())+'</span></div>';
@@ -2322,11 +2323,11 @@ function footnoteTextHtml(value){
   if(/শাফেয়ি/u.test(t))return 'note-heading-shafii';
   if(/মালিকি/u.test(t))return 'note-heading-maliki';
   if(/হাম্বলি/u.test(t))return 'note-heading-hanbali';
-  if(/শানে|প্রেক্ষাপট|সূত্র|রেফারেন্স|দলিল|সমান্তরাল/u.test(t))return 'note-heading-source';
+  if(/সূত্র|রেফারেন্স|দলিল|সমান্তরাল/u.test(t))return 'note-heading-source';
   if(/ফজিলত|আমল/u.test(t))return 'note-heading-practice';
   if(/শিক্ষা|করণীয়|করণীয়/u.test(t))return 'note-heading-learning';
   if(/শব্দার্থ|শব্দের|ব্যাখ্যা/u.test(t))return 'note-heading-explain';
-  if(/গুরুত্বপূর্ণ|বর্ণনার|মূল বক্তব্য/u.test(t))return 'note-heading-important';
+  if(/গুরুত্বপূর্ণ|বর্ণনার|মূল বক্তব্য|হাদীসের/u.test(t))return 'note-heading-important';
   return 'note-heading-general';
  };
  for(let i=0;i<lines.length;i++){
@@ -2339,7 +2340,7 @@ function footnoteTextHtml(value){
   const inline=line.match(/^([\p{Script=Arabic}\p{M}\u0640\s]+?)\s+(?:অর্থ\s*[:：]?|=|—|–)\s*(.+)$/u);
   if(inline&&/[\p{Script=Arabic}]/u.test(inline[1])){out.push(pair(inline[1],inline[2]));continue;}
   if(/^অর্থ\s*[:：]?$/u.test(line)&&lines[i+1]){out.push('<div class="note-line">অর্থ: '+esc(lines[++i])+'</div>');continue;}
-  const heading=line.match(new RegExp('^((?:[০-৯0-9]+[.)।]\\s*)?(?:'+names+'))\\s*[:：]\\s*(.*)$','u'));
+  const heading=line.match(new RegExp('^((?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+')\\s*[:：]?\\s*(.*)$','u'));
   if(heading){
    out.push('<div class="note-section-heading '+headingClass(heading[1])+'">'+esc(heading[1].trim())+'</div>');
    if(heading[2])out.push('<div class="note-line note-paragraph">'+renderInline(heading[2])+'</div>');
