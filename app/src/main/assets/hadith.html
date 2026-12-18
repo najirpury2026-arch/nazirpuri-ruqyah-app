@@ -2345,13 +2345,13 @@ function footnoteTextHtml(value){
  for(let i=0;i<rawLines.length;i++){
   let part=rawLines[i].replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
   const following=()=>rawLines[i+1]||'';
-  if(/^(?:[০-৯0-9]+[.)।]\\s*)?ফিকহি$/u.test(part)&&/^ব্যাখ্যা$/u.test(following())){
+  if(/^(?:[০-৯0-9]+[.)।]\s*)?ফিকহি$/u.test(part)&&/^ব্যাখ্যা$/u.test(following())){
    part+=' '+rawLines[++i].trim();
-  }else if(/^(?:[০-৯0-9]+[.)।]\\s*)?দলিল$/u.test(part)&&/^ও$/u.test(following())){
+  }else if(/^(?:[০-৯0-9]+[.)।]\s*)?দলিল$/u.test(part)&&/^ও$/u.test(following())){
    part+=' '+rawLines[++i].trim();
    if(/^সমান্তরাল$/u.test(following()))part+=' '+rawLines[++i].trim();
    if(/^সূত্র$/u.test(following()))part+=' '+rawLines[++i].trim();
-  }else if(/^(?:[০-৯0-9]+[.)।]\\s*)?আমল$/u.test(part)&&/^ও$/u.test(following())){
+  }else if(/^(?:[০-৯0-9]+[.)।]\s*)?আমল$/u.test(part)&&/^ও$/u.test(following())){
    part+=' '+rawLines[++i].trim();
    if(/^শিক্ষা$/u.test(following()))part+=' '+rawLines[++i].trim();
   }
