@@ -717,6 +717,32 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  if(notesApplied===0)throw new Error('মূল ফুটনোট ডেটা পাওয়া গেছে, কিন্তু অধ্যায়/হাদীস নম্বরের সঙ্গে কোনো নোট মেলেনি');
  return {translationsApplied:applied,notesApplied};
 }
+async function ensureMuwattaNotesForRows(rows){
+ let notes=curatedMuwattaImportantNotes;
+ if(!notes||!Object.keys(notes).length){
+  const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218f';
+  const data=await fetchHadithJson(url);
+  if(!data||!data.importantNotes||typeof data.importantNotes!=='object'||!Object.keys(data.importantNotes).length)throw new Error('মূল সংরক্ষিত ফুটনোটের ডেটা পাওয়া যায়নি');
+  notes=data.importantNotes;
+  curatedMuwattaImportantNotes=notes;
+ }
+ let applied=0;
+ for(const h of rows){
+  const chapters=[h.chapterId,h.chapter&&h.chapter.chapter_number,selectedChapter].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='');
+  const ids=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='');
+  let found='';
+  for(const chapter of chapters){
+   for(const id of ids){
+    const key=String(Number(chapter))+':'+String(Number(id));
+    const candidate=notes[key];
+    if(typeof candidate==='string'&&candidate.trim()){found=candidate;break;}
+   }
+   if(found)break;
+  }
+  if(found){h.note=found;applied++;}
+ }
+ return applied;
+}
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
 let hadithNativeCallbackSeq=0;
 const hadithNativePending=new Map();
@@ -2590,7 +2616,12 @@ async function loadHadith(n){
  if(current?.topicDir||current?.dataset){
   hadithPageMode='reader';
   if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);
-  const chapterRows=datasetRows.filter(h=>String(h.chapterId||1)===String(selectedChapter));
+  const chapterRows=datasetRows.filter(h=>String(h.chapterId||h.chapter?.chapter_number||1)===String(selectedChapter));
+  let muwattaNoteLoadError='';
+  if(current?.id==='muwatta'){
+   try{await ensureMuwattaNotesForRows(chapterRows);}
+   catch(noteError){muwattaNoteLoadError=String(noteError&&noteError.message||noteError);}
+  }
   if(!chapterRows.length){
    $('hadiths').classList.remove('hidden');
    $('hadiths').innerHTML='<div class="detail"><button class="go" id="localHadithBack">‹ অধ্যায়ে ফিরুন</button></div><div class="status">এই অধ্যায়ের সংরক্ষিত হাদীসের তালিকা পাওয়া যায়নি। অধ্যায়টি আবার খুলুন।</div>';
@@ -2624,7 +2655,7 @@ async function loadHadith(n){
     const more=document.createElement('button');more.id='localHadithMore';more.type='button';more.className='go';more.style.cssText='display:block;margin:12px auto 20px';
     more.textContent='আরও '+bn(Math.min(10,filteredRows.length-rendered))+'টি হাদীস দেখুন';more.onclick=renderNext;list.insertAdjacentElement('afterend',more);
    }
-   if(status)status.textContent='দেখানো হচ্ছে '+bn(rendered)+' / '+bn(filteredRows.length)+'টি হাদীস';
+   if(status)status.textContent='দেখানো হচ্ছে '+bn(rendered)+' / '+bn(filteredRows.length)+'টি হাদীস'+(muwattaNoteLoadError?' · ফুটনোট লোডের সমস্যা: '+muwattaNoteLoadError:'');
   };
   const runSearch=()=>{
    const q=normalizeHadithSearch($('localHadithSearch').value);
