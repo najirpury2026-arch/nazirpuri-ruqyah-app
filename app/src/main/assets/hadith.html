@@ -666,10 +666,28 @@ async function loadTopicDirectoryBook(book,onProgress){
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
 let curatedMuwattaImportantNotes={};
+async function fetchFreshMuwattaNotes(url){
+ // Footnotes must not be silently served from a stale native WebView cache.
+ // Fetch the current source directly with no-store; retain native cache as an offline fallback.
+ const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261218e');
+ try{
+  const response=await fetch(freshUrl,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=JSON.parse(String(await response.text()).replace(/^\\uFEFF/,''));
+  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
+  if(!Object.keys(data.importantNotes).length)throw new Error('মূল ফুটনোটের তালিকা খালি এসেছে');
+  if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}}
+  return data;
+ }catch(freshError){
+  // Offline fallback: use previously downloaded data only when the network is unavailable.
+  const cached=await fetchHadithJson(url);
+  if(!cached||typeof cached!=='object'||!cached.importantNotes||!Object.keys(cached.importantNotes).length)throw freshError;
+  return cached;
+ }
+}
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218d';
- // Use the app's native-aware JSON loader; the versioned URL prevents reuse of the older note cache.
- const data=await fetchHadithJson(url);
+ const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218e';
+ const data=await fetchFreshMuwattaNotes(url);
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  curatedMuwattaImportantNotes=data.importantNotes;
  try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}
@@ -696,6 +714,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    applied++;
   }
  }
+ if(notesApplied===0)throw new Error('মূল ফুটনোট ডেটা পাওয়া গেছে, কিন্তু অধ্যায়/হাদীস নম্বরের সঙ্গে কোনো নোট মেলেনি');
  return {translationsApplied:applied,notesApplied};
 }
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
