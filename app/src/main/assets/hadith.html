@@ -760,7 +760,7 @@ async function ensureBookBanglaTranslations(rows,bookId,onProgress){
 function pickBanglaTranslation(...values){for(const value of values){if(typeof value==='string'&&/[\u0980-\u09FF]/.test(value)&&value.trim())return value.trim()}return ''}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function activateBookCard(card){
  const id=card&&card.dataset?card.dataset.id:'';
- if(!id||!books.some(book=>book.id===id))return;
+ if(!id||!books.some(book=>book.id===id)||card.getAttribute('aria-busy')==='true')return;
  card.setAttribute('aria-busy','true');
  // Switch the reader into view immediately; keep failures visible instead of
  // silently returning to the catalogue when a remote book source is unavailable.
