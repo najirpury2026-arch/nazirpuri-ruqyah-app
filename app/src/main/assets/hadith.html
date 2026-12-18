@@ -388,6 +388,7 @@ body.in-reader .hadith .footnote .footnote-text .note-subpoint-marker{
 body.in-reader .hadith .footnote .footnote-text .note-subpoint-text{
  display:block!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;
  direction:ltr!important;unicode-bidi:isolate!important;writing-mode:horizontal-tb!important;
+ font-family:'SolaimanLipi',sans-serif!important;font-weight:400!important;
  text-align:left!important;text-align-last:left!important;text-indent:0!important;
  margin:0!important;padding:0!important;white-space:normal!important;word-spacing:normal!important;
  letter-spacing:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
@@ -3007,7 +3008,7 @@ function footnoteTextHtml(value){
     const nextIsHeading=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+'\\s*[:：]?\\s*$','u').test(next.trim());
     if(!nextIsHeading){pointText=next.trim();i++;}
    }
-   addContent('<div class="note-subpoint"><span class="note-subpoint-marker">('+esc(subpoint[1])+')</span><span class="note-subpoint-text">'+renderInline(pointText)+'</span></div>');
+   addContent('<div class="note-subpoint" dir="ltr"><span class="note-subpoint-marker" dir="ltr">('+esc(subpoint[1])+')</span><span class="note-subpoint-text" dir="ltr">'+esc(pointText)+'</span></div>');
    continue;
   }
   const heading=line.match(new RegExp('^((?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+')\\s*[:：]?\\s*(.*)$','u'));
