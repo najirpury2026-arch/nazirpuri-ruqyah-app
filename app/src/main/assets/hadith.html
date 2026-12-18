@@ -655,7 +655,8 @@ async function loadTopicDirectoryBook(book,onProgress){
      const ref=String(x.reference||'');
      const globalRiyadNo=book.id==='riyad'?Number((ref.match(/Riyad as-Salihin ([0-9]+)/i)||[])[1])||0:0;
      const h={hadith_id:globalRiyadNo||localId,local_id:localId,ar:String(x.arabic||''),en:String(x.english||''),bn:'',narrator:'',note:'',reference:ref,grade:String(x.grade||''),source:'HadithsJSONFormat (MIT License)',chapterId,chapter:{chapter_number:chapterId},native:x};
-     if(h.ar||h.en){rows.push(h);chapterRows.push(h);}
+     // Keep every source narration by its chapter-local ID, including records whose upstream Arabic/English fields are blank; curated Bengali/Arabic data is applied immediately after loading.
+     if(h.ar||h.en||h.local_id){rows.push(h);chapterRows.push(h);}
     });
     if(chapterRows.length){
      const ids=chapterRows.map(h=>h.local_id);
