@@ -269,7 +269,33 @@ body.in-reader .hadith .footnote .footnote-text .note-heading-important{backgrou
 body.in-reader .hadith .footnote .footnote-text .note-heading-general{background:#eaf4f7!important;border-color:#d0e5eb!important;border-left-color:#4a879b!important;color:#285d70!important}
 </style>
 
-</head><body>
+<style id="muwatta-note-layout-v9">
+/* Each detected topic is a distinct section: heading first, then its own spaced content. */
+.footnote .note-section{display:block!important;width:100%!important;margin:0 0 22px!important;padding:0 0 14px!important;border-bottom:1px solid #cfe3dc!important;clear:both!important}
+.footnote .note-section:last-child{margin-bottom:4px!important;padding-bottom:4px!important;border-bottom:0!important}
+.footnote .note-section>.note-section-heading{display:block!important;float:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0 0 11px!important;padding:9px 12px!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;direction:ltr!important;text-align:left!important;text-align-last:left!important;border-left:5px solid currentColor!important;border-radius:8px!important;font-size:16px!important;line-height:1.6!important}
+.footnote .note-section>.note-line,.footnote .note-section>.note-pair{display:block!important;width:100%!important;box-sizing:border-box!important;margin:0 0 12px!important;padding:0 3px 7px!important;direction:rtl!important;text-align:justify!important;text-align-last:justify!important;line-height:2!important;color:#405e56!important;white-space:normal!important}
+.footnote .note-section>.note-pair{display:flex!important;flex-direction:row!important;direction:ltr!important;align-items:baseline!important;text-align:left!important;text-align-last:left!important}
+.footnote .note-section .note-bn{direction:rtl!important;text-align:justify!important;text-align-last:justify!important}
+.footnote .note-section .note-ar{font-family:'NoorehudaHadith','Noorehuda',serif!important}
+.footnote .note-heading-kind{color:#176c68!important;background:#e7f5f3!important}
+.footnote .note-heading-main{color:#285d70!important;background:#eaf4f7!important}
+.footnote .note-heading-fiqh{color:#80501b!important;background:#fbf1df!important}
+.footnote .note-heading-madhhab{color:#67458b!important;background:#f3edfa!important}
+.footnote .note-heading-context{color:#98521e!important;background:#fff1e6!important}
+.footnote .note-heading-virtue{color:#17633f!important;background:#e8f5eb!important}
+.footnote .note-heading-practice{color:#176c68!important;background:#e7f5f3!important}
+.footnote .note-heading-evidence{color:#245b91!important;background:#eaf2fc!important}
+.footnote .note-heading-learning{color:#98521e!important;background:#fff1e6!important}
+.footnote .note-heading-warning{color:#a13d32!important;background:#fff0ed!important}
+.footnote .note-heading-explain{color:#69458d!important;background:#f3edfa!important}
+.footnote .note-heading-summary{color:#145f54!important;background:#e5f4ef!important}
+.footnote .note-heading-important{color:#145f54!important;background:#e5f4ef!important}
+.footnote .note-heading-hanafi{color:#17633f!important;background:#e8f5eb!important}
+.footnote .note-heading-shafii{color:#245b91!important;background:#eaf2fc!important}
+.footnote .note-heading-maliki{color:#80501b!important;background:#fbf1df!important}
+.footnote .note-heading-hanbali{color:#67458b!important;background:#f3edfa!important}
+</style></head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
 <section id="globalWordSuggestions" class="global-word-suggestions hidden" aria-live="polite"></section>
@@ -2849,24 +2875,31 @@ function footnoteTextHtml(value){
   if(/গুরুত্বপূর্ণ|হাদীসের/u.test(t))return 'note-heading-important';
   return 'note-heading-general';
  };
+ let sectionOpen=false;
+ const closeSection=()=>{if(sectionOpen){out.push('</section>');sectionOpen=false;}};
+ const addContent=html=>out.push(html);
  for(let i=0;i<lines.length;i++){
   const line=lines[i],next=lines[i+1]||'';
-  if(isArabicLine(line)&&/^অর্থ\s*[:：]?/u.test(next)){
-   let meaning=next.replace(/^অর্থ\s*[:：]?\s*/u,'').trim();
+  if(isArabicLine(line)&&/^অর্থ\\s*[:：]?/u.test(next)){
+   let meaning=next.replace(/^অর্থ\\s*[:：]?\\s*/u,'').trim();
    if(!meaning&&lines[i+2]){meaning=lines[i+2];i++;}
-   out.push(pair(line,meaning));i++;continue;
+   addContent(pair(line,meaning));i++;continue;
   }
-  const inline=line.match(/^([\p{Script=Arabic}\p{M}\u0640\s]+?)\s+(?:অর্থ\s*[:：]?|=|—|–)\s*(.+)$/u);
-  if(inline&&/[\p{Script=Arabic}]/u.test(inline[1])){out.push(pair(inline[1],inline[2]));continue;}
-  if(/^অর্থ\s*[:：]?$/u.test(line)&&lines[i+1]){out.push('<div class="note-line">অর্থ: '+esc(lines[++i])+'</div>');continue;}
+  const inline=line.match(/^([\\p{Script=Arabic}\\p{M}\\u0640\\s]+?)\\s+(?:অর্থ\\s*[:：]?|=|—|–)\\s*(.+)$/u);
+  if(inline&&/[\\p{Script=Arabic}]/u.test(inline[1])){addContent(pair(inline[1],inline[2]));continue;}
+  if(/^অর্থ\\s*[:：]?$/u.test(line)&&lines[i+1]){addContent('<div class="note-line note-paragraph">অর্থ: '+esc(lines[++i])+'</div>');continue;}
   const heading=line.match(new RegExp('^((?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+')\\s*[:：]?\\s*(.*)$','u'));
   if(heading){
-   out.push('<div class="note-section-heading '+headingClass(heading[1])+'">'+esc(heading[1].trim())+'</div>');
-   if(heading[2])out.push('<div class="note-line note-paragraph">'+renderInline(heading[2])+'</div>');
+   closeSection();
+   const title=heading[1].trim();
+   out.push('<section class="note-section"><div class="note-section-heading '+headingClass(title)+'">'+esc(title)+'</div>');
+   sectionOpen=true;
+   if(heading[2])addContent('<div class="note-line note-paragraph">'+renderInline(heading[2])+'</div>');
    continue;
   }
-  out.push('<div class="note-line note-paragraph">'+renderInline(line)+'</div>');
+  addContent('<div class="note-line note-paragraph">'+renderInline(line)+'</div>');
  }
+ closeSection();
  return out.join('');
 }
 function renderSavedMuwattaNoteHtml(value){
