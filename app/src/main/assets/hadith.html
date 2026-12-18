@@ -665,11 +665,13 @@ async function loadTopicDirectoryBook(book,onProgress){
  topicBookCache[book.id]=task;
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
+let curatedMuwattaImportantNotes={};
 async function loadCuratedMuwattaBanglaTranslations(rows){
  const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218d';
  // Use the app's native-aware JSON loader; the versioned URL prevents reuse of the older note cache.
  const data=await fetchHadithJson(url);
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
+ curatedMuwattaImportantNotes=data.importantNotes;
  try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}
  const entries=data&&data.entries&&typeof data.entries==='object'?data.entries:{};
  const arabicEntries=data&&data.arabicEntries&&typeof data.arabicEntries==='object'?data.arabicEntries:{};
@@ -2534,6 +2536,7 @@ function hadithCard(h,n){
  const bnHtml=highlightHadithSearchText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
  const enHtml=highlightHadithSearchText(enText),urHtml=highlightHadithSearchText(urText);
  const isMuwattaBook=current&&current.id==='muwatta';const englishOnlyBook=current&&['muwatta','riyad'].includes(current.id);
+ const curatedNoteKey=String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id||'');const noteText=isMuwattaBook?(h.note||curatedMuwattaImportantNotes[curatedNoteKey]||''):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
  const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা অনুবাদ</div><div class="hbn">'+bnHtml+'</div>':(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':'<div class="hbn">বাংলা অনুবাদ এখনো যুক্ত হয়নি।</div>')):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
  const crossRefRaw=h.crossReferences||h.cross_references||h.otherReferences||h.other_references||h.takhrij||h.references||h.sources;
@@ -2549,7 +2552,7 @@ function hadithCard(h,n){
  }).filter(Boolean).join('');
  const refText=String(h.reference||'').trim();
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
- const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',h.note?'<div class="footnote-text">'+footnoteTextHtml(h.note)+'</div>':'',h.footnote?'<div class="footnote-text">ফুটনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
+ const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+footnoteTextHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুটনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
  const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুটনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
  const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  return '<article class="hadith"><div class="hadith-head"><div class="hno">'+esc(h._globalBookName||current?.bn||'হাদীস')+' হাদীস '+bn(h.hadith_id||n)+'</div><div class="hadith-grade">'+esc(h.grade||'')+'</div><div class="hadith-menu-wrap"><button class="hadith-menu-btn" type="button" aria-label="হাদীসের মেনু" aria-expanded="false">⋮</button><div class="hadith-menu hidden"><button type="button" data-haction="arabic"><span class="mi">ع</span><span>আরবি কপি</span></button><button type="button" data-haction="translation"><span class="mi">文</span><span>অনুবাদ কপি</span></button><button type="button" data-haction="all"><span class="mi">▤</span><span>হাদীস কপি</span></button><button type="button" data-haction="share"><span class="mi">↗</span><span>টেক্সট শেয়ার</span></button><button type="button" data-haction="screenshot"><span class="mi">▣</span><span>স্ক্রিনশট</span></button><button type="button" data-haction="comment"><span class="mi">✎</span><span>মন্তব্য</span></button></div></div></div><div class="hadith-tabs"><button class="hadith-tab active" data-tab="combined">'+tabTitle+'</button><button class="hadith-tab" data-tab="words">শব্দে শব্দে</button></div><div class="hadith-panel" data-panel="combined">'+topicHtml+'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+arHtml+'</div>'+translationHtml+footnote+'</div><div class="hadith-panel hidden" data-panel="words">'+wordByWordHtml(h)+'</div></article>';
