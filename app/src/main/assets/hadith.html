@@ -666,18 +666,16 @@ async function loadTopicDirectoryBook(book,onProgress){
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218c';
- // Bypass older Android-side JSON cache so the original note/reference dataset is fetched fresh.
- const response=await fetch(url,{cache:'no-store'});
- if(!response.ok)throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটা আনা যায়নি: HTTP '+response.status);
- const data=await response.json();
+ const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218d';
+ // Use the app's native-aware JSON loader; the versioned URL prevents reuse of the older note cache.
+ const data=await fetchHadithJson(url);
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}
  const entries=data&&data.entries&&typeof data.entries==='object'?data.entries:{};
  const arabicEntries=data&&data.arabicEntries&&typeof data.arabicEntries==='object'?data.arabicEntries:{};
  const crossReferences=data&&data.crossReferences&&typeof data.crossReferences==='object'?data.crossReferences:{};
  const importantNotes=data&&data.importantNotes&&typeof data.importantNotes==='object'?data.importantNotes:{};
- let applied=0;
+ let applied=0,notesApplied=0;
  for(const h of rows){
   const key=String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id||'');
   const arabic=arabicEntries[key];
@@ -688,7 +686,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const curatedNote=importantNotes[key];
   // Preserve the original curated note verbatim in the renderer's existing note field.
   // No text is added, rewritten, shortened, or duplicated.
-  if(typeof curatedNote==='string'&&curatedNote.trim())h.note=curatedNote;
+  if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;notesApplied++;}
   const translation=entries[key];
   if(typeof translation==='string'&&translation.trim()){
    h.bn=translation.trim();
@@ -696,7 +694,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    applied++;
   }
  }
- return applied;
+ return {translationsApplied:applied,notesApplied};
 }
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
 let hadithNativeCallbackSeq=0;
@@ -843,16 +841,20 @@ if(current.topicDir){
     
   if(!current||current.id!==id)return;
   datasetRows=loaded.rows;metaData=loaded.metaData;datasetRowsBook=current.id;
-  let curatedCount=0;
+  let curatedResult={translationsApplied:0,notesApplied:0},curatedLoadError='';
   if(current.id==='muwatta'){
-   $('loading').textContent='মুয়াত্তার নির্বাচিত স্বতন্ত্র বাংলা অনুবাদ আনা হচ্ছে…';
-   try{curatedCount=await loadCuratedMuwattaBanglaTranslations(datasetRows)}catch(translationError){}
+   $('loading').textContent='মুয়াত্তার মূল অনুবাদ, ফুটনোট ও অন্যান্য সূত্র আনা হচ্ছে…';
+   try{curatedResult=await loadCuratedMuwattaBanglaTranslations(datasetRows)}catch(translationError){curatedLoadError=String(translationError&&translationError.message||translationError);}
    if(!current||current.id!==id)return;
   }
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
-  $('loading').textContent=curatedCount
-   ?'আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedCount)+'টি স্বতন্ত্র বাংলা অনুবাদ (প্রাথমিক খসড়া) যুক্ত হয়েছে।'
-   :'আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
+  if(current.id==='muwatta'){
+   $('loading').textContent=curatedLoadError
+    ?'মূল নোট-সূত্র লোড হয়নি: '+curatedLoadError+' · ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।'
+    :'আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedResult.translationsApplied)+'টি বাংলা অনুবাদ · '+bn(curatedResult.notesApplied)+'টি সংরক্ষিত ফুটনোট/অন্যান্য সূত্র যুক্ত হয়েছে।';
+  }else{
+   $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
+  }
   renderChapters();return;
  }catch(error){$('loading').textContent=current&&current.id==='riyad'?'রিয়াদুস সালেহীনের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন'):'মুয়াত্তা ইমাম মালিকের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন');return}
 }
