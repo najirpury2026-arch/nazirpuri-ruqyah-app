@@ -2291,32 +2291,26 @@ function footnoteTextHtml(value){
    'আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ',
    'খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'
   };
-  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap)){
-   clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
-  }
+  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap)) clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
   const hasGlossary=/শব্দার্থ|শব্দের\s*অর্থ|শব্দে\s*শব্দে/i.test(clean);
-  // Normalize Arabic glossary forms such as "TERM অর্থ MEANING" to "TERM = MEANING".
-  clean=clean.replace(/([ء-يٱ-ۿ][ء-يٱ-ۿًٌٍَُِّْٰٕٓٔـ\s]{0,55}?)\s+অর্থ\s+([^;؛।\n]+)/g,
-   (m,term,meaning)=>term.trim()+' = '+meaning.trim());
-  // Keep headings as independent paragraphs.
+  clean=clean.replace(/([\p{Script=Arabic}][\p{Script=Arabic}\s]{0,55}?)\s+অর্থ\s+([^;؛।\n]+)/gu,(m,term,meaning)=>term.trim()+' = '+meaning.trim());
   const sectionNames='শব্দার্থ|শব্দের\s*অর্থ|শব্দে\s*শব্দে|বিস্তারিত\s*ব্যাখ্যা|ব্যাখ্যা|শানে\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সূত্র|রেফারেন্স';
   const sectionRe=new RegExp('(^|[\\s।;])((?:[০-৯0-9]+[.)।]\\s*)?(?:'+sectionNames+'))\\s*[:：]','g');
   clean=clean.replace(sectionRe,(m,before,heading)=>'\n'+heading+': ');
   if(hasGlossary){
-   // Split each explicit Arabic-term / Bengali-gloss pair onto its own line.
    clean=clean.replace(/[•*]/g,'\n');
-   clean=clean.replace(/\s*[;؛]\s*(?=[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF])/g,'\n');
-   clean=clean.replace(/\s*([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF][\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u064B-\\u065F\\u0670\\u0640\\s]{0,65}?)\\s*(?:=|—|–)\\s*(?=[\\u0980-\\u09FF])/g,'\n$1 = ');
-   clean=clean.replace(/\s*([ء-يٱ-ۿ][ء-يٱ-ۿًٌٍَُِّْٰٕٓٔـ\\s]{0,55}?)\\s+অর্থ\\s+(?=[\\u0980-\\u09FF])/g,'\n$1 = ');
+   clean=clean.replace(/\s*[;؛]\s*(?=\p{Script=Arabic})/gu,'\n');
+   // Split every Arabic term + Bengali meaning pair, including pairs stored on one source line.
+   clean=clean.replace(/\s*([\p{Script=Arabic}][\p{Script=Arabic}\s]{0,65}?)\s*(?:=|—|–)\s*(?=\p{Script=Bengali})/gu,'\n$1 = ');
+   clean=clean.replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n');
   }
-  clean=clean.replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n').trim();
-  // Wrap complete Arabic runs; this applies the bundled Noorehuda font while
-  // keeping each base letter together with its harakat for correct RTL shaping.
-  const arabicRun=/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+(?:[\\s\\u00A0]+[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)*)/g;
+  clean=clean.trim();
+  // Unicode Script matching keeps Arabic base letters and harakat in the same span.
+  // The .note-ar CSS applies the bundled Noorehuda font and preserves RTL shaping.
+  const arabicRun=/(\p{Script=Arabic}+)/gu;
   return clean.split(arabicRun).map(part=>{
    if(!part)return '';
-   if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(part))
-    return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
+   if(/\p{Script=Arabic}/u.test(part)) return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
    return esc(part);
   }).join('');
  }
