@@ -35,7 +35,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           html = pathlib.Path("app/src/main/assets/hadith.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
           if len(scripts) != 1:
               raise SystemExit(f"Expected one inline Hadith script, found {len(scripts)}")
           pathlib.Path("/tmp/hadith-inline.js").write_text(scripts[0], encoding="utf-8")
