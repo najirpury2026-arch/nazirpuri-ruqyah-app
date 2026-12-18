@@ -2611,12 +2611,13 @@ function hadithCard(h,n){
  const isMuwattaBook=!!(current&&(current.id==='muwatta'||current.topicDir==='Sunnah/malik'));const englishOnlyBook=current&&['muwatta','riyad'].includes(current.id);
  // Resolve the exact original note at render time from chapter + local hadith ID.
  // Some chapter rows carry the chapter number only inside the nested chapter object.
- const curatedChapterId=String(h.chapterId||h.chapter?.chapter_number||1);
- const curatedHadithId=String(h.local_id||h.hadith_id||n||'');
- const curatedNoteKey=curatedChapterId+':'+curatedHadithId;
- const noteCandidates=[curatedNoteKey,String(Number(curatedChapterId))+':'+String(Number(curatedHadithId))];
+ const curatedChapterIds=[h.chapterId,h.chapter?.chapter_number,selectedChapter].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
+ const curatedHadithIds=[h.local_id,h.hadith_id,n,h.native?.id].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
+ const noteCandidates=[];
+ for(const chapterId of curatedChapterIds)for(const hadithId of curatedHadithIds){const key=chapterId+':'+hadithId;if(!noteCandidates.includes(key))noteCandidates.push(key);}
  const directCuratedNote=noteCandidates.map(key=>curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[key]).find(value=>typeof value==='string'&&value.trim())||'';
- const noteText=isMuwattaBook?(typeof h.note==='string'&&h.note.trim()?h.note:directCuratedNote):(h.note||'');
+ // Prefer the canonical chapter/local-number note so an empty or stale row field cannot mask the saved full note.
+ const noteText=isMuwattaBook?(directCuratedNote||(typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
  const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা অনুবাদ</div><div class="hbn">'+bnHtml+'</div>':(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':'<div class="hbn">বাংলা অনুবাদ এখনো যুক্ত হয়নি।</div>')):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
  const crossRefRaw=h.crossReferences||h.cross_references||h.otherReferences||h.other_references||h.takhrij||h.references||h.sources;
