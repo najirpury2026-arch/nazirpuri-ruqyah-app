@@ -370,6 +370,31 @@ body.in-reader .hadith .footnote .note-section .note-bn{
 }
 </style>
 
+<style id="hadith-amol-shikkha-left-align-v1">
+/* Keep Bengali practice/learning points on the left without breaking their natural line flow. */
+body.in-reader .hadith .footnote .footnote-text .note-subpoint{
+ display:flex!important;flex-direction:row!important;direction:ltr!important;
+ align-items:flex-start!important;justify-content:flex-start!important;
+ width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+ text-align:left!important;text-align-last:left!important;
+ white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-subpoint-marker{
+ direction:ltr!important;text-align:left!important;text-align-last:left!important;
+ flex:0 0 28px!important;min-width:28px!important;white-space:nowrap!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-subpoint-text{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;
+ direction:rtl!important;unicode-bidi:plaintext!important;
+ text-align:left!important;text-align-last:left!important;
+ white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph{
+ direction:rtl!important;unicode-bidi:plaintext!important;
+ text-align:left!important;text-align-last:left!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
