@@ -485,45 +485,57 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{
 }
 </style>
 
-<style id="muwatta-footnote-word-separation-final-v2">
-/* Final override: keep Bengali words visibly separated in full notes and references. */
+<style id="muwatta-footnote-direction-final-v3">
+/* Bengali footnotes and references: consistently start from the left.
+   Only Arabic text runs retain RTL direction. */
 body.in-reader .hadith .footnote,
-body.in-reader .hadith .footnote > .footnote-text,
 body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .footnote-text *,
 body.in-reader .hadith .footnote .note-section,
 body.in-reader .hadith .footnote .note-line,
 body.in-reader .hadith .footnote .note-paragraph,
 body.in-reader .hadith .footnote .note-subpoint,
+body.in-reader .hadith .footnote .note-subpoint-marker,
 body.in-reader .hadith .footnote .note-subpoint-text,
-body.in-reader .hadith .footnote .note-bn {
+body.in-reader .hadith .footnote .note-bn,
+body.in-reader .hadith .footnote .note-section-heading,
+body.in-reader .hadith .footnote .bn-ref {
   direction:ltr!important;
   text-align:left!important;
   text-align-last:left!important;
+  unicode-bidi:isolate!important;
   word-spacing:.16em!important;
   letter-spacing:normal!important;
   white-space:normal!important;
   word-break:normal!important;
   overflow-wrap:break-word!important;
   hyphens:none!important;
-  font-kerning:normal!important;
 }
-body.in-reader .hadith .footnote > .footnote-text {
-  line-height:1.85!important;
-  padding:0!important;
-  margin:0 0 10px!important;
-}
-body.in-reader .hadith .footnote .note-line,
-body.in-reader .hadith .footnote .note-paragraph,
-body.in-reader .hadith .footnote .note-subpoint-text {
-  line-height:1.85!important;
-  margin-bottom:9px!important;
+body.in-reader .hadith .footnote .note-pair {
+  direction:ltr!important;
+  flex-direction:row!important;
+  justify-content:flex-start!important;
+  text-align:left!important;
 }
 body.in-reader .hadith .footnote .note-ar,
 body.in-reader .hadith .footnote .note-pair .note-ar {
   direction:rtl!important;
   text-align:right!important;
-  word-spacing:normal!important;
+  text-align-last:right!important;
   unicode-bidi:isolate!important;
+  word-spacing:normal!important;
+}
+body.in-reader .hadith .footnote .footnote-text {
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  line-height:1.85!important;
+}
+body.in-reader .hadith .footnote .note-section-heading {
+  width:100%!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
 }
 </style>
 </head><body>
