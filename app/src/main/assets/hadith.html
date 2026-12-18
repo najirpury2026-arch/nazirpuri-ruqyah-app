@@ -745,18 +745,23 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  return {translationsApplied:applied,notesApplied};
 }
 async function ensureMuwattaNotesForRows(rows){
- // Hydrate the saved notes AND Arabic matn together before rendering. A bundled
- // notes map may already be non-empty while the Arabic map has not been loaded.
+ // Always load the canonical note + Arabic maps together; a partial embedded map
+ // must never prevent retrieval of the complete saved notes dataset.
  let notes=curatedMuwattaImportantNotes;
  let arabicEntries=curatedMuwattaArabicEntries;
- if(!notes||!Object.keys(notes).length||!arabicEntries||!Object.keys(arabicEntries).length){
-  const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesArabicHydrate20261218h';
+ const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesArabicHydrate20261218i';
+ if(!notes||Object.keys(notes).length<115||!arabicEntries||!Object.keys(arabicEntries).length){
   const data=await fetchFreshMuwattaNotes(url);
   if(!data||!data.importantNotes||typeof data.importantNotes!=='object'||!Object.keys(data.importantNotes).length)throw new Error('মূল সংরক্ষিত ফুলনোটের ডেটা পাওয়া যায়নি');
   notes=data.importantNotes;
   arabicEntries=data.arabicEntries&&typeof data.arabicEntries==='object'?data.arabicEntries:{};
   curatedMuwattaImportantNotes=notes;
   if(Object.keys(arabicEntries).length)curatedMuwattaArabicEntries=arabicEntries;
+ }
+ const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}]/gu,'');
+ const arabicKeyByText=new Map();
+ for(const [key,value] of Object.entries(arabicEntries||{})){
+  if(typeof value==='string'&&value.trim())arabicKeyByText.set(normalizeArabicKey(value),key);
  }
  let applied=0,arabicApplied=0;
  const chapterOrdinals=new Map();
@@ -767,13 +772,16 @@ async function ensureMuwattaNotesForRows(rows){
   chapterOrdinals.set(chapter,ordinal);
   const ids=[h.local_id,h.hadith_id,ordinal].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const keys=[...new Set(chapterCandidates.flatMap(ch=>ids.map(id=>ch+':'+id)))];
-  const noteKey=keys.find(key=>typeof notes[key]==='string'&&notes[key].trim());
-  const arabicKey=keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim());
+  let arabicKey=keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim());
+  if(!arabicKey&&h.ar)arabicKey=arabicKeyByText.get(normalizeArabicKey(h.ar))||'';
+  const noteKey=keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||
+   (arabicKey&&typeof notes[arabicKey]==='string'&&notes[arabicKey].trim()?arabicKey:'');
   const found=noteKey?notes[noteKey]:'';
   const arabic=arabicKey?String(arabicEntries[arabicKey]).trim():'';
   if(found){h.note=found;applied++;}
   if(arabic){h.ar=arabic;arabicApplied++;}
  }
+ if(!applied&&rows.length)throw new Error('অধ্যায়ের হাদীসগুলোর সঙ্গে সংরক্ষিত ফুলনোট মেলানো যায়নি');
  return applied;
 }
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
