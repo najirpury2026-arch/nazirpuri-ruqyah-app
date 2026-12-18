@@ -321,6 +321,22 @@ body.in-reader .hadith .footnote .note-section:last-child{
 }
 </style>
 
+
+<style id="muwatta-justify-last-line-fix">
+/* Keep paragraph justification, but never stretch the final line between words. */
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .note-section>.note-line,
+body.in-reader .hadith .footnote .note-section>.note-paragraph,
+body.in-reader .hadith .footnote .note-section .note-bn{
+  text-align:justify!important;
+  text-align-last:right!important;
+  -webkit-text-align-last:right!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+}
+</style>
+
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
