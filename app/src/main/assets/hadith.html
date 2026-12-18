@@ -2313,7 +2313,7 @@ function footnoteTextHtml(value){
  const titleSource='(?:'+names+')';
  clean=clean.replace(new RegExp('([ \\t]+)([০-৯0-9]+[.)।])?\\s*('+titleSource+')(?=\\s*[:：]|\\s*$)','gu'),'\n$2$3');
  clean=clean.replace(new RegExp('([ \\t]+)('+titleSource+')(?=\\s*[:：])','gu'),'\n$2');
- const renderInline=value=>String(value).split(/([\p{Script=Arabic}\p{M}]+)/gu).map(part=>!part?'':(/[\\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
+ const renderInline=value=>String(value).split(/([\p{Script=Arabic}\p{M}]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
  const lines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];
  const isArabicLine=s=>/^[\p{Script=Arabic}\p{M}\u0640\s،؛,.!?()\[\]{}]+$/u.test(s)&&/[\p{Script=Arabic}]/u.test(s);
  const pair=(term,meaning)=>'<div class="note-pair"><span class="note-ar" lang="ar" dir="rtl">'+esc(term.trim())+'</span><span class="note-equals">=</span><span class="note-bn">'+esc(meaning.trim())+'</span></div>';
