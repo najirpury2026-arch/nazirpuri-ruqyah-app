@@ -51,6 +51,11 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader
 .hadith-head{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:-2px 0 10px}.hadith-head .hno{font-size:15px;flex:1}.hadith-grade{font-size:13px;color:#287e6d;white-space:nowrap}.hadith-menu-wrap{position:relative}.hadith-menu-btn{border:0;background:transparent;color:#315d55;font-size:25px;line-height:1;padding:2px 5px;cursor:pointer}.hadith-menu{position:absolute;right:0;top:30px;z-index:8;min-width:175px;background:#fff;border:1px solid #b8d9d1;border-radius:12px;box-shadow:0 8px 24px #123b3430;padding:5px}.hadith-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#214a43;font:inherit;font-size:14px;padding:10px 12px;border-radius:8px;cursor:pointer}.hadith-menu button:active{background:#e0f5f1}.hadith-menu button{display:flex;align-items:center;gap:11px}.hadith-menu .mi{width:23px;height:23px;flex:0 0 23px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:#e8f4f0;color:#176454;font-weight:700;font-size:15px;line-height:1}.hadith-menu button:active .mi{background:#cce9df}.hadith-menu.hidden{display:none!important}.status{text-align:center;color:#49776e;padding:18px;font-size:15px}.hidden{display:none!important}.footer{text-align:center;color:#52796f;font-size:13px;padding:18px;border-top:1px solid #b9d9d1;margin-top:5px}
 
 .catalog-head{font-size:21px;font-weight:700;color:#164c43;padding:12px 4px 4px}.catalog-sub{font-size:14px;color:#527a71;padding:0 4px 8px}.catalog-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#e8faf7,#d9f2ed);border:1px solid #b9e2d9;border-radius:18px;padding:13px;margin:10px 0;min-height:88px;box-shadow:0 4px 12px #397c6b12;cursor:pointer}.catalog-card .num{width:44px;height:44px;flex-basis:44px;font-size:21px}.catalog-meta{font-size:14px;color:#285d70;margin-top:5px}.catalog-detail{background:#e8f8f4;border:1px solid #b6d9d1;border-radius:18px;padding:16px;margin:12px 0;line-height:1.8}.catalog-detail h2{margin:8px 0;color:#164c43;font-size:22px}.catalog-detail .author{color:#285d70;font-size:16px}.catalog-detail .notice{margin-top:14px;padding:12px;border-radius:12px;background:#fff4d8;color:#684e18;font-size:15px}
+
+/* Polished full-note panel: clear title, comfortable spacing and readable source text. */
+.footnote{margin-top:16px!important;padding:12px 13px 8px!important;border:1px solid #c6e2d9!important;border-left:4px solid #278675!important;border-radius:14px!important;background:linear-gradient(145deg,#f8fffc 0%,#eaf7f2 100%)!important;box-shadow:0 3px 10px #1b5a4b0d!important;color:#345b52!important}
+.footnote>.note-section-heading.note-heading-important{display:inline-flex!important;align-items:center;width:auto!important;max-width:100%!important;margin:0 0 11px!important;padding:8px 13px!important;border:1px solid #b5d9ce!important;border-left:4px solid #16816e!important;border-radius:9px!important;background:linear-gradient(110deg,#dff3eb,#f1faf5)!important;color:#07594d!important;font-size:15px!important;font-weight:800!important;line-height:1.5!important;white-space:nowrap!important;box-shadow:0 2px 6px #1b5a4b12!important}
+.footnote>.footnote-text{color:#345b52!important;font-size:15px!important;line-height:1.95!important;margin-bottom:11px!important}
 </style><style>/* App-wide bundled Bengali font: SolaimanLipi */
 @font-face{font-family:'SolaimanLipi';src:url('SolaimanLipi.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 html,body{font-family:'SolaimanLipi',sans-serif!important}
@@ -677,7 +682,7 @@ async function fetchFreshMuwattaNotes(url){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=JSON.parse(String(await response.text()).replace(/^\\uFEFF/,''));
   if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
-  if(!Object.keys(data.importantNotes).length)throw new Error('মূল ফুটনোটের তালিকা খালি এসেছে');
+  if(!Object.keys(data.importantNotes).length)throw new Error('মূল ফুলনোটের তালিকা খালি এসেছে');
   if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}}
   return data;
  }catch(freshError){
@@ -719,7 +724,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    applied++;
   }
  }
- if(notesApplied===0)throw new Error('মূল ফুটনোট ডেটা পাওয়া গেছে, কিন্তু অধ্যায়/হাদীস নম্বরের সঙ্গে কোনো নোট মেলেনি');
+ if(notesApplied===0)throw new Error('মূল ফুলনোট ডেটা পাওয়া গেছে, কিন্তু অধ্যায়/হাদীস নম্বরের সঙ্গে কোনো নোট মেলেনি');
  return {translationsApplied:applied,notesApplied};
 }
 async function ensureMuwattaNotesForRows(rows){
@@ -727,7 +732,7 @@ async function ensureMuwattaNotesForRows(rows){
  if(!notes||!Object.keys(notes).length){
   const url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaNotesRepair20261218f';
   const data=await fetchHadithJson(url);
-  if(!data||!data.importantNotes||typeof data.importantNotes!=='object'||!Object.keys(data.importantNotes).length)throw new Error('মূল সংরক্ষিত ফুটনোটের ডেটা পাওয়া যায়নি');
+  if(!data||!data.importantNotes||typeof data.importantNotes!=='object'||!Object.keys(data.importantNotes).length)throw new Error('মূল সংরক্ষিত ফুলনোটের ডেটা পাওয়া যায়নি');
   notes=data.importantNotes;
   curatedMuwattaImportantNotes=notes;
  }
@@ -895,7 +900,7 @@ if(current.topicDir){
   datasetRows=loaded.rows;metaData=loaded.metaData;datasetRowsBook=current.id;
   let curatedResult={translationsApplied:0,notesApplied:0},curatedLoadError='';
   if(current.id==='muwatta'){
-   $('loading').textContent='মুয়াত্তার মূল অনুবাদ, ফুটনোট ও অন্যান্য সূত্র আনা হচ্ছে…';
+   $('loading').textContent='মুয়াত্তার মূল অনুবাদ, ফুলনোট ও অন্যান্য সূত্র আনা হচ্ছে…';
    try{curatedResult=await loadCuratedMuwattaBanglaTranslations(datasetRows)}catch(translationError){curatedLoadError=String(translationError&&translationError.message||translationError);}
    if(!current||current.id!==id)return;
   }
@@ -903,7 +908,7 @@ if(current.topicDir){
   if(current.id==='muwatta'){
    $('loading').textContent=curatedLoadError
     ?'মূল নোট-সূত্র লোড হয়নি: '+curatedLoadError+' · ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।'
-    :'আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedResult.translationsApplied)+'টি বাংলা অনুবাদ · '+bn(curatedResult.notesApplied)+'টি সংরক্ষিত ফুটনোট/অন্যান্য সূত্র যুক্ত হয়েছে।';
+    :'আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedResult.translationsApplied)+'টি বাংলা অনুবাদ · '+bn(curatedResult.notesApplied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র যুক্ত হয়েছে।';
   }else{
    $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
   }
@@ -1039,8 +1044,8 @@ async function selectChapter(k){
     const noteKey=String(Number(chapterId))+':'+String(Number(hadithId));
     const savedNote=(h&&typeof h.note==='string'&&h.note.trim())?h.note:(curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[noteKey]||'');
     let noteHtml='';
-    try{if(savedNote)noteHtml='<div class="footnote"><div class="note-section-heading note-heading-important">ফুটনোট ও অন্যান্য সূত্র</div><div class="footnote-text">'+footnoteTextHtml(savedNote)+'</div></div>';}catch(noteRenderError){}
-    return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';<div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+'<div class="footnote-text">এই হাদীসের অতিরিক্ত বিন্যাসে সমস্যা হয়েছে; মূল পাঠ দেখানো হয়েছে।</div></article>';
+    try{if(savedNote)noteHtml='<div class="footnote"><div class="note-section-heading note-heading-important">ফুলনোট ও অন্যান্য সূত্র</div><div class="footnote-text">'+footnoteTextHtml(savedNote)+'</div></div>';}catch(noteRenderError){}
+    return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';
    }
   };
   const renderNextBatch=()=>{
@@ -1080,8 +1085,8 @@ async function selectChapter(k){
   if(current.id==='muwatta'){
    const noteStatus=$('riyadVocalizeStatus');
    if(noteStatus)noteStatus.textContent=muwattaChapterNotesError
-    ?'ফুটনোট লোড করা যায়নি: '+muwattaChapterNotesError
-    :'এই অধ্যায়ে '+bn(muwattaChapterNotesApplied)+'টি সংরক্ষিত ফুটনোট/অন্যান্য সূত্র প্রস্তুত।';
+    ?'ফুলনোট লোড করা যায়নি: '+muwattaChapterNotesError
+    :'এই অধ্যায়ে '+bn(muwattaChapterNotesApplied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র প্রস্তুত।';
   }
   if(banglaAutoBooks.has(current.id)){
    const bookId=current.id;
@@ -2627,8 +2632,8 @@ function hadithCard(h,n){
  }).filter(Boolean).join('');
  const refText=String(h.reference||'').trim();
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
- const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+footnoteTextHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুটনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
- const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুটনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
+ const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+footnoteTextHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুলনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
+ const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুলনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
  const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  // Keep the optional word-by-word formatter isolated. The combined panel and its footnotes
  // must render even if this secondary panel encounters malformed word data.
@@ -2682,7 +2687,7 @@ async function loadHadith(n){
     const more=document.createElement('button');more.id='localHadithMore';more.type='button';more.className='go';more.style.cssText='display:block;margin:12px auto 20px';
     more.textContent='আরও '+bn(Math.min(10,filteredRows.length-rendered))+'টি হাদীস দেখুন';more.onclick=renderNext;list.insertAdjacentElement('afterend',more);
    }
-   if(status)status.textContent='দেখানো হচ্ছে '+bn(rendered)+' / '+bn(filteredRows.length)+'টি হাদীস'+(muwattaNoteLoadError?' · ফুটনোট লোডের সমস্যা: '+muwattaNoteLoadError:'');
+   if(status)status.textContent='দেখানো হচ্ছে '+bn(rendered)+' / '+bn(filteredRows.length)+'টি হাদীস'+(muwattaNoteLoadError?' · ফুলনোট লোডের সমস্যা: '+muwattaNoteLoadError:'');
   };
   const runSearch=()=>{
    const q=normalizeHadithSearch($('localHadithSearch').value);
@@ -2761,7 +2766,7 @@ document.addEventListener('click',async function(event){
  const action=event.target.closest('[data-haction]');if(!action)return;
  const card=action.closest('.hadith');if(!card)return;
  const ar=card.querySelector('.har')?.innerText||'',translation=card.querySelector('.hbn')?.innerText||'',footnote=card.querySelector('.footnote-text')?.innerText||'';
- const translationWithFootnote=translation+(footnote?'\n\nফুটনোট:\n'+footnote:'');
+ const translationWithFootnote=translation+(footnote?'\n\nফুলনোট:\n'+footnote:'');
  const full='আরবি:\n'+ar+'\n\nবাংলা অনুবাদ:\n'+translationWithFootnote;
  const type=action.dataset.haction;action.closest('.hadith-menu').classList.add('hidden');
  if(type==='arabic'||type==='translation'||type==='all'){
