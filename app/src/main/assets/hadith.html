@@ -2310,9 +2310,12 @@ function footnoteTextHtml(value){
    clean=clean.replace(/\s*([ء-يٱ-ۿ][ء-يٱ-ۿًٌٍَُِّْٰٕٓٔـ\s]{0,55}?)\s*=\s*/g,'\n$1 = ');
   }
   clean=clean.replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n').trim();
-  return clean.split(/([ء-يٱ-ۿ]+)/g).map(part=>{
+  // Keep Arabic letters and harakat together in one RTL isolate; splitting letters alone breaks shaping.
+  const arabicRun=/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+(?:[ \\u00A0]+[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)*)/g;
+  return clean.split(arabicRun).map(part=>{
    if(!part)return '';
-   if(/[ء-يٱ-ۿ]/.test(part))return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
+   if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(part))
+    return '<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>';
    return esc(part);
   }).join('');
  }
