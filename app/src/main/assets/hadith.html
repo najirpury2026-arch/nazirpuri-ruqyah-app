@@ -295,7 +295,33 @@ body.in-reader .hadith .footnote .footnote-text .note-heading-general{background
 .footnote .note-heading-shafii{color:#245b91!important;background:#eaf2fc!important}
 .footnote .note-heading-maliki{color:#80501b!important;background:#fbf1df!important}
 .footnote .note-heading-hanbali{color:#67458b!important;background:#f3edfa!important}
-</style></head><body>
+</style>
+<style id="muwatta-note-spacing-final">
+/* Remove stacked separator rules and tighten the gap between note topics. */
+body.in-reader .hadith .footnote .note-section{
+  margin:0 0 8px!important;
+  padding:0 0 2px!important;
+  border-bottom:0!important;
+}
+body.in-reader .hadith .footnote .note-section>.note-section-heading{
+  margin:8px 0 5px!important;
+  padding:7px 10px!important;
+}
+body.in-reader .hadith .footnote .note-section>.note-line,
+body.in-reader .hadith .footnote .note-section>.note-paragraph,
+body.in-reader .hadith .footnote .note-section>.note-pair{
+  margin:0 0 5px!important;
+  padding:1px 2px 2px!important;
+  border-bottom:0!important;
+  line-height:1.85!important;
+}
+body.in-reader .hadith .footnote .note-section:last-child{
+  margin-bottom:2px!important;
+  padding-bottom:0!important;
+}
+</style>
+
+</head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
 <section id="globalWordSuggestions" class="global-word-suggestions hidden" aria-live="polite"></section>
