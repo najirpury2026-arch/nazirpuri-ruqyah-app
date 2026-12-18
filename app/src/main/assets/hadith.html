@@ -105,27 +105,29 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{direction:rtl!importan
 body.in-reader .hadith .footnote-text .note-pair .note-bn{direction:rtl!important;text-align:right!important;flex:1 1 55%!important}
 body.in-reader .hadith .footnote>.note-section-heading.note-heading-important{display:block!important;width:100%!important;white-space:normal!important;text-align:right!important;margin:0 0 9px!important}
 </style>
-<style id="muwatta-note-layout-v4">
-/* Keep Bengali explanation RTL, but place every topic heading at the left. */
-body.in-reader .footnote,
-body.in-reader .footnote-text,
-body.in-reader .footnote-text .note-line,
-body.in-reader .footnote-text .note-paragraph,
-body.in-reader .footnote-text .note-bn {
+<style id="muwatta-note-layout-v5">
+/* Muwatta notes: left-aligned headings; Bengali note content on separate RTL lines. */
+body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .footnote-text .note-bn,
+body.in-reader .hadith .footnote .footnote-text .note-pair {
  direction:rtl!important;
  unicode-bidi:plaintext!important;
  text-align:right!important;
  text-align-last:right!important;
 }
-body.in-reader .footnote-text .note-section-heading,
-body.in-reader .footnote>.note-section-heading {
+body.in-reader .hadith .footnote .footnote-text .note-section-heading,
+body.in-reader .hadith .footnote>.note-section-heading,
+body.in-reader .hadith .footnote>.note-section-heading.note-heading-important {
  display:block!important;
  clear:both!important;
+ float:none!important;
  width:100%!important;
  max-width:100%!important;
  box-sizing:border-box!important;
  direction:ltr!important;
- unicode-bidi:plaintext!important;
+ unicode-bidi:isolate!important;
  text-align:left!important;
  text-align-last:left!important;
  white-space:normal!important;
@@ -138,12 +140,13 @@ body.in-reader .footnote>.note-section-heading {
  border-radius:8px!important;
  line-height:1.65!important;
 }
-body.in-reader .footnote-text .note-section-heading:first-child {
+body.in-reader .hadith .footnote .footnote-text .note-section-heading:first-child {
  margin-top:3px!important;
 }
-body.in-reader .footnote-text .note-line,
-body.in-reader .footnote-text .note-paragraph {
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph {
  display:block!important;
+ float:none!important;
  width:100%!important;
  box-sizing:border-box!important;
  margin:0 0 16px!important;
@@ -151,7 +154,8 @@ body.in-reader .footnote-text .note-paragraph {
  border-bottom:1px solid #e2eee9!important;
  line-height:2!important;
 }
-body.in-reader .footnote-text .note-pair {
+body.in-reader .hadith .footnote .footnote-text .note-pair {
+ display:flex!important;
  direction:rtl!important;
  text-align:right!important;
  justify-content:flex-start!important;
