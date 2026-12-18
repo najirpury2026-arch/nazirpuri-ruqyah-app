@@ -528,7 +528,7 @@ window.__hadithNativeFetchResult=function(id,json,error){
 async function fetchHadithJsonUncached(url){
  // Read an existing local cache first; this is a quick disk lookup.
  if(window.AndroidHadith){
-  try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(saved)}catch(e){}
+  try{const saved=AndroidHadith.getCachedJson(url);if(saved)return JSON.parse(String(saved).replace(/^\\uFEFF/,''))}catch(e){}
   if(typeof AndroidHadith.fetchJsonAsync==='function'){
    try{
     const nativeJson=await new Promise((resolve,reject)=>{
@@ -539,7 +539,7 @@ async function fetchHadithJsonUncached(url){
      },45000);
      window.__hadithNativeFetchCallbacks[callbackId]=(json,error)=>{
       clearTimeout(timeout);
-      if(json){try{resolve(JSON.parse(json));}catch(parseError){reject(parseError);}}
+      if(json){try{resolve(JSON.parse(String(json).replace(/^\\uFEFF/,'')));}catch(parseError){reject(parseError);}}
       else reject(new Error(error||'হাদীসের ডেটা পাওয়া যায়নি'));
      };
      AndroidHadith.fetchJsonAsync(url,callbackId);
@@ -571,7 +571,8 @@ async function fetchHadithJsonUncached(url){
    try{
     const response=await fetch(endpoint,{signal:controller.signal,cache:'no-store'});
     if(!response.ok)throw new Error('HTTP '+response.status);
-    const data=await response.json();
+    const responseText=await response.text();
+    const data=JSON.parse(String(responseText).replace(/^\\uFEFF/,''));
     if(data==null||(typeof data!=='object'))throw new Error('ডেটার ফরম্যাট সঠিক নয়');
     if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data))}catch(e){}}
     return data;
@@ -588,7 +589,7 @@ async function fetchHadithJsonUncached(url){
    if(typeof AndroidHadith.fetchJson==='function'){
     const nativeText=AndroidHadith.fetchJson(url);
     if(nativeText){
-     const nativeData=JSON.parse(nativeText);
+     const nativeData=JSON.parse(String(nativeText).replace(/^\\uFEFF/,''));
      if(nativeData&&typeof nativeData==='object')return nativeData;
     }
    }
@@ -620,16 +621,19 @@ async function loadTopicDirectoryBook(book,onProgress){
   if(!fileNames)throw new Error('এই কিতাবের অধ্যায় তালিকা নেই');
   const files=fileNames.map(name=>({name,path:book.topicDir+'/'+name,type:'file'}));
   if(!files.length)throw new Error('কোনো অধ্যায়ের ডেটা পাওয়া যায়নি');
-  const rows=[],meta={};let done=0;
+  const rows=[],meta={},failedFiles=[];let done=0;
   for(let start=0;start<files.length;start+=4){
    const batch=files.slice(start,start+4);
    const parts=await Promise.all(batch.map(async file=>{
     const url='https://raw.githubusercontent.com/CheeseWithSauce/HadithsJSONFormat/'+revision+'/'+file.path;
-    const raw=await fetchHadithJson(url);
-    if(!Array.isArray(raw))throw new Error(file.name+' ফাইলের ডেটা সঠিক নয়');
-    return {file,raw};
+    try{
+     const raw=await fetchHadithJson(url);
+     if(!Array.isArray(raw))throw new Error(file.name+' ফাইলের ডেটা সঠিক নয়');
+     return {file,raw,error:null};
+    }catch(error){return {file,raw:null,error};}
    }));
    for(const part of parts){
+    if(part.error){failedFiles.push({name:part.file.name,error:String(part.error.message||part.error)});continue;}
     const chapterId=Number((String(part.file.name).match(/^([0-9]+)/)||[])[1])||1;
     const first=part.raw[0]||{};
     const bookLabel=String(first.book||part.file.name).replace(/\.json$/,'').trim();
@@ -655,8 +659,8 @@ async function loadTopicDirectoryBook(book,onProgress){
   }
   // Both books already include Arabic matn and English translation in each chapter JSON.
   rows.sort((a,b)=>a.chapterId-b.chapterId||a.local_id-b.local_id);
-  if(!rows.length)throw new Error('কিতাবের কোনো হাদীস পাওয়া যায়নি');
-  return {rows,metaData:meta};
+  if(!rows.length)throw new Error('কিতাবের কোনো হাদীস পাওয়া যায়নি। অধ্যায়ের JSON ডেটা ডাউনলোড ব্যর্থ হয়েছে।');
+  return {rows,metaData:meta,failedFiles};
  })();
  topicBookCache[book.id]=task;
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
