@@ -2351,8 +2351,11 @@ function footnoteTextHtml(value){
  // A heading starts a new block even if its number or title follows another sentence.
  const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  const titleSource='(?:'+names+')';
- clean=clean.replace(new RegExp('([ \\t]+)([০-৯0-9]+[.)।])?\\s*('+titleSource+')(?=\\s*[:：]|\\s*$)','gu'),'\n$2$3');
- clean=clean.replace(new RegExp('([ \\t]+)('+titleSource+')(?=\\s*[:：])','gu'),'\n$2');
+ // Only split a numbered heading as a whole. The former optional-number matcher could
+ // restart at a suffix word (e.g. ব্যাখ্যা or সমান্তরাল সূত্র) and split one title.
+ clean=clean.replace(new RegExp('([ \\t]+)([০-৯0-9]+[.)।])\\s*('+titleSource+')(?=\\s*[:：]|\\s*$)','gu'),'\n$2$3');
+ // Unnumbered headings are parsed at line boundaries below; do not split arbitrary words inside a sentence.
+
  const renderInline=value=>String(value).split(/([\p{Script=Arabic}\p{M}]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
  // Keep numbered Muwatta section titles together when the number and title were stored on separate source lines.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:ফিকহি\s+ব্যাখ্যা|দলিল\s+ও\s+সমান্তরাল\s+সূত্র|আমল\s+ও\s+শিক্ষা)(?=\s|[:：]|$))/gu,'$1 ');
