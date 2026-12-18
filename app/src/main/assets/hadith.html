@@ -89,6 +89,7 @@ button,input,select,textarea{font-family:inherit}
 <div id="chapters"></div><div id="hadiths"></div><div id="loading" class="status"></div>
 </section>
 </main><div class="footer">নাজিরপুরী রুকইয়া ও দাওয়াখানা</div>
+<script src="muwatta-notes.js"></script>
 <script>
 
 const catalogBooks=[["উসূলে হাদীস","মাওলানা মুহাম্মাদ আমীন আসারী (মূল লেখক)",18,18,196],["হাদীস সংকলনের ইতিহাস","শায়খ ড. মুস্তাফা আল-আযামী",3,72,1629],["তারীখে ইলমে হাদীস","",3,8,990],["ইসলামে হাদীসের মর্যাদা","ড. আবু বকর মুহাম্মাদ যাকারিয়া",10,30,2271],["হাদীসের পরিচয়","জিলহজ আলী",42,42,615],["হাদীসের পরিভাষা","ড. মুহাম্মদ আত্ব-তাহ্হান (মূল লেখক)",6,66,2736],["হাদীস শাস্ত্রের পরিভাষা","সানাউল্লাহ নজীর আহমদ",27,141,2163],["হাদীস শাস্ত্রের পারিভাষিক জ্ঞান","শায়খ আবদুল হামীদ ফাইযী মাদানী (সংকলক)",9,84,2158],["মুসতালাহুল হাদীস","",5,33,894],["সহীহ মুসলিমের মুকাদ্দিমা","ইমাম আবুল হুসাইন মুসলিম ইবনুল হাজ্জাজ",3,9,392],["এহইয়াউস সুনান","ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর",1,53,3118],["বুস্তানুল মুহাদ্দিসীন","শাহ আবদুল আযীয মুহাদ্দিস দেহলভী",179,179,2066],["হাদীসের নামে জালিয়াতি — ১ম খণ্ড","ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর",11,138,1693],["হাদীসের নামে জালিয়াতি — ২য় খণ্ড","ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর",5,192,3803],["প্রচলিত জাল হাদীস","",6,99,2305],["জাল ও যঈফ হাদীস বর্জনের মূলনীতি","মুযাফফর বিন মুহসিন",7,9,856],["হাদীস কেন মানতে হবে","কামাল আহমাদ",1,2,556],["আমরা হাদীস মানতে বাধ্য","আবদুল্লাহ বিন আবদুর রাযযাক",72,91,1158],["হাদীস অস্বীকারকারীদের সংশয় নিরসন","ড. আহমাদ আবদুল্লাহ সাকিব",6,23,1216],["হাদীস আকীদা ও ফিকহের দলীল","মুহাম্মাদ নাসিরুদ্দীন আলবানী (মূল লেখক)",2,10,1433],["প্রজ্ঞার খনি: ৪০ হাদীস","শায়খ আবদুল জাব্বার",85,249,5710],["হাদীসে বর্ণিত দু'আ ও তার ব্যাখ্যা","",143,329,4347],["ঐতিহাসিক ঘটনাবহুল শিক্ষামূলক হাদীস — ১ম খণ্ড","ড. মুহাম্মাদ শওকত আলী (সংকলক)",1,94,706],["এসো হাদীসের গল্প শুনি","শায়খ আবু মালেক মুহাম্মাদ বিন হামেদ (মূল লেখক)",3,62,847],["হাদীসের গল্প","গবেষণা বিভাগ, হাদীছ ফাউন্ডেশন বাংলাদেশ (সংকলক)",30,30,358]];
@@ -665,7 +666,7 @@ async function loadTopicDirectoryBook(book,onProgress){
  topicBookCache[book.id]=task;
  try{return await task}catch(error){delete topicBookCache[book.id];throw error}
 }
-let curatedMuwattaImportantNotes={};
+let curatedMuwattaImportantNotes=(window.__NAZIRPURI_MUWATTA_NOTES__&&typeof window.__NAZIRPURI_MUWATTA_NOTES__==='object')?window.__NAZIRPURI_MUWATTA_NOTES__:{};
 async function fetchFreshMuwattaNotes(url){
  // Footnotes must not be silently served from a stale native WebView cache.
  // Fetch the current source directly with no-store; retain native cache as an offline fallback.
@@ -680,9 +681,12 @@ async function fetchFreshMuwattaNotes(url){
   return data;
  }catch(freshError){
   // Offline fallback: use previously downloaded data only when the network is unavailable.
-  const cached=await fetchHadithJson(url);
-  if(!cached||typeof cached!=='object'||!cached.importantNotes||!Object.keys(cached.importantNotes).length)throw freshError;
-  return cached;
+  let cached=null;
+  try{cached=await fetchHadithJson(url);}catch(cacheError){}
+  if(cached&&typeof cached==='object'&&cached.importantNotes&&Object.keys(cached.importantNotes).length)return cached;
+  const bundled=window.__NAZIRPURI_MUWATTA_NOTES__;
+  if(bundled&&typeof bundled==='object'&&Object.keys(bundled).length)return {importantNotes:bundled};
+  throw freshError;
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
