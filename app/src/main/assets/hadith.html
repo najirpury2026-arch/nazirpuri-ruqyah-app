@@ -484,6 +484,48 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{
  unicode-bidi:isolate!important;
 }
 </style>
+
+<style id="muwatta-footnote-word-separation-final-v2">
+/* Final override: keep Bengali words visibly separated in full notes and references. */
+body.in-reader .hadith .footnote,
+body.in-reader .hadith .footnote > .footnote-text,
+body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .note-section,
+body.in-reader .hadith .footnote .note-line,
+body.in-reader .hadith .footnote .note-paragraph,
+body.in-reader .hadith .footnote .note-subpoint,
+body.in-reader .hadith .footnote .note-subpoint-text,
+body.in-reader .hadith .footnote .note-bn {
+  direction:ltr!important;
+  text-align:left!important;
+  text-align-last:left!important;
+  word-spacing:.16em!important;
+  letter-spacing:normal!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  hyphens:none!important;
+  font-kerning:normal!important;
+}
+body.in-reader .hadith .footnote > .footnote-text {
+  line-height:1.85!important;
+  padding:0!important;
+  margin:0 0 10px!important;
+}
+body.in-reader .hadith .footnote .note-line,
+body.in-reader .hadith .footnote .note-paragraph,
+body.in-reader .hadith .footnote .note-subpoint-text {
+  line-height:1.85!important;
+  margin-bottom:9px!important;
+}
+body.in-reader .hadith .footnote .note-ar,
+body.in-reader .hadith .footnote .note-pair .note-ar {
+  direction:rtl!important;
+  text-align:right!important;
+  word-spacing:normal!important;
+  unicode-bidi:isolate!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
