@@ -2303,15 +2303,16 @@ function footnoteTextHtml(value){
   const sectionRe=new RegExp('(^|[\\s।;])((?:[০-৯0-9]+[.)।]\\s*)?(?:'+sectionNames+'))\\s*[:：]','g');
   clean=clean.replace(sectionRe,(m,before,heading)=>'\n'+heading+': ');
   if(hasGlossary){
-   // Split glossary entries separated by semicolons, bullets, or asterisk markers.
-   clean=clean.replace(/\s*[•*]\s*/g,'\n');
-   clean=clean.replace(/\s*[;؛]\s*(?=(?:[ء-يٱ-ۿ]|[০-৯0-9]+)\S)/g,'\n');
-   // Every Arabic = Bengali pair starts at the left edge of its own line.
-   clean=clean.replace(/\s*([ء-يٱ-ۿ][ء-يٱ-ۿًٌٍَُِّْٰٕٓٔـ\s]{0,55}?)\s*=\s*/g,'\n$1 = ');
+   // Split each explicit Arabic-term / Bengali-gloss pair onto its own line.
+   clean=clean.replace(/[•*]/g,'\n');
+   clean=clean.replace(/\s*[;؛]\s*(?=[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF])/g,'\n');
+   clean=clean.replace(/\s*([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF][\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u064B-\\u065F\\u0670\\u0640\\s]{0,65}?)\\s*(?:=|—|–)\\s*(?=[\\u0980-\\u09FF])/g,'\n$1 = ');
+   clean=clean.replace(/\s*([ء-يٱ-ۿ][ء-يٱ-ۿًٌٍَُِّْٰٕٓٔـ\\s]{0,55}?)\\s+অর্থ\\s+(?=[\\u0980-\\u09FF])/g,'\n$1 = ');
   }
   clean=clean.replace(/\n[ \t]+/g,'\n').replace(/\n{2,}/g,'\n').trim();
-  // Keep Arabic letters and harakat together in one RTL isolate; splitting letters alone breaks shaping.
-  const arabicRun=/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+(?:[ \\u00A0]+[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)*)/g;
+  // Wrap complete Arabic runs; this applies the bundled Noorehuda font while
+  // keeping each base letter together with its harakat for correct RTL shaping.
+  const arabicRun=/([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+(?:[\\s\\u00A0]+[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]+)*)/g;
   return clean.split(arabicRun).map(part=>{
    if(!part)return '';
    if(/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(part))
