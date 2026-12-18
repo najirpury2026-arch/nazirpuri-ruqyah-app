@@ -2304,10 +2304,12 @@ function footnoteTextHtml(value){
  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap))clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
  clean=clean.replace(/\*\*/g,'').replace(/\r/g,'').replace(/\u00a0/g,' ');
  // Join headings that were split by an editor or source line-wrap.
- clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:হাদীসের|সমান্তরাল|আমল\s*ও|বর্ণনার|মূল)\b)/gu,'$1 ');
- clean=clean.replace(/(হাদীসের|আমল\s*ও|সমান্তরাল)\s*\n\s*(মূল\s*বক্তব্য|শিক্ষা|সূত্র)\b/gu,'$1 $2');
- clean=clean.replace(/(গুরুত্বপূর্ণ)\s*\n\s*(টিকা)\b/gu,'$1 $2');
- clean=clean.replace(/(বর্ণনার)\s*\n\s*(ধরন)\b/gu,'$1 $2');
+ // Bengali letters are not recognized by JavaScript's \b, so use whitespace/end checks.
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:হাদীসের|সমান্তরাল|আমল\s*ও|বর্ণনার|মূল)(?:\s|$))/gu,'$1 ');
+ clean=clean.replace(/(হাদীসের|আমল\s*ও|সমান্তরাল)\s*\n\s*(মূল\s*বক্তব্য|শিক্ষা|সূত্র)(?=\s|$)/gu,'$1 $2');
+ clean=clean.replace(/(গুরুত্বপূর্ণ)\s*\n\s*(টিকা)(?=\s|$)/gu,'$1 $2');
+ clean=clean.replace(/(বর্ণনার)\s*\n\s*(ধরন)(?=\s|$)/gu,'$1 $2');
+ clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(হাদীসের\s*মূল\s*বক্তব্য|মূল\s*বক্তব্য|শব্দার্থ|বিস্তারিত\s*ব্যাখ্যা|ব্যাখ্যা|শানে\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\s*ও\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|সমান্তরাল\s*সূত্র|অন্যান্য\s*মাযহাব|হানাফি\s*মাযহাব)(?=\s|[:：]|$)/gu,'$1 $2');
  // A heading starts a new block even if its number or title follows another sentence.
  const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  const titleSource='(?:'+names+')';
