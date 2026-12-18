@@ -105,6 +105,29 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{direction:rtl!importan
 body.in-reader .hadith .footnote-text .note-pair .note-bn{direction:rtl!important;text-align:right!important;flex:1 1 55%!important}
 body.in-reader .hadith .footnote>.note-section-heading.note-heading-important{display:block!important;width:100%!important;white-space:normal!important;text-align:right!important;margin:0 0 9px!important}
 </style>
+<style id="muwatta-bengali-rtl-v3">
+/* Bengali prose must begin at the right edge and wrap right-to-left. */
+body.in-reader .footnote,
+body.in-reader .footnote-text,
+body.in-reader .footnote-text .note-line,
+body.in-reader .footnote-text .note-paragraph,
+body.in-reader .footnote-text .note-section-heading,
+body.in-reader .footnote-text .note-bn {
+ direction:rtl!important;
+ unicode-bidi:plaintext!important;
+ text-align:right!important;
+ text-align-last:right!important;
+}
+body.in-reader .footnote-text .note-section-heading {
+ display:block!important;width:100%!important;max-width:100%!important;
+ white-space:normal!important;word-break:normal!important;
+ overflow-wrap:anywhere!important;box-sizing:border-box!important;
+}
+body.in-reader .footnote-text .note-pair {
+ direction:rtl!important;text-align:right!important;
+ justify-content:flex-start!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
