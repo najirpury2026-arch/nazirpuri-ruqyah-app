@@ -105,8 +105,8 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{direction:rtl!importan
 body.in-reader .hadith .footnote-text .note-pair .note-bn{direction:rtl!important;text-align:right!important;flex:1 1 55%!important}
 body.in-reader .hadith .footnote>.note-section-heading.note-heading-important{display:block!important;width:100%!important;white-space:normal!important;text-align:right!important;margin:0 0 9px!important}
 </style>
-<style id="muwatta-note-layout-v5">
-/* Muwatta notes: left-aligned headings; Bengali note content on separate RTL lines. */
+<style id="muwatta-note-layout-v6">
+/* Muwatta notes: colorful topic labels, left aligned; Bengali explanations remain RTL. */
 body.in-reader .hadith .footnote .footnote-text,
 body.in-reader .hadith .footnote .footnote-text .note-line,
 body.in-reader .hadith .footnote .footnote-text .note-paragraph,
@@ -134,32 +134,66 @@ body.in-reader .hadith .footnote>.note-section-heading.note-heading-important {
  word-break:normal!important;
  overflow-wrap:anywhere!important;
  margin:18px 0 9px!important;
- padding:9px 12px!important;
- border-left:4px solid #398f7b!important;
+ padding:10px 13px!important;
+ border:1px solid #d8e5f2!important;
+ border-left:5px solid #3478b8!important;
  border-right:0!important;
- border-radius:8px!important;
- line-height:1.65!important;
+ border-radius:9px!important;
+ background:linear-gradient(100deg,#e8f2ff 0%,#f0f7ff 55%,#f8fbff 100%)!important;
+ color:#174b7a!important;
+ font-size:15px!important;
+ font-weight:800!important;
+ line-height:1.7!important;
+ box-shadow:0 2px 6px rgba(38,83,130,.09)!important;
 }
-body.in-reader .hadith .footnote .footnote-text .note-section-heading:first-child {
- margin-top:3px!important;
+body.in-reader .hadith .footnote .footnote-text .note-heading-hanafi {
+ background:linear-gradient(100deg,#e5f6e9,#f4fbf5)!important;
+ border-color:#cce8d2!important;border-left:5px solid #26834b!important;color:#17633f!important;
 }
+body.in-reader .hadith .footnote .footnote-text .note-heading-shafii {
+ background:linear-gradient(100deg,#e8f1ff,#f5f8ff)!important;
+ border-color:#d2e0f5!important;border-left:5px solid #397ac0!important;color:#245b91!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-heading-maliki {
+ background:linear-gradient(100deg,#fff2dc,#fffaf0)!important;
+ border-color:#f0dfbf!important;border-left:5px solid #b77a2d!important;color:#80501b!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-heading-hanbali {
+ background:linear-gradient(100deg,#f2eaff,#faf7ff)!important;
+ border-color:#e1d4f1!important;border-left:5px solid #8962b1!important;color:#67458b!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-heading-source {
+ background:linear-gradient(100deg,#fff0e2,#fff9f2)!important;
+ border-color:#f0ddc8!important;border-left:5px solid #c17b32!important;color:#80501b!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-heading-practice,
+body.in-reader .hadith .footnote .footnote-text .note-heading-learning {
+ background:linear-gradient(100deg,#e2f7f4,#f3fbfa)!important;
+ border-color:#c9e9e4!important;border-left:5px solid #278d86!important;color:#176c68!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-heading-explain {
+ background:linear-gradient(100deg,#f1eaff,#faf7ff)!important;
+ border-color:#dfd2f1!important;border-left:5px solid #8d65b4!important;color:#69458d!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-heading-important,
+body.in-reader .hadith .footnote>.note-section-heading.note-heading-important {
+ background:linear-gradient(100deg,#e1f4ef,#f3fbf8)!important;
+ border-color:#c9e7df!important;border-left:5px solid #258675!important;color:#145f54!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-heading-general {
+ background:linear-gradient(100deg,#e8f4f8,#f5fafc)!important;
+ border-color:#d0e5eb!important;border-left:5px solid #4a879b!important;color:#285d70!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-section-heading:first-child {margin-top:3px!important;}
 body.in-reader .hadith .footnote .footnote-text .note-line,
 body.in-reader .hadith .footnote .footnote-text .note-paragraph {
- display:block!important;
- float:none!important;
- width:100%!important;
- box-sizing:border-box!important;
- margin:0 0 16px!important;
- padding:0 2px 12px!important;
- border-bottom:1px solid #e2eee9!important;
- line-height:2!important;
+ display:block!important;float:none!important;width:100%!important;box-sizing:border-box!important;
+ margin:0 0 16px!important;padding:0 2px 12px!important;
+ border-bottom:1px solid #e2eee9!important;line-height:2!important;
 }
 body.in-reader .hadith .footnote .footnote-text .note-pair {
- display:flex!important;
- direction:rtl!important;
- text-align:right!important;
- justify-content:flex-start!important;
- margin:5px 0 12px!important;
+ display:flex!important;direction:rtl!important;text-align:right!important;
+ justify-content:flex-start!important;margin:5px 0 12px!important;
 }
 </style>
 </head><body>
