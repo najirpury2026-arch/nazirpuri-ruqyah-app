@@ -955,19 +955,49 @@ async function selectChapter(k){
   }
   const list=$('hadithList');
   if(!list||loadToken!==datasetChapterLoadToken)return;
-  list.innerHTML=rows.map(h=>hadithCard(h,h.hadith_id)).join('');
+  // Render in small batches because each card also builds a word-by-word panel.
+  // This prevents large Muwatta chapters from freezing the Android WebView.
+  const renderBatchSize=10;
+  let activeRows=rows,renderedCount=0;
+  const renderNextBatch=()=>{
+   if(loadToken!==datasetChapterLoadToken||!list.isConnected)return;
+   const batch=activeRows.slice(renderedCount,renderedCount+renderBatchSize);
+   if(batch.length)list.insertAdjacentHTML('beforeend',batch.map(h=>hadithCard(h,h.hadith_id)).join(''));
+   renderedCount+=batch.length;
+   const oldMore=$('loadMoreDatasetHadiths');if(oldMore)oldMore.remove();
+   if(renderedCount<activeRows.length){
+    const more=document.createElement('button');more.id='loadMoreDatasetHadiths';more.type='button';more.className='go';
+    more.style.cssText='display:block;margin:12px auto 20px;max-width:100%';
+    more.textContent='আরও '+bn(Math.min(renderBatchSize,activeRows.length-renderedCount))+'টি হাদীস দেখুন';
+    more.onclick=renderNextBatch;
+    list.insertAdjacentElement('afterend',more);
+   }
+   const status=$('riyadVocalizeStatus');
+   if(status&&current?.id==='muwatta')status.textContent='দেখানো হচ্ছে '+bn(renderedCount)+' / '+bn(activeRows.length)+'টি হাদীস';
+  };
+  const showRows=nextRows=>{
+   activeRows=nextRows;renderedCount=0;list.innerHTML='';
+   const oldMore=$('loadMoreDatasetHadiths');if(oldMore)oldMore.remove();
+   if(!activeRows.length){list.innerHTML='<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';return;}
+   renderNextBatch();
+  };
+  showRows(rows);
   if(banglaAutoBooks.has(current.id)){
    const bookId=current.id;
    const translationStatus=$('riyadVocalizeStatus');
    ensureBookBanglaTranslations(rows,current.id,message=>{if(loadToken===datasetChapterLoadToken&&translationStatus)translationStatus.textContent=message;}).then(result=>{
     if(loadToken!==datasetChapterLoadToken||current?.id!==bookId)return;
-    list.innerHTML=rows.map(h=>hadithCard(h,h.hadith_id)).join('');
+    showRows(activeRows);
     if(translationStatus)translationStatus.textContent=result.failed
      ?'কিছু হাদীসের স্বয়ংক্রিয় বাংলা ভাবানুবাদ তৈরি হয়নি ('+bn(result.failed)+'টি)। ইন্টারনেট সংযোগ রেখে পরে আবার খুলুন।'
      :'বাংলা স্বয়ংক্রিয় ভাবানুবাদ প্রস্তুত। অনুবাদগুলো যাচাই করা হয়নি।';
    }).catch(error=>{if(loadToken===datasetChapterLoadToken&&translationStatus)translationStatus.textContent='বাংলা ভাবানুবাদ তৈরি করা যায়নি: '+(error?.message||'ইন্টারনেট সংযোগ পরীক্ষা করুন');});
   }
-  $('hadithSearch').onclick=()=>{const q=normalizeHadithSearch($('hadithTextQ').value);const found=rows.filter(h=>normalizeHadithSearch([h.ar,h.bn,h.en,h.narrator].join(' ')).includes(q));$('hadithList').innerHTML=found.map(h=>hadithCard(h,h.hadith_id)).join('')||'<div class="status">কোনো মিল পাওয়া যায়নি</div>';};
+  $('hadithSearch').onclick=()=>{
+   const q=normalizeHadithSearch($('hadithTextQ').value);
+   const found=q?rows.filter(h=>normalizeHadithSearch([h.ar,h.bn,h.en,h.narrator].join(' ')).includes(q)):rows;
+   showRows(found);
+  };
   $('hadithTextQ').addEventListener('keydown',e=>{if(e.key==='Enter') $('hadithSearch').click()});
   $('loading').textContent='অধ্যায়ে '+bn(rows.length)+'টি হাদীস';return;
  }
