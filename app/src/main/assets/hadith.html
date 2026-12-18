@@ -2318,14 +2318,14 @@ function footnoteTextHtml(value){
  for(const [bnTerm,arTerm] of Object.entries(ArabicTermMap))clean=clean.replace(new RegExp(bnTerm,'g'),arTerm);
  clean=clean.replace(/\*\*/g,'').replace(/\u00a0|&nbsp;/gi,' ');
  // Convert HTML/editor line-break markup and Unicode paragraph separators into real lines.
- clean=clean.replace(/<br\\s*\\/?\\s*>/gi,'\\n').replace(/<\\/(?:p|div|li|h[1-6])\\s*>/gi,'\\n').replace(/<[^>]+>/g,' ');
- clean=clean.replace(/&lt;br\\s*\\/?&gt;/gi,'\\n').replace(/[\\u2028\\u2029]/g,'\\n').replace(/\\r\\n?/g,'\\n');
+ clean=clean.replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/(?:p|div|li|h[1-6])\s*>/gi,'\n').replace(/<[^>]+>/g,' ');
+ clean=clean.replace(/&lt;br\s*\/?&gt;/gi,'\n').replace(/[\u2028\u2029]/g,'\n').replace(/\r\n?/g,'\n');
  // Normalize the split title words regardless of whether the source used a newline, HTML break, or repeated spaces.
- clean=clean.replace(/গুরুত্বপূর্ণ[\\s\\u200B]+টিকা/gu,'গুরুত্বপূর্ণ টিকা');
- clean=clean.replace(/বর্ণনার[\\s\\u200B]+ধরন/gu,'বর্ণনার ধরন');
- clean=clean.replace(/হাদীসের[\\s\\u200B]+মূল[\\s\\u200B]+বক্তব্য/gu,'হাদীসের মূল বক্তব্য');
- clean=clean.replace(/আমল[\\s\\u200B]+ও[\\s\\u200B]+শিক্ষা/gu,'আমল ও শিক্ষা');
- clean=clean.replace(/সমান্তরাল[\\s\\u200B]+সূত্র/gu,'সমান্তরাল সূত্র');
+ clean=clean.replace(/গুরুত্বপূর্ণ[\s\u200B]+টিকা/gu,'গুরুত্বপূর্ণ টিকা');
+ clean=clean.replace(/বর্ণনার[\s\u200B]+ধরন/gu,'বর্ণনার ধরন');
+ clean=clean.replace(/হাদীসের[\s\u200B]+মূল[\s\u200B]+বক্তব্য/gu,'হাদীসের মূল বক্তব্য');
+ clean=clean.replace(/আমল[\s\u200B]+ও[\s\u200B]+শিক্ষা/gu,'আমল ও শিক্ষা');
+ clean=clean.replace(/সমান্তরাল[\s\u200B]+সূত্র/gu,'সমান্তরাল সূত্র');
  // Join headings that were split by an editor or source line-wrap.
  // Bengali letters are not recognized by JavaScript's \b, so use whitespace/end checks.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:হাদীসের|সমান্তরাল|আমল\s*ও|বর্ণনার|মূল)(?:\s|$))/gu,'$1 ');
