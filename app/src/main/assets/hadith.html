@@ -2367,14 +2367,14 @@ function footnoteTextHtml(value){
   const m=part.match(/^((?:[০-৯0-9]+[.)।]\s*)?)(ফিকহি|দলিল|আমল|হাদীসের|গুরুত্বপূর্ণ|বর্ণনার)$/u);
   if(m){
    const prefix=m[1],word=m[2],next=rawLines[i+1]||'';
-   if(word==='ফিকহি'&&/^ব্যাখ্যা$/u.test(next)) part=prefix+word+' '+take();
-   else if(word==='দলিল'&&/^ও$/u.test(next)){
+   if(word==='ফিকহি'&&/^ব্যাখ্যা[:：]?$/u.test(next)) part=prefix+word+' '+take();
+   else if(word==='দলিল'&&/^ও[:：]?$/u.test(next)){
     part=prefix+word+' '+take();
-    if(/^সমান্তরাল$/u.test(rawLines[i+1]||''))part+=' '+take();
-    if(/^সূত্র$/u.test(rawLines[i+1]||''))part+=' '+take();
-   }else if(word==='আমল'&&/^ও$/u.test(next)){
+    if(/^সমান্তরাল[:：]?$/u.test(rawLines[i+1]||''))part+=' '+take();
+    if(/^সূত্র[:：]?$/u.test(rawLines[i+1]||''))part+=' '+take();
+   }else if(word==='আমল'&&/^ও[:：]?$/u.test(next)){
     part=prefix+word+' '+take();
-    if(/^শিক্ষা$/u.test(rawLines[i+1]||''))part+=' '+take();
+    if(/^শিক্ষা[:：]?$/u.test(rawLines[i+1]||''))part+=' '+take();
    }else if(word==='হাদীসের'&&/^মূল$/u.test(next)){
     part=prefix+word+' '+take();
     if(/^বক্তব্য$/u.test(rawLines[i+1]||''))part+=' '+take();
@@ -2410,7 +2410,7 @@ function footnoteTextHtml(value){
    // Complete heading; keep it as one indivisible heading below.
   } else if(/^(?:[০-৯0-9]+[.)।]\s*)?হাদীসের$/u.test(line)&&/^মূল(?:\s|$)/u.test(next())){
    line+=' '+rawLines[++i].trim();
-   if(/^বক্তব্য(?:\s|$)/u.test(next())) line+=' '+rawLines[++i].trim();
+   if(/^বক্তব্য(?:\s|[:：]|$)/u.test(next())) line+=' '+rawLines[++i].trim();
   } else if(/^মূল$/u.test(line)&&/^ب?বক্তব্য(?:\s|$)/u.test(next())) line+=' '+rawLines[++i].trim();
   lines.push(line);
  }
