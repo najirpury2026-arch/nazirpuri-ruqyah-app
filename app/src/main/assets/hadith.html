@@ -711,18 +711,30 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  const crossReferences=data&&data.crossReferences&&typeof data.crossReferences==='object'?data.crossReferences:{};
  const importantNotes=data&&data.importantNotes&&typeof data.importantNotes==='object'?data.importantNotes:{};
  let applied=0,notesApplied=0;
+ // Chapter files are ordered by their chapter-local hadith number. Use that
+ // ordinal as a final key fallback when an upstream record ID is absent or
+ // differs, while preserving every curated note verbatim.
+ const chapterOrdinals=new Map();
  for(const h of rows){
-  const key=String(h.chapterId||1)+':'+String(h.local_id||h.hadith_id||'');
-  const arabic=arabicEntries[key];
+  const chapterId=String(Number(h.chapterId||h.chapter?.chapter_number||1));
+  const ordinal=(chapterOrdinals.get(chapterId)||0)+1;
+  chapterOrdinals.set(chapterId,ordinal);
+  const ids=[h.local_id,h.hadith_id,ordinal].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
+  const keys=[...new Set(ids.map(id=>chapterId+':'+id))];
+  const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
+  const arabicKey=keys.find(candidate=>typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim());
+  const arabic=arabicKey?arabicEntries[arabicKey]:'';
   if(typeof arabic==='string'&&arabic.trim())h.ar=arabic.trim();
-  const topicTitle=(data&&data.titles&&typeof data.titles==='object')?data.titles[key]:'';
+  const topicKey=keys.find(candidate=>typeof data?.titles?.[candidate]==='string'&&data.titles[candidate].trim())||key;
+  const topicTitle=(data&&data.titles&&typeof data.titles==='object')?data.titles[topicKey]:'';
   if(typeof topicTitle==='string'&&topicTitle.trim())h.topicTitle=topicTitle.trim();
-  if(Array.isArray(crossReferences[key]))h.crossReferences=crossReferences[key];
-  const curatedNote=importantNotes[key];
-  // Preserve the original curated note verbatim in the renderer's existing note field.
-  // No text is added, rewritten, shortened, or duplicated.
+  const crossKey=keys.find(candidate=>Array.isArray(crossReferences[candidate]));
+  if(crossKey)h.crossReferences=crossReferences[crossKey];
+  const noteKey=keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim());
+  const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;notesApplied++;}
-  const translation=entries[key];
+  const translationKey=keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim());
+  const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
    h.bn=translation.trim();
    h.bnTranslationType='independent-draft';
@@ -747,21 +759,20 @@ async function ensureMuwattaNotesForRows(rows){
   if(Object.keys(arabicEntries).length)curatedMuwattaArabicEntries=arabicEntries;
  }
  let applied=0,arabicApplied=0;
+ const chapterOrdinals=new Map();
  for(const h of rows){
-  const chapters=[selectedChapter,h.chapterId,h.chapter&&h.chapter.chapter_number].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='');
-  const ids=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='');
-  let found='',arabic='';
-  for(const chapter of chapters){
-   for(const id of ids){
-    const key=String(Number(chapter))+':'+String(Number(id));
-    if(!found){const candidate=notes[key];if(typeof candidate==='string'&&candidate.trim())found=candidate;}
-    if(!arabic){const candidate=arabicEntries&&arabicEntries[key];if(typeof candidate==='string'&&candidate.trim())arabic=candidate.trim();}
-    if(found&&arabic)break;
-   }
-   if(found&&arabic)break;
-  }
+  const chapterCandidates=[selectedChapter,h.chapterId,h.chapter&&h.chapter.chapter_number].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
+  const chapter=chapterCandidates[0]||'1';
+  const ordinal=(chapterOrdinals.get(chapter)||0)+1;
+  chapterOrdinals.set(chapter,ordinal);
+  const ids=[h.local_id,h.hadith_id,ordinal].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
+  const keys=[...new Set(chapterCandidates.flatMap(ch=>ids.map(id=>ch+':'+id)))];
+  const noteKey=keys.find(key=>typeof notes[key]==='string'&&notes[key].trim());
+  const arabicKey=keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim());
+  const found=noteKey?notes[noteKey]:'';
+  const arabic=arabicKey?String(arabicEntries[arabicKey]).trim():'';
   if(found){h.note=found;applied++;}
-  if(arabic&&!String(h.ar||'').trim()){h.ar=arabic;arabicApplied++;}
+  if(arabic){h.ar=arabic;arabicApplied++;}
  }
  return applied;
 }
