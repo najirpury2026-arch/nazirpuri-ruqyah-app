@@ -370,25 +370,6 @@ body.in-reader .hadith .footnote .note-section .note-bn{
 }
 </style>
 
-<style id="muwatta-chapter-one-bangla-layout-v1">
-/* Chapter 1: keep Bengali prose in natural reading flow; avoid stretched word spacing. */
-.hadith .hbn.muwatta-chapter-one-bn{
- direction:ltr!important;
- text-align:left!important;
- text-align-last:left!important;
- text-justify:auto!important;
- word-spacing:normal!important;
- letter-spacing:normal!important;
- word-break:normal!important;
- overflow-wrap:break-word!important;
- hyphens:none!important;
- line-height:2!important;
- padding-left:10px!important;
- padding-right:10px!important;
- box-sizing:border-box!important;
- white-space:normal!important;
-}
-</style>
 
 <style id="hadith-amol-shikkha-left-align-v2">
 /* Bengali subpoints: stable left marker column and natural left-to-right text flow. */
@@ -415,26 +396,27 @@ body.in-reader .hadith .footnote .footnote-text .note-subpoint-text{
 }
 </style>
 
-<style id="muwatta-chapter-one-bangla-layout-v2">
-/* Chapter 1: render the saved Bengali translation as a clean, standalone reading paragraph. */
+<style id="muwatta-bengali-translation-layout-v3">
+/* Uniform, readable Bengali layout for Muwatta chapter translations. */
 .hadith .hbn.muwatta-chapter-one-bn{
  direction:ltr!important;
- text-align:justify!important;
- text-align-last:start!important;
- text-justify:inter-word!important;
+ unicode-bidi:plaintext!important;
+ text-align:left!important;
+ text-align-last:left!important;
+ text-justify:auto!important;
  word-spacing:normal!important;
  letter-spacing:normal!important;
  word-break:normal!important;
- overflow-wrap:anywhere!important;
+ overflow-wrap:break-word!important;
  hyphens:none!important;
- line-height:2.05!important;
- padding:12px 14px!important;
- margin:7px 0 14px!important;
+ line-height:1.95!important;
+ padding:10px 12px!important;
+ margin:8px 0 12px!important;
  box-sizing:border-box!important;
  white-space:normal!important;
  background:#f7faf8!important;
  border:1px solid #e1ebe6!important;
- border-radius:10px!important;
+ border-radius:9px!important;
  color:#203f38!important;
  font-size:18px!important;
 }
