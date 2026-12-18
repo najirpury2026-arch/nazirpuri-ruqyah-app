@@ -370,6 +370,26 @@ body.in-reader .hadith .footnote .note-section .note-bn{
 }
 </style>
 
+<style id="muwatta-chapter-one-bangla-layout-v1">
+/* Chapter 1: keep Bengali prose in natural reading flow; avoid stretched word spacing. */
+.hadith .hbn.muwatta-chapter-one-bn{
+ direction:ltr!important;
+ text-align:left!important;
+ text-align-last:left!important;
+ text-justify:auto!important;
+ word-spacing:normal!important;
+ letter-spacing:normal!important;
+ word-break:normal!important;
+ overflow-wrap:break-word!important;
+ hyphens:none!important;
+ line-height:2!important;
+ padding-left:10px!important;
+ padding-right:10px!important;
+ box-sizing:border-box!important;
+ white-space:normal!important;
+}
+</style>
+
 <style id="hadith-amol-shikkha-left-align-v2">
 /* Bengali subpoints: stable left marker column and natural left-to-right text flow. */
 body.in-reader .hadith .footnote .footnote-text .note-subpoint{
@@ -3060,7 +3080,7 @@ function hadithCard(h,n){
  // Prefer the canonical chapter/local-number note so an empty or stale row field cannot mask the saved full note.
  const noteText=isMuwattaBook?(directCuratedNote||(typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
- const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn">'+bnHtml+'</div>':'<div class="hbn">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
+ const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">'+bnHtml+'</div>':'<div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
  const crossRefRaw=h.crossReferences||h.cross_references||h.otherReferences||h.other_references||h.takhrij||h.references||h.sources;
  const crossRefItems=Array.isArray(crossRefRaw)?crossRefRaw:(typeof crossRefRaw==='string'&&crossRefRaw.trim()?[crossRefRaw]:[]);
  const crossRefHtml=crossRefItems.map(item=>{
