@@ -441,6 +441,49 @@ body.in-reader .hadith .footnote .footnote-text .note-subpoint-text{
  font-size:18px!important;
 }
 </style>
+<style id="muwatta-footnote-bengali-spacing-fix-v1">
+/* Bengali note text must not be justified: WebView expands inter-word gaps on short lines. */
+body.in-reader .hadith .footnote,
+body.in-reader .hadith .footnote>.footnote-text,
+body.in-reader .hadith .footnote-text .note-line,
+body.in-reader .hadith .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote-text .note-subpoint,
+body.in-reader .hadith .footnote-text .note-subpoint-text,
+body.in-reader .hadith .footnote-text .note-bn,
+body.in-reader .hadith .footnote-text .note-section-heading {
+ direction:ltr!important;
+ text-align:left!important;
+ text-align-last:left!important;
+ word-spacing:normal!important;
+ letter-spacing:normal!important;
+ white-space:normal!important;
+ font-kerning:normal!important;
+}
+body.in-reader .hadith .footnote>.footnote-text{
+ line-height:1.85!important;
+ overflow-wrap:break-word!important;
+ word-break:normal!important;
+}
+body.in-reader .hadith .footnote-text .note-line,
+body.in-reader .hadith .footnote-text .note-paragraph{
+ width:100%!important;
+ margin:0 0 9px!important;
+ line-height:1.85!important;
+ overflow-wrap:break-word!important;
+}
+body.in-reader .hadith .footnote-text .note-section-heading{
+ width:100%!important;
+ max-width:100%!important;
+ white-space:normal!important;
+ overflow-wrap:break-word!important;
+}
+body.in-reader .hadith .footnote-text .note-ar,
+body.in-reader .hadith .footnote-text .note-pair .note-ar{
+ direction:rtl!important;
+ text-align:right!important;
+ unicode-bidi:isolate!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
