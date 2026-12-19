@@ -1523,6 +1523,31 @@ async function enrichArabicChapterTitles(book,meta,openToken){
  try{if(window.AndroidHadith&&book.meta)AndroidHadith.saveCachedJson(book.meta,JSON.stringify(meta));}catch(e){}
  return meta;
 }
+async function enrichBanglaChapterTitles(book,meta,openToken){
+ if(!book||!meta||!window.AndroidHadith||!AndroidHadith.getCachedTranslation||!AndroidHadith.saveCachedTranslation)return meta;
+ const keys=Object.keys(meta).filter(k=>/^\\d+[a-z]?$/i.test(k)&&meta[k]&&meta[k].titleAr);
+ const missing=[];
+ keys.forEach(k=>{
+  const item=meta[k],cacheKey='chapter-title-bn:'+book.id+':'+k;
+  if(item.titleBn&&/[\\u0980-\\u09FF]/.test(item.titleBn))return;
+  try{const cached=AndroidHadith.getCachedTranslation(cacheKey);if(cached&&/[\\u0980-\\u09FF]/.test(cached)){item.titleBn=cached;return;}}catch(e){}
+  missing.push({key:k,item,cacheKey});
+ });
+ if(!missing.length)return meta;
+ try{await prepareMuwattaTranslationModel()}catch(error){console.warn('Chapter title translation model:',error);return meta;}
+ for(const entry of missing){
+  if(openToken!==bookOpenToken||current!==book)return meta;
+  try{
+   const translated=await translateMuwattaArabic(entry.item.titleAr);
+   if(translated&&/[\\u0980-\\u09FF]/.test(translated)){
+    entry.item.titleBn=translated;
+    try{AndroidHadith.saveCachedTranslation(entry.cacheKey,translated)}catch(e){}
+   }
+  }catch(error){console.warn('Chapter title translation failed:',book.id,entry.key,error)}
+ }
+ try{if(book.meta)AndroidHadith.saveCachedJson(book.meta,JSON.stringify(meta))}catch(e){}
+ return meta;
+}
 async function loadGlobalApiBookMeta(book){
  return bookMetaPromises[book.id]||(bookMetaPromises[book.id]=fetchHadithJson(book.meta));
 }
@@ -2204,7 +2229,7 @@ if(current.dataset){
   // Dataset-backed books also need Arabic chapter headings enriched before rendering.
   // The same metadata then appears in the chapter list and at the top of the chapter reader.
   if(arabicChapterSourceFolders[current.id]){
-   try{await enrichArabicChapterTitles(current,metaData,openToken)}catch(chapterTitleError){console.warn('Arabic chapter title enrichment:',chapterTitleError)}
+   try{await enrichArabicChapterTitles(current,metaData,openToken);await enrichBanglaChapterTitles(current,metaData,openToken)}catch(chapterTitleError){console.warn('Chapter title enrichment:',chapterTitleError)}
    if(openToken!==bookOpenToken||current!==requestedBook)return;
   }
   renderChapters();return;
