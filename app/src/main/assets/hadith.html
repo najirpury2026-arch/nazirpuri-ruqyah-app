@@ -47,6 +47,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader
 .note-heading-practice{color:#176c68!important;background:#e7f5f3!important;border-left-color:#278d86!important}
 .note-heading-learning{color:#98521e!important;background:#fff1e6!important;border-left-color:#d27a37!important}
 .note-heading-explain{color:#69458d!important;background:#f3edfa!important;border-left-color:#8d65b4!important}
+.note-heading-wordmeaning{color:#145f54!important;background:linear-gradient(110deg,#e2f5ed 0%,#f0f8ff 100%)!important;border-left:5px solid #21866f!important;border-radius:10px!important;box-shadow:0 2px 8px #145f5418!important;padding:9px 12px!important;letter-spacing:0!important}
 .note-heading-important{color:#145f54!important;background:#e5f4ef!important;border-left-color:#258675!important}
 .note-heading-general{color:#285d70!important;background:#eaf4f7!important;border-left-color:#4a879b!important}
 .footnote-text{display:block!important;margin:0 0 12px!important;padding:0 2px 5px!important;color:#405e56!important;line-height:1.95!important;white-space:normal!important}
@@ -3633,7 +3634,7 @@ function footnoteTextHtml(value){
  // Preserve bold HTML section titles before the general HTML cleaner strips their tags.
  // Saved Muwatta notes commonly store each topic as <b>১. শিরোনাম:</b>.
  let source=String(value==null?'':value);
- const savedHeadingNames='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
+ const savedHeadingNames='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  source=source.replace(/<(b|strong)\b[^>]*>([\s\S]*?)<\/\1>/giu,(whole,tag,inner)=>{
   const title=inner.replace(/<[^>]+>/g,'').replace(/&nbsp;/gi,' ').trim().replace(/[:：]+$/u,'').trim();
   const valid=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?(?:'+savedHeadingNames+')$','u').test(title);
@@ -3642,6 +3643,8 @@ function footnoteTextHtml(value){
  let clean=cleanHadithDecorations(source);
  // Normalize lexical explanation headings to the requested label.
  clean=clean.replace(/শব্দের[\s\u200B]+(?:ব্যাখ্যা|অর্থ)/gu,'শব্দার্থ');
+ // Canonicalize lexical-explanation section names so they render as a designed heading.
+ clean=clean.replace(/(?:শব্দের[\s\u200B]+(?:ব্যাখ্যা|অর্থ)|শব্দার্থ|শব্দে[\s\u200B]+শব্দে[\s\u200B]+মর্ম|আরবি[\s\u200B]+বাক্যের[\s\u200B]+ব্যাখ্যা)/gu,'শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা');
  // Consume the Bengali locative suffix when this term is rendered in Arabic, so it cannot remain as a stray "ে" after the Arabic word.
  clean=clean.replace(/ইস্তিজমার[ে]?/gu,'اِسْتِجْمَار');
  const ArabicTermMap={'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار','ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة','আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم','আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ','খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'};
@@ -3678,7 +3681,7 @@ function footnoteTextHtml(value){
  clean=clean.replace(/(বর্ণনার)\s*\n\s*(ধরন)(?=\s|$)/gu,'$1 $2');
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(হাদীসের\s*মূল\s*বক্তব্য|মূল\s*বক্তব্য|শব্দার্থ|বিস্তারিত\s*ব্যাখ্যা|ব্যাখ্যা|শানে\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\s*ও\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|সমান্তরাল\s*সূত্র|অন্যান্য\s*মাযহাব|হানাফি\s*মাযহাব)(?=\s|[:：]|$)/gu,'$1 $2');
  // A heading starts a new block even if its number or title follows another sentence.
- const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
+ const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  const titleSource='(?:'+names+')';
  // Only split a numbered heading as a whole. The former optional-number matcher could
  // restart at a suffix word (e.g. ব্যাখ্যা or সমান্তরাল সূত্র) and split one title.
@@ -3766,7 +3769,7 @@ function footnoteTextHtml(value){
   if(/দলিল|সূত্র|রেফারেন্স|সমান্তরাল/u.test(t))return 'note-heading-evidence';
   if(/শিক্ষা|করণীয়|করণীয়/u.test(t))return 'note-heading-learning';
   if(/সতর্কতা|সাবধানতা/u.test(t))return 'note-heading-warning';
-  if(/শব্দার্থ|শব্দের/u.test(t))return 'note-heading-explain';
+  if(/শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের/u.test(t))return 'note-heading-wordmeaning';
   if(/উপসংহার|সারকথা/u.test(t))return 'note-heading-summary';
   if(/গুরুত্বপূর্ণ|হাদীসের/u.test(t))return 'note-heading-important';
   return 'note-heading-general';
