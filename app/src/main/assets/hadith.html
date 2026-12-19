@@ -3773,6 +3773,25 @@ function footnoteTextHtml(value){
   } else if(/^মূল$/u.test(line)&&/^ب?বক্তব্য(?:\s|$)/u.test(next())) line+=' '+rawLines[++i].trim();
   lines.push(line);
  }
+ // Merge the exact split heading pattern before any card/section is created:
+ // "৮. আমল" + "ও" + "৯. শিক্ষা" must become one "আমল ও শিক্ষা" heading.
+ // Keep the first serial and discard the standalone conjunction and second serial.
+ const mergedHeadingLines=[];
+ for(let i=0;i<lines.length;i++){
+  const current=String(lines[i]||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
+  const currentMatch=current.match(/^([০-৯0-9]+[.)।]\\s*)?আমল\\s*[:：]?$/u);
+  if(currentMatch){
+   const conjunction=String(lines[i+1]||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
+   const nextHeading=String(lines[i+2]||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
+   if(/^ও\\s*[:：]?$/u.test(conjunction) && /^(?:[০-৯0-9]+[.)।]\\s*)?শিক্ষা\\s*[:：]?$/u.test(nextHeading)){
+    mergedHeadingLines.push((currentMatch[1]||'')+'আমল ও শিক্ষা:');
+    i+=2;
+    continue;
+   }
+  }
+  mergedHeadingLines.push(current);
+ }
+ lines.splice(0,lines.length,...mergedHeadingLines);
  const isArabicLine=s=>/^[\p{Script=Arabic}\p{M}\u0640\s،؛,.!?()\[\]{}]+$/u.test(s)&&/[\p{Script=Arabic}]/u.test(s);
  const pair=(term,meaning)=>'<div class="note-pair" dir="ltr"><span class="note-ar" lang="ar" dir="rtl">'+esc(term.trim())+'</span><span class="note-equals">=</span><span class="note-bn" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;text-align-last:left!important;writing-mode:horizontal-tb!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(meaning.trim())+'</span></div>';
  const headingClass=title=>{
