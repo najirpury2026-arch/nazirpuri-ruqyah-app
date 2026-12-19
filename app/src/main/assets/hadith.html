@@ -3640,6 +3640,8 @@ function footnoteTextHtml(value){
   return valid?'\n'+title+':\n':whole;
  });
  let clean=cleanHadithDecorations(source);
+ // Normalize lexical explanation headings to the requested label.
+ clean=clean.replace(/শব্দের[\s\u200B]+(?:ব্যাখ্যা|অর্থ)/gu,'শব্দার্থ');
  // Consume the Bengali locative suffix when this term is rendered in Arabic, so it cannot remain as a stray "ে" after the Arabic word.
  clean=clean.replace(/ইস্তিজমার[ে]?/gu,'اِسْتِجْمَار');
  const ArabicTermMap={'ইস্তিনশাক':'اِسْتِنْشَاق','ইস্তিনসাক':'اِسْتِنْثَار','ইস্তিনসার':'اِسْتِنْثَار','ইস্তিজমার':'اِسْتِجْمَار','ইতার':'وِتْر','ইস্তিতাবা':'اِسْتِطَابَة','আহজার':'أَحْجَار','কাসসী':'الْقَسِّيّ','তাখাত্তুম':'تَخَتُّم','আত-তাহূর':'الطَّهُور','তাহূর':'طَهُور','মাইতাতুহু':'مَيْتَتُهُ','খুফাইন':'الْخُفَّيْنِ','রাআফা':'رَعَفَ','ইনসারাফ':'انْصَرَفَ','বালাগাহু':'بَلَغَهُ'};
