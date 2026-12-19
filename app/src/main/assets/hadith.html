@@ -4238,4 +4238,57 @@ body.in-reader .hadith .har{
   word-spacing:normal!important;
 }
 </style>
+
+<style id="bilingual-typography-justify-v2">
+/* Arabic and Bengali: consistent, readable typography and justified paragraph edges. */
+.hadith .har,
+body.in-reader .hadith .har{
+  display:block!important;width:100%!important;max-width:100%!important;
+  direction:rtl!important;unicode-bidi:plaintext!important;
+  text-align:justify!important;text-justify:inter-word!important;
+  text-align-last:right!important;line-height:2.15!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
+  font-size:clamp(22px,5.8vw,27px)!important;
+  color:#173f38!important;word-spacing:.02em!important;
+  overflow-wrap:break-word!important;
+}
+.hadith .hbn,
+body.in-reader .hadith .hbn{
+  display:block!important;width:100%!important;max-width:100%!important;
+  direction:ltr!important;unicode-bidi:plaintext!important;
+  text-align:justify!important;text-justify:inter-word!important;
+  text-align-last:left!important;line-height:2.05!important;
+  font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
+  font-size:clamp(16px,4.2vw,19px)!important;
+  color:#254b43!important;overflow-wrap:break-word!important;
+}
+.footnote-text,.footnote-text .note-paragraph,.footnote-text .note-subpoint-text,
+.note-line,.note-bn{
+  direction:ltr!important;text-align:justify!important;
+  text-justify:inter-word!important;text-align-last:left!important;
+  line-height:1.95!important;
+}
+.footnote-text .note-ar-line{
+  direction:rtl!important;unicode-bidi:embed!important;
+  text-align:justify!important;text-justify:inter-word!important;
+  text-align-last:right!important;line-height:2.1!important;
+}
+.footnote-text .note-ar{
+  font-family:'Noorehuda','NoorehudaHadith','Noto Naskh Arabic',serif!important;
+  color:#205b4c!important;line-height:2!important;
+}
+.book-intro-page .intro-section p:not(.intro-full-ar){
+  direction:ltr!important;text-align:justify!important;
+  text-justify:inter-word!important;text-align-last:left!important;
+  line-height:2!important;font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
+  font-size:16px!important;color:#294b43!important;
+}
+.book-intro-page .intro-section .intro-full-ar{
+  direction:rtl!important;unicode-bidi:plaintext!important;
+  text-align:justify!important;text-justify:inter-word!important;
+  text-align-last:right!important;line-height:2.15!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
+  font-size:22px!important;color:#185b49!important;
+}
+</style>
 </body></html>
