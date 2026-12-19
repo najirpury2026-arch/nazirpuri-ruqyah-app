@@ -1968,7 +1968,7 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261219a';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261220a';
  const data=await fetchFreshMuwattaNotes(url);
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  curatedMuwattaImportantNotes=data.importantNotes;
