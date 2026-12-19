@@ -3634,7 +3634,7 @@ function footnoteTextHtml(value){
  // Preserve bold HTML section titles before the general HTML cleaner strips their tags.
  // Saved Muwatta notes commonly store each topic as <b>১. শিরোনাম:</b>.
  let source=String(value==null?'':value);
- const savedHeadingNames='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
+ const savedHeadingNames='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|আমলগত\\s*শিক্ষা|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমলগত\\s*শিক্ষা|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  source=source.replace(/<(b|strong)\b[^>]*>([\s\S]*?)<\/\1>/giu,(whole,tag,inner)=>{
   const title=inner.replace(/<[^>]+>/g,'').replace(/&nbsp;/gi,' ').trim().replace(/[:：]+$/u,'').trim();
   const valid=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?(?:'+savedHeadingNames+')$','u').test(title);
@@ -3788,7 +3788,7 @@ function footnoteTextHtml(value){
    addContent('<div class="note-ar-line" dir="rtl" lang="ar"><span class="note-ar" dir="rtl">'+esc(line)+'</span></div>');
    continue;
   }
-  const inline=line.match(/^([\\p{Script=Arabic}\\p{M}\\u0640\\s]+?)\\s+(?:অর্থ\\s*[:：]?|=|—|–)\\s*(.+)$/u);
+  const inline=line.match(/^[‘’“”\"']?([\\p{Script=Arabic}\\p{M}\\u0640\\s]+?)[‘’“”\"']?\\s+(?:(?:এখানে|অর্থ\\s*[:：]?|=|—|–)\\s*)(.+)$/u);
   if(inline&&/[\\p{Script=Arabic}]/u.test(inline[1])){addContent(pair(inline[1],inline[2]));continue;}
   if(/^অর্থ\\s*[:：]?$/u.test(line)&&lines[i+1]){addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">অর্থ: '+esc(lines[++i])+'</div>');continue;}
   const subpoint=line.match(/^[（(]([কখগঘঙচছজঝঞ])[）)]\\s*(.*)$/u);
@@ -3834,6 +3834,7 @@ function footnoteTextHtml(value){
   if(/বর্ণনার ধরন/u.test(title))priority=1;
   else if(/হাদীসের মূল বক্তব্য|মূল বক্তব্য/u.test(title))priority=2;
   else if(/শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের/u.test(title))priority=3;
+  else if(/আমলগত শিক্ষা/u.test(title))priority=10;
   return {block,priority,index};
  });
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
