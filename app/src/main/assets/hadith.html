@@ -1470,6 +1470,25 @@ async function loadGlobalDatasetBook(book){
   if(i>0&&i%300===0)await yieldHadithUi();
  }
 }
+const arabicChapterSourceFolders={bukhari:'bukhari',muslim:'muslim',abudawud:'abudawud',nasai:'nasai',ibnmajah:'ibnmajah'};
+const arabicChapterTitleCache={};
+async function enrichArabicChapterTitles(book,meta,openToken){
+ const folder=arabicChapterSourceFolders[book.id];
+ if(!folder||!meta||typeof meta!=='object')return meta;
+ if(arabicChapterTitleCache[book.id]){Object.entries(arabicChapterTitleCache[book.id]).forEach(([k,v])=>{if(meta[k]&&v)meta[k].titleAr=v});return meta;}
+ const keys=Object.keys(meta).filter(k=>/^\\d+$/.test(k)&&meta[k]);
+ const found={};let cursor=0;
+ const worker=async()=>{while(cursor<keys.length){const key=keys[cursor++];try{
+  const url='https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_chapter/the_9_books/'+folder+'/'+key+'.json';
+  const raw=await fetchHadithJson(url);const title=String(raw?.metadata?.arabic?.introduction||'').trim();if(title)found[key]=title;
+ }catch(e){} }};
+ await Promise.all(Array.from({length:Math.min(8,keys.length)},()=>worker()));
+ if(openToken!==bookOpenToken||current!==book)return meta;
+ arabicChapterTitleCache[book.id]=found;
+ Object.entries(found).forEach(([k,v])=>{if(meta[k])meta[k].titleAr=v});
+ try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(book.meta,JSON.stringify(meta));}catch(e){}
+ return meta;
+}
 async function loadGlobalApiBookMeta(book){
  return bookMetaPromises[book.id]||(bookMetaPromises[book.id]=fetchHadithJson(book.meta));
 }
@@ -2165,7 +2184,7 @@ try{
   if(openToken!==bookOpenToken||current!==requestedBook)return;
  }
  if(!fresh)throw new Error('অধ্যায়ের তালিকা পাওয়া যায়নি। আবার চেষ্টা করুন।');
- if(current&&current.id===id){metaData=fresh;renderChapters();$('loading').textContent='';}
+ if(current&&current.id===id){metaData=fresh;renderChapters();$('loading').textContent='';if(arabicChapterSourceFolders[current.id]){enrichArabicChapterTitles(current,fresh,openToken).then(updated=>{if(openToken===bookOpenToken&&current===requestedBook){metaData=updated;renderChapters();$('loading').textContent='';}});}}
 }catch(e){if(openToken!==bookOpenToken||current!==requestedBook)return;if(!$('chapters').children.length)$('loading').textContent='তথ্য লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'}}
 let preloadRunning={};
 async function preloadWholeBook(book){
