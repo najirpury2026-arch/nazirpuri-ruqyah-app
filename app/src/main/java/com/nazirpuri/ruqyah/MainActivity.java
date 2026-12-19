@@ -3263,38 +3263,9 @@ public class MainActivity extends Activity {
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(190,150,55)));
         root.addView(progressBar,new LinearLayout.LayoutParams(-1,dp(3)));
         webView=new WebView(this);
-        // Native touch fallback for Hadith book cards. Convert Android view
-        // coordinates using the actual WebView-to-CSS viewport ratio (rather
-        // than density/scale assumptions), then activate the card under the tap.
-        if (url != null && url.endsWith("/hadith.html")) {
-            final float[] hadithTouchDown = new float[2];
-            webView.setOnTouchListener((view, event) -> {
-                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
-                    hadithTouchDown[0] = event.getX();
-                    hadithTouchDown[1] = event.getY();
-                } else if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
-                    float dx = event.getX() - hadithTouchDown[0];
-                    float dy = event.getY() - hadithTouchDown[1];
-                    if (Math.abs(dx) < dp(18) && Math.abs(dy) < dp(18)) {
-                        final float tapX = event.getX();
-                        final float tapY = event.getY();
-                        final float viewWidth = Math.max(1f, webView.getWidth());
-                        final float viewHeight = Math.max(1f, webView.getHeight());
-                        String script = "(function(px,py,vw,vh){" +
-                            "var x=px*(window.innerWidth/ vw),y=py*(window.innerHeight/vh);" +
-                            "var e=document.elementFromPoint(x,y);" +
-                            "var c=e&&e.closest?e.closest('.book[data-id]'):null;" +
-                            "if(!c){var a=document.querySelectorAll('.book[data-id]');" +
-                            "for(var i=0;i<a.length;i++){var r=a[i].getBoundingClientRect();" +
-                            "if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){c=a[i];break;}}}" +
-                            "if(c){c.click();}" +
-                            "})(" + tapX + "," + tapY + "," + viewWidth + "," + viewHeight + ");";
-                        webView.evaluateJavascript(script, null);
-                    }
-                }
-                return false;
-            });
-        }
+        // Let Android WebView dispatch the original tap exactly once.
+        // A synthetic element.click() from ACTION_UP duplicates the WebView click
+        // and can race the asynchronous book -> chapter navigation.
         webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
         webView.addJavascriptInterface(new DuaTtsBridge(), "AndroidDuaTts");
         webView.addJavascriptInterface(new KitabBridge(), "AndroidKitab");
