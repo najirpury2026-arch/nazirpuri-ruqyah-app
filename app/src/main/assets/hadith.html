@@ -2204,10 +2204,9 @@ async function selectChapter(k){
     if(status)status.textContent='ফুলনোট/আরবি পাঠ লোডে সমস্যা: '+String(noteError&&noteError.message||noteError);
    }
   }
-  // Render in small batches because each card also builds a word-by-word panel.
-  // This prevents large Muwatta chapters from freezing the Android WebView.
-  const renderBatchSize=10;
-  let activeRows=rows,renderedCount=0,renderErrors=0;
+  // Render every narration in this chapter on the same page.
+  // Do not paginate chapter content or require a "load more" button.
+  let activeRows=rows,renderErrors=0;
   // Render each narration independently. A single malformed record or a
   // word-by-word formatter exception must never cancel the entire chapter batch.
   const renderDatasetHadithSafely=(h)=>{
@@ -2226,27 +2225,16 @@ async function selectChapter(k){
     return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'<div class="translation-label">আরবি মূল পাঠ</div><div class="status">এই হাদীসের সংরক্ষিত আরবি মূল পাঠ পাওয়া যায়নি।</div>')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';
    }
   };
-  const renderNextBatch=()=>{
-   if(loadToken!==datasetChapterLoadToken||!document.documentElement.contains(list))return;
-   const batch=activeRows.slice(renderedCount,renderedCount+renderBatchSize);
-   if(batch.length)list.insertAdjacentHTML('beforeend',batch.map(renderDatasetHadithSafely).join(''));
-   renderedCount+=batch.length;
-   const oldMore=$('loadMoreDatasetHadiths');if(oldMore)oldMore.remove();
-   if(renderedCount<activeRows.length){
-    const more=document.createElement('button');more.id='loadMoreDatasetHadiths';more.type='button';more.className='go';
-    more.style.cssText='display:block;margin:12px auto 20px;max-width:100%';
-    more.textContent='আরও '+bn(Math.min(renderBatchSize,activeRows.length-renderedCount))+'টি হাদীস দেখুন';
-    more.onclick=renderNextBatch;
-    list.insertAdjacentElement('afterend',more);
+  const showRows=nextRows=>{
+   activeRows=nextRows;list.innerHTML='';
+   if(!activeRows.length){list.innerHTML='<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';return;}
+   try{
+    list.innerHTML=activeRows.map(renderDatasetHadithSafely).join('');
+   }catch(error){
+    list.innerHTML='<div class="status">হাদীস প্রদর্শনে সমস্যা হয়েছে: '+esc(error?.message||'অজানা ত্রুটি')+'</div>';
    }
    const status=$('riyadVocalizeStatus');
-   if(status&&current?.id==='muwatta')status.textContent='দেখানো হচ্ছে '+bn(renderedCount)+' / '+bn(activeRows.length)+'টি হাদীস'+(renderErrors?' · '+bn(renderErrors)+'টি হাদীসের অতিরিক্ত বিন্যাসে সমস্যা; মূল পাঠ দেখানো হয়েছে':'');
-  };
-  const showRows=nextRows=>{
-   activeRows=nextRows;renderedCount=0;list.innerHTML='';
-   const oldMore=$('loadMoreDatasetHadiths');if(oldMore)oldMore.remove();
-   if(!activeRows.length){list.innerHTML='<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';return;}
-   renderNextBatch();
+   if(status&&current?.id==='muwatta')status.textContent='এই অধ্যায়ের '+bn(activeRows.length)+'টি হাদীস একই পেজে দেখানো হচ্ছে'+(renderErrors?' · '+bn(renderErrors)+'টি হাদীসের অতিরিক্ত বিন্যাসে সমস্যা; মূল পাঠ দেখানো হয়েছে':'');
   };
   if(!rows.length){
    list.innerHTML='<div class="status">এই অধ্যায়ের ডেটা পাওয়া যায়নি। কিতাবের ডেটা পুনরায় লোড করে আবার চেষ্টা করুন।</div>';
