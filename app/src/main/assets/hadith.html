@@ -4053,14 +4053,23 @@ async function loadHadith(n){
  // downloaded and indexed locally. Never route them through the numbered
  // remote-API loader, which can request an invalid Hadith 0 / wrong local ID.
  if(current?.topicDir||current?.dataset){
+  // Reserve the request token BEFORE awaiting note hydration. Opening another
+  // book/chapter invalidates this request; a late continuation must not reopen
+  // the previous chapter's Hadith reader over the new book directory.
+  const chapterBookId=current.id;
+  const chapterKey=String(selectedChapter||'');
+  const token=++hadithLoadToken;
+  if(!chapterKey)return;
   hadithPageMode='reader';
   if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);
-  const chapterRows=datasetRows.filter(h=>String(h.chapterId||h.chapter?.chapter_number||1)===String(selectedChapter));
+  const chapterRows=datasetRows.filter(h=>String(h.chapterId||h.chapter?.chapter_number||1)===chapterKey);
   let muwattaNoteLoadError='';
-  if(current?.id==='muwatta'){
+  if(chapterBookId==='muwatta'){
    try{await ensureMuwattaNotesForRows(chapterRows);}
    catch(noteError){muwattaNoteLoadError=String(noteError&&noteError.message||noteError);}
   }
+  // Check after every asynchronous boundary, before touching reader visibility.
+  if(token!==hadithLoadToken||!current||current.id!==chapterBookId||String(selectedChapter||'')!==chapterKey||hadithPageMode!=='reader')return;
   if(!chapterRows.length){
    $('hadiths').classList.remove('hidden');
    $('hadiths').innerHTML='<div class="detail"><button class="go" id="localHadithBack">‹ অধ্যায়ে ফিরুন</button></div><div class="status">এই অধ্যায়ের সংরক্ষিত হাদীসের তালিকা পাওয়া যায়নি। অধ্যায়টি আবার খুলুন।</div>';
@@ -4077,7 +4086,6 @@ async function loadHadith(n){
    return;
   }
   const visibleRows=chapterRows.slice(startIndex);
-  const token=++hadithLoadToken;
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
   $('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(visibleRows[0].local_id||visibleRows[0].hadith_id)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div><div class="searchrow"><input id="localHadithSearch" class="field" placeholder="এই অংশে আরবি/অনুবাদ খুঁজুন"><button class="go" id="localHadithSearchBtn" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus"></div>';
   $('hadithBack').onclick=()=>{hadithLoadToken++;selectChapter(selectedChapter);};
