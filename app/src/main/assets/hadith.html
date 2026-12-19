@@ -1470,23 +1470,57 @@ async function loadGlobalDatasetBook(book){
   if(i>0&&i%300===0)await yieldHadithUi();
  }
 }
-const arabicChapterSourceFolders={bukhari:'bukhari',muslim:'muslim',abudawud:'abudawud',nasai:'nasai',ibnmajah:'ibnmajah'};
+const arabicChapterSourceFolders={
+ bukhari:{group:'the_9_books',folder:'bukhari'},
+ muslim:{group:'the_9_books',folder:'muslim'},
+ abudawud:{group:'the_9_books',folder:'abudawud'},
+ nasai:{group:'the_9_books',folder:'nasai'},
+ ibnmajah:{group:'the_9_books',folder:'ibnmajah'},
+ tirmidhi:{group:'the_9_books',folder:'tirmidhi',matchByRange:true},
+ shamail:{group:'other_books',folder:'shamail_muhammadiyah'},
+ mishkat:{group:'other_books',folder:'mishkat_almasabih'},
+ bulugh:{group:'other_books',folder:'bulugh_almaram'},
+ adab:{group:'other_books',folder:'aladab_almufrad'}
+};
 const arabicChapterTitleCache={};
 async function enrichArabicChapterTitles(book,meta,openToken){
- const folder=arabicChapterSourceFolders[book.id];
- if(!folder||!meta||typeof meta!=='object')return meta;
- if(arabicChapterTitleCache[book.id]){Object.entries(arabicChapterTitleCache[book.id]).forEach(([k,v])=>{if(meta[k]&&v)meta[k].titleAr=v});return meta;}
- const keys=Object.keys(meta).filter(k=>/^\\d+$/.test(k)&&meta[k]);
+ const source=arabicChapterSourceFolders[book.id];
+ if(!source||!meta||typeof meta!=='object')return meta;
+ if(arabicChapterTitleCache[book.id]){
+  Object.entries(arabicChapterTitleCache[book.id]).forEach(([k,v])=>{if(meta[k]&&v)meta[k].titleAr=v});
+  return meta;
+ }
+ const keys=Object.keys(meta).filter(k=>/^\\d+[a-z]?$/i.test(k)&&meta[k]);
  const found={};let cursor=0;
- const worker=async()=>{while(cursor<keys.length){const key=keys[cursor++];try{
-  const url='https://raw.githubusercontent.com/AhmedBaset/hadith-json/main/db/by_chapter/the_9_books/'+folder+'/'+key+'.json';
-  const raw=await fetchHadithJson(url);const title=String(raw?.metadata?.arabic?.introduction||'').trim();if(title)found[key]=title;
- }catch(e){} }};
- await Promise.all(Array.from({length:Math.min(8,keys.length)},()=>worker()));
+ const sourceKeys=source.matchByRange?Array.from({length:49},(_,i)=>String(i+1)):keys;
+ const sourceRows={};
+ const worker=async()=>{while(cursor<sourceKeys.length){
+  const sourceKey=sourceKeys[cursor++];
+  try{
+   const url='https://raw.githubusercontent.com/AhmedBaset/hadith-json/v1.2.0/db/by_chapter/'+source.group+'/'+source.folder+'/'+sourceKey+'.json';
+   const raw=await fetchHadithJson(url);
+   const title=String(raw?.metadata?.arabic?.introduction||'').trim();
+   if(title){
+    if(source.matchByRange){
+     const hadiths=Array.isArray(raw?.hadiths)?raw.hadiths:[];
+     const first=Number(hadiths[0]?.idInBook||hadiths[0]?.id||0);
+     if(first)sourceRows[first]=title;
+    }else found[sourceKey]=title;
+   }
+  }catch(e){}
+ }};
+ await Promise.all(Array.from({length:Math.min(8,sourceKeys.length)},()=>worker()));
+ if(source.matchByRange){
+  keys.forEach(k=>{
+   const range=String(meta[k]?.hadis_range||'');
+   const start=Number((range.match(/[0-9]+/)||[])[0]||0);
+   if(start&&sourceRows[start])found[k]=sourceRows[start];
+  });
+ }
  if(openToken!==bookOpenToken||current!==book)return meta;
  arabicChapterTitleCache[book.id]=found;
  Object.entries(found).forEach(([k,v])=>{if(meta[k])meta[k].titleAr=v});
- try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(book.meta,JSON.stringify(meta));}catch(e){}
+ try{if(window.AndroidHadith&&book.meta)AndroidHadith.saveCachedJson(book.meta,JSON.stringify(meta));}catch(e){}
  return meta;
 }
 async function loadGlobalApiBookMeta(book){
