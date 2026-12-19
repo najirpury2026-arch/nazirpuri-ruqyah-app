@@ -1058,6 +1058,50 @@ body.in-reader .hadith .footnote .note-section .note-ar {
 </style>
 </style>
 
+<style id="muwatta-footnote-justify-final-override">
+/* Final override: justify Bengali prose in all footnote/reference structures.
+   Keep the paragraph's last line left aligned; preserve Arabic and headings. */
+.footnote .footnote-text,
+.footnote .footnote-text .note-line,
+.footnote .footnote-text .note-paragraph,
+.footnote .footnote-text .note-subpoint-text,
+.footnote .footnote-text .note-bn,
+.footnote .note-section > .note-line,
+.footnote .note-section > .note-paragraph,
+.footnote .note-section .note-subpoint-text,
+.footnote .note-section .note-bn {
+  direction:rtl!important;
+  text-align:justify!important;
+  text-align-last:left!important;
+  -webkit-text-align-last:left!important;
+  white-space:normal!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+  hyphens:none!important;
+}
+.footnote .footnote-text .note-pair {
+  text-align:initial!important;
+  text-align-last:initial!important;
+}
+.footnote .footnote-text .note-pair .note-bn,
+.footnote .note-section .note-pair .note-bn {
+  text-align:justify!important;
+  text-align-last:left!important;
+  -webkit-text-align-last:left!important;
+}
+.footnote .footnote-text .note-section-heading,
+.footnote > .note-section-heading {
+  text-align:right!important;
+  text-align-last:right!important;
+}
+.footnote .footnote-text .note-ar,
+.footnote .note-section .note-ar {
+  direction:rtl!important;
+  text-align:right!important;
+  text-align-last:right!important;
+}
+</style>
+
 
 
 </head><body>
