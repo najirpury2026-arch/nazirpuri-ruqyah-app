@@ -2201,6 +2201,12 @@ if(current.dataset){
   const groups={};datasetRows.forEach(h=>{const k=String(h.chapterId||1);(groups[k]||(groups[k]=[])).push(h)});
   metaData={};Object.entries(groups).forEach(([k,arr])=>{const first=arr[0],last=arr[arr.length-1];metaData[k]={title:'باب / فصل '+bn(k),hadis_range:String(first.hadith_id)+'-'+String(last.hadith_id)}});
   $('loading').textContent='متن ডেটা লোড হয়েছে। ইংরেজি অনুবাদকে বাংলা হিসেবে দেখানো হবে না; বাংলা অনুবাদ পড়তে উপরের বোতাম ব্যবহার করুন।';
+  // Dataset-backed books also need Arabic chapter headings enriched before rendering.
+  // The same metadata then appears in the chapter list and at the top of the chapter reader.
+  if(arabicChapterSourceFolders[current.id]){
+   try{await enrichArabicChapterTitles(current,metaData,openToken)}catch(chapterTitleError){console.warn('Arabic chapter title enrichment:',chapterTitleError)}
+   if(openToken!==bookOpenToken||current!==requestedBook)return;
+  }
   renderChapters();return;
  }catch(err){if(openToken!==bookOpenToken||current!==requestedBook)return;$('loading').textContent='এই কিতাবের পাঠ্য ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';return}
 }
