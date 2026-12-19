@@ -2104,7 +2104,7 @@ if(current.topicDir){
   }else{
    $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
   }
-  renderChapters();return;
+  renderChapters();const firstHadithChapterKey=Object.keys(metaData).sort((a,b)=>Number(a)-Number(b))[0];if(firstHadithChapterKey!==undefined){await selectChapter(firstHadithChapterKey);}return;
  }catch(error){$('loading').textContent=current&&current.id==='riyad'?'রিয়াদুস সালেহীনের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন'):'মুয়াত্তা ইমাম মালিকের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন');return}
 }
 if(current.dataset){
@@ -2122,7 +2122,7 @@ if(current.dataset){
   const groups={};datasetRows.forEach(h=>{const k=String(h.chapterId||1);(groups[k]||(groups[k]=[])).push(h)});
   metaData={};Object.entries(groups).forEach(([k,arr])=>{const first=arr[0],last=arr[arr.length-1];metaData[k]={title:'باب / فصل '+bn(k),hadis_range:String(first.hadith_id)+'-'+String(last.hadith_id)}});
   $('loading').textContent='متن ডেটা লোড হয়েছে। ইংরেজি অনুবাদকে বাংলা হিসেবে দেখানো হবে না; বাংলা অনুবাদ পড়তে উপরের বোতাম ব্যবহার করুন।';
-  renderChapters();return;
+  renderChapters();const firstHadithChapterKey=Object.keys(metaData).sort((a,b)=>Number(a)-Number(b))[0];if(firstHadithChapterKey!==undefined){await selectChapter(firstHadithChapterKey);}return;
  }catch(err){$('loading').textContent='এই কিতাবের পাঠ্য ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';return}
 }
 if(!current.meta){if(current.external){const isMuwatta=current.id==='muwatta';$('loading').innerHTML=(isMuwatta?'<div class="catalog-detail"><h2>মুয়াত্তা ইমাম মালিক</h2><div class="author">ইমাম মালিক ইবনে আনাস (রহ.) · ইয়াহইয়া আল-লাইসী বর্ণনা</div><p>৬১টি অধ্যায়ের আরবি মূল পাঠ এবং ডিভাইসে তৈরি বাংলা ভাবানুবাদ। প্রথমবার অনলাইনে ডেটা ও বাংলা অনুবাদ মডেল ডাউনলোড হবে; পরে সংরক্ষিত পাঠ অফলাইনে পড়া যাবে।</p><div class="notice">বাংলা অর্থ Google ML Kit-এর স্বয়ংক্রিয় আরবি-থেকে-বাংলা অনুবাদ। এটি আলেম-যাচাইকৃত অনুবাদ নয়; হাদীসের সঠিক মর্ম ও শরয়ি সিদ্ধান্তের জন্য নির্ভরযোগ্য আলেম/প্রকাশিত অনুবাদ দেখে যাচাই করুন।</div></div>':'এই কিতাবটি অ্যাপের ভেতরেই অনলাইনে পড়তে নিচের বোতামে চাপ দিন।')+'<button class="go" id="openExternalBook" style="display:inline-block;margin-top:12px;border:0;cursor:pointer">'+(isMuwatta?'আরবি মূল পাঠ খুলুন ↗':'অ্যাপের ভেতরে কিতাব খুলুন ↗')+'</button>';$('openExternalBook').onclick=()=>{if(window.AndroidHadith&&AndroidHadith.openExternalBook){AndroidHadith.openExternalBook(current.external)}else{$('loading').textContent='অ্যাপের সংযোগ পাওয়া যায়নি। অ্যাপটি আপডেট করুন।'}};return}$('loading').textContent='এই কিতাবের পাঠ এখনো যুক্ত করা হয়নি।';return}
@@ -2137,7 +2137,7 @@ try{
   fresh=await pending;
  }
  if(!fresh)throw new Error('অধ্যায়ের তালিকা পাওয়া যায়নি। আবার চেষ্টা করুন।');
- if(current&&current.id===id){metaData=fresh;renderChapters();$('loading').textContent='';}
+ if(current&&current.id===id){metaData=fresh;renderChapters();$('loading').textContent='';const firstHadithChapterKey=Object.keys(metaData).sort((a,b)=>Number(a)-Number(b))[0];if(firstHadithChapterKey!==undefined){await selectChapter(firstHadithChapterKey);}}
 }catch(e){if(!$('chapters').children.length)$('loading').textContent='তথ্য লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'}}
 let preloadRunning={};
 async function preloadWholeBook(book){
