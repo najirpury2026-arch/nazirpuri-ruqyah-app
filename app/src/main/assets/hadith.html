@@ -3551,7 +3551,7 @@ function footnoteTextHtml(value){
 
  // Split inline Bengali parenthesized sub-points so each marker starts a new line.
  clean=clean.replace(/[ \t]+(?=\([কখগঘঙচছজঝঞ]\)\s*)/gu,'\n');
- const renderInline=value=>String(value).split(/([\\p{Script=Arabic}\\p{M}]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
+ const renderInline=value=>String(value).split(/([\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
  // Keep numbered Muwatta section titles together when the number and title were stored on separate source lines.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:ফিকহি\s+ব্যাখ্যা|দলিল\s+ও\s+সমান্তরাল\s+সূত্র|আমল\s+ও\s+শিক্ষা)(?=\s|[:：]|$))/gu,'$1 ');
  const rawLines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),lines=[],out=[];
