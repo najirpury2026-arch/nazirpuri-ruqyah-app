@@ -1525,12 +1525,12 @@ async function enrichArabicChapterTitles(book,meta,openToken){
 }
 async function enrichBanglaChapterTitles(book,meta,openToken){
  if(!book||!meta||!window.AndroidHadith||!AndroidHadith.getCachedTranslation||!AndroidHadith.saveCachedTranslation)return meta;
- const keys=Object.keys(meta).filter(k=>/^\\d+[a-z]?$/i.test(k)&&meta[k]&&meta[k].titleAr);
+ const keys=Object.keys(meta).filter(k=>/^\d+[a-z]?$/i.test(k)&&meta[k]&&meta[k].titleAr);
  const missing=[];
  keys.forEach(k=>{
   const item=meta[k],cacheKey='chapter-title-bn:'+book.id+':'+k;
-  if(item.titleBn&&/[\\u0980-\\u09FF]/.test(item.titleBn))return;
-  try{const cached=AndroidHadith.getCachedTranslation(cacheKey);if(cached&&/[\\u0980-\\u09FF]/.test(cached)){item.titleBn=cached;return;}}catch(e){}
+  if(item.titleBn&&/[\u0980-\u09FF]/.test(item.titleBn))return;
+  try{const cached=AndroidHadith.getCachedTranslation(cacheKey);if(cached&&/[\u0980-\u09FF]/.test(cached)){item.titleBn=cached;return;}}catch(e){}
   missing.push({key:k,item,cacheKey});
  });
  if(!missing.length)return meta;
@@ -1539,7 +1539,7 @@ async function enrichBanglaChapterTitles(book,meta,openToken){
   if(openToken!==bookOpenToken||current!==book)return meta;
   try{
    const translated=await translateMuwattaArabic(entry.item.titleAr);
-   if(translated&&/[\\u0980-\\u09FF]/.test(translated)){
+   if(translated&&/[\u0980-\u09FF]/.test(translated)){
     entry.item.titleBn=translated;
     try{AndroidHadith.saveCachedTranslation(entry.cacheKey,translated)}catch(e){}
    }
