@@ -3777,13 +3777,21 @@ function footnoteTextHtml(value){
  // "৮. আমল" + "ও" + "৯. শিক্ষা" must become one "আমল ও শিক্ষা" heading.
  // Keep the first serial and discard the standalone conjunction and second serial.
  const mergedHeadingLines=[];
+ const cleanHeadingFragment=value=>String(value||'')
+  .replace(/[\u200B-\u200D\uFEFF]/g,'')
+  .replace(/\u00A0/g,' ')
+  .trim();
+ const headingFragment=value=>cleanHeadingFragment(value)
+  .replace(/^[০-৯0-9]+[.)।]\s*/u,'')
+  .replace(/[:：]+$/u,'')
+  .trim();
  for(let i=0;i<lines.length;i++){
-  const current=String(lines[i]||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
-  const currentMatch=current.match(/^([০-৯0-9]+[.)।]\\s*)?আমল\\s*[:：]?$/u);
+  const current=cleanHeadingFragment(lines[i]);
+  const currentMatch=current.match(/^([০-৯0-9]+[.)।]\s*)?আমল\s*[:：]?$/u);
   if(currentMatch){
-   const conjunction=String(lines[i+1]||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
-   const nextHeading=String(lines[i+2]||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
-   if(/^ও\\s*[:：]?$/u.test(conjunction) && /^(?:[০-৯0-9]+[.)।]\\s*)?শিক্ষা\\s*[:：]?$/u.test(nextHeading)){
+   const conjunction=headingFragment(lines[i+1]);
+   const nextHeading=headingFragment(lines[i+2]);
+   if(/^ও$/u.test(conjunction) && /^শিক্ষা$/u.test(nextHeading)){
     mergedHeadingLines.push((currentMatch[1]||'')+'আমল ও শিক্ষা:');
     i+=2;
     continue;
