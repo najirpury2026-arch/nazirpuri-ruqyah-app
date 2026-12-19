@@ -1765,6 +1765,23 @@ $('globalHadithQ').addEventListener('input',()=>{
  }
 });let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
 const chapterApiCache={};
+// Arabic section headings for the 46 grouped chapters in this app's Tirmidhi dataset.
+// The source's Friday, Eid and travel sections are grouped into one app chapter (488–616).
+const TIRMIDHI_CHAPTER_AR={
+'1':'كتاب الطهارة','2':'كتاب الصلاة','3':'أبواب الوتر',
+'4':'كتاب الجمعة وأبواب العيدين وأبواب السفر','5':'كتاب الزكاة','6':'كتاب الصوم',
+'7':'كتاب الحج','8':'كتاب الجنائز','9':'كتاب النكاح','10':'كتاب الرضاع',
+'11':'كتاب الطلاق واللعان','12':'كتاب البيوع','13':'كتاب الأحكام','14':'كتاب الديات',
+'15':'كتاب الحدود','16':'كتاب الصيد والذبائح','17':'كتاب الأضاحي','18':'كتاب النذور والأيمان',
+'19':'كتاب السير','20':'كتاب فضائل الجهاد','21':'كتاب الجهاد','22':'كتاب اللباس',
+'23':'كتاب الأطعمة','24':'كتاب الأشربة','25':'كتاب البر والصلة','26':'كتاب الطب',
+'27':'كتاب الفرائض','28':'كتاب الوصايا','29':'كتاب الولاء والهبة','30':'كتاب القدر',
+'31':'كتاب الفتن','32':'كتاب الرؤيا','33':'كتاب الشهادات','34':'كتاب الزهد',
+'35':'كتاب صفة القيامة والرقائق والورع','36':'كتاب صفة الجنة','37':'كتاب صفة جهنم',
+'38':'كتاب الإيمان','39':'كتاب العلم','40':'كتاب الاستئذان','41':'كتاب الأدب',
+'42':'كتاب فضائل القرآن','43':'كتاب القراءات','44':'كتاب تفسير القرآن',
+'45':'كتاب الدعوات','46':'كتاب المناقب'
+};
 // Retry Hadith JSON from a mirror if the primary CDN is unavailable.
 const hadithEndpointPreference={};
 let hadithNativeFetchSequence=0;
@@ -2303,7 +2320,7 @@ function showBookIntroduction(){
  $('bookIntroBack').onclick=()=>{hadithPageMode='book';$('hadiths').classList.add('hidden');$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();};
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function renderChapters(){++hadithNavigationToken;hadithPageMode='book';$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('detailPanel').classList.remove('hidden');const q=$('chapterQ').value.trim().toLowerCase();const entries=Object.entries(metaData).filter(([k,v])=>(String(v.title||'')+' '+String(v.titleAr||'')+' '+String(v.titleBn||'')+' '+String(v.hadis_range||'')).toLowerCase().includes(q));const introCard='<button type="button" class="book-intro-card" id="openBookIntro"><span class="intro-icon">ⓘ</span><span><strong>কিতাবের পরিচয়</strong><small>লেখক, জীবনী, নামের অর্থ, সংকলনকাল, হাদীস-অধ্যায়ের সংখ্যা ও বিস্তারিত তথ্য</small></span><span class="intro-arrow">›</span></button>';const chapterHtml=entries.map(([k,v])=>{const active=String(k)===String(selectedChapter);return '<div class="chapter '+(active?'selected':'')+'" data-ch="'+esc(k)+'"><div class="chno">'+bn(k)+'</div><div><div class="chtitle chapter-heading-ar" dir="rtl" lang="ar" style="text-align:center;font-family:Noorehuda,serif">'+esc(v.titleAr||'')+'</div><div class="chtitle" style="font-size:14px">'+esc(v.titleBn||v.title||'অধ্যায়')+'</div><div class="range">হাদীস নং '+esc(String(v.hadis_range||'').replace(/-/g,' – '))+'</div></div></div>'}).join('');$('chapters').innerHTML=introCard+chapterHtml;$('loading').textContent=entries.length?'':'কোনো অধ্যায় পাওয়া যায়নি';const introButton=$('openBookIntro');if(introButton)introButton.onclick=showBookIntroduction;document.querySelectorAll('.chapter').forEach(el=>el.onclick=()=>selectChapter(el.dataset.ch))}
+function renderChapters(){++hadithNavigationToken;hadithPageMode='book';$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('detailPanel').classList.remove('hidden');const q=$('chapterQ').value.trim().toLowerCase();const entries=Object.entries(metaData).filter(([k,v])=>(String(v.title||'')+' '+String(v.titleAr||'')+' '+String(v.titleBn||'')+' '+String(v.hadis_range||'')).toLowerCase().includes(q));const introCard='<button type="button" class="book-intro-card" id="openBookIntro"><span class="intro-icon">ⓘ</span><span><strong>কিতাবের পরিচয়</strong><small>লেখক, জীবনী, নামের অর্থ, সংকলনকাল, হাদীস-অধ্যায়ের সংখ্যা ও বিস্তারিত তথ্য</small></span><span class="intro-arrow">›</span></button>';const chapterHtml=entries.map(([k,v])=>{const active=String(k)===String(selectedChapter);return '<div class="chapter '+(active?'selected':'')+'" data-ch="'+esc(k)+'"><div class="chno">'+bn(k)+'</div><div><div class="chtitle chapter-heading-ar" dir="rtl" lang="ar" style="text-align:center;font-family:Noorehuda,serif">'+esc(v.titleAr||(current&&current.id==='tirmidhi'?TIRMIDHI_CHAPTER_AR[String(k)]:'')||'')+'</div><div class="chtitle" style="font-size:14px">'+esc(v.titleBn||v.title||'অধ্যায়')+'</div><div class="range">হাদীস নং '+esc(String(v.hadis_range||'').replace(/-/g,' – '))+'</div></div></div>'}).join('');$('chapters').innerHTML=introCard+chapterHtml;$('loading').textContent=entries.length?'':'কোনো অধ্যায় পাওয়া যায়নি';const introButton=$('openBookIntro');if(introButton)introButton.onclick=showBookIntroduction;document.querySelectorAll('.chapter').forEach(el=>el.onclick=()=>selectChapter(el.dataset.ch))}
 function parseRange(s){const nums=(String(s||'').match(/[0-9০-৯]+/g)||[]).map(x=>parseInt(x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),10));return nums.length>=2?[nums[0],nums[1]]:nums.length?[nums[0],nums[0]]:[0,0]}
 let datasetChapterLoadToken=0;
 async function enrichRiyadChapterWithVocalizedArabic(rows,onProgress){
