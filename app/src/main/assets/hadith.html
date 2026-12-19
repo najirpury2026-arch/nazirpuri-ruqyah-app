@@ -3683,6 +3683,14 @@ function footnoteTextHtml(value){
  // A heading starts a new block even if its number or title follows another sentence.
  const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|আমলগত\\s*শিক্ষা|বিস্তারিত\\s*ফিকহি\\s*আলোচনা|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  const titleSource='(?:'+names+')';
+ // Repair multi-line numbered headings: numbering may be repeated on every wrapped word by the source.
+ clean=clean.replace(/(^|\\n)[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?শব্দের[ \\t]*অর্থ[ \\t]*\\n[ \\t]*(?:বা)[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?সংক্ষিপ্ত[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?ব্যাখ্যা(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা');
+ // Keep "আমল ও শিক্ষা" together even if each word was given a separate serial number.
+ clean=clean.replace(/(^|\\n)[ \\t]*([০-৯0-9]+[.)।][ \\t]*)?আমল[ \\t]*\\n[ \\t]*ও[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?শিক্ষা(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1$2আমল ও শিক্ষা');
+ // Keep "সমান্তরাল সূত্র" together when the second word has its own serial number.
+ clean=clean.replace(/(^|\\n)[ \\t]*সমান্তরাল[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?সূত্র(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1সমান্তরাল সূত্র');
+ // Remove accidental serial numbers inserted between the words of a known heading.
+ clean=clean.replace(/(শব্দের[ \\t]+অর্থ[ \\t]*\\n[ \\t]*বা[ \\t]*\\n[ \\t]*সংক্ষিপ্ত)[ \\t]*\\n[ \\t]*[০-৯0-9]+[.)।][ \\t]*/gu,'$1 ');
  // Reassemble wrapped multi-word section titles before parsing.
  clean=clean.replace(/(শব্দের\s*অর্থ)\s*\n\s*(বা)\s*\n?\s*(সংক্ষিপ্ত)\s*\n?\s*(ব্যাখ্যা)/gu,'$1 $2 $3 $4');
  clean=clean.replace(/সমান্তরাল\s*\n\s*(?:[০-৯0-9]+[.)।]\s*)?সূত্র/gu,'সমান্তরাল সূত্র');
