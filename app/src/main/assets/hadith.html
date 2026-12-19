@@ -3659,7 +3659,7 @@ function footnoteTextHtml(value){
  // Remove the complete parallel-source subsection from every Muwatta prayer-chapter
  // note here, after HTML and escaped line breaks have been normalized. This shared
  // formatter also covers locally rendered note cards that bypass hadithCard().
- if(current&&current.id==='muwatta'&&String(selectedChapter)==='3'){
+ if(current&&current.id==='muwatta'){
   const lines=clean.split('\n');
   const kept=[];
   let removingParallel=false;
