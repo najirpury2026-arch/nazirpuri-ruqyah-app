@@ -1803,17 +1803,18 @@ async function loadTopicDirectoryBook(book,onProgress){
      const titleBn=chapterBnTitles[chapterId]||String(bookLabel.replace(/^[0-9]+\s*/, '').split(' كتاب')[0]).trim();
      const title=titleBn||('অধ্যায় '+chapterId);
     const chapterRows=[];
+    const chapterGlobalStart=rows.length+1;
     part.raw.forEach((x,index)=>{
      const localId=Number(x.id)||index+1;
      const ref=String(x.reference||'');
      const globalRiyadNo=book.id==='riyad'?Number((ref.match(/Riyad as-Salihin ([0-9]+)/i)||[])[1])||0:0;
-     const h={hadith_id:globalRiyadNo||localId,local_id:localId,ar:String(x.arabic||''),en:String(x.english||''),bn:'',narrator:'',note:'',reference:ref,grade:String(x.grade||''),source:'HadithsJSONFormat (MIT License)',chapterId,chapter:{chapter_number:chapterId},native:x};
+     const h={hadith_id:globalRiyadNo||localId,local_id:localId,_globalHadithNumber:rows.length+1,ar:String(x.arabic||''),en:String(x.english||''),bn:'',narrator:'',note:'',reference:ref,grade:String(x.grade||''),source:'HadithsJSONFormat (MIT License)',chapterId,chapter:{chapter_number:chapterId},native:x};
      // Keep every source narration by its chapter-local ID, including records whose upstream Arabic/English fields are blank; curated Bengali/Arabic data is applied immediately after loading.
      if(h.ar||h.en||h.local_id){rows.push(h);chapterRows.push(h);}
     });
     if(chapterRows.length){
      const ids=chapterRows.map(h=>h.local_id);
-     meta[String(chapterId)]={title,titleBn,titleAr,hadis_range:Math.min(...ids)+'-'+Math.max(...ids)};
+     meta[String(chapterId)]={title,titleBn,titleAr,hadis_range:chapterGlobalStart+'-'+rows.length};
     }
    }
    done+=batch.length;
@@ -2037,7 +2038,7 @@ function activateBookCard(card){
  $('reader').classList.remove('hidden');
  $('detailPanel').classList.remove('hidden');
  $('chapters').classList.remove('hidden');
- $('hadiths').classList.remove('hidden');
+ $('hadiths').classList.add('hidden');
  openBook(id).then(()=>{
   // Allow the same book card to be opened again after returning to the catalogue.
   card.removeAttribute('aria-busy');
@@ -2080,7 +2081,7 @@ function warmBookMetadata(){
  }};
  for(let i=0;i<3;i++)worker();
 }
-async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.remove('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=(current.topicDir?('আরবি হরকতযুক্ত মূল পাঠ · '+bn(current.chapters)+'টি অধ্যায়'):(current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ')))+(banglaAutoBooks.has(current.id)?' · বাংলা স্বয়ংক্রিয় ভাবানুবাদ (যাচাই করা নয়)':'');const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
+async function openBook(id){hadithPageMode='book';document.body.classList.add('in-reader');current=books.find(b=>b.id===id);selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=(current.topicDir?('আরবি হরকতযুক্ত মূল পাঠ · '+bn(current.chapters)+'টি অধ্যায়'):(current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ')))+(banglaAutoBooks.has(current.id)?' · বাংলা স্বয়ংক্রিয় ভাবানুবাদ (যাচাই করা নয়)':'');const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
 if(current.topicDir){
  try{
   $('loading').textContent='প্রথমবারের জন্য '+current.bn+'-এর আরবি ও অনুবাদের ডেটা ডাউনলোড হচ্ছে…';
@@ -2179,7 +2180,7 @@ function showBookIntroduction(){
  $('bookIntroBack').onclick=()=>{renderChapters();$('hadiths').classList.remove('hidden');};
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function renderChapters(){const q=$('chapterQ').value.trim().toLowerCase();const entries=Object.entries(metaData).filter(([k,v])=>(String(v.title||'')+' '+String(v.titleAr||'')+' '+String(v.titleBn||'')+' '+String(v.hadis_range||'')).toLowerCase().includes(q));const introCard='<button type="button" class="book-intro-card" id="openBookIntro"><span class="intro-icon">ⓘ</span><span><strong>কিতাবের পরিচয়</strong><small>লেখক, জীবনী, নামের অর্থ, সংকলনকাল, হাদীস-অধ্যায়ের সংখ্যা ও বিস্তারিত তথ্য</small></span><span class="intro-arrow">›</span></button>';const chapterHtml=entries.map(([k,v])=>{const active=String(k)===String(selectedChapter);return '<div class="chapter '+(active?'selected':'')+'" data-ch="'+esc(k)+'"><div class="chno">'+bn(k)+'</div><div><div class="chtitle" dir="rtl" style="text-align:right;font-family:Noorehuda,serif">'+esc(v.titleAr||'')+'</div><div class="chtitle" style="font-size:14px">'+esc(v.titleBn||v.title||'অধ্যায়')+'</div><div class="range">হাদীস '+esc(v.hadis_range||'')+'</div></div></div>'}).join('');$('chapters').innerHTML=introCard+chapterHtml;$('loading').textContent=entries.length?'':'কোনো অধ্যায় পাওয়া যায়নি';const introButton=$('openBookIntro');if(introButton)introButton.onclick=showBookIntroduction;document.querySelectorAll('.chapter').forEach(el=>el.onclick=()=>selectChapter(el.dataset.ch))}
+function renderChapters(){$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('detailPanel').classList.remove('hidden');const q=$('chapterQ').value.trim().toLowerCase();const entries=Object.entries(metaData).filter(([k,v])=>(String(v.title||'')+' '+String(v.titleAr||'')+' '+String(v.titleBn||'')+' '+String(v.hadis_range||'')).toLowerCase().includes(q));const introCard='<button type="button" class="book-intro-card" id="openBookIntro"><span class="intro-icon">ⓘ</span><span><strong>কিতাবের পরিচয়</strong><small>লেখক, জীবনী, নামের অর্থ, সংকলনকাল, হাদীস-অধ্যায়ের সংখ্যা ও বিস্তারিত তথ্য</small></span><span class="intro-arrow">›</span></button>';const chapterHtml=entries.map(([k,v])=>{const active=String(k)===String(selectedChapter);return '<div class="chapter '+(active?'selected':'')+'" data-ch="'+esc(k)+'"><div class="chno">'+bn(k)+'</div><div><div class="chtitle chapter-heading-ar" dir="rtl" lang="ar" style="text-align:center;font-family:Noorehuda,serif">'+esc(v.titleAr||'')+'</div><div class="chtitle" style="font-size:14px">'+esc(v.titleBn||v.title||'অধ্যায়')+'</div><div class="range">হাদীস নং '+esc(String(v.hadis_range||'').replace(/-/g,' – '))+'</div></div></div>'}).join('');$('chapters').innerHTML=introCard+chapterHtml;$('loading').textContent=entries.length?'':'কোনো অধ্যায় পাওয়া যায়নি';const introButton=$('openBookIntro');if(introButton)introButton.onclick=showBookIntroduction;document.querySelectorAll('.chapter').forEach(el=>el.onclick=()=>selectChapter(el.dataset.ch))}
 function parseRange(s){const nums=(String(s||'').match(/[0-9০-৯]+/g)||[]).map(x=>parseInt(x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),10));return nums.length>=2?[nums[0],nums[1]]:nums.length?[nums[0],nums[0]]:[0,0]}
 let datasetChapterLoadToken=0;
 async function enrichRiyadChapterWithVocalizedArabic(rows,onProgress){
