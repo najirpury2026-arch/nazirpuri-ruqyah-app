@@ -963,6 +963,76 @@ body.in-reader .hadith .footnote .note-pair {
   justify-content:flex-start!important;
 }
 </style>
+<style id="muwatta-bengali-direction-spacing-hard-fix">
+/* Bengali is LTR. Keep Arabic fragments independently RTL. This final rule overrides older conflicting note-layout styles. */
+body.in-reader .hadith .footnote,
+body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .footnote-text .note-section,
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .footnote-text .note-subpoint,
+body.in-reader .hadith .footnote .footnote-text .note-subpoint-text,
+body.in-reader .hadith .footnote .footnote-text .note-bn {
+  direction:ltr!important;
+  unicode-bidi:normal!important;
+  text-align:left!important;
+  text-align-last:left!important;
+  -webkit-text-align-last:left!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  hyphens:none!important;
+  font-kerning:normal!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .note-section>.note-line,
+body.in-reader .hadith .footnote .note-section>.note-paragraph {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  line-height:1.95!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-section-heading,
+body.in-reader .hadith .footnote>.note-section-heading {
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  text-align:left!important;
+  text-align-last:left!important;
+  white-space:normal!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+  overflow-wrap:break-word!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-pair {
+  direction:ltr!important;
+  text-align:left!important;
+  text-align-last:left!important;
+  justify-content:flex-start!important;
+  flex-wrap:wrap!important;
+  gap:6px!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-pair .note-bn {
+  direction:ltr!important;
+  text-align:left!important;
+  text-align-last:left!important;
+  flex:1 1 55%!important;
+  min-width:0!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-ar,
+body.in-reader .hadith .footnote .note-pair .note-ar {
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
