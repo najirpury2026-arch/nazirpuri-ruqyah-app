@@ -3715,22 +3715,30 @@ function footnoteTextHtml(value){
   let part=rawLines[i].replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
   const take=()=>rawLines[++i].replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
   if(/^[০-৯0-9]+[.)।]$/u.test(part)&&rawLines[i+1]) part+=' '+take();
-  const m=part.match(/^((?:[০-৯0-9]+[.)।]\s*)?)(ফিকহি|দলিল|আমল|হাদীসের|গুরুত্বপূর্ণ|বর্ণনার)$/u);
-  if(m){
-   const prefix=m[1],word=m[2],next=rawLines[i+1]||'';
-   if(word==='ফিকহি'&&/^ব্যাখ্যা[:：]?$/u.test(next)) part=prefix+word+' '+take();
-   else if(word==='দলিল'&&/^ও[:：]?$/u.test(next)){
-    part=prefix+word+' '+take();
-    if(/^সমান্তরাল[:：]?$/u.test(rawLines[i+1]||''))part+=' '+take();
-    if(/^সূত্র[:：]?$/u.test(rawLines[i+1]||''))part+=' '+take();
-   }else if(word==='আমল'&&/^ও[:：]?$/u.test(next)){
-    part=prefix+word+' '+take();
-    if(/^শিক্ষা[:：]?$/u.test(rawLines[i+1]||''))part+=' '+take();
-   }else if(word==='হাদীসের'&&/^মূল$/u.test(next)){
-    part=prefix+word+' '+take();
-    if(/^বক্তব্য$/u.test(rawLines[i+1]||''))part+=' '+take();
-   }else if(word==='গুরুত্বপূর্ণ'&&/^টিকা$/u.test(next))part=prefix+word+' '+take();
-   else if(word==='বর্ণনার'&&/^ধরন$/u.test(next))part=prefix+word+' '+take();
+  // Reassemble known multi-line headings, allowing a fresh serial number on every wrapped fragment.
+  const headingPrefix=(part.match(/^([০-৯0-9]+[.)।]\\s*)/u)||['',''])[1];
+  const body=part.slice(headingPrefix.length).trim();
+  const numberedWord=/^(?:[০-৯0-9]+[.)।]\\s*)?/u;
+  const peek=()=>String(rawLines[i+1]||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
+  const stripNumber=v=>v.replace(numberedWord,'').trim();
+  if(body==='শব্দের অর্থ' && stripNumber(peek())==='বা' && stripNumber(rawLines[i+2]||'')==='সংক্ষিপ্ত' && stripNumber(rawLines[i+3]||'')==='ব্যাখ্যা'){
+   take(); take(); take(); part=headingPrefix+'শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা';
+  }else if(body==='সমান্তরাল' && stripNumber(peek())==='সূত্র'){
+   take(); part=headingPrefix+'সমান্তরাল সূত্র';
+  }else if(body==='আমল' && stripNumber(peek())==='ও' && stripNumber(rawLines[i+2]||'')==='শিক্ষা'){
+   take(); take(); part=headingPrefix+'আমল ও শিক্ষা';
+  }else if(body==='দলিল' && stripNumber(peek())==='ও' && stripNumber(rawLines[i+2]||'')==='সমান্তরাল' && stripNumber(rawLines[i+3]||'')==='সূত্র'){
+   take(); take(); take(); part=headingPrefix+'দলিল ও সমান্তরাল সূত্র';
+  }else if(body==='হাদীসের' && stripNumber(peek())==='মূল' && stripNumber(rawLines[i+2]||'')==='বক্তব্য'){
+   take(); take(); part=headingPrefix+'হাদীসের মূল বক্তব্য';
+  }else{
+   const m=part.match(/^((?:[০-৯0-9]+[.)।]\\s*)?)(ফিকহি|দলিল|আমল|হাদীসের|গুরুত্বপূর্ণ|বর্ণনার)$/u);
+   if(m){
+    const prefix=m[1],word=m[2],next=rawLines[i+1]||'';
+    if(word==='ফিকহি'&&/^ব্যাখ্যা[:：]?$/u.test(stripNumber(next))) part=prefix+word+' '+take();
+    else if(word==='গুরুত্বপূর্ণ'&&/^টিকা[:：]?$/u.test(stripNumber(next))) part=prefix+word+' '+take();
+    else if(word==='বর্ণনার'&&/^ধরন[:：]?$/u.test(stripNumber(next))) part=prefix+word+' '+take();
+   }
   }
   joinedLines.push(part);
  }
