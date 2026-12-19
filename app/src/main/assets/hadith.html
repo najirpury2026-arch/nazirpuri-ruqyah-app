@@ -1213,6 +1213,17 @@ body.in-reader .hadith .footnote .cross-reference-list>.note-reference-item+.not
 .book-intro-page .intro-note{border:1px dashed #c4d9d2;background:linear-gradient(110deg,#edf8f3,#f2f6ff);color:#526a63;padding:12px;border-radius:12px;font-size:12px;line-height:1.8}
 @media(max-width:420px){.book-intro-page{padding:12px 10px 16px}.book-intro-page h2{font-size:21px}.book-intro-page .intro-section{padding:10px 9px 11px 11px}.book-intro-page .intro-section p{font-size:14px}}
 </style>
+<style id="all-hadith-book-header-centered-v1">
+/* Every selected Hadith book: Arabic title, Bengali title, then counts. */
+#detailPanel{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+#detailPanel>#bookar{order:1!important;width:100%!important;margin:0!important;padding:5px 4px 0!important;text-align:center!important;direction:rtl!important;unicode-bidi:plaintext!important;font-size:clamp(24px,6vw,30px)!important;line-height:1.8!important;color:#176b55!important}
+#detailPanel>#bookbn{order:2!important;width:100%!important;margin:0!important;padding:0 4px!important;text-align:center!important;font-size:clamp(20px,5vw,24px)!important;line-height:1.6!important;color:#173f52!important}
+#detailPanel>#bookstats{order:3!important;width:100%!important;margin:2px 0 13px!important;padding:0 4px 9px!important;text-align:center!important;font-size:15px!important;font-weight:700!important;line-height:1.6!important;border-bottom:1px solid #d7e6e1!important}
+#detailPanel>#banglaSourceBtn{order:4!important;align-self:center!important}
+#detailPanel>.searchrow{order:5!important;width:100%!important}
+#detailPanel>.searchrow:nth-of-type(2){order:6!important}
+#detailPanel>#chapterQ{order:7!important;width:100%!important}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
