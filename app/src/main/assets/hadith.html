@@ -3789,7 +3789,7 @@ function footnoteTextHtml(value){
    continue;
   }
   const inline=line.match(/^[‘’“”"']?([\p{Script=Arabic}\p{M}\u0640\s]+?)[‘’“”"']?\s+(?:(?:এখানে|অর্থ\s*[:：]?|=|—|–)\s*)(.+)$/u);
-  if(inline&&/[\\p{Script=Arabic}]/u.test(inline[1])){addContent(pair(inline[1],inline[2]));continue;}
+  if(inline&&/[\p{Script=Arabic}]/u.test(inline[1])){addContent(pair(inline[1],inline[2]));continue;}
   if(/^অর্থ\\s*[:：]?$/u.test(line)&&lines[i+1]){addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">অর্থ: '+esc(lines[++i])+'</div>');continue;}
   const subpoint=line.match(/^[（(]([কখগঘঙচছজঝঞ])[）)]\\s*(.*)$/u);
   if(subpoint){
