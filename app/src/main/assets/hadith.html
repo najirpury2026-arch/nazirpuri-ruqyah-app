@@ -3860,17 +3860,9 @@ function hadithCard(h,n){
  const noteText=isMuwattaBook?(directCuratedNote||(typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
  const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">'+bnHtml+'</div>':'<div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
- const crossRefRaw=h.crossReferences||h.cross_references||h.otherReferences||h.other_references||h.takhrij||h.references||h.sources;
- const crossRefItems=Array.isArray(crossRefRaw)?crossRefRaw:(typeof crossRefRaw==='string'&&crossRefRaw.trim()?[crossRefRaw]:[]);
- const crossRefHtml=crossRefItems.map(item=>{
-  if(typeof item==='string')return '<div class="note-line note-reference-item" dir="ltr">• '+footnoteTextHtml(item)+'</div>';
-  if(!item||typeof item!=='object')return '';
-  const bookName=item.book||item.bookName||item.collection||item.source||item.title||'';
-  const number=item.hadithNumber||item.hadith_number||item.hadith_id||item.number||item.no||'';
-  const detail=item.note||item.comment||item.details||'';
-  const label=[bookName,number?'হাদীস নং '+number:'',detail].filter(Boolean).join(' — ');
-  return label?'<div class="note-line note-reference-item" dir="ltr">• '+footnoteTextHtml(label)+'</div>':'';
- }).filter(Boolean).join('');
+ // Repeated parallel hadith-source lists are intentionally omitted from footnotes.
+ // Keep the primary reference, curated explanatory notes, and important notes below.
+ const crossRefHtml='';
  const refText=String(h.reference||'').trim();
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
  const footnotes=[crossRefHtml?'<div class="footnote-text cross-reference-list">'+crossRefHtml+'</div>':'',usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+renderSavedMuwattaNoteHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুলনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
