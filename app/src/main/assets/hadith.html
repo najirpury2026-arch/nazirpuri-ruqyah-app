@@ -1165,6 +1165,22 @@ body.in-reader .hadith .footnote .footnote-text .note-subpoint.note-reference-it
 body.in-reader .hadith .footnote .footnote-text .note-subpoint.note-reference-item{
  display:flex!important;align-items:flex-start!important;gap:7px!important;
 }
+
+<style id="muwatta-reference-list-remove-container-gaps">
+/* All cross-reference entries share one wrapper; remove the former per-entry blank gaps. */
+body.in-reader .hadith .footnote .cross-reference-list{
+ display:block!important;margin:0!important;padding:0!important;line-height:1.55!important;
+}
+body.in-reader .hadith .footnote .cross-reference-list>.note-reference-item{
+ display:block!important;float:none!important;clear:both!important;
+ width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:0 2px!important;border:0!important;
+ line-height:1.55!important;text-align:left!important;text-align-last:left!important;
+}
+body.in-reader .hadith .footnote .cross-reference-list>.note-reference-item+.note-reference-item{
+ margin-top:0!important;padding-top:0!important;
+}
+</style>
 </style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
@@ -3847,17 +3863,17 @@ function hadithCard(h,n){
  const crossRefRaw=h.crossReferences||h.cross_references||h.otherReferences||h.other_references||h.takhrij||h.references||h.sources;
  const crossRefItems=Array.isArray(crossRefRaw)?crossRefRaw:(typeof crossRefRaw==='string'&&crossRefRaw.trim()?[crossRefRaw]:[]);
  const crossRefHtml=crossRefItems.map(item=>{
-  if(typeof item==='string')return '<div class="footnote-text">• '+footnoteTextHtml(item)+'</div>';
+  if(typeof item==='string')return '<div class="note-line note-reference-item" dir="ltr">• '+footnoteTextHtml(item)+'</div>';
   if(!item||typeof item!=='object')return '';
   const bookName=item.book||item.bookName||item.collection||item.source||item.title||'';
   const number=item.hadithNumber||item.hadith_number||item.hadith_id||item.number||item.no||'';
   const detail=item.note||item.comment||item.details||'';
   const label=[bookName,number?'হাদীস নং '+number:'',detail].filter(Boolean).join(' — ');
-  return label?'<div class="footnote-text">• '+footnoteTextHtml(label)+'</div>':'';
+  return label?'<div class="note-line note-reference-item" dir="ltr">• '+footnoteTextHtml(label)+'</div>':'';
  }).filter(Boolean).join('');
  const refText=String(h.reference||'').trim();
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
- const footnotes=[crossRefHtml,usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+renderSavedMuwattaNoteHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুলনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
+ const footnotes=[crossRefHtml?'<div class="footnote-text cross-reference-list">'+crossRefHtml+'</div>':'',usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+renderSavedMuwattaNoteHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুলনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
  const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুলনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
  const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'Arabic & English':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  // Keep the optional word-by-word formatter isolated. The combined panel and its footnotes
