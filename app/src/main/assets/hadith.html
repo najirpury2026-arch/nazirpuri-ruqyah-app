@@ -1192,6 +1192,26 @@ body.in-reader .hadith .footnote .cross-reference-list>.note-reference-item+.not
 .book-intro-page .intro-section{padding:11px 2px;border-bottom:1px solid #e4eee9}.book-intro-page h3{font-size:16px;color:#155b49;margin:0 0 5px}.book-intro-page p{font-size:15px;line-height:1.85;margin:0;text-align:justify}.book-intro-page .intro-full-ar{direction:rtl;text-align:center;font-family:Noorehuda,serif;font-size:21px;line-height:1.9}
 .book-intro-page .intro-note{margin-top:13px;padding:10px;border-radius:10px;background:#f1f6f4;color:#52665e;font-size:12px;line-height:1.7}
 </style>
+/* Rich, single-scroll book introduction page */
+.book-intro-page{padding:16px 13px 20px;background:linear-gradient(180deg,#f8fcff 0%,#fff 35%,#fbfffc 100%);border:1px solid #d7e6ee;box-shadow:0 5px 18px rgba(24,75,90,.08);overflow:hidden}
+.book-intro-page .intro-back{display:inline-flex;align-items:center;gap:6px;border:1px solid #b8d9ce;border-radius:22px;padding:8px 13px;background:#eaf7f1;color:#17634e;font-weight:700}
+.book-intro-page .intro-kicker{display:table;margin:7px auto 8px;padding:6px 18px;border-radius:20px;background:linear-gradient(90deg,#0f766e,#2563a6);color:#fff;letter-spacing:.2px;box-shadow:0 3px 10px rgba(22,101,112,.18)}
+.book-intro-page h2{font-size:24px;line-height:1.5;color:#173f75;margin:8px 0 3px;text-shadow:0 1px 0 #fff}
+.book-intro-page .intro-ar{margin:3px -2px 15px;padding:12px 8px;border-radius:13px;background:linear-gradient(120deg,#e6f5ef,#e9f1ff);border:1px solid #d4e7e4;color:#12634e;font-size:27px}
+.book-intro-page .intro-section{position:relative;margin:10px 0;padding:12px 12px 13px 14px;border:1px solid #e0e9ef;border-left:4px solid #269a83;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(31,66,84,.045)}
+.book-intro-page .intro-section:nth-of-type(2n){border-left-color:#5685d6;background:linear-gradient(110deg,#f7faff,#fff 72%)}
+.book-intro-page .intro-section:nth-of-type(3n){border-left-color:#c18a32;background:linear-gradient(110deg,#fffaf0,#fff 72%)}
+.book-intro-page .intro-section:nth-of-type(4n){border-left-color:#a56bc1;background:linear-gradient(110deg,#fcf7ff,#fff 72%)}
+.book-intro-page .intro-section h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:#176b58;font-size:16px;font-weight:800;line-height:1.5}
+.book-intro-page .intro-section h3:before{content:"";display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(38,154,131,.12)}
+.book-intro-page .intro-section:nth-of-type(2n) h3{color:#315fa8}
+.book-intro-page .intro-section:nth-of-type(3n) h3{color:#9a681b}
+.book-intro-page .intro-section:nth-of-type(4n) h3{color:#80519c}
+.book-intro-page .intro-section p{color:#34464f;font-size:15px;line-height:1.9;text-align:justify;overflow-wrap:anywhere}
+.book-intro-page .intro-section .intro-full-ar{color:#174f79;background:#f2f7fc;border-radius:9px;padding:8px 6px;text-align:center}
+.book-intro-page .intro-note{border:1px dashed #c4d9d2;background:linear-gradient(110deg,#edf8f3,#f2f6ff);color:#526a63;padding:12px;border-radius:12px;font-size:12px;line-height:1.8}
+@media(max-width:420px){.book-intro-page{padding:12px 10px 16px}.book-intro-page h2{font-size:21px}.book-intro-page .intro-section{padding:10px 9px 11px 11px}.book-intro-page .intro-section p{font-size:14px}}
+
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
