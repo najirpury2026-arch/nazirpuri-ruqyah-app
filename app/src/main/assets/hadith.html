@@ -3759,7 +3759,14 @@ function footnoteTextHtml(value){
    if(next()==='সূত্র') line+=' '+takeHeadingWord();
   } else if(headingBody==='আমল' && next()==='ও'){
    line=headingPrefix+headingBody+' '+takeHeadingWord();
-   if(next()==='শিক্ষা') line+=' '+takeHeadingWord();
+   // The next heading may retain its own serial (for example, "৯. শিক্ষা").
+   if(/^(?:[০-৯0-9]+[.)।]\\s*)?শিক্ষা[:：]?$/u.test(next())){
+    const educationLine=takeHeadingWord().replace(/^[০-৯0-9]+[.)।]\\s*/u,'').replace(/[:：]+$/u,'').trim();
+    line+=' '+educationLine;
+   }
+  } else if(/^আমল\\s+ও$/u.test(headingBody) && /^(?:[০-৯0-9]+[.)।]\\s*)?শিক্ষা[:：]?$/u.test(next())){
+   const educationLine=takeHeadingWord().replace(/^[০-৯0-9]+[.)।]\\s*/u,'').replace(/[:：]+$/u,'').trim();
+   line=headingPrefix+'আমল ও '+educationLine;
   } else if(headingBody==='চার' && next()==='মাযহাবের'){
    line=headingPrefix+headingBody+' '+takeHeadingWord();
    if(next()==='দৃষ্টিভঙ্গি') line+=' '+takeHeadingWord();
