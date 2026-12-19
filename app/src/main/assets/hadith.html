@@ -1131,6 +1131,20 @@ body.in-reader .hadith .footnote .footnote-text bdi.note-ar {
   font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
 }
 </style>
+
+<style id="muwatta-footnote-compact-reference-list-v1">
+/* Keep consecutive bullet-pointed source references tightly stacked without blank gaps. */
+body.in-reader .hadith .footnote .footnote-text .note-line.note-reference-item,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph.note-reference-item {
+  display:block!important;
+  margin:0!important;
+  padding:0 2px!important;
+  line-height:1.65!important;
+  border:0!important;
+  text-align:left!important;
+  text-align-last:left!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
@@ -3768,7 +3782,8 @@ function footnoteTextHtml(value){
    if(heading[2])addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">'+renderInline(heading[2])+'</div>');
    continue;
   }
-  addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">'+renderInline(line)+'</div>');
+  const isCompactReference=/^[•·▪◦‣]\s*/u.test(line);
+  addContent('<div class="note-line note-paragraph'+(isCompactReference?' note-reference-item':'')+'" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">'+renderInline(line)+'</div>');
  }
  closeSection();
  return out.join('');
