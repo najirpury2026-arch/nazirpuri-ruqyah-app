@@ -4172,7 +4172,7 @@ function hadithCard(h,n){
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
  const footnotes=[crossRefHtml?'<div class="footnote-text cross-reference-list">'+crossRefHtml+'</div>':'',usefulRef?'<div class="footnote-text">গ্রন্থ-সূত্র: '+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text">'+renderSavedMuwattaNoteHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text">ফুলনোট: '+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
  const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুলনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
- const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'আরবি ও ইংরেজি':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
+ const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'আরবি ও বাংলা':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  // Keep the optional word-by-word formatter isolated. The combined panel and its footnotes
  // must render even if this secondary panel encounters malformed word data.
  let wordPanelHtml='';
