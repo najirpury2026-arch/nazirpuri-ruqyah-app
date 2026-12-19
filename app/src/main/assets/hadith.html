@@ -1032,6 +1032,30 @@ body.in-reader .hadith .footnote .note-pair .note-ar {
   word-spacing:normal!important;
   letter-spacing:normal!important;
 }
+/* Bengali footnotes and references: justify paragraph lines, keep each final line left-aligned. */
+<style id="footnote-bengali-justify-final-left">
+body.in-reader .hadith .footnote .footnote-text,
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .footnote-text .note-subpoint-text,
+body.in-reader .hadith .footnote .footnote-text .note-bn,
+body.in-reader .hadith .footnote .note-section>.note-line,
+body.in-reader .hadith .footnote .note-section>.note-paragraph,
+body.in-reader .hadith .footnote .note-section .note-bn {
+  direction:ltr!important;
+  text-align:justify!important;
+  text-align-last:left!important;
+  -webkit-text-align-last:left!important;
+  word-spacing:normal!important;
+  letter-spacing:normal!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-ar,
+body.in-reader .hadith .footnote .note-section .note-ar {
+  direction:rtl!important;
+  text-align:right!important;
+  text-align-last:right!important;
+}
+</style>
 </style>
 
 
