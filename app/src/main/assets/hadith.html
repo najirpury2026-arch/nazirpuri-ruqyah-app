@@ -3932,7 +3932,12 @@ function hadithCard(h,n){
  for(const chapterId of curatedChapterIds)for(const hadithId of curatedHadithIds){const key=chapterId+':'+hadithId;if(!noteCandidates.includes(key))noteCandidates.push(key);}
  const directCuratedNote=noteCandidates.map(key=>curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[key]).find(value=>typeof value==='string'&&value.trim())||'';
  // Prefer the canonical chapter/local-number note so an empty or stale row field cannot mask the saved full note.
- const noteText=isMuwattaBook?(directCuratedNote||(typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
+ let noteText=isMuwattaBook?(directCuratedNote||(typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
+ // In Muwatta's Kitab al-Salah (chapter 3), remove the entire parallel-sources
+ // subsection from each hadith note while preserving all other note sections.
+ if(isMuwattaBook&&curatedChapterIds.includes('3')&&noteText){
+  noteText=String(noteText).replace(/(?:^|\\n)[ \\t]*(?:\\*\\*|<b[^>]*>)?(?:[০-৯0-9]+[.)।][ \\t]*)?(?:দলিল[ \\t]+ও[ \\t]+)?সমান্তরাল[ \\t]*(?:\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?সূত্র|সূত্র)?[ \\t]*[:：]?[ \\t]*(?:\\*\\*|<\\/b>)?[ \\t]*(?:\\n|$)[\\s\\S]*?(?=\\n[ \\t]*(?:(?:\\*\\*|<b[^>]*>)?)[০-৯0-9]+[.)।][ \\t]*[^\\n]+|$)/gu,'\\n').trim();
+ }
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
  const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">'+bnHtml+'</div>':'<div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
  // Repeated parallel hadith-source lists are intentionally omitted from footnotes.
