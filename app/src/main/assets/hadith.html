@@ -1490,7 +1490,7 @@ async function enrichArabicChapterTitles(book,meta,openToken){
   Object.entries(arabicChapterTitleCache[book.id]).forEach(([k,v])=>{if(meta[k]&&v)meta[k].titleAr=v});
   return meta;
  }
- const keys=Object.keys(meta).filter(k=>/^\\d+[a-z]?$/i.test(k)&&meta[k]);
+ const keys=Object.keys(meta).filter(k=>/^\d+[a-z]?$/i.test(k)&&meta[k]);
  const found={};let cursor=0;
  const sourceKeys=source.matchByRange?Array.from({length:49},(_,i)=>String(i+1)):keys;
  const sourceRows={};
