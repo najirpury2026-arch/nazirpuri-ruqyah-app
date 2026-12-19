@@ -1,4 +1,4 @@
-<style id="muwatta-chapter-heading-bilingual-v1">.chapter-heading-ar{font-family:Noorehuda,serif;direction:rtl;text-align:center;font-size:23px;line-height:1.8;font-weight:700;color:#176b45;padding:2px 8px 0}.chapter-heading-bn{font-size:16px;font-weight:700;text-align:center;line-height:1.65;color:var(--text,#222);padding:0 8px 8px}.dtitle .chapter-heading-ar:empty{display:none}</style>
+<style id="muwatta-chapter-heading-bilingual-v1">.chapter-heading-ar{font-family:Noorehuda,serif;direction:rtl;text-align:center;font-size:23px;line-height:1.8;font-weight:700;color:#176b45;padding:2px 8px 0}.chapter-heading-bn{font-size:16px;font-weight:700;text-align:center;line-height:1.65;color:var(--text,#222);padding:0 8px 8px}.dtitle .chapter-heading-ar:empty{display:none}.chapter-heading-range{font-size:15px;font-weight:700;text-align:center;line-height:1.6;color:var(--blue,#176b9b);padding:2px 8px 10px}.chapter-intro{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 10px;padding:10px 8px 4px;border-bottom:1px solid #d7e6e1}.chapter-intro .chapter-heading-ar{width:100%}.chapter-intro .chapter-heading-bn{width:100%}</style>
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00574d"><title>হাদীস বিভাগ</title><link rel="preload" href="SolaimanLipi.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="Noorehuda.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -2203,12 +2203,13 @@ async function enrichRiyadChapterWithVocalizedArabic(rows,onProgress){
  await Promise.all(Array.from({length:Math.min(8,rows.length)},()=>worker()));
  return {done,failed};
 }
+function chapterIntroMarkup(meta,rangeOverride){const m=meta||{};const ar=String(m.titleAr||'').trim();const bnTitle=String(m.titleBn||m.title||'অধ্যায়').trim();const range=String(rangeOverride||m.hadis_range||'').trim();return '<div class="chapter-intro">'+(ar?'<div class="chapter-heading-ar" dir="rtl" lang="ar">'+esc(ar)+'</div>':'')+'<div class="chapter-heading-bn">'+esc(bnTitle)+'</div>'+(range?'<div class="chapter-heading-range">হাদীস নং '+esc(range.replace(/-/g,' – '))+'</div>':'')+'</div>';}
 async function selectChapter(k){
  hadithPageMode='chapter';
  if(current?.banglaApiKey){
   selectedChapter=String(k);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
   const chapterMeta=metaData[k]||{};
-  $('hadiths').innerHTML='<div class="detail"><button class="go" id="banglaApiBack">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:12px">'+esc(chapterMeta.title||'অধ্যায়')+'</div><div class="searchrow"><input id="banglaApiSearchQ" class="field" placeholder="এই অধ্যায়ে বাংলা/আরবি শব্দ খুঁজুন"><button class="go" id="banglaApiSearchBtn">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="banglaApiStatus">বাংলা অনুবাদসহ হাদীস লোড হচ্ছে…</div>';
+  $('hadiths').innerHTML='<div class="detail"><button class="go" id="banglaApiBack">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(chapterMeta)+'<div class="searchrow"><input id="banglaApiSearchQ" class="field" placeholder="এই অধ্যায়ে বাংলা/আরবি শব্দ খুঁজুন"><button class="go" id="banglaApiSearchBtn">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="banglaApiStatus">বাংলা অনুবাদসহ হাদীস লোড হচ্ছে…</div>';
   $('banglaApiBack').onclick=()=>{hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');};
   try{
    const rows=await fetchHadithJson('https://alquranbd.com/api/hadith/'+current.banglaApiKey+'/'+encodeURIComponent(k));
@@ -2231,7 +2232,7 @@ async function selectChapter(k){
   }
   const loadToken=++datasetChapterLoadToken;
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
-  $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:12px">'+'<div class="chapter-heading-ar" dir="rtl" lang="ar">'+esc(metaData[k]?.titleAr||'')+'</div><div class="chapter-heading-bn">'+esc(metaData[k]?.titleBn||metaData[k]?.title||'অধ্যায়')+'</div></div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="riyadVocalizeStatus" class="status">'+(current.id==='riyad'?'হরকতযুক্ত আরবি পাঠ প্রথমবার ডাউনলোড হচ্ছে…':'')+'</div><div id="hadithList"></div>';
+  $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(metaData[k],metaData[k]?.hadis_range)+'<div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="riyadVocalizeStatus" class="status">'+(current.id==='riyad'?'হরকতযুক্ত আরবি পাঠ প্রথমবার ডাউনলোড হচ্ছে…':'')+'</div><div id="hadithList"></div>';
   $('datasetBack').onclick=()=>{datasetChapterLoadToken++;hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');};
   if(current.id==='riyad'){
    const status=$('riyadVocalizeStatus');
@@ -2358,7 +2359,7 @@ async function selectChapter(k){
    }
    hadithPageMode='chapter';selectedChapter=String(k);
    $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
-   $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:14px">'+esc(v.title||'অধ্যায়')+'</div><div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
+   $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,v.hadis_range)+'<div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
    const list=$('hadithList');
    const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
    renderChapterRows(chapterRows);
@@ -2375,7 +2376,7 @@ async function selectChapter(k){
    $('loading').textContent='বিকল্প পদ্ধতিতে হাদীস লোড হচ্ছে…';
   }
  }
- $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button><div class="dtitle" style="margin-top:14px">'+esc(v.title||'অধ্যায়')+'</div><div class="dmeta">মোট হাদীস: '+bn(end-start+1)+'টি · '+bn(start)+' – '+bn(end)+'</div><div class="range">এই অধ্যায়ের সকল হাদীস নম্বরসহ নিচে দেখানো হবে।</div><div class="searchrow" style="margin-top:12px"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';
+ $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,String(start)+'-'+String(end))+'<div class="dmeta">মোট হাদীস: '+bn(end-start+1)+'টি</div><div class="range">এই অধ্যায়ের সকল হাদীস নম্বরসহ নিচে দেখানো হবে।</div><div class="searchrow" style="margin-top:12px"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';
  $('chapterBack').onclick=()=>{hadithPageMode='book';hadithLoadToken++;hadithBatchBusy=false;$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();window.scrollTo({top:0,behavior:'instant'});};
  $('hadithSearch').onclick=searchHadithText;$('hadithTextQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchHadithText()});
  chapterHadithEnd=end;nextHadithNumber=start;window.scrollTo({top:0,behavior:'instant'});loadAllFollowingHadiths(hadithLoadToken);
