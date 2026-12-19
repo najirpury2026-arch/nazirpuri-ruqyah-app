@@ -2091,8 +2091,11 @@ function warmBookMetadata(){
  for(let i=0;i<3;i++)worker();
 }
 let bookOpenToken=0;
+// One navigation epoch protects every book/chapter route from stale async responses.
+let hadithNavigationToken=0;
 async function openBook(id){
  const openToken=++bookOpenToken;
+ ++hadithNavigationToken;
  const requestedBook=books.find(book=>book.id===id);
  if(!requestedBook)return;
  // Cancel any in-flight chapter/hadith request from the previously opened book.
@@ -2198,13 +2201,14 @@ bulugh:{full:'بلوغ المرام من أدلة الأحكام',short:'বু�
 adab:{full:'الأدب المفرد',short:'আল-আদাবুল মুফরাদ',meaning:'স্বতন্ত্র/পৃথক আদবগ্রন্থ; অর্থাৎ আখলাক, শিষ্টাচার ও সামাজিক আচরণ নিয়ে আলাদা সংকলন।',author:'ইমাম আবু আবদুল্লাহ মুহাম্মদ ইবন ইসমাঈল আল-বুখারী (রহ.)',life:'ইমাম বুখারী ১৯৪ হিজরিতে জন্মগ্রহণ করেন এবং ২৫৬ হিজরিতে ইন্তেকাল করেন। “সহীহ বুখারী”-এর পাশাপাশি তিনি পিতা-মাতা, আত্মীয়তা, প্রতিবেশী, দয়া, সালাম ও উত্তম চরিত্র বিষয়ে এই স্বতন্ত্র গ্রন্থ রচনা করেন।',period:'তৃতীয় হিজরি শতাব্দী।',count:'অ্যাপের তালিকায় ১৩৩৬টি বর্ণনা; সংস্করণ ও পুনরাবৃত্তি গণনায় পার্থক্য থাকতে পারে।',chapters:'বিভিন্ন সংস্করণে অধ্যায়সংখ্যা আলাদা; অ্যাপের বর্তমান তালিকায় নির্দিষ্ট সংখ্যা দেখানো নেই।',method:'বিষয়ভিত্তিক ছোট অধ্যায়ে আদব-আখলাক, পিতা-মাতার অধিকার, আত্মীয়তার সম্পর্ক, প্রতিবেশী, দয়া, বিনয় ও সামাজিক আচরণের বর্ণনা সাজানো হয়েছে।',importance:'ব্যক্তিগত চরিত্র ও সামাজিক শিষ্টাচার গঠনে হাদীসভিত্তিক গুরুত্বপূর্ণ উৎস; এটি “সহীহ বুখারী”র অংশ নয়, স্বতন্ত্র গ্রন্থ।'}
 };
 function showBookIntroduction(){
+ ++hadithNavigationToken;
  const b=current&&bookIntroductionData[current.id];if(!b)return;
  $('hadiths').classList.add('hidden');
  $('chapters').innerHTML='<section class="book-intro-page"><button type="button" class="go intro-back" id="bookIntroBack">‹ অধ্যায়ের তালিকায় ফিরুন</button><div class="intro-kicker">কিতাবের পরিচয়</div><h2>'+esc(current.bn)+'</h2><div class="intro-ar" dir="rtl">'+esc(current.ar)+'</div><div class="intro-section"><h3>পূর্ণ নাম</h3><p dir="rtl" class="intro-full-ar">'+esc(b.full)+'</p></div><div class="intro-section"><h3>প্রচলিত/সংক্ষিপ্ত নাম</h3><p>'+esc(b.short)+'</p></div><div class="intro-section"><h3>নামের অর্থ ও পরিচয়</h3><p>'+esc(b.meaning)+'</p></div><div class="intro-section"><h3>লেখক ও সংকলক</h3><p>'+esc(b.author)+'</p></div><div class="intro-section"><h3>লেখকের সংক্ষিপ্ত জীবনী</h3><p>'+esc(b.life)+'</p></div><div class="intro-section"><h3>রচনাকাল ও সংকলনের সময়</h3><p>'+esc(b.period)+'</p></div><div class="intro-section"><h3>হাদীসের সংখ্যা</h3><p>'+esc(b.count)+'</p></div><div class="intro-section"><h3>অধ্যায়ের সংখ্যা</h3><p>'+esc(b.chapters)+'</p></div><div class="intro-section"><h3>সংকলন-পদ্ধতি ও বৈশিষ্ট্য</h3><p>'+esc(b.method)+'</p></div><div class="intro-section"><h3>হাদীসশাস্ত্রে কিতাবটির গুরুত্ব</h3><p>'+esc(b.importance)+'</p></div><div class="intro-note">সংখ্যা ও অধ্যায়-গণনা সংস্করণ, রেওয়ায়াত এবং পুনরাবৃত্তি গণনার পদ্ধতি অনুযায়ী ভিন্ন হতে পারে। এখানে অ্যাপের ডেটা-তালিকার সংখ্যা আলাদা করে উল্লেখ করা হয়েছে; এটি কোনো একক সর্বজনস্বীকৃত গণনা নয়।</div></section>';
  $('bookIntroBack').onclick=()=>{hadithPageMode='book';$('hadiths').classList.add('hidden');$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();};
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function renderChapters(){$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('detailPanel').classList.remove('hidden');const q=$('chapterQ').value.trim().toLowerCase();const entries=Object.entries(metaData).filter(([k,v])=>(String(v.title||'')+' '+String(v.titleAr||'')+' '+String(v.titleBn||'')+' '+String(v.hadis_range||'')).toLowerCase().includes(q));const introCard='<button type="button" class="book-intro-card" id="openBookIntro"><span class="intro-icon">ⓘ</span><span><strong>কিতাবের পরিচয়</strong><small>লেখক, জীবনী, নামের অর্থ, সংকলনকাল, হাদীস-অধ্যায়ের সংখ্যা ও বিস্তারিত তথ্য</small></span><span class="intro-arrow">›</span></button>';const chapterHtml=entries.map(([k,v])=>{const active=String(k)===String(selectedChapter);return '<div class="chapter '+(active?'selected':'')+'" data-ch="'+esc(k)+'"><div class="chno">'+bn(k)+'</div><div><div class="chtitle chapter-heading-ar" dir="rtl" lang="ar" style="text-align:center;font-family:Noorehuda,serif">'+esc(v.titleAr||'')+'</div><div class="chtitle" style="font-size:14px">'+esc(v.titleBn||v.title||'অধ্যায়')+'</div><div class="range">হাদীস নং '+esc(String(v.hadis_range||'').replace(/-/g,' – '))+'</div></div></div>'}).join('');$('chapters').innerHTML=introCard+chapterHtml;$('loading').textContent=entries.length?'':'কোনো অধ্যায় পাওয়া যায়নি';const introButton=$('openBookIntro');if(introButton)introButton.onclick=showBookIntroduction;document.querySelectorAll('.chapter').forEach(el=>el.onclick=()=>selectChapter(el.dataset.ch))}
+function renderChapters(){++hadithNavigationToken;hadithPageMode='book';$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('detailPanel').classList.remove('hidden');const q=$('chapterQ').value.trim().toLowerCase();const entries=Object.entries(metaData).filter(([k,v])=>(String(v.title||'')+' '+String(v.titleAr||'')+' '+String(v.titleBn||'')+' '+String(v.hadis_range||'')).toLowerCase().includes(q));const introCard='<button type="button" class="book-intro-card" id="openBookIntro"><span class="intro-icon">ⓘ</span><span><strong>কিতাবের পরিচয়</strong><small>লেখক, জীবনী, নামের অর্থ, সংকলনকাল, হাদীস-অধ্যায়ের সংখ্যা ও বিস্তারিত তথ্য</small></span><span class="intro-arrow">›</span></button>';const chapterHtml=entries.map(([k,v])=>{const active=String(k)===String(selectedChapter);return '<div class="chapter '+(active?'selected':'')+'" data-ch="'+esc(k)+'"><div class="chno">'+bn(k)+'</div><div><div class="chtitle chapter-heading-ar" dir="rtl" lang="ar" style="text-align:center;font-family:Noorehuda,serif">'+esc(v.titleAr||'')+'</div><div class="chtitle" style="font-size:14px">'+esc(v.titleBn||v.title||'অধ্যায়')+'</div><div class="range">হাদীস নং '+esc(String(v.hadis_range||'').replace(/-/g,' – '))+'</div></div></div>'}).join('');$('chapters').innerHTML=introCard+chapterHtml;$('loading').textContent=entries.length?'':'কোনো অধ্যায় পাওয়া যায়নি';const introButton=$('openBookIntro');if(introButton)introButton.onclick=showBookIntroduction;document.querySelectorAll('.chapter').forEach(el=>el.onclick=()=>selectChapter(el.dataset.ch))}
 function parseRange(s){const nums=(String(s||'').match(/[0-9০-৯]+/g)||[]).map(x=>parseInt(x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),10));return nums.length>=2?[nums[0],nums[1]]:nums.length?[nums[0],nums[0]]:[0,0]}
 let datasetChapterLoadToken=0;
 async function enrichRiyadChapterWithVocalizedArabic(rows,onProgress){
@@ -2230,6 +2234,9 @@ async function enrichRiyadChapterWithVocalizedArabic(rows,onProgress){
 }
 function chapterIntroMarkup(meta,rangeOverride){const m=meta||{};const ar=String(m.titleAr||'').trim();const bnTitle=String(m.titleBn||m.title||'অধ্যায়').trim();const range=String(rangeOverride||m.hadis_range||'').trim();return '<div class="chapter-intro">'+(ar?'<div class="chapter-heading-ar" dir="rtl" lang="ar">'+esc(ar)+'</div>':'')+'<div class="chapter-heading-bn">'+esc(bnTitle)+'</div>'+(range?'<div class="chapter-heading-range">হাদীস নং '+esc(range.replace(/-/g,' – '))+'</div>':'')+'</div>';}
 async function selectChapter(k){
+ const navigationToken=++hadithNavigationToken;
+ const chapterBookId=current?.id;
+ const isCurrentNavigation=()=>navigationToken===hadithNavigationToken&&current?.id===chapterBookId;
  hadithPageMode='chapter';
  if(current?.banglaApiKey){
   selectedChapter=String(k);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
@@ -2238,6 +2245,7 @@ async function selectChapter(k){
   $('banglaApiBack').onclick=()=>{hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');};
   try{
    const rows=await fetchHadithJson('https://alquranbd.com/api/hadith/'+current.banglaApiKey+'/'+encodeURIComponent(k));
+   if(!isCurrentNavigation())return;
    if(!Array.isArray(rows))throw new Error('হাদীসের তালিকা পাওয়া যায়নি');
    const mapped=rows.map((x,i)=>({hadith_id:x.hadithNo||x.hadith_no||x.id||i+1,ar:x.hadithArabic||x.arabic||x.ar||'',bn:pickBanglaTranslation(x.hadithBengali,x.bengali,x.bn,x.translation),narrator:x.rabiNameBn||x.narrator||'',note:x.note||''})).filter(h=>h.ar||h.bn);
    const list=$('hadithList');if(!list||!list.isConnected)return;
@@ -2261,6 +2269,7 @@ async function selectChapter(k){
   if(chapterBookId==='muwatta'){
    try{await ensureMuwattaNotesForRows(rows);}catch(noteError){console.warn('Muwatta chapter note hydration:',noteError);}
   }
+  if(!isCurrentNavigation())return;
   // A newer book/chapter navigation wins; stale async work must never change the visible page.
   if(loadToken!==datasetChapterLoadToken||!current||current.id!==chapterBookId||String(selectedChapter)!==chapterKey)return;
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
@@ -2269,9 +2278,9 @@ async function selectChapter(k){
   if(current.id==='riyad'){
    const status=$('riyadVocalizeStatus');
    const result=await enrichRiyadChapterWithVocalizedArabic(rows,(done,total,failed)=>{
-    if(loadToken===datasetChapterLoadToken&&status)status.textContent='হরকতযুক্ত আরবি পাঠ: '+bn(done)+' / '+bn(total)+' · সমস্যা: '+bn(failed);
+    if(loadToken===datasetChapterLoadToken&&isCurrentNavigation()&&status)status.textContent='হরকতযুক্ত আরবি পাঠ: '+bn(done)+' / '+bn(total)+' · সমস্যা: '+bn(failed);
    });
-   if(loadToken!==datasetChapterLoadToken||current?.id!=='riyad')return;
+   if(!isCurrentNavigation()||loadToken!==datasetChapterLoadToken||current?.id!=='riyad')return;
    if(status)status.textContent=result.failed?'কিছু হাদীসের হরকতযুক্ত পাঠ পাওয়া যায়নি; মূল আরবি পাঠ দেখানো হচ্ছে।':'হরকতযুক্ত আরবি পাঠ প্রস্তুত।';
   }
   const list=$('hadithList');
@@ -2281,7 +2290,7 @@ async function selectChapter(k){
    const status=$('riyadVocalizeStatus');
    try{
     await ensureMuwattaNotesForRows(rows);
-    if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta')return;
+    if(!isCurrentNavigation()||loadToken!==datasetChapterLoadToken||current?.id!=='muwatta')return;
     const notesVisible=rows.filter(row=>typeof row.note==='string'&&row.note.trim()).length;
     const arabicVisible=rows.filter(row=>typeof row.ar==='string'&&row.ar.trim()).length;
     if(status)status.textContent='আরবি মূল পাঠ: '+bn(arabicVisible)+' / '+bn(rows.length)+' · সংরক্ষিত ফুলনোট: '+bn(notesVisible)+' / '+bn(rows.length);
@@ -2375,6 +2384,7 @@ async function selectChapter(k){
     $('hadiths').innerHTML='<div class="status">অধ্যায়ের হাদীসগুলো আনা হচ্ছে…</div>';
     const chapterUrl='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@main/'+current.base+'/Chapter/'+encodeURIComponent(k)+'.json';
     const response=await fetchHadithJson(chapterUrl);
+    if(!isCurrentNavigation())return;
     if(!Array.isArray(response))throw new Error('অধ্যায়ের ডেটা তালিকা আকারে পাওয়া যায়নি');
     chapterRows=response.map((item,index)=>({
      hadith_id:item.hadith_id||item.id||start+index,
