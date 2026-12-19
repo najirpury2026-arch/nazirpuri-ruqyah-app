@@ -2241,12 +2241,19 @@ async function selectChapter(k){
   return;
  }
  if(current?.dataset||current?.topicDir){
-  selectedChapter=String(k);const rows=datasetRows.filter(h=>String(h.chapterId||1)===selectedChapter);
+  // Invalidate older chapter work BEFORE any asynchronous note hydration.
+  // Otherwise an old chapter can resume after a new book opens and replace its directory with hadith cards.
+  const chapterBookId=current.id;
+  const chapterKey=String(k);
+  const loadToken=++datasetChapterLoadToken;
+  selectedChapter=chapterKey;
+  const rows=datasetRows.filter(h=>String(h.chapterId||1)===chapterKey);
   // Hydrate saved notes and Arabic matn before rendering any Muwatta hadith card.
-  if(current.id==='muwatta'){
+  if(chapterBookId==='muwatta'){
    try{await ensureMuwattaNotesForRows(rows);}catch(noteError){console.warn('Muwatta chapter note hydration:',noteError);}
   }
-  const loadToken=++datasetChapterLoadToken;
+  // A newer book/chapter navigation wins; stale async work must never change the visible page.
+  if(loadToken!==datasetChapterLoadToken||!current||current.id!==chapterBookId||String(selectedChapter)!==chapterKey)return;
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
   $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(metaData[k],metaData[k]?.hadis_range)+'<div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="riyadVocalizeStatus" class="status">'+(current.id==='riyad'?'হরকতযুক্ত আরবি পাঠ প্রথমবার ডাউনলোড হচ্ছে…':'')+'</div><div id="hadithList"></div>';
   $('datasetBack').onclick=()=>{datasetChapterLoadToken++;hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');};
