@@ -3665,7 +3665,7 @@ function footnoteTextHtml(value){
   let removingParallel=false;
   for(const line of lines){
    const trimmed=line.trim();
-   const isParallelHeading=/(?:দলিল\s*ও\s*)?সমান্তরাল(?:\s*সূত্র)?\s*[:：]?$/u.test(trimmed);
+   const isParallelHeading=/^(?:[০-৯0-9]+[.)।]\s*)?(?:দলিল\s*ও\s*)?সমান্তরাল(?:\s*সূত্র)?\s*[:：]?$/u.test(trimmed);
    if(isParallelHeading){removingParallel=true;continue;}
    if(removingParallel){
     const numberedHeading=/^\s*[০-৯0-9]+[.)।]\s*([^:：]+?)\s*[:：]?\s*$/u.exec(line);
