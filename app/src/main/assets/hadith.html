@@ -3839,7 +3839,7 @@ function footnoteTextHtml(value){
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
  const ordered=groups.map((item,index)=>{
   const serial=String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
-  return item.block.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\\s*/u,'$1'+serial+'. ');
+  return item.block.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\s*/u,'$1'+serial+'. ');
  }).join('');
  return prefix+ordered;
 }
