@@ -3672,7 +3672,7 @@ function footnoteTextHtml(value){
  // Normalize numbered Muwatta headings across source line breaks before splitting blocks.
  clean=clean.replace(/(^|\\n)([০-৯0-9]+[.)।][ \\t]*)?ফিকহি[ \\t]*\\n[ \\t]*ব্যাখ্যা(?=\\s|$)/gu,'$1$2ফিকহি ব্যাখ্যা');
  clean=clean.replace(/(^|\\n)([০-৯0-9]+[.)।][ \\t]*)?দলিল[ \\t]*\\n[ \\t]*ও[ \\t]*\\n[ \\t]*সমান্তরাল(?:[ \\t]+সূত্র|[ \\t]*\\n[ \\t]*সূত্র)(?=\\s|$)/gu,'$1$2দলিল ও সমান্তরাল সূত্র');
- clean=clean.replace(/(^|\\n)([০-৯0-9]+[.)।][ \\t]*)?আমল[ \\t]*\\n[ \\t]*ও[ \\t]*\\n[ \\t]*শিক্ষা(?=\\s|$)/gu,'$1$2আমল ও শিক্ষা');
+ clean=clean.replace(/(^|\n)([০-৯0-9]+[.)।][ \t]*)?আমল[ \t]*\n[ \t]*(?:[০-৯0-9]+[.)।][ \t]*)?ও[ \t]*\n[ \t]*(?:[০-৯0-9]+[.)।][ \t]*)?শিক্ষা(?=[ \t]*(?:[:：]?)[ \t]*(?:\n|$))/gu,'$1$2আমল ও শিক্ষা');
  // Join headings that were split by an editor or source line-wrap.
  // Bengali letters are not recognized by JavaScript's \b, so use whitespace/end checks.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:হাদীসের|সমান্তরাল|আমল\s*ও|বর্ণনার|মূল)(?:\s|$))/gu,'$1 ');
