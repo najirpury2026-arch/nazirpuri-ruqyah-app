@@ -1111,6 +1111,26 @@ body.in-reader .hadith .footnote .note-section .note-ar {
 
 
 
+<style id="muwatta-inline-arabic-bidi-final">
+/* Mixed Bengali-Arabic footnote sentences: keep Arabic in its original inline position.
+   BDI isolates the Arabic run's RTL order without moving it to the paragraph edge. */
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .footnote-text .note-subpoint-text {
+  direction:ltr!important;
+  unicode-bidi:plaintext!important;
+}
+body.in-reader .hadith .footnote .footnote-text bdi.note-ar {
+  display:inline!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:initial!important;
+  text-align-last:auto!important;
+  white-space:normal!important;
+  vertical-align:baseline!important;
+  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
@@ -3626,7 +3646,7 @@ function footnoteTextHtml(value){
 
  // Split inline Bengali parenthesized sub-points so each marker starts a new line.
  clean=clean.replace(/[ \t]+(?=\([কখগঘঙচছজঝঞ]\)\s*)/gu,'\n');
- const renderInline=value=>String(value).split(/([\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]/u.test(part)?'<span class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</span>':esc(part))).join('');
+ const renderInline=value=>String(value).split(/([\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]+)/gu).map(part=>!part?'':(/[\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]/u.test(part)?'<bdi class="note-ar" lang="ar" dir="rtl">'+esc(part)+'</bdi>':esc(part))).join('');
  // Keep numbered Muwatta section titles together when the number and title were stored on separate source lines.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:ফিকহি\s+ব্যাখ্যা|দলিল\s+ও\s+সমান্তরাল\s+সূত্র|আমল\s+ও\s+শিক্ষা)(?=\s|[:：]|$))/gu,'$1 ');
  const rawLines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),lines=[],out=[];
