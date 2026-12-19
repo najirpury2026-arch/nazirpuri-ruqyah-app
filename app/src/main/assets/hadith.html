@@ -3660,15 +3660,15 @@ function footnoteTextHtml(value){
  // note here, after HTML and escaped line breaks have been normalized. This shared
  // formatter also covers locally rendered note cards that bypass hadithCard().
  if(current&&current.id==='muwatta'&&String(selectedChapter)==='3'){
-  const lines=clean.split('\\n');
+  const lines=clean.split('\n');
   const kept=[];
   let removingParallel=false;
   for(const line of lines){
    const trimmed=line.trim();
-   const isParallelHeading=/(?:দলিল\\s*ও\\s*)?সমান্তরাল(?:\\s*সূত্র)?\\s*[:：]?$/u.test(trimmed);
+   const isParallelHeading=/(?:দলিল\s*ও\s*)?সমান্তরাল(?:\s*সূত্র)?\s*[:：]?$/u.test(trimmed);
    if(isParallelHeading){removingParallel=true;continue;}
    if(removingParallel){
-    const numberedHeading=/^\\s*[০-৯0-9]+[.)।]\\s*([^:：]+?)\\s*[:：]?\\s*$/u.exec(line);
+    const numberedHeading=/^\s*[০-৯0-9]+[.)।]\s*([^:：]+?)\s*[:：]?\s*$/u.exec(line);
     if(numberedHeading&&!/^(?:সূত্র|রেফারেন্স)$/u.test(numberedHeading[1].trim())){
      removingParallel=false;
      kept.push(line);
@@ -3677,8 +3677,9 @@ function footnoteTextHtml(value){
    }
    kept.push(line);
   }
-  clean=kept.join('\\n').replace(/\\n{3,}/g,'\\n\\n').trim();
- } // Normalize the split title words regardless of whether the source used a newline, HTML break, or repeated spaces.
+  clean=kept.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+ }
+ // Normalize the split title words regardless of whether the source used a newline, HTML break, or repeated spaces.
  clean=clean.replace(/গুরুত্বপূর্ণ[\s\u200B]+টিকা/gu,'গুরুত্বপূর্ণ টিকা');
  clean=clean.replace(/বর্ণনার[\s\u200B]+ধরন/gu,'বর্ণনার ধরন');
  clean=clean.replace(/ফিকহি[\s\u200B]+ব্যাখ্যা/gu,'ফিকহি ব্যাখ্যা');
