@@ -3911,7 +3911,7 @@ function footnoteTextHtml(value){
  clean=clean.replace(/(বর্ণনার)\s*\n\s*(ধরন)(?=\s|$)/gu,'$1 $2');
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(হাদীসের\s*মূল\s*বক্তব্য|মূল\s*বক্তব্য|শব্দার্থ|বিস্তারিত\s*ব্যাখ্যা|ব্যাখ্যা|শানে\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\s*ও\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|সমান্তরাল\s*সূত্র|অন্যান্য\s*মাযহাব|হানাফি\s*মাযহাব)(?=\s|[:：]|$)/gu,'$1 $2');
  // A heading starts a new block even if its number or title follows another sentence.
- const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|আমলগত\\s*শিক্ষা|বিস্তারিত\\s*ফিকহি\\s*আলোচনা|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
+ const names='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|আমলগত\\s*শিক্ষা|বিস্তারিত\\s*ফিকহি\\s*আলোচনা|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমল\\s*ও\\s*শিক্ষা|শিক্ষা\\s*ও\\s*আমল|সূত্র\\s*ও\\s*অন্যান্য\\s*সূত্র|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল\\s*ও\\s*শিক্ষা|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  const titleSource='(?:'+names+')';
  // Repair multi-line numbered headings: numbering may be repeated on every wrapped word by the source.
  clean=clean.replace(/(^|\\n)[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?শব্দের[ \\t]*অর্থ[ \\t]*\\n[ \\t]*(?:বা)[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?সংক্ষিপ্ত[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?ব্যাখ্যা(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা');
@@ -4037,25 +4037,33 @@ function footnoteTextHtml(value){
   mergedHeadingLines.push(current);
  }
  lines.splice(0,lines.length,...mergedHeadingLines);
- // Repair headings split into separate numbered lines by the source/editor.
- // Keep the first serial, join conjunction fragments, and discard duplicate headings.
+ // Robustly normalize split/duplicated section headings before rendering.
  const repairedSectionLines=[];
- const sectionLabel=value=>String(value||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').replace(/^[০-৯0-9]+[.)।]\\s*/u,'').replace(/[:：]+$/u,'').trim().replace(/\\s+/gu,' ');
+ const normalizeSectionLabel=value=>String(value||'')
+  .replace(/[\u200B-\u200D\uFEFF]/g,'')
+  .replace(/^[০-৯0-9]+[.)।]\s*/u,'')
+  .replace(/[:：]+$/u,'').trim().replace(/\s+/gu,' ');
  for(let i=0;i<lines.length;i++){
-  const line=cleanHeadingFragment(lines[i]);
-  const numbered=line.match(/^([০-৯0-9]+[.)।]\\s*)(.+?)\\s*[:：]?$/u);
-  const next=cleanHeadingFragment(lines[i+1]||'');
-  const after=cleanHeadingFragment(lines[i+2]||'');
-  const nextLabel=sectionLabel(next),afterLabel=sectionLabel(after);
-  if(numbered && sectionLabel(numbered[2])==='শিক্ষা' && nextLabel==='ও' && afterLabel==='আমল'){
+  const line=String(lines[i]||'').trim();
+  const numbered=line.match(/^([০-৯0-9]+[.)।]\s*)(.+?)\s*[:：]?$/u);
+  const next=String(lines[i+1]||'').trim();
+  const after=String(lines[i+2]||'').trim();
+  const label=numbered?normalizeSectionLabel(numbered[2]):'';
+  if(numbered && label==='শিক্ষা' && normalizeSectionLabel(next)==='ও' && normalizeSectionLabel(after)==='আমল'){
    repairedSectionLines.push(numbered[1]+'শিক্ষা ও আমল:'); i+=2; continue;
   }
-  if(numbered && sectionLabel(numbered[2])==='সূত্র' && nextLabel==='ও অন্যান্য' && afterLabel==='সূত্র'){
+  if(numbered && label==='সূত্র' && normalizeSectionLabel(next)==='ও অন্যান্য' && normalizeSectionLabel(after)==='সূত্র'){
    repairedSectionLines.push(numbered[1]+'সূত্র ও অন্যান্য সূত্র:'); i+=2; continue;
   }
-  if(numbered && i>0){
-   const previous=sectionLabel(repairedSectionLines[repairedSectionLines.length-1]);
-   if(previous && previous===sectionLabel(numbered[2])) continue;
+  if(numbered && label==='অন্যান্য মাযহাব'){
+   let previousHeading='';
+   for(let j=repairedSectionLines.length-1;j>=0;j--){
+    const prior=String(repairedSectionLines[j]||'').trim();
+    if(!prior)continue;
+    if(/^[০-৯0-9]+[.)।]/u.test(prior)){previousHeading=normalizeSectionLabel(prior);break;}
+    break;
+   }
+   if(previousHeading==='অন্যান্য মাযহাব')continue;
   }
   repairedSectionLines.push(line);
  }
