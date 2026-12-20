@@ -1231,6 +1231,38 @@ body.in-reader .hadith .footnote-text .note-section-heading{
  line-height:1.45!important;padding:5px 7px!important;box-sizing:border-box!important;
 }
 </style>
+
+<style id="hadith-search-compact-v1">
+/* Compact the three book-level search controls without changing their behavior. */
+body.in-reader #detailPanel>.searchrow{
+  margin:5px 0!important;
+  gap:7px!important;
+}
+body.in-reader #detailPanel>.searchrow .field,
+body.in-reader #detailPanel>#chapterQ{
+  box-sizing:border-box!important;
+  min-height:42px!important;
+  padding:9px 12px!important;
+  border-radius:12px!important;
+  font-size:15px!important;
+  line-height:1.35!important;
+}
+body.in-reader #detailPanel>.searchrow .go{
+  padding:8px 15px!important;
+  min-height:40px!important;
+  font-size:15px!important;
+  border-radius:18px!important;
+}
+body.in-reader #detailPanel>#chapterQ{
+  display:block!important;
+  margin:3px 0 7px!important;
+}
+body.in-reader #detailPanel{
+  padding-top:8px!important;
+  padding-bottom:2px!important;
+}
+</style>
+
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
 <main class="wrap">
