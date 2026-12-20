@@ -3488,7 +3488,19 @@ public class MainActivity extends Activity {
                     previousUrl, displayedScreenIsWeb ? displayedWebView : null));
             }
         }
+        // Keep every screen's bottom content clear of Android's navigation bar.
+        // The inset is applied to the root container so WebView footers and native
+        // content remain visible above the system's three-button/gesture area.
+        final int originalBottomPadding = nextRoot.getPaddingBottom();
+        nextRoot.setClipToPadding(false);
+        nextRoot.setOnApplyWindowInsetsListener((view, insets) -> {
+            int bottomInset = insets.getSystemWindowInsetBottom();
+            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
+                view.getPaddingRight(), Math.max(originalBottomPadding, bottomInset));
+            return insets;
+        });
         setContentView(nextRoot);
+        nextRoot.requestApplyInsets();
         displayedRoot = nextRoot;
         displayedScreenIsWeb = nextIsWeb;
         displayedWebView = nextIsWeb ? webView : null;
