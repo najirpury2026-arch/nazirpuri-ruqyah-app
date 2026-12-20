@@ -1350,9 +1350,32 @@ body:not(.in-reader) header .global-search button{width:42px;height:42px;flex:0 
 .book>.info,.book>.info *,.book>.num,.book>.act{pointer-events:none}
 @media(max-width:360px){.global-book-picker{margin-top:7px;padding:9px}.global-book-picker-toggle{gap:7px;padding:8px 10px}.global-book-picker-toggle .picker-caption{font-size:13px}.global-book-picker-toggle strong{font-size:15px}body:not(.in-reader) header .global-search input{font-size:14px}}
 </style>
+<style id="hadith-search-compact-v2">
+/* Compact single-field search with an attached book selector and centered action. */
+body:not(.in-reader) header{height:56px;min-height:56px;padding:0 12px;gap:8px}
+body:not(.in-reader) header h1{display:block!important}
+body:not(.in-reader) header .global-search{display:none!important}
+body:not(.in-reader) #globalBookPicker{width:100%;max-width:720px;margin:10px auto 14px;padding:0 14px;border:0;background:transparent;box-shadow:none}
+#globalBookPicker .global-search{display:flex;align-items:stretch;gap:0;width:100%;max-width:none;margin:0;border:1px solid #8bc8b7;border-radius:15px;background:#fff;box-shadow:0 4px 13px rgba(10,86,68,.10);overflow:visible}
+#globalBookPicker .global-search input{height:48px;min-height:48px;width:100%;padding:10px 13px;border:0;border-radius:15px 0 0 15px;background:#fff;font-size:15px;box-shadow:none}
+#globalBookPicker .global-search input:focus{outline:none}
+#globalBookPicker .global-book-picker-toggle-icon{display:flex;align-items:center;justify-content:center;width:48px;min-width:48px;height:48px;flex:0 0 48px;margin:0;border:0;border-left:1px solid #d1e9e1;border-radius:0 14px 14px 0;background:linear-gradient(145deg,#e4f8ef,#c5ecdc);color:#075b4d;font-size:25px;cursor:pointer}
+#globalBookPicker .global-book-picker-list{position:relative;z-index:8;display:grid;grid-template-columns:1fr;gap:4px;max-height:250px;overflow-y:auto;margin:6px 0 0;padding:7px;border:1px solid #b7ddd1;border-radius:13px;background:#fbfffd;box-shadow:0 7px 18px rgba(22,76,67,.14)}
+#globalBookPicker .global-book-picker-list.hidden{display:none}
+#globalBookPicker .global-book-picker-list button{min-height:42px;padding:9px 12px;border:1px solid transparent;border-radius:9px;background:#fff;color:#234b43;text-align:left;font:inherit;font-size:15px}
+#globalBookPicker .global-book-picker-list button[aria-selected="true"]{border-color:#70b9a4;background:#e0f5ec;color:#07584e;font-weight:700}
+.global-search-submit-wrap{display:flex;justify-content:center;width:100%;margin:9px 0 0}
+#globalBookPicker .global-book-search-submit{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:0;min-height:39px;margin:0;padding:7px 18px;border:1px solid #0d6b58;border-radius:12px;background:linear-gradient(135deg,#16816c,#075b50);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 3px 9px rgba(7,91,80,.2);cursor:pointer}
+#globalBookPicker .global-book-search-submit span{font-size:22px;line-height:1}
+#globalBookPicker .global-book-search-submit:before{content:none}
+body.in-reader #globalBookPicker{display:none!important}
+.book{touch-action:manipulation;-webkit-tap-highlight-color:rgba(22,129,108,.18);cursor:pointer}
+.book>.info,.book>.info *,.book>.num,.book>.act{pointer-events:none}
+@media(max-width:360px){body:not(.in-reader) #globalBookPicker{padding:0 10px}#globalBookPicker .global-search input{font-size:14px}#globalBookPicker .global-book-search-submit{min-height:37px;padding:6px 15px}}
+</style>
 </head><body>
-<header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button" aria-label="খুঁজুন">⌕</button></div></header>
-<section id="globalBookPicker" class="global-book-picker" aria-label="কিতাব নির্বাচন"><button id="globalBookPickerToggle" class="global-book-picker-toggle" type="button" aria-expanded="false"><span class="picker-caption">কিতাব সিলেক্ট করুন</span><strong id="globalBookPickerValue">সকল কিতাব</strong><span class="picker-chevron">⌄</span></button><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button">খুঁজুন</button></section>
+<header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
+<section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
 <main class="wrap">
 <section id="globalWordSuggestions" class="global-word-suggestions hidden" aria-live="polite"></section>
 <section id="hadithOfflineProgress" style="display:none;margin:10px 0 14px;padding:12px 14px;border:1px solid #b9ded7;border-radius:14px;background:#effbf8;color:#164c43">
@@ -1865,9 +1888,9 @@ function renderGlobalBookPicker(){
  list.innerHTML=options.map(book=>'<button type="button" role="option" data-global-book="'+esc(book.id)+'" aria-selected="'+(book.id===selectedGlobalBookId?'true':'false')+'">'+esc(book.bn)+'</button>').join('');
  list.querySelectorAll('[data-global-book]').forEach(button=>button.addEventListener('click',()=>{
   selectedGlobalBookId=button.dataset.globalBook;
-  $('globalBookPickerValue').textContent=options.find(x=>x.id===selectedGlobalBookId)?.bn||'সকল কিতাব';
   list.querySelectorAll('[data-global-book]').forEach(option=>option.setAttribute('aria-selected',option.dataset.globalBook===selectedGlobalBookId?'true':'false'));
   list.classList.add('hidden');$('globalBookPickerToggle').setAttribute('aria-expanded','false');
+  $('globalHadithQ').focus();
  }));
 }
 renderGlobalBookPicker();
@@ -1876,7 +1899,6 @@ $('globalBookPickerToggle').onclick=()=>{
  list.classList.toggle('hidden',!open);$('globalBookPickerToggle').setAttribute('aria-expanded',String(open));
 };
 $('globalHadithSearchSubmit').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
-$('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
 $('globalHadithQ').addEventListener('focus',()=>{if(!normalizeHadithSearch($('globalHadithQ').value))renderSavedGlobalHadithSearches();});
 $('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(globalSuggestTimer);showGlobalHadithSearch();}});
 $('globalHadithQ').addEventListener('input',()=>{
@@ -2325,12 +2347,7 @@ function renderBooks(){
   card.setAttribute('role','button');card.setAttribute('tabindex','0');
   card.onclick=function(event){
    if(event){event.preventDefault();event.stopPropagation();}
-   const id=card.dataset.id;
-   if(id)openBook(id).catch(error=>{
-    const message=error&&error.message?error.message:'অজানা সমস্যা';
-    $('loading').innerHTML='<div class="status">কিতাব খুলতে সমস্যা হয়েছে: '+esc(message)+'<br><button class="go" id="retryOpenBook" type="button" style="margin-top:10px">আবার চেষ্টা করুন</button></div>';
-    const retry=$('retryOpenBook');if(retry)retry.onclick=()=>card.click();
-   });
+   activateBookCard(card);
   };
   card.onkeydown=function(event){
    if(event.key==='Enter'||event.key===' '){event.preventDefault();card.click();}
