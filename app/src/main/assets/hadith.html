@@ -4679,6 +4679,36 @@ window.nazirHandleAndroidBack=function(){
   ? previousHadithAndroidBackHandler()
   : false;
 };
+
+/* Hadith catalogue click bootstrap: keep inside the validated main script. */
+(function(){
+  function bindBookTaps(){
+    var catalogue=document.getElementById('books');
+    if(!catalogue || catalogue.dataset.tapBootstrapBound==='1') return;
+    catalogue.dataset.tapBootstrapBound='1';
+    catalogue.addEventListener('click',function(event){
+      var node=event.target;
+      var card=node && node.closest ? node.closest('.book[data-id]') : null;
+      if(!card || !catalogue.contains(card)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if(typeof activateBookCard==='function') activateBookCard(card);
+      else if(typeof openBook==='function') openBook(card.getAttribute('data-id'));
+    },true);
+    catalogue.addEventListener('keydown',function(event){
+      if(event.key!=='Enter' && event.key!==' ') return;
+      var card=event.target && event.target.closest ? event.target.closest('.book[data-id]') : null;
+      if(!card || !catalogue.contains(card)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if(typeof activateBookCard==='function') activateBookCard(card);
+      else if(typeof openBook==='function') openBook(card.getAttribute('data-id'));
+    },true);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBookTaps,{once:true});
+  else bindBookTaps();
+  if(typeof renderBooks==='function') renderBooks();
+})();
 </script><style id="arabic-hadith-matn-justify-v1">
 /* Justify the original Arabic hadith matn so both paragraph edges align. */
 .hadith .har,
@@ -4824,35 +4854,5 @@ body.in-reader .hadith .hbn{
 </style>
 
 <style id="hadith-book-catalogue-hide-fix-v1">#books.hidden{display:none!important}#reader.hidden{display:none!important}</style>
-<script id="hadith-book-tap-bootstrap-v2">
-(function(){
-  function bindBookTaps(){
-    if(typeof renderBooks==='function') renderBooks();
-    document.addEventListener('click',function(event){
-      var node=event.target;
-      if(node&&node.nodeType===3) node=node.parentElement;
-      var card=node&&node.closest?node.closest('#books .book[data-id]'):null;
-      if(!card) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if(event.stopImmediatePropagation) event.stopImmediatePropagation();
-      if(typeof activateBookCard==='function') activateBookCard(card);
-      else if(typeof openBook==='function') openBook(card.getAttribute('data-id'));
-    },true);
-    document.addEventListener('keydown',function(event){
-      if(event.key!=='Enter'&&event.key!==' ') return;
-      var node=event.target;
-      var card=node&&node.closest?node.closest('#books .book[data-id]'):null;
-      if(!card) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if(event.stopImmediatePropagation) event.stopImmediatePropagation();
-      if(typeof activateBookCard==='function') activateBookCard(card);
-      else if(typeof openBook==='function') openBook(card.getAttribute('data-id'));
-    },true);
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBookTaps,{once:true});
-  else bindBookTaps();
-})();
-</script>
+
 </body></html>
