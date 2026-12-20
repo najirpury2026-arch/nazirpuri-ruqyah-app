@@ -1369,8 +1369,8 @@ body:not(.in-reader) #globalBookPicker{width:100%;max-width:720px;margin:10px au
 #globalBookPicker .global-book-search-submit span{font-size:22px;line-height:1}
 #globalBookPicker .global-book-search-submit:before{content:none}
 body.in-reader #globalBookPicker{display:none!important}
-.book{touch-action:manipulation;-webkit-tap-highlight-color:rgba(22,129,108,.18);cursor:pointer}
-.book>.info,.book>.info *,.book>.num,.book>.act{pointer-events:none}
+.book{touch-action:manipulation;-webkit-tap-highlight-color:rgba(22,129,108,.18);position:relative;z-index:1;pointer-events:auto!important;cursor:pointer}
+.book>.info,.book>.info *,.book>.num,.book>.act{pointer-events:auto!important}
 @media(max-width:360px){body:not(.in-reader) #globalBookPicker{padding:0 10px}#globalBookPicker .global-search input{font-size:14px}#globalBookPicker .global-book-search-submit{min-height:37px;padding:6px 15px}}
 </style>
 </head><body>
@@ -2339,20 +2339,27 @@ function renderBooks(){
  document.body.classList.remove('in-reader');
  const container=$('books');
  container.innerHTML=books.map((b,i)=>'<article class="book" role="button" tabindex="0" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.topicDir?'আরবি মূল পাঠ · ইংরেজি অনুবাদ · '+bn(b.chapters)+'টি অধ্যায়':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');
- // Bind each card directly. Avoid event.target.closest/delegation differences
- // across Android System WebView versions.
+ // Use a capture-phase handler on the catalogue itself. This is more reliable
+ // than per-card onclick handlers in some Android System WebView builds.
  const cards=container.querySelectorAll('.book[data-id]');
  cards.forEach(card=>{
-  // Make the whole book tile a single reliable tap target in Android WebView.
   card.setAttribute('role','button');card.setAttribute('tabindex','0');
-  card.onclick=function(event){
-   if(event){event.preventDefault();event.stopPropagation();}
-   activateBookCard(card);
-  };
+  card.removeAttribute('aria-busy');
   card.onkeydown=function(event){
-   if(event.key==='Enter'||event.key===' '){event.preventDefault();card.click();}
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();activateBookCard(card);}
   };
  });
+ if(!container.dataset.bookTapBound){
+  container.dataset.bookTapBound='1';
+  container.addEventListener('click',function(event){
+   const target=event.target;
+   const card=target&&target.closest?target.closest('.book[data-id]'):null;
+   if(!card||!container.contains(card))return;
+   event.preventDefault();
+   event.stopPropagation();
+   activateBookCard(card);
+  },true);
+ }
  // Metadata is loaded asynchronously when a book is selected; avoid synchronous native prefetch on the UI thread.
 }
 const bookMetaPromises={};
