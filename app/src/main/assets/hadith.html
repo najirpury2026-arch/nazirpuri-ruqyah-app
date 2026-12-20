@@ -1922,8 +1922,10 @@ async function loadTopicDirectoryBook(book,onProgress){
      const ref=String(x.reference||'');
      const globalRiyadNo=book.id==='riyad'?Number((ref.match(/Riyad as-Salihin ([0-9]+)/i)||[])[1])||0:0;
      const h={hadith_id:globalRiyadNo||localId,local_id:localId,_globalHadithNumber:rows.length+1,ar:String(x.arabic||''),en:book.id==='muwatta'?'':String(x.english||''),bn:'',narrator:'',note:'',reference:ref,grade:String(x.grade||''),source:'HadithsJSONFormat (MIT License)',chapterId,chapter:{chapter_number:chapterId},native:x};
-     // Keep every source narration by its chapter-local ID, including records whose upstream Arabic/English fields are blank; curated Bengali/Arabic data is applied immediately after loading.
-     if(h.ar||h.en||h.local_id){rows.push(h);chapterRows.push(h);}
+     // Exclude editorial continuation notes that have neither Arabic matn nor an Arabic hadith reference (for example, '(with regards to above)'). Keep genuine numbered narrations even if their Arabic field is missing, so no text is fabricated and the Bengali source can still be reviewed.
+     const hasArabicReference=/Arabic reference\\s*:/i.test(ref);
+     const isUnnumberedEditorialNote=book.id==='muwatta'&&!h.ar.trim()&&!hasArabicReference;
+     if(!isUnnumberedEditorialNote&&(h.ar||h.en||h.local_id)){rows.push(h);chapterRows.push(h);}
     });
     if(chapterRows.length){
      const ids=chapterRows.map(h=>h.local_id);
@@ -1955,7 +1957,7 @@ let curatedMuwattaArabicEntries=(window.__NAZIRPURI_MUWATTA_ARABIC__&&typeof win
 async function fetchFreshMuwattaNotes(url){
  // Footnotes must not be silently served from a stale native WebView cache.
  // Fetch the current source directly with no-store; retain native cache as an offline fallback.
- const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261218g');
+ const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261220b');
  try{
   const response=await fetch(freshUrl,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
@@ -1975,7 +1977,7 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261220a';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261220b';
  const data=await fetchFreshMuwattaNotes(url);
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  curatedMuwattaImportantNotes=data.importantNotes;
