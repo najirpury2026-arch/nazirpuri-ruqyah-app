@@ -3840,7 +3840,7 @@ function footnoteTextHtml(value){
  // Preserve bold HTML section titles before the general HTML cleaner strips their tags.
  // Saved Muwatta notes commonly store each topic as <b>১. শিরোনাম:</b>.
  let source=String(value==null?'':value);
- const savedHeadingNames='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমলগত\\s*শিক্ষা|আমল\\s*ও\\s*শিক্ষা|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
+ const savedHeadingNames='গুরুত্বপূর্ণ\\s*টিকা|বর্ণনার\\s*ধরন|হাদীসের\\s*মূল\\s*বক্তব্য|ফিকহি\\s*ব্যাখ্যা|চার\\s*মাযহাবের\\s*দৃষ্টিভঙ্গি|দলিল\\s*ও\\s*সমান্তরাল\\s*সূত্র|আমলগত\\s*শিক্ষা|আমল\\s*ও\\s*শিক্ষা|শিক্ষা\\s*ও\\s*আমল|সূত্র\\s*ও\\s*অন্যান্য\\s*সূত্র|মূল\\s*বক্তব্য|শব্দার্থ|শব্দের\\s*অর্থ|শব্দে\\s*শব্দে\\s*মর্ম|আরবি\\s*বাক্যের\\s*ব্যাখ্যা|শব্দের\\s*অর্থ\\s*বা\\s*সংক্ষিপ্ত\\s*ব্যাখ্যা|বিস্তারিত\\s*ব্যাখ্যা|ব্যাখ্যা|শানে\\s*নুযুল|প্রেক্ষাপট|ফজিলত|আমল|শিক্ষা|করণীয়|করণীয়|টিকা|ফুলনোট|দলিল|মাসআলা|মতামত|উপকারিতা|সারকথা|উপসংহার|সমান্তরাল\\s*সূত্র|অন্যান্য\\s*মাযহাব|হানাফি\\s*মাযহাব|শাফেয়ি\\s*মাযহাব|মালিকি\\s*মাযহাব|হাম্বলি\\s*মাযহাব|সূত্র|রেফারেন্স';
  source=source.replace(/<(b|strong)\b[^>]*>([\s\S]*?)<\/\1>/giu,(whole,tag,inner)=>{
   const title=inner.replace(/<[^>]+>/g,'').replace(/&nbsp;/gi,' ').trim().replace(/[:：]+$/u,'').trim();
   const valid=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?(?:'+savedHeadingNames+')$','u').test(title);
@@ -4037,6 +4037,29 @@ function footnoteTextHtml(value){
   mergedHeadingLines.push(current);
  }
  lines.splice(0,lines.length,...mergedHeadingLines);
+ // Repair headings split into separate numbered lines by the source/editor.
+ // Keep the first serial, join conjunction fragments, and discard duplicate headings.
+ const repairedSectionLines=[];
+ const sectionLabel=value=>String(value||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').replace(/^[০-৯0-9]+[.)।]\\s*/u,'').replace(/[:：]+$/u,'').trim().replace(/\\s+/gu,' ');
+ for(let i=0;i<lines.length;i++){
+  const line=cleanHeadingFragment(lines[i]);
+  const numbered=line.match(/^([০-৯0-9]+[.)।]\\s*)(.+?)\\s*[:：]?$/u);
+  const next=cleanHeadingFragment(lines[i+1]||'');
+  const after=cleanHeadingFragment(lines[i+2]||'');
+  const nextLabel=sectionLabel(next),afterLabel=sectionLabel(after);
+  if(numbered && sectionLabel(numbered[2])==='শিক্ষা' && nextLabel==='ও' && afterLabel==='আমল'){
+   repairedSectionLines.push(numbered[1]+'শিক্ষা ও আমল:'); i+=2; continue;
+  }
+  if(numbered && sectionLabel(numbered[2])==='সূত্র' && nextLabel==='ও অন্যান্য' && afterLabel==='সূত্র'){
+   repairedSectionLines.push(numbered[1]+'সূত্র ও অন্যান্য সূত্র:'); i+=2; continue;
+  }
+  if(numbered && i>0){
+   const previous=sectionLabel(repairedSectionLines[repairedSectionLines.length-1]);
+   if(previous && previous===sectionLabel(numbered[2])) continue;
+  }
+  repairedSectionLines.push(line);
+ }
+ lines.splice(0,lines.length,...repairedSectionLines);
  const isArabicLine=s=>/^[\p{Script=Arabic}\p{M}\u0640\s،؛,.!?()\[\]{}]+$/u.test(s)&&/[\p{Script=Arabic}]/u.test(s);
  const pair=(term,meaning)=>'<div class="note-pair" dir="ltr"><span class="note-ar" lang="ar" dir="rtl">'+esc(term.trim())+'</span><span class="note-equals">=</span><span class="note-bn" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;text-align-last:left!important;writing-mode:horizontal-tb!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(meaning.trim())+'</span></div>';
  const headingClass=title=>{
