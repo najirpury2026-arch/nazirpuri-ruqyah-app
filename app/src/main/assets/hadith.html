@@ -1881,6 +1881,7 @@ const books=[
 {id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json',banglaSource:'https://www.hadithbd.com/hadith/adab-al-mufrad'},
 ];
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selectedGlobalBookId='all';
 function renderGlobalBookPicker(){
  const list=$('globalBookPickerList');if(!list)return;
@@ -2311,7 +2312,7 @@ async function ensureBookBanglaTranslations(rows,bookId,onProgress){
  return ensureMuwattaBanglaTranslations(rows,onProgress,bookId);
 }
 
-function pickBanglaTranslation(...values){for(const value of values){if(typeof value==='string'&&/[\u0980-\u09FF]/.test(value)&&value.trim())return value.trim()}return ''}const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pickBanglaTranslation(...values){for(const value of values){if(typeof value==='string'&&/[\u0980-\u09FF]/.test(value)&&value.trim())return value.trim()}return ''}
 function activateBookCard(card){
  const id=card&&card.dataset?card.dataset.id:'';
  if(!id||!books.some(book=>book.id===id)||card.getAttribute('aria-busy')==='true')return;
