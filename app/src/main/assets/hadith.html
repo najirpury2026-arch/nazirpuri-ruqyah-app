@@ -2345,20 +2345,15 @@ function renderBooks(){
  cards.forEach(card=>{
   card.setAttribute('role','button');card.setAttribute('tabindex','0');
   card.removeAttribute('aria-busy');
+  // Bind directly to each rendered card. Avoid capture-phase delegation:
+  // Android WebView may stop the event before the card's own activation.
+  card.onclick=function(event){
+   if(event){event.preventDefault();event.stopPropagation();}
+   activateBookCard(card);
+  };
   card.onkeydown=function(event){
    if(event.key==='Enter'||event.key===' '){event.preventDefault();activateBookCard(card);}
   };
- });
- if(!container.dataset.bookTapBound){
-  container.dataset.bookTapBound='1';
-  container.addEventListener('click',function(event){
-   const target=event.target;
-   const card=target&&target.closest?target.closest('.book[data-id]'):null;
-   if(!card||!container.contains(card))return;
-   event.preventDefault();
-   event.stopPropagation();
-   activateBookCard(card);
-  },true);
  }
  // Metadata is loaded asynchronously when a book is selected; avoid synchronous native prefetch on the UI thread.
 }
@@ -4680,35 +4675,7 @@ window.nazirHandleAndroidBack=function(){
   : false;
 };
 
-/* Hadith catalogue click bootstrap: keep inside the validated main script. */
-(function(){
-  function bindBookTaps(){
-    var catalogue=document.getElementById('books');
-    if(!catalogue || catalogue.dataset.tapBootstrapBound==='1') return;
-    catalogue.dataset.tapBootstrapBound='1';
-    catalogue.addEventListener('click',function(event){
-      var node=event.target;
-      var card=node && node.closest ? node.closest('.book[data-id]') : null;
-      if(!card || !catalogue.contains(card)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if(typeof activateBookCard==='function') activateBookCard(card);
-      else if(typeof openBook==='function') openBook(card.getAttribute('data-id'));
-    },true);
-    catalogue.addEventListener('keydown',function(event){
-      if(event.key!=='Enter' && event.key!==' ') return;
-      var card=event.target && event.target.closest ? event.target.closest('.book[data-id]') : null;
-      if(!card || !catalogue.contains(card)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if(typeof activateBookCard==='function') activateBookCard(card);
-      else if(typeof openBook==='function') openBook(card.getAttribute('data-id'));
-    },true);
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBookTaps,{once:true});
-  else bindBookTaps();
-  if(typeof renderBooks==='function') renderBooks();
-})();
+/* Book taps are bound directly in renderBooks() for Android WebView compatibility. */
 </script><style id="arabic-hadith-matn-justify-v1">
 /* Justify the original Arabic hadith matn so both paragraph edges align. */
 .hadith .har,
