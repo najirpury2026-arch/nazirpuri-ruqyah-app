@@ -1325,8 +1325,23 @@ body.in-reader #detailPanel>#chapterQ{
  body.in-reader #detailPanel>.searchrow .go{min-width:58px!important;padding:7px 10px!important}
 }
 </style>
+
+<style id="global-hadith-book-picker-v1">
+.global-book-picker{width:min(100%,650px);margin:8px auto 12px;padding:0 12px;box-sizing:border-box}
+.global-book-picker-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 14px;border:1px solid #9bcfc1;border-radius:15px;background:linear-gradient(135deg,#f8fffc,#e6f6f0);color:#174c42;text-align:left;font:inherit;box-shadow:0 3px 10px #164c4310}
+.global-book-picker-toggle .picker-caption{color:#527a71;font-size:14px;white-space:nowrap}
+.global-book-picker-toggle strong{flex:1;color:#07584e;font-size:16px;font-weight:700}
+.global-book-picker-toggle .picker-chevron{font-size:23px;line-height:1;color:#287e6d}
+.global-book-picker-list{display:grid;grid-template-columns:1fr;gap:5px;max-height:260px;overflow:auto;margin-top:7px;padding:7px;border:1px solid #b9dcd2;border-radius:15px;background:#f8fffc;box-shadow:0 7px 18px #164c4318}
+.global-book-picker-list button{width:100%;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:#fff;color:#234b43;text-align:left;font:inherit;font-size:15px}
+.global-book-picker-list button[aria-selected="true"]{border-color:#6bb29e;background:#dff4ec;color:#07584e;font-weight:700}
+.global-book-search-submit{display:block;width:100%;min-height:45px;margin-top:8px;border:1px solid #176e5e;border-radius:14px;background:linear-gradient(135deg,#16816c,#075b50);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 3px 8px #075b5025}
+.global-book-search-submit:active,.global-book-picker-toggle:active{transform:scale(.99)}
+@media(max-width:360px){.global-book-picker-toggle{gap:7px;padding:8px 10px}.global-book-picker-toggle .picker-caption{font-size:13px}.global-book-picker-toggle strong{font-size:15px}}
+</style>
 </head><body>
-<header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="সব হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button">⌕</button></div></header>
+<header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button" aria-label="খুঁজুন">⌕</button></div></header>
+<section id="globalBookPicker" class="global-book-picker" aria-label="কিতাব নির্বাচন"><button id="globalBookPickerToggle" class="global-book-picker-toggle" type="button" aria-expanded="false"><span class="picker-caption">কিতাব সিলেক্ট করুন</span><strong id="globalBookPickerValue">সকল কিতাব</strong><span class="picker-chevron">⌄</span></button><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button">খুঁজুন</button></section>
 <main class="wrap">
 <section id="globalWordSuggestions" class="global-word-suggestions hidden" aria-live="polite"></section>
 <section id="hadithOfflineProgress" style="display:none;margin:10px 0 14px;padding:12px 14px;border:1px solid #b9ded7;border-radius:14px;background:#effbf8;color:#164c43">
@@ -1772,7 +1787,7 @@ async function showGlobalHadithSearch(){
  activeGlobalHighlightQuery=q;
  globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
  $('books').classList.add('hidden');section.classList.remove('hidden');
- section.innerHTML='<div class="detail"><div class="dtitle">“'+formatGlobalSearchHeadingTerm(q)+'” — সব হাদীসের কিতাবে অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">বাংলা হাদীসের ডেটা প্রস্তুত হচ্ছে…</div><div id="globalBookCounts" class="global-book-counts"></div></div><div id="globalSearchCards"></div>';
+ const selectedBook=selectedGlobalBookId==='all'?null:books.find(book=>book.id===selectedGlobalBookId);\n section.innerHTML='<div class="detail"><div class="dtitle">“'+formatGlobalSearchHeadingTerm(q)+'” — '+(selectedBook?esc(selectedBook.bn):'সকল কিতাবে')+' অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">বাংলা হাদীসের ডেটা প্রস্তুত হচ্ছে…</div><div id="globalBookCounts" class="global-book-counts"></div></div><div id="globalSearchCards"></div>';
  const output=$('globalSearchCards'),progress=$('globalSearchProgress'),countsBox=$('globalBookCounts');
  const bookCounts=new Map();let matches=0,checked=0,shown=0;
  const updateCounts=()=>{countsBox.innerHTML=[...bookCounts.entries()].map(([name,count])=>'<div class="global-book-count"><span>'+esc(name)+'</span><strong>'+bn(count)+'টি হাদীস</strong></div>').join('');};
@@ -1789,7 +1804,7 @@ async function showGlobalHadithSearch(){
    next=iterator.next();
    if(next.done){iteratorDone=true;break;}
    const item=next.value,h=item.h;
-   if(normalizeHadithSearch([h.ar,h.bn,h.en,h.narrator,h.note].join(' ')).includes(q)){
+   if((selectedGlobalBookId==='all'||item.book.id===selectedGlobalBookId)&&normalizeHadithSearch([h.ar,h.bn,h.en,h.narrator,h.note].join(' ')).includes(q)){
     matches++;bookCounts.set(item.book.bn,(bookCounts.get(item.book.bn)||0)+1);
     if(shown<100){h._globalBookName=item.book.bn;html+=hadithCard(h,item.id);shown++;}
    }
@@ -1830,6 +1845,24 @@ const books=[
 {id:'bulugh',bn:'বুলুগুল মারাম',ar:'بلوغ المرام',count:'১৫৬৮',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/bulugh-al-maram.json',banglaSource:'https://www.hadithbd.com/hadith/bulugh-al-maram'},
 {id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json',banglaSource:'https://www.hadithbd.com/hadith/adab-al-mufrad'},
 ];
+let selectedGlobalBookId='all';
+function renderGlobalBookPicker(){
+ const list=$('globalBookPickerList');if(!list)return;
+ const options=[{id:'all',bn:'সকল কিতাব'},...books.map(book=>({id:book.id,bn:book.bn}))];
+ list.innerHTML=options.map(book=>'<button type="button" role="option" data-global-book="'+esc(book.id)+'" aria-selected="'+(book.id===selectedGlobalBookId?'true':'false')+'">'+esc(book.bn)+'</button>').join('');
+ list.querySelectorAll('[data-global-book]').forEach(button=>button.addEventListener('click',()=>{
+  selectedGlobalBookId=button.dataset.globalBook;
+  $('globalBookPickerValue').textContent=options.find(x=>x.id===selectedGlobalBookId)?.bn||'সকল কিতাব';
+  list.querySelectorAll('[data-global-book]').forEach(option=>option.setAttribute('aria-selected',option.dataset.globalBook===selectedGlobalBookId?'true':'false'));
+  list.classList.add('hidden');$('globalBookPickerToggle').setAttribute('aria-expanded','false');
+ }));
+}
+renderGlobalBookPicker();
+$('globalBookPickerToggle').onclick=()=>{
+ const list=$('globalBookPickerList'),open=list.classList.contains('hidden');
+ list.classList.toggle('hidden',!open);$('globalBookPickerToggle').setAttribute('aria-expanded',String(open));
+};
+$('globalHadithSearchSubmit').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
 const $=id=>document.getElementById(id);
 $('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
 $('globalHadithQ').addEventListener('focus',()=>{if(!normalizeHadithSearch($('globalHadithQ').value))renderSavedGlobalHadithSearches();});
