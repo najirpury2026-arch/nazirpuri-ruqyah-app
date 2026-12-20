@@ -4148,7 +4148,7 @@ function hadithCard(h,n){
  const muwattaHadithCandidates=[h.local_id,h.hadith_id,n,h.native&&h.native.id].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
  let savedMuwattaArabic='';
  if(current&&(current.id==='muwatta'||current.topicDir==='Sunnah/malik'))for(const chapterId of muwattaChapterCandidates){for(const hadithId of muwattaHadithCandidates){const value=curatedMuwattaArabicEntries&&curatedMuwattaArabicEntries[chapterId+':'+hadithId];if(typeof value==='string'&&value.trim()){savedMuwattaArabic=value.trim();break;}}if(savedMuwattaArabic)break;}
- const isMuwattaBook=!!(current&&(current.id==='muwatta'||current.topicDir==='Sunnah/malik'));const ar=cleanHadithDecorations(h.ar||savedMuwattaArabic||(h.native&&h.native.arabic)||''),bnText=cleanHadithDecorations((isMuwattaBook?'':(h.narrator||''))+' '+(h.bn||'')),enText=cleanHadithDecorations(h.en||''),urText=cleanHadithDecorations(h.ur||'');
+ const isMuwattaBook=!!(current&&(current.id==='muwatta'||current.topicDir==='Sunnah/malik'));const ar=cleanHadithDecorations(h.ar||savedMuwattaArabic||(h.native&&h.native.arabic)||''),bnText=cleanHadithDecorations((isMuwattaBook?'':(h.narrator||''))+' '+(h.bn||'')),enText=cleanHadithDecorations(isMuwattaBook?'':(h.en||'')),urText=cleanHadithDecorations(h.ur||'');
  const topicHtml=h.topicTitle?'<div class="hadith-topic-title"><span class="hadith-topic-kicker">✦ বিষয়বস্তু</span>'+esc(h.topicTitle)+'</div>':'';
  const arHtml=highlightHadithSearchText(ar);
  const bnHtml=highlightHadithSearchText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
