@@ -1787,7 +1787,8 @@ async function showGlobalHadithSearch(){
  activeGlobalHighlightQuery=q;
  globalSuggestWords.clear();$('globalWordSuggestions').classList.add('hidden');$('globalWordSuggestions').innerHTML='';
  $('books').classList.add('hidden');section.classList.remove('hidden');
- const selectedBook=selectedGlobalBookId==='all'?null:books.find(book=>book.id===selectedGlobalBookId);\n section.innerHTML='<div class="detail"><div class="dtitle">“'+formatGlobalSearchHeadingTerm(q)+'” — '+(selectedBook?esc(selectedBook.bn):'সকল কিতাবে')+' অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">বাংলা হাদীসের ডেটা প্রস্তুত হচ্ছে…</div><div id="globalBookCounts" class="global-book-counts"></div></div><div id="globalSearchCards"></div>';
+ const selectedBook=selectedGlobalBookId==='all'?null:books.find(book=>book.id===selectedGlobalBookId);
+ section.innerHTML='<div class="detail"><div class="dtitle">“'+formatGlobalSearchHeadingTerm(q)+'” — '+(selectedBook?esc(selectedBook.bn):'সকল কিতাবে')+' অনুসন্ধান</div><div class="dmeta" id="globalSearchProgress">বাংলা হাদীসের ডেটা প্রস্তুত হচ্ছে…</div><div id="globalBookCounts" class="global-book-counts"></div></div><div id="globalSearchCards"></div>';
  const output=$('globalSearchCards'),progress=$('globalSearchProgress'),countsBox=$('globalBookCounts');
  const bookCounts=new Map();let matches=0,checked=0,shown=0;
  const updateCounts=()=>{countsBox.innerHTML=[...bookCounts.entries()].map(([name,count])=>'<div class="global-book-count"><span>'+esc(name)+'</span><strong>'+bn(count)+'টি হাদীস</strong></div>').join('');};
