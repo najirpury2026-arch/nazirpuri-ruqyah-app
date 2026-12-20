@@ -3492,7 +3492,6 @@ public class MainActivity extends Activity {
         // The inset is applied to the root container so WebView footers and native
         // content remain visible above the system's three-button/gesture area.
         final int originalBottomPadding = nextRoot.getPaddingBottom();
-        nextRoot.setClipToPadding(false);
         nextRoot.setOnApplyWindowInsetsListener((view, insets) -> {
             int bottomInset = insets.getSystemWindowInsetBottom();
             view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
