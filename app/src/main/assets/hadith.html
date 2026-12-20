@@ -4397,7 +4397,7 @@ async function loadAllFollowingHadiths(token=hadithLoadToken){
  hadithBatchBusy=true;
  const first=nextHadithNumber,stop=Math.min(first+29,chapterHadithEnd);
  const requests=[];
- for(let n=first;n<=stop;n++)requests.push((async()=>{try{if(current?.topicDir){const row=datasetRows.find(h=>String(h.chapterId||1)===String(selectedChapter)&&Number(h.local_id||h.hadith_id)===n);if(!row)throw new Error('অধ্যায়ের সংরক্ষিত তালিকায় হাদীসটি নেই');return hadithCard(row,row.hadith_id||n)}const cached=globalHadithCorpus.get(current.id+':'+selectedChapter+':'+n)||globalHadithCorpus.get(current.id+':'+n);if(cached&&cached.h)return hadithCard(cached.h,n);if(!current.api)throw new Error('এই কিতাবের হাদীস API ঠিকানা পাওয়া যায়নি');const j=await fetchHadithJson(current.api+n+'.json');return hadithCard(j.hadith||j,n)}catch(e){return '<article class="hadith"><div class="hno">হাদীস '+bn(n)+'</div><div class="hbn">এই হাদীসটি এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।</div></article>'}})());
+ for(let n=first;n<=stop;n++)requests.push((async()=>{try{if(current?.topicDir){const row=datasetRows.find(h=>String(h.chapterId||1)===String(selectedChapter)&&Number(h.local_id||h.hadith_id)===n);if(!row)throw new Error('অধ্যায়ের সংরক্ষিত তালিকায় হাদীসটি নেই');return hadithCard(row,row.hadith_id||n)}const cached=globalHadithCorpus.get(current.id+':'+selectedChapter+':'+n)||globalHadithCorpus.get(current.id+':'+n);if(cached&&cached.h)return hadithCard(cached.h,n);if(!current.api)throw new Error('এই কিতাবের হাদীস API ঠিকানা পাওয়া যায়নি');const j=await fetchHadithJson(current.api+n+'.json');return hadithCard(j.hadith||j,n)}catch(e){return ''}})());
  try{
   const results=await Promise.all(requests);
   if(token!==hadithLoadToken)return;
