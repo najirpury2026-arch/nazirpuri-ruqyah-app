@@ -1846,6 +1846,7 @@ const books=[
 {id:'bulugh',bn:'বুলুগুল মারাম',ar:'بلوغ المرام',count:'১৫৬৮',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/bulugh-al-maram.json',banglaSource:'https://www.hadithbd.com/hadith/bulugh-al-maram'},
 {id:'adab',bn:'আল আদাবুল মুফরাদ',ar:'الأدب المفرد',count:'১৩৩৬',chapters:0,dataset:'https://uthumany.github.io/all-hadith-books/api/al-adab-al-mufrad.json',banglaSource:'https://www.hadithbd.com/hadith/adab-al-mufrad'},
 ];
+const $=id=>document.getElementById(id);
 let selectedGlobalBookId='all';
 function renderGlobalBookPicker(){
  const list=$('globalBookPickerList');if(!list)return;
@@ -1864,7 +1865,6 @@ $('globalBookPickerToggle').onclick=()=>{
  list.classList.toggle('hidden',!open);$('globalBookPickerToggle').setAttribute('aria-expanded',String(open));
 };
 $('globalHadithSearchSubmit').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
-const $=id=>document.getElementById(id);
 $('globalHadithGo').onclick=()=>{clearTimeout(globalSuggestTimer);showGlobalHadithSearch();};
 $('globalHadithQ').addEventListener('focus',()=>{if(!normalizeHadithSearch($('globalHadithQ').value))renderSavedGlobalHadithSearches();});
 $('globalHadithQ').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(globalSuggestTimer);showGlobalHadithSearch();}});
