@@ -4127,12 +4127,12 @@ function footnoteTextHtml(value){
  // Do this before heading recognition so fragments cannot leak into paragraph text.
  const joinedSplitHeadingLines=[];
  const splitHeadingLabel=value=>String(value||'')
-  .replace(/[\\u200B-\\u200D\\uFEFF]/g,'')
-  .replace(/^[০-৯0-9]+[.)।]\\s*/u,'')
-  .replace(/[:：]+$/u,'').trim().replace(/\\s+/gu,' ');
+  .replace(/[\u200B-\u200D\uFEFF]/g,'')
+  .replace(/^[০-৯0-9]+[.)।]\s*/u,'')
+  .replace(/[:：]+$/u,'').trim().replace(/\s+/gu,' ');
  for(let i=0;i<lines.length;i++){
   const line=String(lines[i]||'').trim();
-  const prefix=(line.match(/^([০-৯0-9]+[.)।]\\s*)/u)||['',''])[1];
+  const prefix=(line.match(/^([০-৯0-9]+[.)।]\s*)/u)||['',''])[1];
   const label=splitHeadingLabel(line);
   const next=splitHeadingLabel(lines[i+1]);
   let merged='';
