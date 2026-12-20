@@ -4081,9 +4081,9 @@ function footnoteTextHtml(value){
  const canonicalSectionLines=[];
  const seenSectionLabels=new Set();
  const sectionLineParts=value=>{
-  const raw=String(value||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').trim();
-  const match=raw.match(/^(([০-৯0-9]+[.)।]\\s*)?)(.*?)\\s*[:：]?$/u);
-  return match?{prefix:match[1]||'',label:(match[3]||'').replace(/\\s+/gu,' ').trim()}:null;
+  const raw=String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
+  const match=raw.match(/^(([০-৯0-9]+[.)।]\s*)?)(.*?)\s*[:：]?$/u);
+  return match?{prefix:match[1]||'',label:(match[3]||'').replace(/\s+/gu,' ').trim()}:null;
  };
  const nextSectionLabel=index=>{const p=sectionLineParts(lines[index]);return p?p.label:'';};
  for(let i=0;i<lines.length;i++){
