@@ -1327,17 +1327,27 @@ body.in-reader #detailPanel>#chapterQ{
 </style>
 
 <style id="global-hadith-book-picker-v1">
-.global-book-picker{width:min(100%,650px);margin:8px auto 12px;padding:0 12px;box-sizing:border-box}
-.global-book-picker-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 14px;border:1px solid #9bcfc1;border-radius:15px;background:linear-gradient(135deg,#f8fffc,#e6f6f0);color:#174c42;text-align:left;font:inherit;box-shadow:0 3px 10px #164c4310}
-.global-book-picker-toggle .picker-caption{color:#527a71;font-size:14px;white-space:nowrap}
+/* Home-page search controls: a unified, polished three-step search panel. */
+body:not(.in-reader) header{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 9px;background:linear-gradient(135deg,#f5fffb 0%,#e6f6ef 100%);border-bottom:1px solid #c5e5da;box-shadow:0 3px 12px rgba(16,77,62,.07)}
+body:not(.in-reader) header .global-search{display:flex;align-items:center;gap:8px;flex:1 1 100%;width:100%;max-width:720px;margin:0 auto;padding:6px 7px 6px 12px;border:1px solid #a9d4c7;border-radius:17px;background:#fff;box-shadow:0 3px 11px rgba(16,77,62,.07)}
+body:not(.in-reader) header .global-search input{min-height:44px;padding:9px 10px;border:0;border-radius:11px;background:transparent;box-shadow:none;font-size:15px}
+body:not(.in-reader) header .global-search input:focus{outline:none}
+body:not(.in-reader) header .global-search button{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:linear-gradient(135deg,#16816c,#075b50);color:#fff;font-size:25px;box-shadow:0 2px 6px rgba(7,91,80,.2)}
+.global-book-picker{width:min(100%,720px);margin:8px auto 14px;padding:11px 12px 12px;box-sizing:border-box;border:1px solid #b7ddd1;border-radius:19px;background:linear-gradient(145deg,#fbfffd 0%,#edf8f3 100%);box-shadow:0 5px 16px rgba(20,82,66,.075)}
+.global-book-picker:before{content:"কিতাব বেছে অনুসন্ধান করুন";display:block;margin:0 2px 8px;color:#245e51;font-size:15px;font-weight:700}
+.global-book-picker-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 13px;border:1px solid #b5d9cd;border-radius:13px;background:#fff;color:#174c42;text-align:left;font:inherit;box-shadow:inset 0 1px 3px rgba(23,63,56,.04)}
+.global-book-picker-toggle .picker-caption{color:#66877d;font-size:14px;white-space:nowrap}
 .global-book-picker-toggle strong{flex:1;color:#07584e;font-size:16px;font-weight:700}
 .global-book-picker-toggle .picker-chevron{font-size:23px;line-height:1;color:#287e6d}
-.global-book-picker-list{display:grid;grid-template-columns:1fr;gap:5px;max-height:260px;overflow:auto;margin-top:7px;padding:7px;border:1px solid #b9dcd2;border-radius:15px;background:#f8fffc;box-shadow:0 7px 18px #164c4318}
-.global-book-picker-list button{width:100%;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:#fff;color:#234b43;text-align:left;font:inherit;font-size:15px}
+.global-book-picker-list{display:grid;grid-template-columns:1fr;gap:5px;max-height:270px;overflow:auto;margin-top:7px;padding:7px;border:1px solid #c2dfd5;border-radius:13px;background:#f8fffc;box-shadow:0 7px 18px rgba(22,76,67,.1)}
+.global-book-picker-list button{width:100%;min-height:42px;padding:9px 12px;border:1px solid transparent;border-radius:10px;background:#fff;color:#234b43;text-align:left;font:inherit;font-size:15px}
 .global-book-picker-list button[aria-selected="true"]{border-color:#6bb29e;background:#dff4ec;color:#07584e;font-weight:700}
-.global-book-search-submit{display:block;width:100%;min-height:45px;margin-top:8px;border:1px solid #176e5e;border-radius:14px;background:linear-gradient(135deg,#16816c,#075b50);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 3px 8px #075b5025}
+.global-book-search-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:9px;border:1px solid #176e5e;border-radius:13px;background:linear-gradient(135deg,#16816c,#075b50);color:#fff;font:inherit;font-size:16px;font-weight:700;box-shadow:0 3px 8px rgba(7,91,80,.2)}
+.global-book-search-submit:before{content:"⌕";font-size:22px;line-height:1}
 .global-book-search-submit:active,.global-book-picker-toggle:active{transform:scale(.99)}
-@media(max-width:360px){.global-book-picker-toggle{gap:7px;padding:8px 10px}.global-book-picker-toggle .picker-caption{font-size:13px}.global-book-picker-toggle strong{font-size:15px}}
+.book{touch-action:manipulation;-webkit-tap-highlight-color:rgba(22,129,108,.16)}
+.book>.info,.book>.info *,.book>.num,.book>.act{pointer-events:none}
+@media(max-width:360px){.global-book-picker{margin-top:7px;padding:9px}.global-book-picker-toggle{gap:7px;padding:8px 10px}.global-book-picker-toggle .picker-caption{font-size:13px}.global-book-picker-toggle strong{font-size:15px}body:not(.in-reader) header .global-search input{font-size:14px}}
 </style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalHadithGo" type="button" aria-label="খুঁজুন">⌕</button></div></header>
@@ -2310,15 +2320,19 @@ function renderBooks(){
  // across Android System WebView versions.
  const cards=container.querySelectorAll('.book[data-id]');
  cards.forEach(card=>{
+  // Make the whole book tile a single reliable tap target in Android WebView.
+  card.setAttribute('role','button');card.setAttribute('tabindex','0');
   card.onclick=function(event){
    if(event){event.preventDefault();event.stopPropagation();}
-   activateBookCard(card);
+   const id=card.dataset.id;
+   if(id)openBook(id).catch(error=>{
+    const message=error&&error.message?error.message:'অজানা সমস্যা';
+    $('loading').innerHTML='<div class="status">কিতাব খুলতে সমস্যা হয়েছে: '+esc(message)+'<br><button class="go" id="retryOpenBook" type="button" style="margin-top:10px">আবার চেষ্টা করুন</button></div>';
+    const retry=$('retryOpenBook');if(retry)retry.onclick=()=>card.click();
+   });
   };
   card.onkeydown=function(event){
-   if(event.key==='Enter'||event.key===' '){
-    event.preventDefault();
-    activateBookCard(card);
-   }
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();card.click();}
   };
  });
  // Metadata is loaded asynchronously when a book is selected; avoid synchronous native prefetch on the UI thread.
