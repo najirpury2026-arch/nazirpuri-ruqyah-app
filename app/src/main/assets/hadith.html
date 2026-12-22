@@ -2142,7 +2142,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222d';
  const data=await fetchFreshMuwattaNotes(url);
  // Load the small Janazah supplement separately so the main hadith JSON remains compact and untouched.
- const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222g';
+ const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222h';
  try{
   const extra=await fetchFreshMuwattaNotes(janazahUrl);
   for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
@@ -2454,7 +2454,7 @@ async function ensureMuwattaNotesForRows(rows){
  // must never prevent retrieval of the complete saved notes dataset.
  let notes=curatedMuwattaImportantNotes;
  let arabicEntries=curatedMuwattaArabicEntries;
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261219b';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222e';
  if(!notes||Object.keys(notes).length<115||!arabicEntries||!Object.keys(arabicEntries).length){
   const data=await fetchFreshMuwattaNotes(url);
   if(!data||!data.importantNotes||typeof data.importantNotes!=='object'||!Object.keys(data.importantNotes).length)throw new Error('মূল সংরক্ষিত ফুলনোটের ডেটা পাওয়া যায়নি');
@@ -2463,7 +2463,7 @@ async function ensureMuwattaNotesForRows(rows){
   curatedMuwattaImportantNotes=notes;
   if(Object.keys(arabicEntries).length)curatedMuwattaArabicEntries=arabicEntries;
  }
- const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}]/gu,'');
+ const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
  const arabicKeyByText=new Map();
  for(const [key,value] of Object.entries(arabicEntries||{})){
   if(typeof value==='string'&&value.trim())arabicKeyByText.set(normalizeArabicKey(value),key);
@@ -2482,9 +2482,11 @@ async function ensureMuwattaNotesForRows(rows){
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const keys=[...new Set(chapterCandidates.flatMap(ch=>ids.map(id=>ch+':'+id)))];
-  let arabicKey=keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim());
-  if(!arabicKey&&h.ar)arabicKey=arabicKeyByText.get(normalizeArabicKey(h.ar))||'';
-  const noteKey=(arabicKey&&typeof notes[arabicKey]==='string'&&notes[arabicKey].trim()?arabicKey:'')||
+  // Exact Arabic matn must outrank adjacent source IDs: 578 and 579 have distinct texts.
+  const exactArabicKey=h.ar?arabicKeyByText.get(normalizeArabicKey(h.ar))||'':'';
+  const arabicKey=exactArabicKey||(keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim())||'');
+  const noteKey=(exactArabicKey&&typeof notes[exactArabicKey]==='string'&&notes[exactArabicKey].trim()?exactArabicKey:'')||
+   (arabicKey&&typeof notes[arabicKey]==='string'&&notes[arabicKey].trim()?arabicKey:'')||
    keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
   const found=noteKey?notes[noteKey]:'';
   const arabic=arabicKey?String(arabicEntries[arabicKey]).trim():'';
