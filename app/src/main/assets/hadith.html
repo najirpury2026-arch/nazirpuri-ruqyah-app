@@ -2428,14 +2428,15 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const idKeys=[...new Set(ids.map(id=>chapterId+':'+id))];
   const referenceKey=referenceHadithId?chapterId+':'+String(Number(referenceHadithId)):'';
-  const matchingArabicKeys=h.ar?(arabicKeyByText.get(normalizeArabicKey(h.ar))||[]):[];
-  const verifiedReferenceKey=referenceKey&&typeof arabicEntries[referenceKey]==='string'&&arabicEntries[referenceKey].trim()&&(!h.ar||normalizeArabicKey(arabicEntries[referenceKey])===normalizeArabicKey(h.ar))?referenceKey:'';
+  const hadArabicInput=!!(h.ar&&String(h.ar).trim());
+  const matchingArabicKeys=hadArabicInput?(arabicKeyByText.get(normalizeArabicKey(h.ar))||[]):[];
+  const verifiedReferenceKey=referenceKey&&typeof arabicEntries[referenceKey]==='string'&&arabicEntries[referenceKey].trim()&&(!hadArabicInput||normalizeArabicKey(arabicEntries[referenceKey])===normalizeArabicKey(h.ar))?referenceKey:'';
   const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:'');
   const trustedReferenceKey=verifiedReferenceKey;
   // Existing Arabic must never be replaced or mapped to a neighboring numeric row.
-  const keys=[...new Set([exactArabicKey,trustedReferenceKey,...(!h.ar?idKeys:[])].filter(Boolean))];
+  const keys=[...new Set([exactArabicKey,trustedReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
-  const arabicKey=exactArabicKey||(!h.ar?trustedReferenceKey:'');
+  const arabicKey=exactArabicKey||(!hadArabicInput?trustedReferenceKey:'');
   const arabic=arabicKey?arabicEntries[arabicKey]:'';
   if(typeof arabic==='string'&&arabic.trim())h.ar=arabic.trim();
   const topicKey=keys.find(candidate=>typeof data?.titles?.[candidate]==='string'&&data.titles[candidate].trim())||key;
@@ -2447,12 +2448,12 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   // chapter-local reference. Do not borrow a note from an adjacent source ID.
   const noteKey=exactArabicKey
    ?(typeof importantNotes[exactArabicKey]==='string'&&importantNotes[exactArabicKey].trim()?exactArabicKey:'')
-   :(!h.ar&&trustedReferenceKey&&typeof importantNotes[trustedReferenceKey]==='string'&&importantNotes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'':''));
+   :(!hadArabicInput&&trustedReferenceKey&&typeof importantNotes[trustedReferenceKey]==='string'&&importantNotes[trustedReferenceKey].trim()?trustedReferenceKey:(!hadArabicInput?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'':''));
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;notesApplied++;}
   const translationKey=exactArabicKey
    ?(typeof entries[exactArabicKey]==='string'&&entries[exactArabicKey].trim()?exactArabicKey:'')
-   :(!h.ar&&trustedReferenceKey&&typeof entries[trustedReferenceKey]==='string'&&entries[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||''):''));
+   :(!hadArabicInput&&trustedReferenceKey&&typeof entries[trustedReferenceKey]==='string'&&entries[trustedReferenceKey].trim()?trustedReferenceKey:(!hadArabicInput?(keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||''):''));
   const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
    h.bn=translation.trim();
