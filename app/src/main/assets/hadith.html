@@ -1,4 +1,4 @@
-<style id="muwatta-chapter-heading-bilingual-v1">.chapter-heading-ar{font-family:Noorehuda,serif;direction:rtl;text-align:center;font-size:23px;line-height:1.8;font-weight:700;color:#176b45;padding:2px 8px 0}.chapter-heading-bn{font-size:16px;font-weight:700;text-align:center;line-height:1.65;color:var(--text,#222);padding:0 8px 8px}.dtitle .chapter-heading-ar:empty{display:none}.chapter-heading-range{font-size:15px;font-weight:700;text-align:center;line-height:1.6;color:var(--blue,#176b9b);padding:2px 8px 10px}.chapter-intro{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 10px;padding:10px 8px 4px;border-bottom:1px solid #d7e6e1}.chapter-intro .chapter-heading-ar{width:100%}.chapter-intro .chapter-heading-bn{width:100%}.chapter>div:nth-child(2){flex:1;min-width:0;text-align:center}.chapter .chtitle:not(.chapter-heading-ar){text-align:center}.chapter .range{text-align:center}.chapter .chapter-heading-ar{width:100%;text-align:center}</style>
+<style id="muwatta-chapter-heading-bilingual-v1">.chapter-heading-ar{font-family:Noorehuda,serif;direction:rtl;text-align:center;font-size:23px;line-height:1.8;font-weight:700;color:#176b45;padding:2px 8px 0}.chapter-heading-bn{font-size:16px;font-weight:700;text-align:center;line-height:1.65;color:var(--text,#222);padding:0 8px 8px}.dtitle .chapter-heading-ar:empty{display:none}.chapter-heading-range{font-size:15px;font-weight:700;text-align:center;line-height:1.6;color:var(--blue,#176b9b);padding:2px 8px 10px}.chapter-intro{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 10px;padding:10px 8px 4px;border-bottom:1px solid #d7e6e1}.chapter-intro .chapter-heading-ar{width:100%}.chapter-intro .chapter-heading-bn{width:100%}.chapter>div:nth-child(2){flex:1;min-width:0;text-align:center}.chapter .chtitle:not(.chapter-heading-ar){text-align:center}.chapter .range{text-align:center}.chapter .chapter-heading-ar{width:100%;text-align:center}.chapter-overview{width:100%;margin:12px 0 4px;padding:12px 11px;background:var(--card,#f7faf8);border:1px solid var(--line,#d8e4df);border-radius:12px;text-align:left;box-sizing:border-box}.chapter-overview-heading{font-size:16px;font-weight:700;color:#176b45;margin:8px 0 6px;text-align:left}.chapter-overview-text{font-size:15px;line-height:1.85;color:var(--text,#222);white-space:normal;text-align:left}.chapter-fullnote{margin-top:4px}.chapter-overview-disclaimer{font-size:12px;color:var(--muted,#66736d);border-top:1px solid var(--line,#d8e4df);padding-top:7px;margin-top:10px}</style>
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00574d"><title>হাদীস বিভাগ</title><link rel="preload" href="SolaimanLipi.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="Noorehuda.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -2116,6 +2116,7 @@ async function loadTopicDirectoryBook(book,onProgress){
 }
 let curatedMuwattaImportantNotes=(window.__NAZIRPURI_MUWATTA_NOTES__&&typeof window.__NAZIRPURI_MUWATTA_NOTES__==='object')?window.__NAZIRPURI_MUWATTA_NOTES__:{};
 let curatedMuwattaArabicEntries=(window.__NAZIRPURI_MUWATTA_ARABIC__&&typeof window.__NAZIRPURI_MUWATTA_ARABIC__==='object')?window.__NAZIRPURI_MUWATTA_ARABIC__:{};
+let curatedMuwattaChapterIntroductions={};
 async function fetchFreshMuwattaNotes(url){
  // Footnotes must not be silently served from a stale native WebView cache.
  // Fetch the current source directly with no-store; retain native cache as an offline fallback.
@@ -2401,10 +2402,10 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(extra.progressNote)data.progressNote=extra.progressNote;
  }catch(extraError){console.warn('সিয়াম ১৮:৪-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
  // Load I'tikaf 19:1 as a compact on-demand supplement.
- const itikaf01Url='https://raw.githubusercontent.com/najirpuri2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-itikaf-01.json?v=itikafSupplement20261222a';
+ const itikaf01Url='https://raw.githubusercontent.com/najirpuri2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-itikaf-01.json?v=itikafSupplement20261222b';
  try{
   const extra=await fetchFreshMuwattaNotes(itikaf01Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
+  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions']){
    if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
   }
   if(extra.progress)data.progress=extra.progress;
@@ -2412,6 +2413,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  }catch(extraError){console.warn('ইতিকাফ ১৯:১-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  curatedMuwattaImportantNotes=data.importantNotes;
+ curatedMuwattaChapterIntroductions=data.chapterIntroductions&&typeof data.chapterIntroductions==='object'?data.chapterIntroductions:{};
  try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}
  const entries=data&&data.entries&&typeof data.entries==='object'?data.entries:{};
  const remoteArabicEntries=data&&data.arabicEntries&&typeof data.arabicEntries==='object'?data.arabicEntries:{};
@@ -2830,7 +2832,7 @@ async function enrichRiyadChapterWithVocalizedArabic(rows,onProgress){
  await Promise.all(Array.from({length:Math.min(8,rows.length)},()=>worker()));
  return {done,failed};
 }
-function chapterIntroMarkup(meta,rangeOverride){const m=meta||{};const ar=String(m.titleAr||'').trim();const bnTitle=String(m.titleBn||m.title||'অধ্যায়').trim();const range=String(rangeOverride||m.hadis_range||'').trim();return '<div class="chapter-intro">'+(ar?'<div class="chapter-heading-ar" dir="rtl" lang="ar">'+esc(ar)+'</div>':'')+'<div class="chapter-heading-bn">'+esc(bnTitle)+'</div>'+(range?'<div class="chapter-heading-range">হাদীস নং '+esc(range.replace(/-/g,' – '))+'</div>':'')+'</div>';}
+function chapterIntroMarkup(meta,rangeOverride,chapterContent){const m=meta||{};const ar=String(m.titleAr||'').trim();const bnTitle=String(m.titleBn||m.title||'অধ্যায়').trim();const range=String(rangeOverride||m.hadis_range||'').trim();const c=chapterContent&&typeof chapterContent==='object'?chapterContent:null;return '<div class="chapter-intro">'+(ar?'<div class="chapter-heading-ar" dir="rtl" lang="ar">'+esc(ar)+'</div>':'')+'<div class="chapter-heading-bn">'+esc(c&&c.titleBn||bnTitle)+'</div>'+(range?'<div class="chapter-heading-range">হাদীস নং '+esc(range.replace(/-/g,' – '))+'</div>':'')+(c?'<section class="chapter-overview"><div class="chapter-overview-heading">অধ্যায়ের সারসংক্ষেপ</div><div class="chapter-overview-text">'+esc(c.overview||'')+'</div><div class="chapter-overview-heading">বিষয়ভিত্তিক বিস্তারিত ফুলনোট</div><div class="chapter-overview-text chapter-fullnote">'+footnoteTextHtml(c.fullNote||'')+'</div><div class="chapter-overview-disclaimer">সম্পাদকীয় অধ্যায়-ব্যাখ্যা; মূল আরবি গ্রন্থের হুবহু অনুবাদ নয়।</div></section>':'')+'</div>';}
 async function selectChapter(k){
  const navigationToken=++hadithNavigationToken;
  const chapterBookId=current?.id;
@@ -2871,7 +2873,7 @@ async function selectChapter(k){
   // A newer book/chapter navigation wins; stale async work must never change the visible page.
   if(loadToken!==datasetChapterLoadToken||!current||current.id!==chapterBookId||String(selectedChapter)!==chapterKey)return;
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
-  $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(metaData[k],metaData[k]?.hadis_range)+'<div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="riyadVocalizeStatus" class="status">'+(current.id==='riyad'?'হরকতযুক্ত আরবি পাঠ প্রথমবার ডাউনলোড হচ্ছে…':'')+'</div><div id="hadithList"></div>';
+  $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(metaData[k],metaData[k]?.hadis_range,current.id==='muwatta'?curatedMuwattaChapterIntroductions[String(k)]:null)+'<div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="riyadVocalizeStatus" class="status">'+(current.id==='riyad'?'হরকতযুক্ত আরবি পাঠ প্রথমবার ডাউনলোড হচ্ছে…':'')+'</div><div id="hadithList"></div>';
   $('datasetBack').onclick=()=>{datasetChapterLoadToken++;hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');};
   if(current.id==='riyad'){
    const status=$('riyadVocalizeStatus');
