@@ -2512,6 +2512,10 @@ async function ensureMuwattaNotesForRows(rows){
    :(!h.ar&&trustedReferenceKey&&typeof notes[trustedReferenceKey]==='string'&&notes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||''):''));
   const found=noteKey?notes[noteKey]:'';
   const arabic=arabicKey?String(arabicEntries[arabicKey]).trim():'';
+  // Preserve the verified Arabic identity on the row so the renderer never
+  // re-guesses a neighboring note from shifted upstream row numbers.
+  if(noteKey)h._muwattaNoteKey=noteKey;else delete h._muwattaNoteKey;
+  if(arabicKey)h._muwattaArabicKey=arabicKey;else delete h._muwattaArabicKey;
   if(found){h.note=found;applied++;}
   if(arabic){h.ar=arabic;arabicApplied++;}
  }
@@ -4734,8 +4738,9 @@ function hadithCard(h,n){
  // The visible Arabic matn is the authoritative identity for Muwatta notes.
  // Numeric chapter/row IDs can be shifted in adjacent narrations (e.g. Janazah 578/579).
  const normalizeMuwattaArabic=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
- let exactNoteKey='';
- if(isMuwattaBook&&h.ar&&curatedMuwattaArabicEntries){
+ // Use the exact key resolved during hydration before attempting any fallback match.
+ let exactNoteKey=isMuwattaBook&&typeof h._muwattaNoteKey==='string'?h._muwattaNoteKey:'';
+ if(!exactNoteKey&&isMuwattaBook&&h.ar&&curatedMuwattaArabicEntries){
   const wantedArabic=normalizeMuwattaArabic(h.ar);
   const matchingKeys=Object.entries(curatedMuwattaArabicEntries)
    .filter(([,value])=>typeof value==='string'&&value.trim()&&normalizeMuwattaArabic(value)===wantedArabic)
