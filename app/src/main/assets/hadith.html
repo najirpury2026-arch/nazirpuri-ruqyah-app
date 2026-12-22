@@ -2142,7 +2142,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222c';
  const data=await fetchFreshMuwattaNotes(url);
  // Load the small Janazah supplement separately so the main hadith JSON remains compact and untouched.
- const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222e';
+ const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222f';
  try{
   const extra=await fetchFreshMuwattaNotes(janazahUrl);
   for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
@@ -2412,8 +2412,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   // book-global display number (e.g. 579) while curated translations use
   // chapter-local keys (16:58). If no exact curated key exists, safely try
   // this row's ordinal within the chapter.
+  // The upstream source's internal id can differ from its published book hadith number.
+  // Prefer the explicit USC-MSA "Book N, Hadith M" reference when matching curated keys.
+  const referenceHadithId=(String(h.reference||'').match(/Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
-  const ids=[...new Set([...sourceIds,String(ordinal)])];
+  const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const keys=[...new Set(ids.map(id=>chapterId+':'+id))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
   const arabicKey=keys.find(candidate=>typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim());
@@ -2466,8 +2469,10 @@ async function ensureMuwattaNotesForRows(rows){
   const ordinal=(chapterOrdinals.get(chapter)||0)+1;
   chapterOrdinals.set(chapter,ordinal);
   const chapterCandidates=[chapter,...[selectedChapter].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)))];
+  // Match the published chapter-local hadith number before the upstream row id.
+  const referenceHadithId=(String(h.reference||'').match(/Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
-  const ids=sourceIds.length?[...new Set(sourceIds)]:[String(ordinal)];
+  const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const keys=[...new Set(chapterCandidates.flatMap(ch=>ids.map(id=>ch+':'+id)))];
   let arabicKey=keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim());
   if(!arabicKey&&h.ar)arabicKey=arabicKeyByText.get(normalizeArabicKey(h.ar))||'';
