@@ -2424,10 +2424,14 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const idKeys=[...new Set(ids.map(id=>chapterId+':'+id))];
-  const exactArabicKey=h.ar?arabicKeyByText.get(normalizeArabicKey(h.ar)):'';
-  const keys=[...new Set([exactArabicKey,...idKeys].filter(Boolean))];
+  const exactArabicKey=h.ar?arabicKeyByText.get(normalizeArabicKey(h.ar))||'':'';
+  // Use the published Book/Hadith reference only when that exact chapter key
+  // exists in the curated Arabic map. Never guess from a neighboring row ID.
+  const referenceKey=referenceHadithId?chapterId+':'+String(Number(referenceHadithId)):'';
+  const trustedReferenceKey=referenceKey&&typeof arabicEntries[referenceKey]==='string'&&arabicEntries[referenceKey].trim()?referenceKey:'';
+  const keys=[...new Set([exactArabicKey,trustedReferenceKey,...idKeys].filter(Boolean))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
-  const arabicKey=exactArabicKey||'';
+  const arabicKey=exactArabicKey||trustedReferenceKey;
   const arabic=arabicKey?arabicEntries[arabicKey]:'';
   if(typeof arabic==='string'&&arabic.trim())h.ar=arabic.trim();
   const topicKey=keys.find(candidate=>typeof data?.titles?.[candidate]==='string'&&data.titles[candidate].trim())||key;
@@ -2435,11 +2439,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(typeof topicTitle==='string'&&topicTitle.trim())h.topicTitle=topicTitle.trim();
   const crossKey=keys.find(candidate=>Array.isArray(crossReferences[candidate]));
   if(crossKey)h.crossReferences=crossReferences[crossKey];
-  // Never attach a note by a neighboring numeric ID when the row already has
-  // Arabic text that did not exactly identify a curated narration.
+  // Exact Arabic identity wins; otherwise accept only the verified published
+  // chapter-local reference. Do not borrow a note from an adjacent source ID.
   const noteKey=exactArabicKey
    ?(typeof importantNotes[exactArabicKey]==='string'&&importantNotes[exactArabicKey].trim()?exactArabicKey:'')
-   :(!h.ar?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim()):'');
+   :(trustedReferenceKey&&typeof importantNotes[trustedReferenceKey]==='string'&&importantNotes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'':''));
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;notesApplied++;}
   const translationKey=exactArabicKey
