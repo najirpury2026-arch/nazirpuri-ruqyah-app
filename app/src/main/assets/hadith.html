@@ -4718,7 +4718,7 @@ function hadithCard(h,n){
  for(const chapterId of curatedChapterIds)for(const hadithId of curatedHadithIds){const key=chapterId+':'+hadithId;if(!noteCandidates.includes(key))noteCandidates.push(key);}
  // The visible Arabic matn is the authoritative identity for Muwatta notes.
  // Numeric chapter/row IDs can be shifted in adjacent narrations (e.g. Janazah 578/579).
- const normalizeMuwattaArabic=value=>String(value||'').normalize('NFC').replace(/[\\u064B-\\u065F\\u0670\\u0640\\s\\p{P}\\p{Cf}]/gu,'');
+ const normalizeMuwattaArabic=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
  let exactNoteKey='';
  if(isMuwattaBook&&h.ar&&curatedMuwattaArabicEntries){
   const wantedArabic=normalizeMuwattaArabic(h.ar);
