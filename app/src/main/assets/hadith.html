@@ -2453,7 +2453,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const hadArabicInput=!!(h.ar&&String(h.ar).trim());
   const matchingArabicKeys=hadArabicInput?(arabicKeyByText.get(normalizeArabicKey(h.ar))||[]):[];
   const verifiedReferenceKey=referenceKey&&typeof arabicEntries[referenceKey]==='string'&&arabicEntries[referenceKey].trim()&&(!hadArabicInput||normalizeArabicKey(arabicEntries[referenceKey])===normalizeArabicKey(h.ar))?referenceKey:'';
-  const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:'');
+  const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:(chapterId==='19'&&typeof arabicEntries['19:'+String(ordinal)]==='string'&&arabicEntries['19:'+String(ordinal)].trim()?'19:'+String(ordinal):''));
   const trustedReferenceKey=verifiedReferenceKey;
   // Existing Arabic must never be replaced or mapped to a neighboring numeric row.
   const keys=[...new Set([exactArabicKey,trustedReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean))];
@@ -2527,7 +2527,7 @@ async function ensureMuwattaNotesForRows(rows){
   const referenceKey=referenceHadithId?chapter+':'+String(Number(referenceHadithId)):'';
   const matchingArabicKeys=h.ar?(arabicKeyByText.get(normalizeArabicKey(h.ar))||[]):[];
   const verifiedReferenceKey=referenceKey&&arabicEntries[referenceKey]&&(!h.ar||normalizeArabicKey(arabicEntries[referenceKey])===normalizeArabicKey(h.ar))?referenceKey:'';
-  const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:'');
+  const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:(chapter==='19'&&typeof arabicEntries['19:'+String(ordinal)]==='string'&&arabicEntries['19:'+String(ordinal)].trim()?'19:'+String(ordinal):''));
   const trustedReferenceKey=!h.ar&&verifiedReferenceKey?verifiedReferenceKey:'';
   const arabicKey=exactArabicKey||trustedReferenceKey;
   const noteKey=exactArabicKey
