@@ -2406,9 +2406,8 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  for(const [key,value] of Object.entries(arabicEntries||{})){
   if(typeof value!=='string'||!value.trim())continue;
   const normalized=normalizeArabicKey(value);
-  // Duplicate normalized Arabic texts are ambiguous; never let the last row win.
-  if(arabicKeyByText.has(normalized))arabicKeyByText.set(normalized,'');
-  else arabicKeyByText.set(normalized,key);
+  if(!arabicKeyByText.has(normalized))arabicKeyByText.set(normalized,[]);
+  arabicKeyByText.get(normalized).push(key);
  }
  // Chapter files are ordered by their chapter-local hadith number. Use that
  // ordinal as a final key fallback when an upstream record ID is absent or
@@ -2428,14 +2427,15 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const idKeys=[...new Set(ids.map(id=>chapterId+':'+id))];
-  const exactArabicKey=h.ar?arabicKeyByText.get(normalizeArabicKey(h.ar))||'':'';
-  // Use the published Book/Hadith reference only when that exact chapter key
-  // exists in the curated Arabic map. Never guess from a neighboring row ID.
   const referenceKey=referenceHadithId?chapterId+':'+String(Number(referenceHadithId)):'';
-  const trustedReferenceKey=referenceKey&&typeof arabicEntries[referenceKey]==='string'&&arabicEntries[referenceKey].trim()?referenceKey:'';
-  const keys=[...new Set([exactArabicKey,trustedReferenceKey,...idKeys].filter(Boolean))];
+  const matchingArabicKeys=h.ar?(arabicKeyByText.get(normalizeArabicKey(h.ar))||[]):[];
+  const verifiedReferenceKey=referenceKey&&typeof arabicEntries[referenceKey]==='string'&&arabicEntries[referenceKey].trim()&&(!h.ar||normalizeArabicKey(arabicEntries[referenceKey])===normalizeArabicKey(h.ar))?referenceKey:'';
+  const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:'');
+  const trustedReferenceKey=verifiedReferenceKey;
+  // Existing Arabic must never be replaced or mapped to a neighboring numeric row.
+  const keys=[...new Set([exactArabicKey,trustedReferenceKey,...(!h.ar?idKeys:[])].filter(Boolean))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
-  const arabicKey=exactArabicKey||trustedReferenceKey;
+  const arabicKey=exactArabicKey||(!h.ar?trustedReferenceKey:'');
   const arabic=arabicKey?arabicEntries[arabicKey]:'';
   if(typeof arabic==='string'&&arabic.trim())h.ar=arabic.trim();
   const topicKey=keys.find(candidate=>typeof data?.titles?.[candidate]==='string'&&data.titles[candidate].trim())||key;
@@ -2447,12 +2447,12 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   // chapter-local reference. Do not borrow a note from an adjacent source ID.
   const noteKey=exactArabicKey
    ?(typeof importantNotes[exactArabicKey]==='string'&&importantNotes[exactArabicKey].trim()?exactArabicKey:'')
-   :(trustedReferenceKey&&typeof importantNotes[trustedReferenceKey]==='string'&&importantNotes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'':''));
+   :(!h.ar&&trustedReferenceKey&&typeof importantNotes[trustedReferenceKey]==='string'&&importantNotes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'':''));
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;notesApplied++;}
   const translationKey=exactArabicKey
    ?(typeof entries[exactArabicKey]==='string'&&entries[exactArabicKey].trim()?exactArabicKey:'')
-   :(trustedReferenceKey&&typeof entries[trustedReferenceKey]==='string'&&entries[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||''):''));
+   :(!h.ar&&trustedReferenceKey&&typeof entries[trustedReferenceKey]==='string'&&entries[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||''):''));
   const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
    h.bn=translation.trim();
@@ -2482,9 +2482,8 @@ async function ensureMuwattaNotesForRows(rows){
  for(const [key,value] of Object.entries(arabicEntries||{})){
   if(typeof value!=='string'||!value.trim())continue;
   const normalized=normalizeArabicKey(value);
-  // Duplicate normalized Arabic texts are ambiguous; never let the last row win.
-  if(arabicKeyByText.has(normalized))arabicKeyByText.set(normalized,'');
-  else arabicKeyByText.set(normalized,key);
+  if(!arabicKeyByText.has(normalized))arabicKeyByText.set(normalized,[]);
+  arabicKeyByText.get(normalized).push(key);
  }
  let applied=0,arabicApplied=0;
  const chapterOrdinals=new Map();
@@ -2500,13 +2499,14 @@ async function ensureMuwattaNotesForRows(rows){
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const keys=[...new Set(chapterCandidates.flatMap(ch=>ids.map(id=>ch+':'+id)))];
-  // Exact Arabic matn must outrank adjacent source IDs: 578 and 579 have distinct texts.
-  const exactArabicKey=h.ar?arabicKeyByText.get(normalizeArabicKey(h.ar))||'':'';
-  // Prefer exact Arabic text; otherwise use the explicit published chapter-local
-  // Book/Hadith reference, not the upstream row ID (which may be offset by one).
+  // Resolve unique Arabic directly; use the published reference only to
+  // disambiguate duplicate Arabic when its saved matn is an exact match.
   const referenceKey=referenceHadithId?chapter+':'+String(Number(referenceHadithId)):'';
-  const trustedReferenceKey=referenceKey&&arabicEntries[referenceKey]?referenceKey:'';
-  const arabicKey=exactArabicKey||(!h.ar&&trustedReferenceKey&&arabicEntries[trustedReferenceKey]?trustedReferenceKey:'');
+  const matchingArabicKeys=h.ar?(arabicKeyByText.get(normalizeArabicKey(h.ar))||[]):[];
+  const verifiedReferenceKey=referenceKey&&arabicEntries[referenceKey]&&(!h.ar||normalizeArabicKey(arabicEntries[referenceKey])===normalizeArabicKey(h.ar))?referenceKey:'';
+  const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:'');
+  const trustedReferenceKey=!h.ar&&verifiedReferenceKey?verifiedReferenceKey:'';
+  const arabicKey=exactArabicKey||trustedReferenceKey;
   const noteKey=exactArabicKey
    ?(typeof notes[exactArabicKey]==='string'&&notes[exactArabicKey].trim()?exactArabicKey:'')
    :(!h.ar&&trustedReferenceKey&&typeof notes[trustedReferenceKey]==='string'&&notes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||''):''));
