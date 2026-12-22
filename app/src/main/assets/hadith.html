@@ -2402,7 +2402,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(extra.progressNote)data.progressNote=extra.progressNote;
  }catch(extraError){console.warn('সিয়াম ১৮:৪-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
  // Load I'tikaf 19:1 as a compact on-demand supplement.
- const itikaf01Url='https://raw.githubusercontent.com/najirpuri2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-itikaf-01.json?v=itikafSupplement20261222b';
+ const itikaf01Url='https://raw.githubusercontent.com/najirpuri2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-itikaf-01.json?v=itikafSupplement20261222c';
  try{
   const extra=await fetchFreshMuwattaNotes(itikaf01Url);
   for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions']){
