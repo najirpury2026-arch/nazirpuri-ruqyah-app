@@ -4717,25 +4717,20 @@ function renderSavedMuwattaNoteHtml(value){
  return '<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">'+esc(cleanHadithDecorations(raw)).replace(/\\r\\n|\\n|\\r/g,'<br>')+'</div>';
 }
 function hadithCard(h,n){
- // Muwatta's upstream chapter JSON has blank Arabic for some narrations (including 2:4).
- // Resolve the saved Arabic entry again at render time instead of relying only on row mutation.
- const muwattaChapterCandidates=[h.chapterId,h.chapter&&h.chapter.chapter_number,selectedChapter].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
+ // Never recover Muwatta Arabic from a neighboring local row number.
+ // Hydration records the verified key; the published reference is the only fallback
+ // when the source row itself has no Arabic text.
+ const isMuwattaBook=!!(current&&(/muwatta|malik|মুয়াত্তা|موطأ/i.test([current.id||'',current.bn||'',current.ar||'',current.topicDir||''].join(' '))));
  const muwattaReferenceHadithId=(String(h.reference||'').match(/Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
- const muwattaHadithCandidates=[muwattaReferenceHadithId,h.local_id,h.hadith_id,n,h.native&&h.native.id].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
- let savedMuwattaArabic='';
- if(current&&(current.id==='muwatta'||current.topicDir==='Sunnah/malik'))for(const chapterId of muwattaChapterCandidates){for(const hadithId of muwattaHadithCandidates){const value=curatedMuwattaArabicEntries&&curatedMuwattaArabicEntries[chapterId+':'+hadithId];if(typeof value==='string'&&value.trim()){savedMuwattaArabic=value.trim();break;}}if(savedMuwattaArabic)break;}
- const isMuwattaBook=!!(current&&(/muwatta|malik|মুয়াত্তা|موطأ/i.test([current.id||'',current.bn||'',current.ar||'',current.topicDir||''].join(' '))));const ar=cleanHadithDecorations(h.ar||savedMuwattaArabic||(h.native&&h.native.arabic)||''),bnText=cleanHadithDecorations((isMuwattaBook?'':(h.narrator||''))+' '+(h.bn||'')),enText=cleanHadithDecorations(isMuwattaBook?'':(h.en||'')),urText=cleanHadithDecorations(h.ur||'');
+ const muwattaChapterId=String(Number(h.chapterId||h.chapter?.chapter_number||selectedChapter||1));
+ const savedMuwattaArabicKey=typeof h._muwattaArabicKey==='string'?h._muwattaArabicKey:(!h.ar&&muwattaReferenceHadithId?muwattaChapterId+':'+String(Number(muwattaReferenceHadithId)):'');
+ const savedMuwattaArabic=isMuwattaBook&&savedMuwattaArabicKey&&curatedMuwattaArabicEntries&&typeof curatedMuwattaArabicEntries[savedMuwattaArabicKey]==='string'?curatedMuwattaArabicEntries[savedMuwattaArabicKey].trim():'';
+ const ar=cleanHadithDecorations(h.ar||savedMuwattaArabic||(h.native&&h.native.arabic)||''),bnText=cleanHadithDecorations((isMuwattaBook?'':(h.narrator||''))+' '+(h.bn||'')),enText=cleanHadithDecorations(isMuwattaBook?'':(h.en||'')),urText=cleanHadithDecorations(h.ur||'');
  const topicHtml=h.topicTitle?'<div class="hadith-topic-title"><span class="hadith-topic-kicker">✦ বিষয়বস্তু</span>'+esc(h.topicTitle)+'</div>':'';
  const arHtml=highlightHadithSearchText(ar);
  const bnHtml=highlightHadithSearchText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
  const enHtml=highlightHadithSearchText(enText),urHtml=highlightHadithSearchText(urText);
  const englishOnlyBook=current&&['muwatta','riyad'].includes(current.id);
- // Resolve the exact original note at render time from chapter + local hadith ID.
- // Some chapter rows carry the chapter number only inside the nested chapter object.
- const curatedChapterIds=[h.chapterId,h.chapter?.chapter_number,selectedChapter].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
- const curatedHadithIds=[h.local_id,h.hadith_id,n,h.native?.id].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
- const noteCandidates=[];
- for(const chapterId of curatedChapterIds)for(const hadithId of curatedHadithIds){const key=chapterId+':'+hadithId;if(!noteCandidates.includes(key))noteCandidates.push(key);}
  // The visible Arabic matn is the authoritative identity for Muwatta notes.
  // Numeric chapter/row IDs can be shifted in adjacent narrations (e.g. Janazah 578/579).
  const normalizeMuwattaArabic=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
@@ -4754,7 +4749,7 @@ function hadithCard(h,n){
  if(!exactNoteKey&&!h.ar&&referenceNoteKey&&curatedMuwattaArabicEntries&&curatedMuwattaArabicEntries[referenceNoteKey]&&curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[referenceNoteKey])exactNoteKey=referenceNoteKey;
  const directCuratedNote=exactNoteKey
   ?(curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[exactNoteKey]||'')
-  :(!h.ar?noteCandidates.map(key=>curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[key]).find(value=>typeof value==='string'&&value.trim())||'':'');
+  :'';
  // If Arabic text exists but cannot be matched exactly, never borrow a neighboring note by number.
  let noteText=isMuwattaBook?(directCuratedNote||( !h.ar && typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
