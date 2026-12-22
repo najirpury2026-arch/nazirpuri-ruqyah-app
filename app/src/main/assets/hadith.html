@@ -2139,10 +2139,10 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222e';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222f';
  const data=await fetchFreshMuwattaNotes(url);
  // Load the small Janazah supplement separately so the main hadith JSON remains compact and untouched.
- const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222j';
+ const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222k';
  try{
   const extra=await fetchFreshMuwattaNotes(janazahUrl);
   for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
@@ -2872,7 +2872,7 @@ async function selectChapter(k){
     const chapterId=String(h&& (h.chapterId||h.chapter?.chapter_number||selectedChapter)||1);
     const hadithId=String(h&&(h.local_id||h.hadith_id)||'');
     const noteKey=String(Number(chapterId))+':'+String(Number(hadithId));
-    const savedNote=(current&&current.id==='muwatta'&&curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[noteKey])||(h&&typeof h.note==='string'&&h.note.trim()?h.note:'');
+    const savedNote=(h&&typeof h.note==='string'&&h.note.trim()?h.note:'');
     let noteHtml='';
     try{if(savedNote)noteHtml='<div class="footnote"><div class="note-section-heading note-heading-important">ফুলনোট ও অন্যান্য সূত্র</div><div class="footnote-text">'+footnoteTextHtml(savedNote)+'</div></div>';}catch(noteRenderError){}
     return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'<div class="translation-label">আরবি মূল পাঠ</div><div class="status">এই হাদীসের সংরক্ষিত আরবি মূল পাঠ পাওয়া যায়নি।</div>')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';
@@ -4716,9 +4716,21 @@ function hadithCard(h,n){
  const curatedHadithIds=[h.local_id,h.hadith_id,n,h.native?.id].filter(value=>value!==undefined&&value!==null&&String(value).trim()!=='').map(value=>String(Number(value)));
  const noteCandidates=[];
  for(const chapterId of curatedChapterIds)for(const hadithId of curatedHadithIds){const key=chapterId+':'+hadithId;if(!noteCandidates.includes(key))noteCandidates.push(key);}
- const directCuratedNote=noteCandidates.map(key=>curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[key]).find(value=>typeof value==='string'&&value.trim())||'';
- // Prefer the canonical chapter/local-number note so an empty or stale row field cannot mask the saved full note.
- let noteText=isMuwattaBook?(directCuratedNote||(typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
+ // The visible Arabic matn is the authoritative identity for Muwatta notes.
+ // Numeric chapter/row IDs can be shifted in adjacent narrations (e.g. Janazah 578/579).
+ const normalizeMuwattaArabic=value=>String(value||'').normalize('NFC').replace(/[\\u064B-\\u065F\\u0670\\u0640\\s\\p{P}\\p{Cf}]/gu,'');
+ let exactNoteKey='';
+ if(isMuwattaBook&&h.ar&&curatedMuwattaArabicEntries){
+  const wantedArabic=normalizeMuwattaArabic(h.ar);
+  for(const [key,value] of Object.entries(curatedMuwattaArabicEntries)){
+   if(typeof value==='string'&&value.trim()&&normalizeMuwattaArabic(value)===wantedArabic){exactNoteKey=key;break;}
+  }
+ }
+ const directCuratedNote=exactNoteKey
+  ?(curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[exactNoteKey]||'')
+  :(!h.ar?noteCandidates.map(key=>curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[key]).find(value=>typeof value==='string'&&value.trim())||'':'');
+ // If Arabic text exists but cannot be matched exactly, never borrow a neighboring note by number.
+ let noteText=isMuwattaBook?(directCuratedNote||( !h.ar && typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
  const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">'+bnHtml+'</div>':'<div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
  // Repeated parallel hadith-source lists are intentionally omitted from footnotes.
