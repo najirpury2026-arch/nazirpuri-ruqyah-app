@@ -2124,16 +2124,6 @@ async function fetchFreshMuwattaNotes(url){
   const response=await fetch(freshUrl,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=JSON.parse(String(await response.text()).replace(/^\\uFEFF/,''));
-  // Keep the next Zakat entry in a compact on-demand supplement.
- const zakat38Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-38.json?v=zakatSupplement20261222c';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat38Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাতের পরবর্তী সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
   if(!Object.keys(data.importantNotes).length)throw new Error('মূল ফুলনোটের তালিকা খালি এসেছে');
   if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}}
@@ -2181,6 +2171,25 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(extra.progress)data.progress=extra.progress;
   if(extra.progressNote)data.progressNote=extra.progressNote;
  }catch(extraError){console.warn('যাকাতের পরবর্তী সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
+ // Keep Zakat 17:38 and 17:39 in separate compact supplements.
+ const zakat38Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-38.json?v=zakatSupplement20261222d';
+ try{
+  const extra=await fetchFreshMuwattaNotes(zakat38Url);
+  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
+   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
+  }
+  if(extra.progress)data.progress=extra.progress;
+  if(extra.progressNote)data.progressNote=extra.progressNote;
+ }catch(extraError){console.warn('যাকাত ১৭:৩৮-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
+ const zakat39Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-39.json?v=zakatSupplement20261222e';
+ try{
+  const extra=await fetchFreshMuwattaNotes(zakat39Url);
+  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
+   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
+  }
+  if(extra.progress)data.progress=extra.progress;
+  if(extra.progressNote)data.progressNote=extra.progressNote;
+ }catch(extraError){console.warn('যাকাত ১৭:৩৯-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  curatedMuwattaImportantNotes=data.importantNotes;
  try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}
