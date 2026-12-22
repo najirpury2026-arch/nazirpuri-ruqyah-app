@@ -2142,7 +2142,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222c';
  const data=await fetchFreshMuwattaNotes(url);
  // Load the small Janazah supplement separately so the main hadith JSON remains compact and untouched.
- const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222d';
+ const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222e';
  try{
   const extra=await fetchFreshMuwattaNotes(janazahUrl);
   for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
@@ -2408,10 +2408,12 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const chapterId=String(Number(h.chapterId||h.chapter?.chapter_number||1));
   const ordinal=(chapterOrdinals.get(chapterId)||0)+1;
   chapterOrdinals.set(chapterId,ordinal);
-  // Never use the row's position to guess a hadith number when a source ID exists.
-  // Positional fallback is safe only for rows that genuinely have no local/source ID.
+  // Prefer an exact chapter-local/source ID. Some Muwatta feeds expose a
+  // book-global display number (e.g. 579) while curated translations use
+  // chapter-local keys (16:58). If no exact curated key exists, safely try
+  // this row's ordinal within the chapter.
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
-  const ids=sourceIds.length?[...new Set(sourceIds)]:[String(ordinal)];
+  const ids=[...new Set([...sourceIds,String(ordinal)])];
   const keys=[...new Set(ids.map(id=>chapterId+':'+id))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
   const arabicKey=keys.find(candidate=>typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim());
