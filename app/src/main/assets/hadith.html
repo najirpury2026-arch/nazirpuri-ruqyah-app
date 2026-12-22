@@ -2410,6 +2410,16 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(extra.progress)data.progress=extra.progress;
   if(extra.progressNote)data.progressNote=extra.progressNote;
  }catch(extraError){console.warn('ইতিকাফের প্রথম সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
+ // Load I'tikaf 19:1 as a compact on-demand supplement.
+ const itikaf01Url='https://raw.githubusercontent.com/najirpuri2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-itikaf-01.json?v=itikafSupplement20261222a';
+ try{
+  const extra=await fetchFreshMuwattaNotes(itikaf01Url);
+  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
+   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
+  }
+  if(extra.progress)data.progress=extra.progress;
+  if(extra.progressNote)data.progressNote=extra.progressNote;
+ }catch(extraError){console.warn('ইতিকাফ ১৯:১-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  curatedMuwattaImportantNotes=data.importantNotes;
  try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}
