@@ -2404,7 +2404,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
  const arabicKeyByText=new Map();
  for(const [key,value] of Object.entries(arabicEntries||{})){
-  if(typeof value==='string'&&value.trim())arabicKeyByText.set(normalizeArabicKey(value),key);
+  if(typeof value!=='string'||!value.trim())continue;
+  const normalized=normalizeArabicKey(value);
+  // Duplicate normalized Arabic texts are ambiguous; never let the last row win.
+  if(arabicKeyByText.has(normalized))arabicKeyByText.set(normalized,'');
+  else arabicKeyByText.set(normalized,key);
  }
  // Chapter files are ordered by their chapter-local hadith number. Use that
  // ordinal as a final key fallback when an upstream record ID is absent or
@@ -2476,7 +2480,11 @@ async function ensureMuwattaNotesForRows(rows){
  const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
  const arabicKeyByText=new Map();
  for(const [key,value] of Object.entries(arabicEntries||{})){
-  if(typeof value==='string'&&value.trim())arabicKeyByText.set(normalizeArabicKey(value),key);
+  if(typeof value!=='string'||!value.trim())continue;
+  const normalized=normalizeArabicKey(value);
+  // Duplicate normalized Arabic texts are ambiguous; never let the last row win.
+  if(arabicKeyByText.has(normalized))arabicKeyByText.set(normalized,'');
+  else arabicKeyByText.set(normalized,key);
  }
  let applied=0,arabicApplied=0;
  const chapterOrdinals=new Map();
@@ -4729,9 +4737,11 @@ function hadithCard(h,n){
  let exactNoteKey='';
  if(isMuwattaBook&&h.ar&&curatedMuwattaArabicEntries){
   const wantedArabic=normalizeMuwattaArabic(h.ar);
-  for(const [key,value] of Object.entries(curatedMuwattaArabicEntries)){
-   if(typeof value==='string'&&value.trim()&&normalizeMuwattaArabic(value)===wantedArabic){exactNoteKey=key;break;}
-  }
+  const matchingKeys=Object.entries(curatedMuwattaArabicEntries)
+   .filter(([,value])=>typeof value==='string'&&value.trim()&&normalizeMuwattaArabic(value)===wantedArabic)
+   .map(([key])=>key);
+  // Arabic-only matching is valid only when it identifies one unique narration.
+  if(matchingKeys.length===1)exactNoteKey=matchingKeys[0];
  }
  // The published Book/Hadith reference is stable when upstream row IDs are shifted.
  const referenceNoteKey=muwattaReferenceHadithId?String(Number(h.chapterId||h.chapter?.chapter_number||selectedChapter||1))+':'+String(Number(muwattaReferenceHadithId)):'';
