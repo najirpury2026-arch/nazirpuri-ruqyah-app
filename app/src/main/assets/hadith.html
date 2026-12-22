@@ -2350,6 +2350,16 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(extra.progress)data.progress=extra.progress;
   if(extra.progressNote)data.progressNote=extra.progressNote;
  }catch(extraError){console.warn('যাকাত ১৭:৫৫-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
+ // Load focused corrections for earlier Zakat entries without enlarging the base hadith dataset.
+ const zakatCorrectionsUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-01-35-corrections.json?v=zakatCorrections20261222a';
+ try{
+  const extra=await fetchFreshMuwattaNotes(zakatCorrectionsUrl);
+  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
+   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
+  }
+  if(extra.progress)data.progress=extra.progress;
+  if(extra.progressNote)data.progressNote=extra.progressNote;
+ }catch(extraError){console.warn('যাকাত ১৭:৭-এর সংশোধনী এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
  // Load the first Fasting chapter entry separately; keep the large base dataset unchanged.
  const fastingUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-01.json?v=fastingSupplement20261222a';
  try{
