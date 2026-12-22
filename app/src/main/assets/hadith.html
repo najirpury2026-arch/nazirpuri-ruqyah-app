@@ -2139,10 +2139,10 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222c';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222d';
  const data=await fetchFreshMuwattaNotes(url);
  // Load the small Janazah supplement separately so the main hadith JSON remains compact and untouched.
- const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222f';
+ const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222g';
  try{
   const extra=await fetchFreshMuwattaNotes(janazahUrl);
   for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
@@ -2400,6 +2400,12 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  const crossReferences=data&&data.crossReferences&&typeof data.crossReferences==='object'?data.crossReferences:{};
  const importantNotes=data&&data.importantNotes&&typeof data.importantNotes==='object'?data.importantNotes:{};
  let applied=0,notesApplied=0;
+ // Exact Arabic matn is the strongest identity key for adjacent reports.
+ const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
+ const arabicKeyByText=new Map();
+ for(const [key,value] of Object.entries(arabicEntries||{})){
+  if(typeof value==='string'&&value.trim())arabicKeyByText.set(normalizeArabicKey(value),key);
+ }
  // Chapter files are ordered by their chapter-local hadith number. Use that
  // ordinal as a final key fallback when an upstream record ID is absent or
  // differs, while preserving every curated note verbatim.
@@ -2417,9 +2423,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const referenceHadithId=(String(h.reference||'').match(/Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
-  const keys=[...new Set(ids.map(id=>chapterId+':'+id))];
+  const idKeys=[...new Set(ids.map(id=>chapterId+':'+id))];
+  const exactArabicKey=h.ar?arabicKeyByText.get(normalizeArabicKey(h.ar)):'';
+  const keys=[...new Set([exactArabicKey,...idKeys].filter(Boolean))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
-  const arabicKey=keys.find(candidate=>typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim());
+  const arabicKey=exactArabicKey||keys.find(candidate=>typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim());
   const arabic=arabicKey?arabicEntries[arabicKey]:'';
   if(typeof arabic==='string'&&arabic.trim())h.ar=arabic.trim();
   const topicKey=keys.find(candidate=>typeof data?.titles?.[candidate]==='string'&&data.titles[candidate].trim())||key;
@@ -2476,8 +2484,8 @@ async function ensureMuwattaNotesForRows(rows){
   const keys=[...new Set(chapterCandidates.flatMap(ch=>ids.map(id=>ch+':'+id)))];
   let arabicKey=keys.find(key=>typeof arabicEntries?.[key]==='string'&&arabicEntries[key].trim());
   if(!arabicKey&&h.ar)arabicKey=arabicKeyByText.get(normalizeArabicKey(h.ar))||'';
-  const noteKey=keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||
-   (arabicKey&&typeof notes[arabicKey]==='string'&&notes[arabicKey].trim()?arabicKey:'');
+  const noteKey=(arabicKey&&typeof notes[arabicKey]==='string'&&notes[arabicKey].trim()?arabicKey:'')||
+   keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
   const found=noteKey?notes[noteKey]:'';
   const arabic=arabicKey?String(arabicEntries[arabicKey]).trim():'';
   if(found){h.note=found;applied++;}
