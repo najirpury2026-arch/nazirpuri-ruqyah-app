@@ -2885,13 +2885,14 @@ async function selectChapter(k){
    try{return hadithCard(h,h.hadith_id||h.local_id||1);}
    catch(error){
     renderErrors++;
-    const fallbackChapterId=String(h&&(h.chapterId||h.chapter?.chapter_number||selectedChapter)||1);const fallbackHadithId=String(h&&(h.local_id||h.hadith_id)||'');const fallbackArabicKey=String(Number(fallbackChapterId))+':'+String(Number(fallbackHadithId));const fallbackSavedArabic=(current&&current.id==='muwatta'&&curatedMuwattaArabicEntries)?curatedMuwattaArabicEntries[fallbackArabicKey]:'';const ar=esc(cleanHadithDecorations(String(h&&h.ar||fallbackSavedArabic||(h&&h.native&&h.native.arabic)||'')));
+    const fallbackChapterId=String(Number(h&&(h.chapterId||h.chapter?.chapter_number||selectedChapter)||1));
+    const fallbackReferenceHadithId=(String(h&&h.reference||'').match(/Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
+    const fallbackArabicKey=typeof (h&&h._muwattaArabicKey)==='string'?h._muwattaArabicKey:(!h?.ar&&fallbackReferenceHadithId?fallbackChapterId+':'+String(Number(fallbackReferenceHadithId)):'');
+    const fallbackSavedArabic=(current&&current.id==='muwatta'&&curatedMuwattaArabicEntries&&fallbackArabicKey)?curatedMuwattaArabicEntries[fallbackArabicKey]:'';
+    const ar=esc(cleanHadithDecorations(String(h&&h.ar||fallbackSavedArabic||(h&&h.native&&h.native.arabic)||'')));
     const translation=esc(String(h&&(h.bn||h.en)||''));
     const number=esc(String(h&&(h._globalHadithNumber||h.local_id||h.hadith_id)||''));
-    const chapterId=String(h&& (h.chapterId||h.chapter?.chapter_number||selectedChapter)||1);
-    const hadithId=String(h&&(h.local_id||h.hadith_id)||'');
-    const noteKey=String(Number(chapterId))+':'+String(Number(hadithId));
-    const savedNote=(h&&typeof h.note==='string'&&h.note.trim()?h.note:'');
+    const savedNote=(h&&typeof h.note==='string'&&h.note.trim()&&(current?.id!=='muwatta'||typeof h._muwattaNoteKey==='string')?h.note:'');
     let noteHtml='';
     try{if(savedNote)noteHtml='<div class="footnote"><div class="note-section-heading note-heading-important">ফুলনোট ও অন্যান্য সূত্র</div><div class="footnote-text">'+footnoteTextHtml(savedNote)+'</div></div>';}catch(noteRenderError){}
     return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'<div class="translation-label">আরবি মূল পাঠ</div><div class="status">এই হাদীসের সংরক্ষিত আরবি মূল পাঠ পাওয়া যায়নি।</div>')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';
