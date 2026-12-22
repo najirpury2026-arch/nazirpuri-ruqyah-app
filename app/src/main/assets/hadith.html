@@ -2506,10 +2506,10 @@ async function ensureMuwattaNotesForRows(rows){
   // Book/Hadith reference, not the upstream row ID (which may be offset by one).
   const referenceKey=referenceHadithId?chapter+':'+String(Number(referenceHadithId)):'';
   const trustedReferenceKey=referenceKey&&arabicEntries[referenceKey]?referenceKey:'';
-  const arabicKey=exactArabicKey||(trustedReferenceKey&&arabicEntries[trustedReferenceKey]?trustedReferenceKey:'');
+  const arabicKey=exactArabicKey||(!h.ar&&trustedReferenceKey&&arabicEntries[trustedReferenceKey]?trustedReferenceKey:'');
   const noteKey=exactArabicKey
    ?(typeof notes[exactArabicKey]==='string'&&notes[exactArabicKey].trim()?exactArabicKey:'')
-   :(trustedReferenceKey&&typeof notes[trustedReferenceKey]==='string'&&notes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||''):''));
+   :(!h.ar&&trustedReferenceKey&&typeof notes[trustedReferenceKey]==='string'&&notes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||''):''));
   const found=noteKey?notes[noteKey]:'';
   const arabic=arabicKey?String(arabicEntries[arabicKey]).trim():'';
   if(found){h.note=found;applied++;}
@@ -4745,7 +4745,7 @@ function hadithCard(h,n){
  }
  // The published Book/Hadith reference is stable when upstream row IDs are shifted.
  const referenceNoteKey=muwattaReferenceHadithId?String(Number(h.chapterId||h.chapter?.chapter_number||selectedChapter||1))+':'+String(Number(muwattaReferenceHadithId)):'';
- if(!exactNoteKey&&referenceNoteKey&&curatedMuwattaArabicEntries&&curatedMuwattaArabicEntries[referenceNoteKey]&&curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[referenceNoteKey])exactNoteKey=referenceNoteKey;
+ if(!exactNoteKey&&!h.ar&&referenceNoteKey&&curatedMuwattaArabicEntries&&curatedMuwattaArabicEntries[referenceNoteKey]&&curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[referenceNoteKey])exactNoteKey=referenceNoteKey;
  const directCuratedNote=exactNoteKey
   ?(curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[exactNoteKey]||'')
   :(!h.ar?noteCandidates.map(key=>curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[key]).find(value=>typeof value==='string'&&value.trim())||'':'');
