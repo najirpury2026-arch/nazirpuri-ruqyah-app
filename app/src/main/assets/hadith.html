@@ -2427,7 +2427,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const exactArabicKey=h.ar?arabicKeyByText.get(normalizeArabicKey(h.ar)):'';
   const keys=[...new Set([exactArabicKey,...idKeys].filter(Boolean))];
   const key=keys.find(candidate=>entries[candidate]||importantNotes[candidate]||arabicEntries[candidate])||keys[0];
-  const arabicKey=exactArabicKey||keys.find(candidate=>typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim());
+  const arabicKey=exactArabicKey||'';
   const arabic=arabicKey?arabicEntries[arabicKey]:'';
   if(typeof arabic==='string'&&arabic.trim())h.ar=arabic.trim();
   const topicKey=keys.find(candidate=>typeof data?.titles?.[candidate]==='string'&&data.titles[candidate].trim())||key;
@@ -2442,7 +2442,9 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    :(!h.ar?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim()):'');
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;notesApplied++;}
-  const translationKey=keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim());
+  const translationKey=exactArabicKey
+   ?(typeof entries[exactArabicKey]==='string'&&entries[exactArabicKey].trim()?exactArabicKey:'')
+   :(!h.ar?keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim()):'');
   const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
    h.bn=translation.trim();
