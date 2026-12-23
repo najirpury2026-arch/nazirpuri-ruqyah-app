@@ -2203,7 +2203,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-17.json?v=hajjRepair2026122417",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-18.json?v=hajjRepair2026122418",
    "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjRepair2026122419",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjRepair2026122420b"];
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjRepair2026122420c"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
  const mergeSupplement=extra=>{
@@ -2344,7 +2344,7 @@ async function ensureMuwattaNotesForRows(rows){
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-17.json?v=hajjRepair2026122417',
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-18.json?v=hajjRepair2026122418',
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjRepair2026122419',
-   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjRepair2026122420b',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjRepair2026122420c',
   ];
   const hajjParts=await Promise.all(hajjSupplementUrls.map(async partUrl=>{
    try{return await fetchFreshMuwattaNotes(partUrl)}catch(error){return null}
