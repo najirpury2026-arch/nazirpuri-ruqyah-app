@@ -2422,7 +2422,7 @@ function activateBookCard(card){
  });
 }
 function renderBooks(){
- document.body.classList.remove('in-reader');
+ document.body.classList.remove('in-reader','muwatta-reader');
  const container=$('books');
  container.innerHTML=books.map((b,i)=>'<article class="book" role="button" tabindex="0" data-id="'+b.id+'"><div class="num" aria-label="'+b.bn+' বইয়ের কভার">'+b.bn+'</div><div class="info"><div class="bn">'+b.bn+'</div><div class="ar">'+b.ar+'</div><div class="stats">'+(b.topicDir?'আরবি মূল পাঠ · ইংরেজি অনুবাদ · '+bn(b.chapters)+'টি অধ্যায়':(b.external?'অনলাইনে অধ্যায় ও হাদীস পড়ুন':b.count+' টি হাদীস · '+bn(b.chapters)+' টি অধ্যায়'))+'</div></div><div class="act">↓</div></article>').join('');
  // Use a capture-phase handler on the catalogue itself. This is more reliable
@@ -2484,7 +2484,7 @@ async function openBook(id){
  hadithLoadToken++;datasetChapterLoadToken++;
  hadithPageMode='book';selectedChapter=null;
  $('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('detailPanel').classList.remove('hidden');
- document.body.classList.add('in-reader');current=requestedBook;selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=(current.topicDir?('আরবি হরকতযুক্ত মূল পাঠ · '+bn(current.chapters)+'টি অধ্যায়'):(current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ')))+(banglaAutoBooks.has(current.id)?' · বাংলা স্বয়ংক্রিয় ভাবানুবাদ (যাচাই করা নয়)':'');const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
+ document.body.classList.add('in-reader');current=requestedBook;document.body.classList.toggle('muwatta-reader',current.id==='muwatta');selectedChapter=null;$('books').classList.add('hidden');$('reader').classList.remove('hidden');$('detailPanel').classList.remove('hidden');$('chapters').classList.remove('hidden');$('hadiths').classList.add('hidden');$('headtitle').textContent=current.bn;$('bookbn').textContent=current.bn;$('bookar').textContent=current.ar;$('bookstats').textContent=(current.topicDir?('আরবি হরকতযুক্ত মূল পাঠ · '+bn(current.chapters)+'টি অধ্যায়'):(current.count+' টি হাদীস · '+(current.chapters?bn(current.chapters)+' টি অধ্যায়':'অধ্যায়ভিত্তিক পাঠ')))+(banglaAutoBooks.has(current.id)?' · বাংলা স্বয়ংক্রিয় ভাবানুবাদ (যাচাই করা নয়)':'');const banglaSourceBtn=$('banglaSourceBtn');banglaSourceBtn.style.display=current.banglaSource?'inline-block':'none';banglaSourceBtn.onclick=()=>{if(current.banglaSource&&window.AndroidHadith&&AndroidHadith.openExternalBook)AndroidHadith.openExternalBook(current.banglaSource);else if(current.banglaSource)window.location.href=current.banglaSource;};$('chapters').innerHTML='';$('hadiths').innerHTML='';$('chapterQ').value='';$('hadithNo').value='';$('loading').textContent='অধ্যায়ের তালিকা আনা হচ্ছে…';
 if(current.topicDir){
  try{
   $('loading').textContent='প্রথমবারের জন্য '+current.bn+'-এর আরবি ও অনুবাদের ডেটা ডাউনলোড হচ্ছে…';
@@ -4960,6 +4960,52 @@ body.in-reader .hadith .hbn{
 
 <style id="hadith-book-catalogue-hide-fix-v1">#books.hidden{display:none!important}#reader.hidden{display:none!important}</style>
 
+
+<style id="muwatta-hajj-bengali-readability-v1">
+/* Final Muwatta typography override: readable Bengali, no clipped/wrapped headings. */
+body.muwatta-reader .hadith .hbn{
+ direction:ltr!important;unicode-bidi:plaintext!important;
+ text-align:left!important;text-align-last:left!important;
+ font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
+ font-size:18px!important;line-height:2.05!important;
+ color:#173f38!important;overflow-wrap:break-word!important;
+ word-break:normal!important;white-space:normal!important;
+}
+body.muwatta-reader .hadith .footnote{
+ width:100%!important;box-sizing:border-box!important;
+ padding:11px 10px!important;background:#f7fcf9!important;
+ border:1px solid #c6e2d9!important;border-left:4px solid #278675!important;
+}
+body.muwatta-reader .hadith .footnote>.note-section-heading,
+body.muwatta-reader .hadith .footnote-text .note-section-heading{
+ display:block!important;width:100%!important;max-width:100%!important;
+ box-sizing:border-box!important;margin:12px 0 7px!important;
+ padding:7px 9px!important;white-space:normal!important;
+ word-break:normal!important;overflow-wrap:anywhere!important;
+ direction:ltr!important;text-align:left!important;text-align-last:left!important;
+ font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
+ font-size:15px!important;line-height:1.7!important;
+}
+body.muwatta-reader .hadith .footnote>.note-section-heading:first-child,
+body.muwatta-reader .hadith .footnote-text .note-section-heading:first-child{margin-top:2px!important}
+body.muwatta-reader .hadith .footnote-text,
+body.muwatta-reader .hadith .footnote-text .note-paragraph,
+body.muwatta-reader .hadith .footnote-text .note-line,
+body.muwatta-reader .hadith .footnote-text .note-subpoint-text,
+body.muwatta-reader .hadith .footnote-text .note-reference-item{
+ direction:ltr!important;unicode-bidi:plaintext!important;
+ text-align:left!important;text-align-last:left!important;
+ font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
+ font-size:16px!important;line-height:1.95!important;
+ color:#294b43!important;white-space:normal!important;
+ word-break:normal!important;overflow-wrap:break-word!important;
+}
+body.muwatta-reader .hadith .footnote-text .note-ar,
+body.muwatta-reader .hadith .footnote-text .note-ar-line{
+ direction:rtl!important;unicode-bidi:isolate!important;
+ text-align:right!important;font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
+}
+</style>
 </body></html>
 
 
