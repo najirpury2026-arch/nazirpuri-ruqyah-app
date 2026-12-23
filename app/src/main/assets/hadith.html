@@ -2234,7 +2234,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    ?(typeof importantNotes[exactArabicKey]==='string'&&importantNotes[exactArabicKey].trim()?exactArabicKey:'')
    :(!hadArabicInput&&trustedReferenceKey&&typeof importantNotes[trustedReferenceKey]==='string'&&importantNotes[trustedReferenceKey].trim()?trustedReferenceKey:(!hadArabicInput?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'':''));
   const curatedNote=noteKey?importantNotes[noteKey]:'';
-  if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;notesApplied++;}
+  if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;h._muwattaNoteKey=noteKey;notesApplied++;}else{delete h._muwattaNoteKey;}
   const translationKey=exactArabicKey
    ?(typeof entries[exactArabicKey]==='string'&&entries[exactArabicKey].trim()?exactArabicKey:'')
    :(!hadArabicInput&&trustedReferenceKey&&typeof entries[trustedReferenceKey]==='string'&&entries[trustedReferenceKey].trim()?trustedReferenceKey:(!hadArabicInput?(keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||''):''));
@@ -5005,6 +5005,13 @@ body.muwatta-reader .hadith .footnote-text .note-ar-line{
  direction:rtl!important;unicode-bidi:isolate!important;
  text-align:right!important;font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
+</style>
+
+<style id="muwatta-translation-fullnote-readability-fix-v1">
+/* Improve legibility of Bengali translations and full notes on phones. */
+body.in-reader .hadith .hbn{font-size:19px!important;line-height:2!important;color:#173f38!important;text-align:left!important;text-align-last:left!important;overflow-wrap:anywhere!important;}
+body.in-reader .hadith .footnote .footnote-text{font-size:16px!important;line-height:1.95!important;color:#294b43!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;}
+body.in-reader .hadith .footnote .note-section-heading{width:100%!important;max-width:100%!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;}
 </style>
 </body></html>
 
