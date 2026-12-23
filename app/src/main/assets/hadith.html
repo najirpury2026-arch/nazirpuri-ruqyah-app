@@ -1373,6 +1373,38 @@ body.in-reader #globalBookPicker{display:none!important}
 .book>.info,.book>.info *,.book>.num,.book>.act{pointer-events:auto!important}
 @media(max-width:360px){body:not(.in-reader) #globalBookPicker{padding:0 10px}#globalBookPicker .global-search input{font-size:14px}#globalBookPicker .global-book-search-submit{min-height:37px;padding:6px 15px}}
 </style>
+<style id="muwatta-hajj-readable-typography-v2">
+/* Readable Bengali text for Muwatta translations and full notes on narrow Android screens. */
+body.in-reader .hadith .hbn,
+body.in-reader .hadith .hbn:not(.english-translation):not(.urdu-translation){
+  font-family:SolaimanLipi,"Noto Sans Bengali",sans-serif!important;
+  font-size:18px!important;line-height:2!important;
+  color:#173f38!important;text-align:left!important;text-align-last:left!important;
+  white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
+  letter-spacing:normal!important;writing-mode:horizontal-tb!important;
+}
+body.in-reader .hadith .footnote .footnote-text{
+  display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  font-family:SolaimanLipi,"Noto Sans Bengali",sans-serif!important;
+  font-size:15.5px!important;line-height:1.95!important;color:#294b43!important;
+  direction:ltr!important;unicode-bidi:plaintext!important;text-align:left!important;text-align-last:left!important;
+  white-space:pre-wrap!important;word-break:normal!important;overflow-wrap:anywhere!important;
+  hyphens:none!important;letter-spacing:normal!important;writing-mode:horizontal-tb!important;
+}
+body.in-reader .hadith .footnote .note-section-heading{
+  display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
+  font-family:SolaimanLipi,"Noto Sans Bengali",sans-serif!important;
+  font-size:15px!important;line-height:1.65!important;text-align:left!important;
+}
+body.in-reader .hadith .footnote .note-line,
+body.in-reader .hadith .footnote .note-paragraph,
+body.in-reader .hadith .footnote .note-section{
+  max-width:100%!important;white-space:pre-wrap!important;word-break:normal!important;
+  overflow-wrap:anywhere!important;line-height:1.95!important;text-align:left!important;
+}
+body.in-reader .hadith .translation-label{font-family:SolaimanLipi,"Noto Sans Bengali",sans-serif!important;font-size:14px!important;line-height:1.6!important}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
 <section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
@@ -5007,12 +5039,6 @@ body.muwatta-reader .hadith .footnote-text .note-ar-line{
 }
 </style>
 
-<style id="muwatta-translation-fullnote-readability-fix-v1">
-/* Improve legibility of Bengali translations and full notes on phones. */
-body.in-reader .hadith .hbn{font-size:19px!important;line-height:2!important;color:#173f38!important;text-align:left!important;text-align-last:left!important;overflow-wrap:anywhere!important;}
-body.in-reader .hadith .footnote .footnote-text{font-size:16px!important;line-height:1.95!important;color:#294b43!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;}
-body.in-reader .hadith .footnote .note-section-heading{width:100%!important;max-width:100%!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;}
-</style>
 </body></html>
 
 
