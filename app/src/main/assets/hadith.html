@@ -2627,7 +2627,7 @@ if(current.dataset){
   }else datasetJsonCache[requestedBook.id]=raw;
   if(openToken!==bookOpenToken||current!==requestedBook)return;
   const rows=Array.isArray(raw)?raw:(raw.items||raw.hadiths||raw.data||[]);
-  datasetRows=rows.map((x,i)=>({hadith_id:x.id||x.hadith_id||i+1,local_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:pickBanglaTranslation(x.bangla?.text,typeof x.bangla==='string'?x.bangla:'',x.bangla?.translation,x.bangla?.bn,x.bn,x.translation?.bn,x.translation?.text,typeof x.translation==='string'?x.translation:''),narrator:x.english?.narrator||x.narrator||'',chapter:{chapter_number:x.chapterId||x.chapter_id||1},chapterId:x.chapterId||x.chapter_id||1,native:x})).filter(x=>x.ar||x.bn);
+  datasetRows=rows.map((x,i)=>({hadith_id:x.id||x.hadith_id||i+1,local_id:x.id||x.hadith_id||i+1,ar:x.arabic||x.ar||x.text_ar||'',bn:pickBanglaTranslation(x.bangla?.text,typeof x.bangla==='string'?x.bangla:'',x.bangla?.translation,x.bangla?.bn,x.bn,x.translation?.bn,x.translation?.text,typeof x.translation==='string'?x.translation:''),narrator:x.english?.narrator||x.narrator||'',chapter:{chapter_number:x.chapterId||x.chapter_id||1},chapterId:x.chapterId||x.chapter_id||1,reference:x.reference||x.native?.reference||'',native:x})).filter(x=>x.ar||x.bn);
   datasetRowsBook=current.id;
   const groups={};datasetRows.forEach(h=>{const k=String(h.chapterId||1);(groups[k]||(groups[k]=[])).push(h)});
   metaData={};Object.entries(groups).forEach(([k,arr])=>{const first=arr[0],last=arr[arr.length-1];metaData[k]={title:'باب / فصل '+bn(k),hadis_range:String(first.hadith_id)+'-'+String(last.hadith_id)}});
