@@ -2291,11 +2291,23 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    &&typeof entries[ordinalKey]==='string'&&entries[ordinalKey].trim()
    &&typeof importantNotes[ordinalKey]==='string'&&importantNotes[ordinalKey].trim()
    ?ordinalKey:'';
-  const noteCandidates=[exactArabicKey,trustedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  // Some source rows carry the published Arabic reference (e.g. 957/958)
+  // while the curated supplement uses the app's compact chapter ordinal (20:239/240).
+  // Resolve that mismatch only through a unique cross-reference entry in this same chapter.
+  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\\s+reference\\s*:?\\s*(\\d+)/i)||[])[1]||'';
+  const publishedReferenceMatches=publishedArabicReferenceId?Object.entries(crossReferences)
+   .filter(([candidate,refs])=>candidate.startsWith(chapterId+':')&&Array.isArray(refs)
+    &&refs.some(ref=>new RegExp('Arabic\\\\s+reference\\\\s*:?\\\\s*'+publishedArabicReferenceId+'\\\\b','i').test(String(ref)))
+    &&typeof entries[candidate]==='string'&&entries[candidate].trim()
+    &&typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim()
+    &&typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim())
+   .map(([candidate])=>candidate):[];
+  const publishedReferenceKey=publishedReferenceMatches.length===1?publishedReferenceMatches[0]:'';
+  const noteCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
   const noteKey=noteCandidates.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'';
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;h._muwattaNoteKey=noteKey;notesApplied++;}else{delete h._muwattaNoteKey;}
-  const translationCandidates=[exactArabicKey,trustedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  const translationCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
   const translationKey=translationCandidates.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||'';
   const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
