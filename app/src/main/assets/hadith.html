@@ -2202,7 +2202,8 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-16.json?v=hajjSupplement20261223ac",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-17.json?v=hajjSupplement20261223ad",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-18.json?v=hajjSupplement20261223ae",
-   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjSupplement20261223af"];
+   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjSupplement20261223af",
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjSupplement20261223ag"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
  const mergeSupplement=extra=>{
@@ -2317,7 +2318,8 @@ async function ensureMuwattaNotesForRows(rows){
   const hajjSupplementUrls=[
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-01.json?v=hajjSupplement20261223m',
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-02.json?v=hajjSupplement20261223n',
-   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjSupplement20261223af'
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjSupplement20261223af',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjSupplement20261223ag'
   ];
   const hajjParts=await Promise.all(hajjSupplementUrls.map(async partUrl=>{
    try{return await fetchFreshMuwattaNotes(partUrl)}catch(error){return null}
