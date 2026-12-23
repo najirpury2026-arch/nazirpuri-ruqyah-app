@@ -2676,16 +2676,37 @@ async function selectChapter(k){
     return '<article class="hadith"><div class="hno">হাদীস '+number+'</div>'+(ar?'<div class="translation-label">আরবি মূল পাঠ</div><div class="har">'+ar+'</div>':'<div class="translation-label">আরবি মূল পাঠ</div><div class="status">এই হাদীসের সংরক্ষিত আরবি মূল পাঠ পাওয়া যায়নি।</div>')+(translation?'<div class="translation-label">অনুবাদ</div><div class="hbn">'+translation+'</div>':'')+noteHtml+'</article>';
    }
   };
+  let chapterRenderToken=0;
   const showRows=nextRows=>{
-   activeRows=nextRows;list.innerHTML='';
+   activeRows=nextRows;
+   const renderToken=++chapterRenderToken;
+   list.innerHTML='';
    if(!activeRows.length){list.innerHTML='<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';return;}
-   try{
-    list.innerHTML=activeRows.map(renderDatasetHadithSafely).join('');
-   }catch(error){
-    list.innerHTML='<div class="status">হাদীস প্রদর্শনে সমস্যা হয়েছে: '+esc(error?.message||'অজানা ত্রুটি')+'</div>';
-   }
+   renderErrors=0;
+   const batchSize=10;
+   let cursor=0;
    const status=$('riyadVocalizeStatus');
-   if(status&&current?.id==='muwatta')status.textContent='এই অধ্যায়ের '+bn(activeRows.length)+'টি হাদীস একই পেজে দেখানো হচ্ছে'+(renderErrors?' · '+bn(renderErrors)+'টি হাদীসের অতিরিক্ত বিন্যাসে সমস্যা; মূল পাঠ দেখানো হয়েছে':'');
+   const paintBatch=()=>{
+    if(renderToken!==chapterRenderToken||!list.isConnected||loadToken!==datasetChapterLoadToken||String(selectedChapter)!==chapterKey)return;
+    const end=Math.min(cursor+batchSize,activeRows.length);
+    let html='';
+    try{
+     for(;cursor<end;cursor++)html+=renderDatasetHadithSafely(activeRows[cursor]);
+     if(html)list.insertAdjacentHTML('beforeend',html);
+    }catch(error){
+     list.insertAdjacentHTML('beforeend','<div class="status">হাদীস প্রদর্শনে সমস্যা হয়েছে: '+esc(error?.message||'অজানা ত্রুটি')+'</div>');
+     cursor=activeRows.length;
+    }
+    if(cursor<activeRows.length){
+     const schedule=window.requestAnimationFrame||((callback)=>window.setTimeout(callback,16));
+     schedule(paintBatch);
+    }else if(status&&current?.id==='muwatta'){
+     status.textContent='এই অধ্যায়ের '+bn(activeRows.length)+'টি হাদীস একই পেজে দেখানো হচ্ছে'+(renderErrors?' · '+bn(renderErrors)+'টি হাদীসের অতিরিক্ত বিন্যাসে সমস্যা; মূল পাঠ দেখানো হয়েছে':'');
+    }
+   };
+   // Paint a small first batch immediately so the chapter feels responsive;
+   // continue in short frames to avoid blocking taps and scrolling on large chapters.
+   paintBatch();
   };
   if(!rows.length){
    list.innerHTML='<div class="status">এই অধ্যায়ের ডেটা পাওয়া যায়নি। কিতাবের ডেটা পুনরায় লোড করে আবার চেষ্টা করুন।</div>';
