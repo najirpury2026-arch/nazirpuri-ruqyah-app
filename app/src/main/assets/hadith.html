@@ -2456,6 +2456,24 @@ function warmBookMetadata(){
 let bookOpenToken=0;
 // One navigation epoch protects every book/chapter route from stale async responses.
 let hadithNavigationToken=0;
+// Preserve the exact chapter-list position while the full Hadith reader is open.
+let hadithChapterReturnScrollY=0;
+function restoreHadithChapterPosition(){
+ const targetY=Math.max(0,Number(hadithChapterReturnScrollY)||0);
+ const bookId=current?.id,chapterKey=String(selectedChapter||'');
+ Promise.resolve(selectChapter(chapterKey)).then(async()=>{
+  // Wait until progressive chapter-card rendering has produced enough page
+  // height; otherwise Android WebView clamps a deep scroll restoration.
+  for(let i=0;i<240;i++){
+   await new Promise(resolve=>(window.requestAnimationFrame||((fn)=>setTimeout(fn,16)))(resolve));
+   if(current?.id!==bookId||String(selectedChapter||'')!==chapterKey||hadithPageMode!=='chapter')return;
+   if(targetY===0||document.documentElement.scrollHeight>=targetY+window.innerHeight)break;
+  }
+  if(current?.id===bookId&&String(selectedChapter||'')===chapterKey&&hadithPageMode==='chapter'){
+   window.scrollTo({top:targetY,behavior:'instant'});
+  }
+ }).catch(()=>{});
+}
 async function openBook(id){
  const openToken=++bookOpenToken;
  ++hadithNavigationToken;
@@ -2608,6 +2626,7 @@ async function selectChapter(k){
  const chapterBookId=current?.id;
  const isCurrentNavigation=()=>navigationToken===hadithNavigationToken&&current?.id===chapterBookId;
  hadithPageMode='chapter';
+ window.scrollTo({top:0,behavior:'instant'});
  if(current?.banglaApiKey){
   selectedChapter=String(k);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
   const chapterMeta=metaData[k]||{};
@@ -4581,6 +4600,8 @@ async function loadHadith(n){
  // This blocks delayed/duplicate Android WebView taps from jumping straight
  // from the book catalogue or chapter directory into a narration.
  if(hadithPageMode!=='chapter' && hadithPageMode!=='reader')return;
+ // Remember where the user was in the chapter list before opening the reader.
+ hadithChapterReturnScrollY=window.scrollY||document.documentElement.scrollTop||0;
  // Topic-directory books (Muwatta/Riyad) already have their chapter text
  // downloaded and indexed locally. Never route them through the numbered
  // remote-API loader, which can request an invalid Hadith 0 / wrong local ID.
@@ -4620,7 +4641,8 @@ async function loadHadith(n){
   const visibleRows=chapterRows.slice(startIndex);
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
   $('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(visibleRows[0].local_id||visibleRows[0].hadith_id)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div><div class="searchrow"><input id="localHadithSearch" class="field" placeholder="এই অংশে আরবি/অনুবাদ খুঁজুন"><button class="go" id="localHadithSearchBtn" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus"></div>';
-  $('hadithBack').onclick=()=>{hadithLoadToken++;selectChapter(selectedChapter);};
+  window.scrollTo({top:0,behavior:'instant'});
+  $('hadithBack').onclick=()=>{hadithLoadToken++;restoreHadithChapterPosition();};
   const list=$('hadithList');
   let filteredRows=visibleRows;
   const renderAll=()=>{
@@ -4642,8 +4664,8 @@ async function loadHadith(n){
   $('localHadithSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
   renderAll();return;
  }
- hadithPageMode='reader';if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);if(!history.state||!history.state.nazirHadithReader){history.pushState({nazirHadithReader:true},'', '#hadith-'+selectedChapter+'-'+n);}const [a,b]=parseRange(metaData[selectedChapter]?.hadis_range);chapterHadithEnd=b;hadithLoadToken++;hadithBatchBusy=false;nextHadithNumber=Number(n);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');$('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(n)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';$('hadithBack').onclick=()=>selectChapter(selectedChapter);window.scrollTo({top:0,behavior:'instant'});await loadAllFollowingHadiths(hadithLoadToken)}
-window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;selectChapter(selectedChapter);});
+ hadithPageMode='reader';if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);if(!history.state||!history.state.nazirHadithReader){history.pushState({nazirHadithReader:true},'', '#hadith-'+selectedChapter+'-'+n);}const [a,b]=parseRange(metaData[selectedChapter]?.hadis_range);chapterHadithEnd=b;hadithLoadToken++;hadithBatchBusy=false;nextHadithNumber=Number(n);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');$('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(n)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';$('hadithBack').onclick=()=>restoreHadithChapterPosition();window.scrollTo({top:0,behavior:'instant'});await loadAllFollowingHadiths(hadithLoadToken)}
+window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;restoreHadithChapterPosition();});
 window.nazirHandleAndroidBack=function(){
  // Step 1: individual Hadith reader -> chapter list.
  if(hadithPageMode==='reader'){
@@ -4652,7 +4674,7 @@ window.nazirHandleAndroidBack=function(){
   // which can race the native Android Back callback and exit this section.
   hadithPageMode='chapter';
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-  selectChapter(selectedChapter);
+  restoreHadithChapterPosition();
   return true;
  }
  // Step 2: chapter list -> selected book's chapter/details page.
