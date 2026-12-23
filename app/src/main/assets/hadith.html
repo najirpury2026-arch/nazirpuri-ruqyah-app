@@ -2294,7 +2294,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   // Some source rows carry the published Arabic reference (e.g. 957/958)
   // while the curated supplement uses the app's compact chapter ordinal (20:239/240).
   // Resolve that mismatch only through a unique cross-reference entry in this same chapter.
-  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\\s+reference\\s*:?\\s*(\\d+)/i)||[])[1]||'';
+  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\s+reference\s*:?\s*(\d+)/i)||[])[1]||'';
   const publishedReferenceMatches=publishedArabicReferenceId?Object.entries(crossReferences)
    .filter(([candidate,refs])=>candidate.startsWith(chapterId+':')&&Array.isArray(refs)
     &&refs.some(ref=>new RegExp('Arabic\\s+reference\\s*:?\\s*'+publishedArabicReferenceId+'\\b','i').test(String(ref)))
