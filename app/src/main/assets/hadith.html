@@ -2280,14 +2280,23 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   if(crossKey)h.crossReferences=crossReferences[crossKey];
   // Exact Arabic identity wins; otherwise accept only the verified published
   // chapter-local reference. Do not borrow a note from an adjacent source ID.
-  const noteKey=exactArabicKey
-   ?(typeof importantNotes[exactArabicKey]==='string'&&importantNotes[exactArabicKey].trim()?exactArabicKey:'')
-   :(!hadArabicInput&&trustedReferenceKey&&typeof importantNotes[trustedReferenceKey]==='string'&&importantNotes[trustedReferenceKey].trim()?trustedReferenceKey:(!hadArabicInput?keys.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'':''));
+  // Curated supplement keys use the app's chapter-local display ordinal (e.g. 20:121),
+  // while upstream USC-MSA IDs and Arabic-reference IDs may be different (e.g. 20:129 / 832).
+  // When the source explicitly identifies the same book and the complete curated ordinal
+  // record exists, use that stable row-order key after exact-Arabic matching.
+  const ordinalKey=chapterId+':'+String(ordinal);
+  const hasBookHadithReference=new RegExp('Book\\s+'+chapterId+'\\s*,?\\s*Hadith\\s+\\d+','i').test(String(h.reference||''));
+  const orderedFallbackKey=hasBookHadithReference
+   &&typeof arabicEntries[ordinalKey]==='string'&&arabicEntries[ordinalKey].trim()
+   &&typeof entries[ordinalKey]==='string'&&entries[ordinalKey].trim()
+   &&typeof importantNotes[ordinalKey]==='string'&&importantNotes[ordinalKey].trim()
+   ?ordinalKey:'';
+  const noteCandidates=[exactArabicKey,trustedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  const noteKey=noteCandidates.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'';
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;h._muwattaNoteKey=noteKey;notesApplied++;}else{delete h._muwattaNoteKey;}
-  const translationKey=exactArabicKey
-   ?(typeof entries[exactArabicKey]==='string'&&entries[exactArabicKey].trim()?exactArabicKey:'')
-   :(!hadArabicInput&&trustedReferenceKey&&typeof entries[trustedReferenceKey]==='string'&&entries[trustedReferenceKey].trim()?trustedReferenceKey:(!hadArabicInput?(keys.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||''):''));
+  const translationCandidates=[exactArabicKey,trustedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  const translationKey=translationCandidates.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||'';
   const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
    h.bn=translation.trim();
