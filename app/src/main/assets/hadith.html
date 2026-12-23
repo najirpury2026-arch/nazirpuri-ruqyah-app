@@ -2717,20 +2717,29 @@ if(current.topicDir){
   datasetRows=loaded.rows;metaData=loaded.metaData;datasetRowsBook=current.id;
    // Assign one continuous book-wide display serial; preserve chapter-local IDs for source lookup.
    datasetRows.forEach((row,index)=>{row._globalHadithNumber=index+1;});
-  let curatedResult={translationsApplied:0,notesApplied:0},curatedLoadError='';
-  if(current.id==='muwatta'){
-   $('loading').textContent='মুয়াত্তার মূল অনুবাদ, ফুলনোট ও অন্যান্য সূত্র আনা হচ্ছে…';
-   try{curatedResult=await loadCuratedMuwattaBanglaTranslations(datasetRows)}catch(translationError){curatedLoadError=String(translationError&&translationError.message||translationError);}
-   if(!current||current.id!==id)return;
-  }
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
   if(current.id==='muwatta'){
-   $('loading').textContent=curatedLoadError
-    ?'মূল নোট-সূত্র লোড হয়নি: '+curatedLoadError+' · ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন।'
-    :'আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedResult.translationsApplied)+'টি বাংলা অনুবাদ · '+bn(curatedResult.notesApplied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র যুক্ত হয়েছে।';
-  }else{
-   $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
+   // Show the chapter directory as soon as the Arabic chapter data is ready.
+   // Curated translations, footnotes and source supplements must never block book navigation.
+   renderChapters();
+   $('loading').textContent='অধ্যায়ের তালিকা প্রস্তুত। বাংলা অনুবাদ, ফুলনোট ও অন্যান্য সূত্র পটভূমিতে প্রস্তুত হচ্ছে…';
+   const curatedRows=datasetRows;
+   loadCuratedMuwattaBanglaTranslations(curatedRows).then(curatedResult=>{
+    if(openToken!==bookOpenToken||current!==requestedBook)return;
+    $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedResult.translationsApplied)+'টি বাংলা অনুবাদ · '+bn(curatedResult.notesApplied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র যুক্ত হয়েছে।';
+    // If the user opened a chapter while supplements were loading, refresh that
+    // chapter once so newly-arrived translations and notes become visible.
+    if(hadithPageMode==='chapter'&&selectedChapter!==null&&selectedChapter!==undefined){
+     const chapterToRefresh=selectedChapter;
+     selectChapter(chapterToRefresh);
+    }
+   }).catch(translationError=>{
+    if(openToken!==bookOpenToken||current!==requestedBook)return;
+    $('loading').textContent='অধ্যায়গুলো প্রস্তুত আছে; বাংলা অনুবাদ/ফুলনোট সম্পূর্ণ লোড হয়নি: '+String(translationError&&translationError.message||translationError)+'। অধ্যায় খুলে আবার চেষ্টা করুন।';
+   });
+   return;
   }
+  $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
   renderChapters();return;
  }catch(error){$('loading').textContent=current&&current.id==='riyad'?'রিয়াদুস সালেহীনের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন'):'মুয়াত্তা ইমাম মালিকের ডেটা সম্পূর্ণ লোড হয়নি: '+(error&&error.message?error.message:'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন');return}
 }
