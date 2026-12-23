@@ -2319,7 +2319,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  if(notesApplied===0)throw new Error('মূল ফুলনোট ডেটা পাওয়া গেছে, কিন্তু অধ্যায়/হাদীস নম্বরের সঙ্গে কোনো নোট মেলেনি');
  // The full curated corpus has now been matched against these in-memory rows.
  // Mark them so chapter taps never repeat the same Arabic/note-key matching work.
- rows.forEach(h=>{h._muwattaHydrated=true;});
+ rows.forEach(h=>{h._muwattaHydrated=!!(h._muwattaNoteKey&&typeof h.note==='string'&&h.note.trim());});
  return {translationsApplied:applied,notesApplied};
 }
 async function ensureMuwattaNotesForRows(rows){
@@ -2333,7 +2333,7 @@ async function ensureMuwattaNotesForRows(rows){
  let notes=curatedMuwattaImportantNotes;
  let arabicEntries=curatedMuwattaArabicEntries;
  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261223b';
- if(!notes||Object.keys(notes).length<115||!arabicEntries||!Object.keys(arabicEntries).length||!notes['20:57']||!notes['20:160']){
+ if(!notes||Object.keys(notes).length<115||!arabicEntries||!Object.keys(arabicEntries).length||!notes['20:57']||!notes['20:160']||!notes['20:239']||!notes['20:240']){
   const data=await fetchFreshMuwattaNotes(url);
   // Chapter-level fallback also merges Hajj supplements, including cached chapter opens.
   const hajjSupplementUrls=[
