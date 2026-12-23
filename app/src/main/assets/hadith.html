@@ -2698,15 +2698,20 @@ async function selectChapter(k){
   showRows(rows);
   if(current.id==='muwatta'){
    const noteStatus=$('riyadVocalizeStatus');
-   if(noteStatus)noteStatus.textContent='হাদীস দেখানো হয়েছে · বাংলা অনুবাদ ও ফুলনোট প্রস্তুত হচ্ছে…';
-   ensureMuwattaNotesForRows(rows).then(applied=>{
-    if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta'||String(selectedChapter)!==chapterKey)return;
-    showRows(activeRows);
-    if(noteStatus)noteStatus.textContent='এই অধ্যায়ে '+bn(applied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র প্রস্তুত।';
-   }).catch(noteError=>{
-    if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta'||String(selectedChapter)!==chapterKey)return;
-    if(noteStatus)noteStatus.textContent='হাদীসের পেজ খোলা আছে; ফুলনোট লোডে সমস্যা: '+String(noteError&&noteError.message||noteError);
-   });
+   if(rows.length&&rows.every(h=>h&&h._muwattaHydrated)){
+    // Normal chapter taps take this zero-network, zero-rematching path.
+    if(noteStatus)noteStatus.textContent='এই অধ্যায়ের বাংলা অনুবাদ ও ফুলনোট প্রস্তুত।';
+   }else{
+    if(noteStatus)noteStatus.textContent='হাদীস দেখানো হয়েছে · বাংলা অনুবাদ ও ফুলনোট প্রস্তুত হচ্ছে…';
+    ensureMuwattaNotesForRows(rows).then(applied=>{
+     if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta'||String(selectedChapter)!==chapterKey)return;
+     showRows(activeRows);
+     if(noteStatus)noteStatus.textContent='এই অধ্যায়ে '+bn(applied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র প্রস্তুত।';
+    }).catch(noteError=>{
+     if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta'||String(selectedChapter)!==chapterKey)return;
+     if(noteStatus)noteStatus.textContent='হাদীসের পেজ খোলা আছে; ফুলনোট লোডে সমস্যা: '+String(noteError&&noteError.message||noteError);
+    });
+   }
   }
   if(banglaAutoBooks.has(current.id)){
    const bookId=current.id;
