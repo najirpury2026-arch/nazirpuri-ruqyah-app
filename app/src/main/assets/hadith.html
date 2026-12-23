@@ -2884,12 +2884,9 @@ async function selectChapter(k){
   const loadToken=++datasetChapterLoadToken;
   selectedChapter=chapterKey;
   const rows=datasetRows.filter(h=>String(h.chapterId||1)===chapterKey);
-  // Hydrate saved notes and Arabic matn before rendering any Muwatta hadith card.
-  if(chapterBookId==='muwatta'){
-   try{await ensureMuwattaNotesForRows(rows);}catch(noteError){console.warn('Muwatta chapter note hydration:',noteError);}
-  }
+  // Open the chapter immediately. Muwatta note/Arabic hydration runs after
+  // the first render so a slow supplement request cannot block navigation.
   if(!isCurrentNavigation())return;
-  // A newer book/chapter navigation wins; stale async work must never change the visible page.
   if(loadToken!==datasetChapterLoadToken||!current||current.id!==chapterBookId||String(selectedChapter)!==chapterKey)return;
   $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
   $('hadiths').innerHTML='<div class="detail"><button class="go" id="datasetBack">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(metaData[k],metaData[k]?.hadis_range,current.id==='muwatta'?curatedMuwattaChapterIntroductions[String(k)]:null)+'<div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/অনুবাদের শব্দ খুঁজুন"><button class="go" id="hadithSearch">খুঁজুন</button></div></div><div id="riyadVocalizeStatus" class="status">'+(current.id==='riyad'?'হরকতযুক্ত আরবি পাঠ প্রথমবার ডাউনলোড হচ্ছে…':'')+'</div><div id="hadithList"></div>';
@@ -2955,18 +2952,21 @@ async function selectChapter(k){
    $('loading').textContent='অধ্যায় '+bn(k)+'-এ কোনো হাদীস নেই; ডেটা পুনরায় যাচাই করুন।';
    return;
   }
-  let muwattaChapterNotesApplied=0,muwattaChapterNotesError='';
-  if(current.id==='muwatta'){
-   try{muwattaChapterNotesApplied=await ensureMuwattaNotesForRows(rows);}
-   catch(noteError){muwattaChapterNotesError=String(noteError&&noteError.message||noteError);}
-   if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta')return;
-  }
+  // Paint all hadith cards and their Arabic/translation/note fields before
+  // waiting for any network hydration. The saved Bengali text is filled in by
+  // the book-level curated loader; Arabic and full notes are refreshed below.
   showRows(rows);
   if(current.id==='muwatta'){
    const noteStatus=$('riyadVocalizeStatus');
-   if(noteStatus)noteStatus.textContent=muwattaChapterNotesError
-    ?'ফুলনোট লোড করা যায়নি: '+muwattaChapterNotesError
-    :'এই অধ্যায়ে '+bn(muwattaChapterNotesApplied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র প্রস্তুত।';
+   if(noteStatus)noteStatus.textContent='হাদীস দেখানো হয়েছে · বাংলা অনুবাদ ও ফুলনোট প্রস্তুত হচ্ছে…';
+   ensureMuwattaNotesForRows(rows).then(applied=>{
+    if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta'||String(selectedChapter)!==chapterKey)return;
+    showRows(activeRows);
+    if(noteStatus)noteStatus.textContent='এই অধ্যায়ে '+bn(applied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র প্রস্তুত।';
+   }).catch(noteError=>{
+    if(loadToken!==datasetChapterLoadToken||current?.id!=='muwatta'||String(selectedChapter)!==chapterKey)return;
+    if(noteStatus)noteStatus.textContent='হাদীসের পেজ খোলা আছে; ফুলনোট লোডে সমস্যা: '+String(noteError&&noteError.message||noteError);
+   });
   }
   if(banglaAutoBooks.has(current.id)){
    const bookId=current.id;
