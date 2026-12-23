@@ -2142,285 +2142,28 @@ async function fetchFreshMuwattaNotes(url){
 async function loadCuratedMuwattaBanglaTranslations(rows){
  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261222h';
  const data=await fetchFreshMuwattaNotes(url);
- // Load the small Janazah supplement separately so the main hadith JSON remains compact and untouched.
- const janazahUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222p';
- try{
-  const extra=await fetchFreshMuwattaNotes(janazahUrl);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
+ // Fetch the small chapter supplements in parallel (bounded concurrency).
+ // The former serial await chain delayed all translations until every supplement finished.
+ const supplementUrls=["https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-janazah-46-58.json?v=janazahSupplement20261222p","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-36.json?v=zakatSupplement20261222a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-37.json?v=zakatSupplement20261222b","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-38.json?v=zakatSupplement20261222d","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-39.json?v=zakatSupplement20261222e","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-40.json?v=zakatSupplement20261222f","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-41.json?v=zakatSupplement20261222g","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-42.json?v=zakatSupplement20261222h","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-43.json?v=zakatSupplement20261222i","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-44.json?v=zakatSupplement20261222j","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-45.json?v=zakatSupplement20261222k","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-46.json?v=zakatSupplement20261222l","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-47.json?v=zakatSupplement20261222m","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-48.json?v=zakatSupplement20261222n","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-49.json?v=zakatSupplement20261222o","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-50.json?v=zakatSupplement20261222p","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-51.json?v=zakatSupplement20261222q","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-52.json?v=zakatSupplement20261222r","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-53.json?v=zakatSupplement20261222s","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-54.json?v=zakatSupplement20261222t","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-55.json?v=zakatSupplement20261222u","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-01-35-corrections.json?v=zakatCorrections20261222a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-01.json?v=fastingSupplement20261222a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-02.json?v=fastingSupplement20261222b","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-03.json?v=fastingSupplement20261222c","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-04.json?v=fastingSupplement20261222d","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-itikaf-01.json?v=itikafSupplement20261222d","https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-01.json?v=hajjSupplement20261223l"];
+ const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
+ let supplementCursor=0,supplementFailures=0;
+ const mergeSupplement=extra=>{
+  if(!extra||typeof extra!=='object')return;
+  for(const field of supplementFields){
    if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
   }
   if(extra.progress)data.progress=extra.progress;
   if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('জানায়িযের অতিরিক্ত অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Keep the Zakat continuation in a small on-demand supplement, not in the large base dataset.
- const zakatUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-36.json?v=zakatSupplement20261222a';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakatUrl);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
+ };
+ const supplementWorker=async()=>{
+  while(supplementCursor<supplementUrls.length){
+   const url=supplementUrls[supplementCursor++];
+   try{mergeSupplement(await fetchFreshMuwattaNotes(url));}
+   catch(error){supplementFailures++;}
   }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাতের অতিরিক্ত অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Keep the next Zakat entry in a compact on-demand supplement.
- const zakat37Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-37.json?v=zakatSupplement20261222b';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat37Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাতের পরবর্তী সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Keep Zakat 17:38 and 17:39 in separate compact supplements.
- const zakat38Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-38.json?v=zakatSupplement20261222d';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat38Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৩৮-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- const zakat39Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-39.json?v=zakatSupplement20261222e';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat39Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৩৯-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:40 as a compact on-demand supplement.
- const zakat40Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-40.json?v=zakatSupplement20261222f';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat40Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪০-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:41 in a compact on-demand supplement.
- const zakat41Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-41.json?v=zakatSupplement20261222g';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat41Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪১-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:42 in a compact on-demand supplement.
- const zakat42Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-42.json?v=zakatSupplement20261222h';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat42Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪২-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:43 as a compact on-demand supplement.
- const zakat43Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-43.json?v=zakatSupplement20261222i';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat43Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪৩-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:44 as a compact on-demand supplement.
- const zakat44Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-44.json?v=zakatSupplement20261222j';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat44Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪৪-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:45 as a compact on-demand supplement.
- const zakat45Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-45.json?v=zakatSupplement20261222k';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat45Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪৫-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:46 as a compact on-demand supplement.
- const zakat46Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-46.json?v=zakatSupplement20261222l';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat46Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪৬-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:47 as a compact on-demand supplement.
- const zakat47Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-47.json?v=zakatSupplement20261222m';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat47Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪৭-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:48 as a compact on-demand supplement.
- const zakat48Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-48.json?v=zakatSupplement20261222n';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat48Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪৮-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:49 as a compact on-demand supplement.
- const zakat49Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-49.json?v=zakatSupplement20261222o';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat49Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৪৯-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:50 as a compact on-demand supplement.
- const zakat50Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-50.json?v=zakatSupplement20261222p';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat50Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৫০-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:51 as a compact on-demand supplement.
- const zakat51Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-51.json?v=zakatSupplement20261222q';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat51Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৫১-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
-  // Load Zakat 17:52 as a compact on-demand supplement.
- const zakat52Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-52.json?v=zakatSupplement20261222r';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat52Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৫২-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
-  // Load Zakat 17:53 as a compact on-demand supplement.
- const zakat53Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-53.json?v=zakatSupplement20261222s';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat53Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৫৩-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
-  // Load Zakat 17:54 as a compact on-demand supplement.
- const zakat54Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-54.json?v=zakatSupplement20261222t';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat54Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৫৪-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Zakat 17:55 as a compact on-demand supplement.
- const zakat55Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-55.json?v=zakatSupplement20261222u';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakat55Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৫৫-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load focused corrections for earlier Zakat entries without enlarging the base hadith dataset.
- const zakatCorrectionsUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-zakat-01-35-corrections.json?v=zakatCorrections20261222a';
- try{
-  const extra=await fetchFreshMuwattaNotes(zakatCorrectionsUrl);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('যাকাত ১৭:৭-এর সংশোধনী এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load the first Fasting chapter entry separately; keep the large base dataset unchanged.
- const fastingUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-01.json?v=fastingSupplement20261222a';
- try{
-  const extra=await fetchFreshMuwattaNotes(fastingUrl);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('সিয়ামের প্রথম সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Fasting 18:2 separately to keep the base hadith dataset compact.
- const fasting02Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-02.json?v=fastingSupplement20261222b';
- try{
-  const extra=await fetchFreshMuwattaNotes(fasting02Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('সিয়াম ১৮:২-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Fasting 18:3 separately; preserve the large base hadith dataset and earlier supplements.
- const fasting03Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-03.json?v=fastingSupplement20261222c';
- try{
-  const extra=await fetchFreshMuwattaNotes(fasting03Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('সিয়াম ১৮:৩-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Fasting 18:4 as a compact on-demand supplement; keep the main dataset unchanged.
- const fasting04Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-fasting-04.json?v=fastingSupplement20261222d';
- try{
-  const extra=await fetchFreshMuwattaNotes(fasting04Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('সিয়াম ১৮:৪-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load I'tikaf 19:1 as a compact on-demand supplement.
- const itikaf01Url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-itikaf-01.json?v=itikafSupplement20261222d';
- try{
-  const extra=await fetchFreshMuwattaNotes(itikaf01Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('ইতিকাফ ১৯:১-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
- // Load Hajj 20:1-16 as a compact on-demand supplement; keep the main dataset unchanged.
- const hajj01Url='https://raw.githubusercontent.com/nazirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-01.json?v=hajjSupplement20261223l';
- try{
-  const extra=await fetchFreshMuwattaNotes(hajj01Url);
-  for(const field of ['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions']){
-   if(extra[field]&&typeof extra[field]==='object')data[field]={...(data[field]||{}),...extra[field]};
-  }
-  if(extra.progress)data.progress=extra.progress;
-  if(extra.progressNote)data.progressNote=extra.progressNote;
- }catch(extraError){console.warn('হজ ২০:১–২০:১৬-এর সম্পূরক অনুবাদ এখনো ডাউনলোড হয়নি; মূল ডেটা ব্যবহার করা হচ্ছে',extraError);}
+ };
+ await Promise.all(Array.from({length:Math.min(6,supplementUrls.length)},()=>supplementWorker()));
+ if(supplementFailures)console.warn('কিছু সম্পূরক হাদীস-নোট ডাউনলোড হয়নি:',supplementFailures);
  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('মুয়াত্তার মূল টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
  curatedMuwattaImportantNotes=data.importantNotes;
  curatedMuwattaChapterIntroductions=data.chapterIntroductions&&typeof data.chapterIntroductions==='object'?data.chapterIntroductions:{};
@@ -2901,19 +2644,8 @@ async function selectChapter(k){
   }
   const list=$('hadithList');
   if(!list||loadToken!==datasetChapterLoadToken)return;
-  // The chapter list has its own renderer; hydrate Muwatta notes and Arabic before rendering.
-  if(current.id==='muwatta'){
-   const status=$('riyadVocalizeStatus');
-   try{
-    await ensureMuwattaNotesForRows(rows);
-    if(!isCurrentNavigation()||loadToken!==datasetChapterLoadToken||current?.id!=='muwatta')return;
-    const notesVisible=rows.filter(row=>typeof row.note==='string'&&row.note.trim()).length;
-    const arabicVisible=rows.filter(row=>typeof row.ar==='string'&&row.ar.trim()).length;
-    if(status)status.textContent='আরবি মূল পাঠ: '+bn(arabicVisible)+' / '+bn(rows.length)+' · সংরক্ষিত ফুলনোট: '+bn(notesVisible)+' / '+bn(rows.length);
-   }catch(noteError){
-    if(status)status.textContent='ফুলনোট/আরবি পাঠ লোডে সমস্যা: '+String(noteError&&noteError.message||noteError);
-   }
-  }
+  // Never wait for note hydration before painting the selected chapter.
+  // The non-blocking updater below fills Arabic, translation and full notes in place.
   // Render every narration in this chapter on the same page.
   // Do not paginate chapter content or require a "load more" button.
   let activeRows=rows,renderErrors=0;
