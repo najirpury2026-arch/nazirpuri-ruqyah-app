@@ -2118,8 +2118,17 @@ let curatedMuwattaImportantNotes=(window.__NAZIRPURI_MUWATTA_NOTES__&&typeof win
 let curatedMuwattaArabicEntries=(window.__NAZIRPURI_MUWATTA_ARABIC__&&typeof window.__NAZIRPURI_MUWATTA_ARABIC__==='object')?window.__NAZIRPURI_MUWATTA_ARABIC__:{};
 let curatedMuwattaChapterIntroductions={};
 async function fetchFreshMuwattaNotes(url){
- // Footnotes must not be silently served from a stale native WebView cache.
- // Fetch the current source directly with no-store; retain native cache as an offline fallback.
+ // Versioned URLs are immutable snapshots. Prefer the first-download native cache
+ // so the complete Muwatta corpus remains available immediately on later offline visits.
+ if(window.AndroidHadith){
+  try{
+   const saved=AndroidHadith.getCachedJson(url);
+   if(saved){
+    const cached=JSON.parse(String(saved).replace(/^\\uFEFF/,''));
+    if(cached&&typeof cached==='object'&&cached.importantNotes&&Object.keys(cached.importantNotes).length)return cached;
+   }
+  }catch(cacheReadError){}
+ }
  const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261220b');
  try{
   const response=await fetch(freshUrl,{cache:'no-store'});
@@ -2462,24 +2471,15 @@ if(current.topicDir){
    datasetRows.forEach((row,index)=>{row._globalHadithNumber=index+1;});
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
   if(current.id==='muwatta'){
-   // Show the chapter directory as soon as the Arabic chapter data is ready.
-   // Curated translations, footnotes and source supplements must never block book navigation.
+   // First visit: download and cache the Bengali translations, full notes and
+   // chapter supplements before enabling chapter taps. Later visits read the
+   // versioned files from native storage, so each chapter opens fully populated
+   // and remains readable without an internet connection.
+   $('loading').textContent='প্রথমবার বাংলা অনুবাদ, ফুলনোট ও অন্যান্য সূত্র ডাউনলোড/সংরক্ষণ হচ্ছে…';
+   const curatedResult=await loadCuratedMuwattaBanglaTranslations(datasetRows);
+   if(openToken!==bookOpenToken||current!==requestedBook)return;
+   $('loading').textContent='সব ডেটা সংরক্ষিত · '+bn(curatedResult.translationsApplied)+'টি অনুবাদ · '+bn(curatedResult.notesApplied)+'টি ফুলনোট প্রস্তুত। এখন অফলাইনেও পড়া যাবে।';
    renderChapters();
-   $('loading').textContent='অধ্যায়ের তালিকা প্রস্তুত। বাংলা অনুবাদ, ফুলনোট ও অন্যান্য সূত্র পটভূমিতে প্রস্তুত হচ্ছে…';
-   const curatedRows=datasetRows;
-   loadCuratedMuwattaBanglaTranslations(curatedRows).then(curatedResult=>{
-    if(openToken!==bookOpenToken||current!==requestedBook)return;
-    $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে · '+bn(curatedResult.translationsApplied)+'টি বাংলা অনুবাদ · '+bn(curatedResult.notesApplied)+'টি সংরক্ষিত ফুলনোট/অন্যান্য সূত্র যুক্ত হয়েছে।';
-    // If the user opened a chapter while supplements were loading, refresh that
-    // chapter once so newly-arrived translations and notes become visible.
-    if(hadithPageMode==='chapter'&&selectedChapter!==null&&selectedChapter!==undefined){
-     const chapterToRefresh=selectedChapter;
-     selectChapter(chapterToRefresh);
-    }
-   }).catch(translationError=>{
-    if(openToken!==bookOpenToken||current!==requestedBook)return;
-    $('loading').textContent='অধ্যায়গুলো প্রস্তুত আছে; বাংলা অনুবাদ/ফুলনোট সম্পূর্ণ লোড হয়নি: '+String(translationError&&translationError.message||translationError)+'। অধ্যায় খুলে আবার চেষ্টা করুন।';
-   });
    return;
   }
   $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
