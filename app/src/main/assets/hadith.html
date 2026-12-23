@@ -2297,7 +2297,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\\s+reference\\s*:?\\s*(\\d+)/i)||[])[1]||'';
   const publishedReferenceMatches=publishedArabicReferenceId?Object.entries(crossReferences)
    .filter(([candidate,refs])=>candidate.startsWith(chapterId+':')&&Array.isArray(refs)
-    &&refs.some(ref=>new RegExp('Arabic\\\\s+reference\\\\s*:?\\\\s*'+publishedArabicReferenceId+'\\\\b','i').test(String(ref)))
+    &&refs.some(ref=>new RegExp('Arabic\\s+reference\\s*:?\\s*'+publishedArabicReferenceId+'\\b','i').test(String(ref)))
     &&typeof entries[candidate]==='string'&&entries[candidate].trim()
     &&typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim()
     &&typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim())
