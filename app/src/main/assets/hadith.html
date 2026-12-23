@@ -2246,9 +2246,17 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   }
  }
  if(notesApplied===0)throw new Error('মূল ফুলনোট ডেটা পাওয়া গেছে, কিন্তু অধ্যায়/হাদীস নম্বরের সঙ্গে কোনো নোট মেলেনি');
+ // The full curated corpus has now been matched against these in-memory rows.
+ // Mark them so chapter taps never repeat the same Arabic/note-key matching work.
+ rows.forEach(h=>{h._muwattaHydrated=true;});
  return {translationsApplied:applied,notesApplied};
 }
 async function ensureMuwattaNotesForRows(rows){
+ // The book-level loader already populated these exact row objects. A chapter
+ // tap should render them directly rather than rebuilding Arabic lookup maps.
+ if(Array.isArray(rows)&&rows.length&&rows.every(h=>h&&h._muwattaHydrated)){
+  return {translationsApplied:rows.filter(h=>typeof h.bn==='string'&&h.bn.trim()).length,notesApplied:rows.filter(h=>typeof h.note==='string'&&h.note.trim()).length};
+ }
  // Always load the canonical note + Arabic maps together; a partial embedded map
  // must never prevent retrieval of the complete saved notes dataset.
  let notes=curatedMuwattaImportantNotes;
