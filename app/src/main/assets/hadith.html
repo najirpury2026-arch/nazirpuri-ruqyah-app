@@ -5122,3 +5122,44 @@ body.in-reader #detailPanel>#chapterQ{
 /* Hide per-chapter search controls on the Hadith reading/list page only. */
 #hadiths .searchrow{display:none!important}
 </style>
+
+<style id="muwatta-hajj-readable-notes-v1">
+/* Keep Bengali translations and curated Muwatta notes readable on narrow phone screens. */
+body.muwatta-reader #hadiths .hbn,
+body.muwatta-reader #hadiths .footnote-text,
+body.muwatta-reader #hadiths .note-line,
+body.muwatta-reader #hadiths .note-paragraph,
+body.muwatta-reader #hadiths .note-subpoint-text {
+  color:#263b35!important;
+  font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
+  font-size:16px!important;
+  line-height:1.9!important;
+  direction:ltr!important;
+  text-align:left!important;
+  text-align-last:left!important;
+  writing-mode:horizontal-tb!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:anywhere!important;
+  hyphens:none!important;
+}
+body.muwatta-reader #hadiths .note-section-heading {
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:anywhere!important;
+  color:#145c50!important;
+  font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
+  font-size:16px!important;
+  line-height:1.7!important;
+}
+body.muwatta-reader #hadiths .note-ar,
+body.muwatta-reader #hadiths .note-ar-line {
+  direction:rtl!important;
+  text-align:right!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
+}
+</style>
