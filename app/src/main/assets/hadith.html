@@ -2320,7 +2320,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  if(notesApplied===0)throw new Error('মূল ফুলনোট ডেটা পাওয়া গেছে, কিন্তু অধ্যায়/হাদীস নম্বরের সঙ্গে কোনো নোট মেলেনি');
  // The full curated corpus has now been matched against these in-memory rows.
  // Mark them so chapter taps never repeat the same Arabic/note-key matching work.
- rows.forEach(h=>{h._muwattaHydrated=!!(h._muwattaNoteKey&&typeof h.note==='string'&&h.note.trim());});
+ rows.forEach(h=>{h._muwattaHydrated=!!(h._muwattaNoteKey&&typeof h.note==='string'&&h.note.trim()&&typeof h.bn==='string'&&h.bn.trim());});
  return {translationsApplied:applied,notesApplied};
 }
 async function ensureMuwattaNotesForRows(rows){
