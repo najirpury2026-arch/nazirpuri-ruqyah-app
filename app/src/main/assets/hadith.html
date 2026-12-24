@@ -2162,7 +2162,7 @@ async function fetchFreshMuwattaNotes(url){
    }
   }catch(cacheReadError){}
  }
- const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261224d');
+ const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261224e');
  try{
   const response=await fetch(freshUrl,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
@@ -2182,7 +2182,7 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224e';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224f';
  const data=await fetchFreshMuwattaNotes(url);
  // Fetch the small chapter supplements in parallel (bounded concurrency).
  // The former serial await chain delayed all translations until every supplement finished.
