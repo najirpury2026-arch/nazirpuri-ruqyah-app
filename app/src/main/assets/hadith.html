@@ -2411,9 +2411,13 @@ async function ensureMuwattaNotesForRows(rows){
   const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:(chapter==='19'&&typeof arabicEntries['19:'+String(ordinal)]==='string'&&arabicEntries['19:'+String(ordinal)].trim()?'19:'+String(ordinal):''));
   const trustedReferenceKey=!h.ar&&verifiedReferenceKey?verifiedReferenceKey:'';
   const arabicKey=exactArabicKey||trustedReferenceKey;
-  const noteKey=exactArabicKey
-   ?(typeof notes[exactArabicKey]==='string'&&notes[exactArabicKey].trim()?exactArabicKey:'')
-   :(!h.ar&&trustedReferenceKey&&typeof notes[trustedReferenceKey]==='string'&&notes[trustedReferenceKey].trim()?trustedReferenceKey:(!h.ar?(keys.find(key=>typeof notes[key]==='string'&&notes[key].trim())||''):''));
+  // A published "Book N, Hadith M" reference is an exact chapter-local
+  // identity even when this book has no parallel Arabic lookup map. This is
+  // essential for later Muwatta chapters whose translations/notes are curated
+  // by book reference while the source row already contains its Arabic matn.
+  const publishedBookKey=referenceHadithId?chapter+':'+String(Number(referenceHadithId)):'';
+  const noteCandidates=[exactArabicKey,trustedReferenceKey,publishedBookKey,...(!h.ar?keys:[])].filter(Boolean);
+  const noteKey=noteCandidates.find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
   const found=noteKey?notes[noteKey]:'';
   const arabic=arabicKey?String(arabicEntries[arabicKey]).trim():'';
   // Preserve the verified Arabic identity on the row so the renderer never
