@@ -2404,8 +2404,8 @@ async function ensureMuwattaNotesForRows(rows){
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-10.json?v=talaqSupplement20261224j',
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-11.json?v=talaqSupplement20261224k',
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-12.json?v=talaqSupplement20261224l',
-   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-13.json?v=talaqSupplement20261224m,
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-radaah-01.json?v=radaahBatch20261224a"',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-13.json?v=talaqSupplement20261224m',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-radaah-01.json?v=radaahBatch20261224a',
   ];
   const hajjParts=await Promise.all(hajjSupplementUrls.map(async partUrl=>{
    try{return await fetchFreshMuwattaNotes(partUrl)}catch(error){return null}
