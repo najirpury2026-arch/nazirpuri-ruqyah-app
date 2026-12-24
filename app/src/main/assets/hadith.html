@@ -2149,6 +2149,7 @@ async function loadTopicDirectoryBook(book,onProgress){
 let curatedMuwattaImportantNotes=(window.__NAZIRPURI_MUWATTA_NOTES__&&typeof window.__NAZIRPURI_MUWATTA_NOTES__==='object')?window.__NAZIRPURI_MUWATTA_NOTES__:{};
 let curatedMuwattaArabicEntries=(window.__NAZIRPURI_MUWATTA_ARABIC__&&typeof window.__NAZIRPURI_MUWATTA_ARABIC__==='object')?window.__NAZIRPURI_MUWATTA_ARABIC__:{};
 let curatedMuwattaChapterIntroductions={};
+let curatedMuwattaLoadPromise=null;
 async function fetchFreshMuwattaNotes(url){
  // Versioned URLs are immutable snapshots. Prefer the first-download native cache
  // so the complete Muwatta corpus remains available immediately on later offline visits.
@@ -2161,7 +2162,7 @@ async function fetchFreshMuwattaNotes(url){
    }
   }catch(cacheReadError){}
  }
- const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261224c');
+ const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261224d');
  try{
   const response=await fetch(freshUrl,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
@@ -2181,7 +2182,7 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224d';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224e';
  const data=await fetchFreshMuwattaNotes(url);
  // Fetch the small chapter supplements in parallel (bounded concurrency).
  // The former serial await chain delayed all translations until every supplement finished.
@@ -2211,7 +2212,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-sayd-01.json?v=saydInitial20261224a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-aqiqa-01.json?v=aqiqaInitial20261224a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-faraid-01.json?v=faraidInitial20261224a",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-nikah-01.json?v=nikahBatch20261224f"];
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-nikah-01.json?v=nikahBatch20261224g"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
  const mergeSupplement=extra=>{
@@ -2338,6 +2339,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  return {translationsApplied:applied,notesApplied};
 }
 async function ensureMuwattaNotesForRows(rows){
+ // Reuse the first-visit background hydration instead of starting a duplicate download.
+ if(curatedMuwattaLoadPromise){
+  await curatedMuwattaLoadPromise;
+  if(Array.isArray(rows)&&rows.length&&rows.every(h=>h&&h._muwattaHydrated))return {translationsApplied:rows.filter(h=>typeof h.bn==='string'&&h.bn.trim()).length,notesApplied:rows.filter(h=>typeof h.note==='string'&&h.note.trim()).length};
+ }
  // The book-level loader already populated these exact row objects. A chapter
  // tap should render them directly rather than rebuilding Arabic lookup maps.
  if(Array.isArray(rows)&&rows.length&&rows.every(h=>h&&h._muwattaHydrated)){
@@ -2619,15 +2625,24 @@ if(current.topicDir){
    datasetRows.forEach((row,index)=>{row._globalHadithNumber=index+1;});
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
   if(current.id==='muwatta'){
-   // First visit: download and cache the Bengali translations, full notes and
-   // chapter supplements before enabling chapter taps. Later visits read the
-   // versioned files from native storage, so each chapter opens fully populated
-   // and remains readable without an internet connection.
-   $('loading').textContent='প্রথমবার বাংলা অনুবাদ, ফুলনোট ও অন্যান্য সূত্র ডাউনলোড/সংরক্ষণ হচ্ছে…';
-   const curatedResult=await loadCuratedMuwattaBanglaTranslations(datasetRows);
-   if(openToken!==bookOpenToken||current!==requestedBook)return;
-   $('loading').textContent='সব ডেটা সংরক্ষিত · '+bn(curatedResult.translationsApplied)+'টি অনুবাদ · '+bn(curatedResult.notesApplied)+'টি ফুলনোট প্রস্তুত। এখন অফলাইনেও পড়া যাবে।';
+   // Never block chapter navigation on first-visit note/supplement downloads.
+   // Show the chapter directory immediately; chapter cards paint Arabic first
+   // and then reuse this single background hydration promise for Bangla/notes.
    renderChapters();
+   $('loading').textContent='অধ্যায়সমূহ প্রস্তুত। বাংলা অনুবাদ ও ফুলনোট পটভূমিতে সংরক্ষিত হচ্ছে…';
+   curatedMuwattaLoadPromise=loadCuratedMuwattaBanglaTranslations(datasetRows).then(curatedResult=>{
+    if(openToken===bookOpenToken&&current===requestedBook){
+     $('loading').textContent='সব ডেটা প্রস্তুত · '+bn(curatedResult.translationsApplied)+'টি অনুবাদ · '+bn(curatedResult.notesApplied)+'টি ফুলনোট।';
+     if(hadithPageMode==='book')renderChapters();
+    }
+    return curatedResult;
+   }).catch(error=>{
+    console.warn('Muwatta background translation/note hydration:',error);
+    if(openToken===bookOpenToken&&current===requestedBook&&hadithPageMode==='book'){
+     $('loading').textContent='অধ্যায় খোলা যাবে। কিছু অনুবাদ/ফুলনোট পরে সংযোগ পেলে লোড হবে।';
+    }
+    return null;
+   });
    return;
   }
   $('loading').textContent='আরবি মূল পাঠ লোড হয়েছে। বাংলা অনুবাদ ধাপে ধাপে যুক্ত করা হচ্ছে।';
