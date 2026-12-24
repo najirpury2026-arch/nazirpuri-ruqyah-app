@@ -2161,7 +2161,7 @@ async function fetchFreshMuwattaNotes(url){
    }
   }catch(cacheReadError){}
  }
- const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261220b');
+ const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261224c');
  try{
   const response=await fetch(freshUrl,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
@@ -2181,7 +2181,7 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224c';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224d';
  const data=await fetchFreshMuwattaNotes(url);
  // Fetch the small chapter supplements in parallel (bounded concurrency).
  // The former serial await chain delayed all translations until every supplement finished.
@@ -2211,7 +2211,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-sayd-01.json?v=saydInitial20261224a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-aqiqa-01.json?v=aqiqaInitial20261224a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-faraid-01.json?v=faraidInitial20261224a",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-nikah-01.json?v=nikahBatch20261224e"];
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-nikah-01.json?v=nikahBatch20261224f"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
  const mergeSupplement=extra=>{
@@ -2347,7 +2347,7 @@ async function ensureMuwattaNotesForRows(rows){
  // must never prevent retrieval of the complete saved notes dataset.
  let notes=curatedMuwattaImportantNotes;
  let arabicEntries=curatedMuwattaArabicEntries;
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261223b';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224d';
  if(!notes||Object.keys(notes).length<115||!arabicEntries||!Object.keys(arabicEntries).length||!notes['20:57']||!notes['20:160']||!notes['20:239']||!notes['20:240']){
   const data=await fetchFreshMuwattaNotes(url);
   // Chapter-level fallback also merges Hajj supplements, including cached chapter opens.
