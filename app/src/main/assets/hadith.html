@@ -4270,7 +4270,7 @@ function footnoteTextHtml(value){
  clean=clean.replace(/\\r\\n|\\n|\\r/g,'\n');
  clean=clean.replace(/&lt;br\s*\/?&gt;/gi,'\n').replace(/[\u2028\u2029]/g,'\n').replace(/\r\n?/g,'\n');
  // Strip visible Markdown heading markers from saved full-notes while preserving the heading text.
- clean=clean.replace(/^[ \\t]*#{1,6}[ \\t]*/gm,'');
+ clean=clean.replace(/^[ \t]*#{1,6}[ \t]*/gm,'');
 
  // Remove the complete parallel-source subsection from every Muwatta prayer-chapter
  // note here, after HTML and escaped line breaks have been normalized. This shared
