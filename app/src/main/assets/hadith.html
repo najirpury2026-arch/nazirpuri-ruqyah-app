@@ -2181,7 +2181,7 @@ async function fetchFreshMuwattaNotes(url){
  }
 }
 async function loadCuratedMuwattaBanglaTranslations(rows){
- const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224b';
+ const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-bn.json?v=muwattaTranslationRepair20261224c';
  const data=await fetchFreshMuwattaNotes(url);
  // Fetch the small chapter supplements in parallel (bounded concurrency).
  // The former serial await chain delayed all translations until every supplement finished.
@@ -2204,7 +2204,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-18.json?v=hajjRepair2026122418",
    "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjRepair2026122419",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjRepair2026122420d",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-jihad-01.json?v=jihadSupplement20261224g"];
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-jihad-01.json?v=jihadSupplement20261224h"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
  const mergeSupplement=extra=>{
@@ -2304,11 +2304,18 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
     &&typeof arabicEntries[candidate]==='string'&&arabicEntries[candidate].trim())
    .map(([candidate])=>candidate):[];
   const publishedReferenceKey=publishedReferenceMatches.length===1?publishedReferenceMatches[0]:'';
-  const noteCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  // An explicit source citation "Book N, Hadith M" is itself a reliable
+  // chapter-local identity. Use it when the supplement contains both translation
+  // and note, even if this chapter's Arabic lookup map has not been populated yet.
+  const bookReferenceKey=hasBookHadithReference&&referenceHadithId
+   &&typeof entries[referenceKey]==='string'&&entries[referenceKey].trim()
+   &&typeof importantNotes[referenceKey]==='string'&&importantNotes[referenceKey].trim()
+   ?referenceKey:'';
+  const noteCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,bookReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
   const noteKey=noteCandidates.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'';
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;h._muwattaNoteKey=noteKey;notesApplied++;}else{delete h._muwattaNoteKey;}
-  const translationCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  const translationCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,bookReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
   const translationKey=translationCandidates.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||'';
   const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
