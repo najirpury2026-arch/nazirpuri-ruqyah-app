@@ -2263,6 +2263,55 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  curatedMuwattaArabicEntries=arabicEntries;
  const crossReferences=data&&data.crossReferences&&typeof data.crossReferences==='object'?data.crossReferences:{};
  const importantNotes=data&&data.importantNotes&&typeof data.importantNotes==='object'?data.importantNotes:{};
+ // Qirad is curated as 26 app-sequence records. The upstream HadithsJSONFormat
+ // chapter has only 16 broad records (and most omit Arabic), so using it directly
+ // leaves most of this chapter absent or blank. Replace that chapter atomically
+ // from the verified Arabic/translation/full-note supplement once all 26 are present.
+ let qiradExpanded=false;
+ const qiradKeys=Array.from({length:26},(_,i)=>'32:'+(i+1));
+ const qiradComplete=qiradKeys.every(key=>
+  typeof arabicEntries[key]==='string'&&arabicEntries[key].trim()&&
+  typeof entries[key]==='string'&&entries[key].trim()&&
+  typeof importantNotes[key]==='string'&&importantNotes[key].trim()&&
+  typeof data.titles?.[key]==='string'&&data.titles[key].trim()
+ );
+ if(qiradComplete){
+  const qiradRows=qiradKeys.map((key,index)=>{
+   const localId=index+1;
+   return {
+    hadith_id:localId,local_id:localId,_globalHadithNumber:0,
+    ar:arabicEntries[key].trim(),bn:entries[key].trim(),en:'',narrator:'',
+    note:importantNotes[key],reference:'Muwatta Malik, Book 32, app sequence '+key,
+    grade:'',source:'Curated Muwatta Qirad supplement',
+    chapterId:32,chapter:{chapter_number:32},topicTitle:String(data.titles[key]).trim(),
+    crossReferences:Array.isArray(crossReferences[key])?crossReferences[key]:[],
+    _muwattaArabicKey:key,_muwattaNoteKey:key,_muwattaHydrated:true,
+    bnTranslationType:'independent-draft'
+   };
+  });
+  const oldIndexes=[];
+  rows.forEach((row,index)=>{if(String(Number(row.chapterId||row.chapter?.chapter_number||1))==='32')oldIndexes.push(index);});
+  if(oldIndexes.length){
+   rows.splice(oldIndexes[0],oldIndexes.length,...qiradRows);
+  }else{
+   rows.push(...qiradRows);
+  }
+  // Recalculate the continuous book-wide numbering and every chapter range.
+  const chapterBounds=new Map();
+  rows.forEach((row,index)=>{
+   row._globalHadithNumber=index+1;
+   const chapter=String(Number(row.chapterId||row.chapter?.chapter_number||1));
+   if(!chapterBounds.has(chapter))chapterBounds.set(chapter,{first:index+1,last:index+1});
+   else chapterBounds.get(chapter).last=index+1;
+  });
+  for(const [chapter,bounds] of chapterBounds){
+   if(metaData&&metaData[chapter])metaData[chapter].hadis_range=bounds.first+'-'+bounds.last;
+  }
+  if(typeof $==='function'&&$('bookstats')){
+   $('bookstats').textContent=bn(rows.length)+'টি হাদীস · '+bn(Object.keys(metaData||{}).length)+'টি অধ্যায়';
+  }
+  qiradExpanded=true;
+ }
  let applied=0,notesApplied=0;
  // Exact Arabic matn is the strongest identity key for adjacent reports.
  const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
@@ -2295,7 +2344,8 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   const hadArabicInput=!!(h.ar&&String(h.ar).trim());
   const matchingArabicKeys=hadArabicInput?(arabicKeyByText.get(normalizeArabicKey(h.ar))||[]):[];
   const verifiedReferenceKey=referenceKey&&typeof arabicEntries[referenceKey]==='string'&&arabicEntries[referenceKey].trim()&&(!hadArabicInput||normalizeArabicKey(arabicEntries[referenceKey])===normalizeArabicKey(h.ar))?referenceKey:'';
-  const exactArabicKey=matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:(chapterId==='19'&&typeof arabicEntries['19:'+String(ordinal)]==='string'&&arabicEntries['19:'+String(ordinal)].trim()?'19:'+String(ordinal):''));
+  const explicitCuratedKey=typeof h._muwattaArabicKey==='string'&&h._muwattaArabicKey.startsWith(chapterId+':')?h._muwattaArabicKey:'';
+  const exactArabicKey=explicitCuratedKey||(matchingArabicKeys.length===1?matchingArabicKeys[0]:(verifiedReferenceKey&&matchingArabicKeys.includes(verifiedReferenceKey)?verifiedReferenceKey:(chapterId==='19'&&typeof arabicEntries['19:'+String(ordinal)]==='string'&&arabicEntries['19:'+String(ordinal)].trim()?'19:'+String(ordinal):'')));
   const trustedReferenceKey=verifiedReferenceKey;
   // Existing Arabic must never be replaced or mapped to a neighboring numeric row.
   const keys=[...new Set([exactArabicKey,trustedReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean))];
@@ -2357,7 +2407,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  // The full curated corpus has now been matched against these in-memory rows.
  // Mark them so chapter taps never repeat the same Arabic/note-key matching work.
  rows.forEach(h=>{h._muwattaHydrated=!!(h._muwattaNoteKey&&typeof h.note==='string'&&h.note.trim()&&typeof h.bn==='string'&&h.bn.trim());});
- return {translationsApplied:applied,notesApplied};
+ return {translationsApplied:applied,notesApplied,qiradExpanded};
 }
 async function ensureMuwattaNotesForRows(rows){
  // Reuse the first-visit background hydration instead of starting a duplicate download.
