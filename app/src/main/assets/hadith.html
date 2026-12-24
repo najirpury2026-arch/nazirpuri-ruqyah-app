@@ -2384,6 +2384,12 @@ async function ensureMuwattaNotesForRows(rows){
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-18.json?v=hajjRepair2026122418',
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-19.json?v=hajjRepair2026122419',
    'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hajj-20.json?v=hajjRepair2026122420d',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-01.json?v=talaqInitial20261224a',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-02.json?v=talaqSupplement20261224b',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-03.json?v=talaqRemap20261224f',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-04.json?v=talaqRemap20261224g',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-05.json?v=talaqSupplement20261224e',
+   'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-talaq-06.json?v=talaqSupplement20261224f',
   ];
   const hajjParts=await Promise.all(hajjSupplementUrls.map(async partUrl=>{
    try{return await fetchFreshMuwattaNotes(partUrl)}catch(error){return null}
