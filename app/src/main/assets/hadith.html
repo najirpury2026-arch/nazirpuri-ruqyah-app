@@ -4678,12 +4678,17 @@ function hadithCard(h,n){
  // The published Book/Hadith reference is stable when upstream row IDs are shifted.
  const referenceNoteKey=muwattaReferenceHadithId?String(Number(h.chapterId||h.chapter?.chapter_number||selectedChapter||1))+':'+String(Number(muwattaReferenceHadithId)):'';
  if(!exactNoteKey&&!h.ar&&referenceNoteKey&&curatedMuwattaArabicEntries&&curatedMuwattaArabicEntries[referenceNoteKey]&&curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[referenceNoteKey])exactNoteKey=referenceNoteKey;
+ const verifiedHydratedNoteKey=typeof h._muwattaNoteKey==='string'
+  &&curatedMuwattaImportantNotes&&typeof curatedMuwattaImportantNotes[h._muwattaNoteKey]==='string'
+  &&curatedMuwattaImportantNotes[h._muwattaNoteKey].trim()
+  ?h._muwattaNoteKey:'';
  const directCuratedNote=exactNoteKey
   ?(curatedMuwattaImportantNotes&&curatedMuwattaImportantNotes[exactNoteKey]
     ||(h._muwattaNoteKey===exactNoteKey&&typeof h.note==='string'&&h.note.trim()?h.note:''))
-  :'';
- // If Arabic text exists but cannot be matched exactly, never borrow a neighboring note by number.
- // A note already attached during verified hydration is safe to render under its exact resolved key.
+  :(verifiedHydratedNoteKey?curatedMuwattaImportantNotes[verifiedHydratedNoteKey]:'');
+ // A note key assigned by the book-level hydration pass has already been matched
+ // against the curated Arabic/reference maps. Trust that verified key at render time;
+ // do not hide the note merely because a second Arabic normalization pass differs.
  let noteText=isMuwattaBook?(directCuratedNote||( !h.ar && typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
  const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">'+bnHtml+'</div>':'<div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>'))));
