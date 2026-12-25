@@ -2843,7 +2843,8 @@ public class MainActivity extends Activity {
         String selectedQuranScript = prefs.getString("quran_script", "indopak");
         String selectedBangla = prefs.getString("bangla_font", "Solaiman Lipi");
         addPrayerAlarmToggle(card);
-        addSettingsRow(card, "ভাষা", "বাংলা", null);
+        String selectedLanguage = getSelectedLanguageLabel();
+        addSettingsRow(card, "ভাষা", selectedLanguage, () -> showLanguagePicker());
         // Keep the app-wide Arabic and Bangla font settings independent from Quran script/font.
         addSettingsRow(card, "আরবি ফন্ট", selectedArabic, () -> showFontPicker(true));
         addSettingsRow(card, "বাংলা ফন্ট", selectedBangla, () -> showFontPicker(false));
@@ -3242,6 +3243,37 @@ public class MainActivity extends Activity {
         View divider=new View(this); divider.setBackgroundColor(Color.rgb(192,225,220));
         card.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
     }
+    private String getSelectedLanguageLabel() {
+        android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        String code = prefs.getString("app_language", "bn");
+        if ("ar".equals(code)) return "العربية";
+        if ("ur".equals(code)) return "اردو";
+        if ("en".equals(code)) return "English";
+        return "বাংলা";
+    }
+
+    private void showLanguagePicker() {
+        android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
+        final String[] labels = {"বাংলা", "العربية", "اردو", "English"};
+        final String[] codes = {"bn", "ar", "ur", "en"};
+        String current = prefs.getString("app_language", "bn");
+        int checked = 0;
+        for (int i = 0; i < codes.length; i++) {
+            if (codes[i].equals(current)) { checked = i; break; }
+        }
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("ভাষা নির্বাচন করুন")
+            .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                prefs.edit().putString("app_language", codes[which]).apply();
+                dialog.dismiss();
+                android.widget.Toast.makeText(this,
+                    labels[which] + " নির্বাচিত হয়েছে", android.widget.Toast.LENGTH_SHORT).show();
+                showSettings();
+            })
+            .setNegativeButton("বন্ধ", null)
+            .show();
+    }
+
     private void addSettingsRow(LinearLayout card, String labelText, String valueText, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
