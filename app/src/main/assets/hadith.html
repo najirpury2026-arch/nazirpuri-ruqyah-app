@@ -2707,6 +2707,12 @@ if(current.topicDir){
     
   if(openToken!==bookOpenToken||current!==requestedBook)return;
   datasetRows=loaded.rows;metaData=loaded.metaData;datasetRowsBook=current.id;
+   // The selected Yahya al-Laythi/Sunnah.com chapter is Kitab al-Musaqat, not Muzara'ah.
+   // Keep the source's three numbered records intact; other editions split Malik's long commentary differently.
+   if(current.id==='muwatta'&&metaData&&metaData['33']){
+    metaData['33'].title='মুসাকাত—ফলদায়ক বাগানের পরিচর্যা ও ফলের অংশীদারি';
+    metaData['33'].titleBn='মুসাকাত—ফলদায়ক বাগানের পরিচর্যা ও ফলের অংশীদারি';
+   }
    // Assign one continuous book-wide display serial; preserve chapter-local IDs for source lookup.
    datasetRows.forEach((row,index)=>{row._globalHadithNumber=index+1;});
   $('bookstats').textContent=bn(datasetRows.length)+'টি হাদীস · '+bn(Object.keys(metaData).length)+'টি অধ্যায়';
