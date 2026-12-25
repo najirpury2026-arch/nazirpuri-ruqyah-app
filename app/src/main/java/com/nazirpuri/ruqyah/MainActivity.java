@@ -132,8 +132,14 @@ public class MainActivity extends Activity {
         // Noorehuda is the default for first-time users only.
         // Preserve an explicit KFGQPC or Me Quran selection across app launches.
         android.content.SharedPreferences fontPrefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
-        // Bengali is the first-install default. Keep any language the user has already selected.
-        if (!fontPrefs.contains("app_language")) {
+        // Set Bengali as the initial language for fresh installs and migrate existing
+        // installations once. After this one-time migration, preserve the user's choice.
+        if (!fontPrefs.getBoolean("app_language_bn_default_migrated", false)) {
+            fontPrefs.edit()
+                .putString("app_language", "bn")
+                .putBoolean("app_language_bn_default_migrated", true)
+                .apply();
+        } else if (!fontPrefs.contains("app_language")) {
             fontPrefs.edit().putString("app_language", "bn").apply();
         }
         if (!fontPrefs.contains("arabic_font")) {
