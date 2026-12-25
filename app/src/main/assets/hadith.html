@@ -2236,7 +2236,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-musaqat-01.json?v=musaqat24Passages20261225a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-kira-ard-01.json?v=kiraArdTranslationFix20261225c",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-shufah-01.json?v=shufahCompleteTranslation20261225c",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-aqdiyah-01.json?v=aqdiyahAudit1419refs1437_20261225m",
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-aqdiyah-01.json?v=aqdiyah36FullRows20261225a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-wasiyyah-01.json?v=wasiyyah13FullBnNotes20261225b"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
@@ -2404,6 +2404,53 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    $('bookstats').textContent=bn(rows.length)+'টি হাদীস · '+bn(Object.keys(metaData||{}).length)+'টি অধ্যায়';
   }
  }
+ // Aqdiyah: replace broad upstream rows with all 36 curated chapter passages.
+ const aqdiyahKeys=Array.from({length:36},(_,i)=>'36:'+(i+1));
+ const aqdiyahComplete=aqdiyahKeys.every(key=>
+  typeof arabicEntries[key]==='string'&&arabicEntries[key].trim()&&
+  typeof entries[key]==='string'&&entries[key].trim()&&
+  typeof importantNotes[key]==='string'&&importantNotes[key].trim()&&
+  typeof data.titles?.[key]==='string'&&data.titles[key].trim()
+ );
+ let aqdiyahExpanded=false;
+ if(aqdiyahComplete){
+  const aqdiyahRows=aqdiyahKeys.map((key,index)=>{
+   const localId=index+1;
+   return {
+    hadith_id:localId,local_id:localId,_globalHadithNumber:0,
+    ar:arabicEntries[key].trim(),bn:entries[key].trim(),en:'',narrator:'',
+    note:importantNotes[key],reference:'Muwatta Malik, Book 36, curated chapter passage '+localId,
+    grade:'',source:'Curated Muwatta Aqdiyah Arabic, Bengali translation and full-note supplement',
+    chapterId:36,chapter:{chapter_number:36},topicTitle:String(data.titles[key]).trim(),
+    crossReferences:Array.isArray(crossReferences[key])?crossReferences[key]:[],
+    _muwattaArabicKey:key,_muwattaNoteKey:key,_muwattaHydrated:true,
+    bnTranslationType:'independent-draft'
+   };
+  });
+  const oldIndexes=[];
+  rows.forEach((row,index)=>{
+   if(String(Number(row.chapterId||row.chapter?.chapter_number||1))==='36')oldIndexes.push(index);
+  });
+  if(oldIndexes.length){
+   rows.splice(oldIndexes[0],oldIndexes.length,...aqdiyahRows);
+  }else{
+   rows.push(...aqdiyahRows);
+  }
+  const aqdiyahBounds=new Map();
+  rows.forEach((row,index)=>{
+   row._globalHadithNumber=index+1;
+   const chapter=String(Number(row.chapterId||row.chapter?.chapter_number||1));
+   if(!aqdiyahBounds.has(chapter))aqdiyahBounds.set(chapter,{first:index+1,last:index+1});
+   else aqdiyahBounds.get(chapter).last=index+1;
+  });
+  for(const [chapter,bounds] of aqdiyahBounds){
+   if(metaData&&metaData[chapter])metaData[chapter].hadis_range=bounds.first+'-'+bounds.last;
+  }
+  if(typeof $==='function'&&$('bookstats')){
+   $('bookstats').textContent=bn(rows.length)+'টি হাদীস · '+bn(Object.keys(metaData||{}).length)+'টি অধ্যায়';
+  }
+  aqdiyahExpanded=true;
+ }
  let applied=0,notesApplied=0;
  // Exact Arabic matn is the strongest identity key for adjacent reports.
  const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
@@ -2499,7 +2546,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  // The full curated corpus has now been matched against these in-memory rows.
  // Mark them so chapter taps never repeat the same Arabic/note-key matching work.
  rows.forEach(h=>{h._muwattaHydrated=!!(h._muwattaNoteKey&&typeof h.note==='string'&&h.note.trim()&&typeof h.bn==='string'&&h.bn.trim());});
- return {translationsApplied:applied,notesApplied,qiradExpanded};
+ return {translationsApplied:applied,notesApplied,qiradExpanded,aqdiyahExpanded};
 }
 async function ensureMuwattaNotesForRows(rows){
  // Reuse the first-visit background hydration instead of starting a duplicate download.
