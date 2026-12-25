@@ -211,15 +211,23 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams welcomeLp = new LinearLayout.LayoutParams(-1, -2);
         welcomeLp.topMargin = dp(7);
         card.addView(welcome, welcomeLp);
-        TextView intro = text("কুরআন-সুন্নাহর আলোকে ইলম ও আমলের এক সমৃদ্ধ আয়োজন।", 14,
-                Color.rgb(235,246,238), false);
+        TextView intro = text("কুরআন ও সুন্নাহভিত্তিক জ্ঞানচর্চা, কিতাব অধ্যয়ন, মাসআলা জানা এবং দৈনন্দিন আমলের সহায়তা—সব এক ঠিকানায়।", 15,
+                Color.rgb(245,250,244), false);
         intro.setGravity(Gravity.CENTER);
-        intro.setLineSpacing(dp(3), 1.05f);
+        intro.setLineSpacing(dp(5), 1.08f);
         LinearLayout.LayoutParams introLp = new LinearLayout.LayoutParams(-1, -2);
-        introLp.topMargin = dp(13);
+        introLp.topMargin = dp(15);
         card.addView(intro, introLp);
 
-        TextView sectionTitle = text("আমাদের অ্যাপে রয়েছে", 18, Color.rgb(255,225,151), true);
+        TextView tagline = text("পড়ুন  •  শিখুন  •  বুঝুন  •  আমলে এগিয়ে চলুন", 14,
+                Color.rgb(255,225,151), true);
+        tagline.setGravity(Gravity.CENTER);
+        tagline.setLineSpacing(dp(2), 1.0f);
+        LinearLayout.LayoutParams taglineLp = new LinearLayout.LayoutParams(-1, -2);
+        taglineLp.topMargin = dp(10);
+        card.addView(tagline, taglineLp);
+
+        TextView sectionTitle = text("এক অ্যাপেই ইলম, আমল ও দ্বীনি জীবনের সহায়তা", 17, Color.rgb(255,225,151), true);
         sectionTitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
         sectionLp.topMargin = dp(20);
@@ -263,7 +271,7 @@ public class MainActivity extends Activity {
             }
         }
 
-        TextView compiler = text("সংকলনে", 15, Color.rgb(255,225,151), true);
+        TextView compiler = text("সংকলন ও সম্পাদনায়", 15, Color.rgb(255,225,151), true);
         compiler.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams compilerLp = new LinearLayout.LayoutParams(-1, -2);
         compilerLp.topMargin = dp(22);
