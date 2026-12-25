@@ -360,19 +360,7 @@ public class MainActivity extends Activity {
                     final String apkDownloadUrl = downloadUrl;
                     mainHandler.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
-                        new android.app.AlertDialog.Builder(this)
-                            .setTitle("নতুন সংস্করণ পাওয়া গেছে")
-                            .setMessage("নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপের নতুন সংস্করণ প্রকাশিত হয়েছে। অ্যাপের নতুন সংস্করণ ব্যবহার করতে আপডেট ডাউনলোড করুন।")
-                            .setPositiveButton("আপডেট ডাউনলোড", (dialog, which) -> {
-                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(apkDownloadUrl));
-                                try { startActivity(intent); }
-                                catch (Exception error) {
-                                    android.widget.Toast.makeText(this, "ডাউনলোড লিংক খোলা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", android.widget.Toast.LENGTH_LONG).show();
-                                }
-                            })
-                            .setNegativeButton("এখন নয়", null)
-                            .setCancelable(true)
-                            .show();
+                        showStyledUpdateDialog(apkDownloadUrl);
                     });
                 }
             } catch (Exception error) {
@@ -381,6 +369,110 @@ public class MainActivity extends Activity {
                 if (connection != null) connection.disconnect();
             }
         }, "nazirpuri-update-check").start();
+    }
+
+    // Colorful Solaiman Lipi update notice, styled to match the approved emerald-and-gold design.
+    private void showStyledUpdateDialog(String apkDownloadUrl) {
+        Dialog dialog = new Dialog(this);
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setPadding(dp(3), dp(3), dp(3), dp(3));
+        GradientDrawable outerBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(255,205,35), Color.rgb(12,116,61), Color.rgb(255,205,35)});
+        outerBg.setCornerRadius(dp(24));
+        outer.setBackground(outerBg);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(17), dp(16), dp(17), dp(17));
+        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(255,254,239), Color.rgb(255,248,222)});
+        cardBg.setCornerRadius(dp(21));
+        card.setBackground(cardBg);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setGravity(Gravity.CENTER);
+        header.setPadding(dp(12), dp(13), dp(12), dp(13));
+        GradientDrawable headerBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(5,76,43), Color.rgb(12,119,61), Color.rgb(5,76,43)});
+        headerBg.setCornerRadius(dp(17));
+        header.setBackground(headerBg);
+
+        TextView emblem = text("📖  ۞", 27, Color.rgb(255,220,103), true);
+        emblem.setGravity(Gravity.CENTER);
+        header.addView(emblem);
+        TextView heading = text("নতুন সংস্করণ পাওয়া গেছে", 23, Color.WHITE, true);
+        heading.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams headingLp = new LinearLayout.LayoutParams(-1, -2);
+        headingLp.topMargin = dp(7);
+        header.addView(heading, headingLp);
+        card.addView(header);
+
+        TextView message = text("নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপের নতুন সংস্করণ প্রকাশিত হয়েছে। অ্যাপের নতুন সংস্করণ ব্যবহার করতে আপডেট ডাউনলোড করুন।",
+                18, Color.rgb(35, 35, 30), false);
+        message.setGravity(Gravity.CENTER);
+        message.setLineSpacing(dp(5), 1.05f);
+        LinearLayout.LayoutParams messageLp = new LinearLayout.LayoutParams(-1, -2);
+        messageLp.setMargins(dp(5), dp(20), dp(5), dp(15));
+        card.addView(message, messageLp);
+
+        TextView ornament = text("━━━━━━━━━━  ✦  ━━━━━━━━━━", 15, Color.rgb(17,126,62), true);
+        ornament.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams ornamentLp = new LinearLayout.LayoutParams(-1, -2);
+        ornamentLp.bottomMargin = dp(15);
+        card.addView(ornament, ornamentLp);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER);
+        TextView later = text("এখন নয়", 17, Color.WHITE, true);
+        later.setGravity(Gravity.CENTER);
+        later.setPadding(dp(8), dp(13), dp(8), dp(13));
+        GradientDrawable laterBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(19,155,70), Color.rgb(0,103,47)});
+        laterBg.setCornerRadius(dp(28));
+        laterBg.setStroke(dp(2), Color.rgb(119,207,78));
+        later.setBackground(laterBg);
+        later.setOnClickListener(v -> dialog.dismiss());
+        actions.addView(later, new LinearLayout.LayoutParams(0, -2, 0.82f));
+
+        TextView download = text("⬇  আপডেট ডাউনলোড", 17, Color.WHITE, true);
+        download.setGravity(Gravity.CENTER);
+        download.setPadding(dp(7), dp(13), dp(7), dp(13));
+        GradientDrawable downloadBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(20,116,255), Color.rgb(0,45,176)});
+        downloadBg.setCornerRadius(dp(28));
+        downloadBg.setStroke(dp(2), Color.rgb(255,193,25));
+        download.setBackground(downloadBg);
+        download.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(apkDownloadUrl));
+            try { startActivity(intent); }
+            catch (Exception error) {
+                android.widget.Toast.makeText(this, "ডাউনলোড লিংক খোলা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+        LinearLayout.LayoutParams downloadLp = new LinearLayout.LayoutParams(0, -2, 1.18f);
+        downloadLp.leftMargin = dp(9);
+        actions.addView(download, downloadLp);
+        card.addView(actions);
+        outer.addView(card);
+
+        dialog.setContentView(outer);
+        dialog.setCancelable(true);
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams();
+            params.copyFrom(window.getAttributes());
+            params.width = (int)(getResources().getDisplayMetrics().widthPixels * 0.92f);
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            params.dimAmount = 0.62f;
+            window.setAttributes(params);
+        }
     }
 
     private void showHome() {
