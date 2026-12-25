@@ -285,7 +285,9 @@ public class MainActivity extends Activity {
         enterLp.rightMargin = dp(5);
         card.addView(enter, enterLp);
 
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);\n        cardLp.gravity = Gravity.CENTER;\n        page.addView(card, cardLp);
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
+        cardLp.gravity = Gravity.CENTER;
+        page.addView(card, cardLp);
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setAppContentView(root, false);
