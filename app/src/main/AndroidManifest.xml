@@ -15,7 +15,7 @@
         android:allowBackup="true"
         android:icon="@drawable/launcher_text"
         android:roundIcon="@drawable/launcher_text"
-        android:label="নাজিরপুরী রুকইয়া ও দাওয়াখানা"
+        android:label="নাজিরপুরী ইসলামিক লাইব্রেরী"
         android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
