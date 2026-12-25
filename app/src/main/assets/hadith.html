@@ -4718,7 +4718,11 @@ function footnoteTextHtml(value){
   if(heading){
    closeSection();
    const sourceTitle=heading[1].trim().replace(/^[০-৯0-9]+[.)।]\s*/u,'').trim();
-   const serial=String(++sectionSerial).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
+   // Preserve an explicitly supplied section number; generate one only for unnumbered headings.
+   const suppliedSerial=(line.match(/^([০-৯0-9]+)[.)।]/u)||[])[1];
+   const serial=suppliedSerial
+    ? suppliedSerial.replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)])
+    : String(++sectionSerial).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
    const title=serial+'. '+sourceTitle;
    out.push('<section class="note-section"><div dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;text-align-last:left!important;writing-mode:horizontal-tb!important;white-space:normal!important;overflow-wrap:anywhere!important;" class="note-section-heading '+headingClass(title)+'">'+esc(title)+'</div>');
    sectionOpen=true;
@@ -5508,5 +5512,37 @@ body.muwatta-reader #hadiths .hadith .footnote-text .note-ar,
 body.muwatta-reader #hadiths .hadith .footnote-text .note-ar-line {
   direction:rtl!important; unicode-bidi:isolate!important; text-align:right!important;
   font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
+}
+</style>
+
+<style id="muwatta-note-number-and-noorehuda-fix-v1">
+/* Keep source numbering for numbered sections; do not let fallback font override Arabic note text. */
+@font-face{
+ font-family:'NoorehudaHadith';
+ src:url('./Noorehuda.ttf') format('truetype');
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+}
+.footnote .note-ar,
+.footnote-text .note-ar,
+.footnote .note-pair .note-ar,
+.footnote .note-ar-line .note-ar,
+.footnote bdi.note-ar,
+body.in-reader .hadith .footnote .note-ar,
+body.in-reader .hadith .footnote-text .note-ar,
+body.in-reader .hadith .footnote bdi.note-ar,
+.word-grid .word-ar{
+ font-family:'NoorehudaHadith','Noorehuda',serif!important;
+ font-style:normal!important;
+ font-weight:400!important;
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+}
+.footnote .note-ar-line,
+.footnote .note-pair .note-ar,
+body.in-reader .hadith .footnote .note-ar-line,
+body.in-reader .hadith .footnote .note-pair .note-ar{
+ text-align:right!important;
 }
 </style>
