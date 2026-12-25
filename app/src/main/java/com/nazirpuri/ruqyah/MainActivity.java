@@ -400,9 +400,11 @@ public class MainActivity extends Activity {
         header.setBackground(headerBg);
 
         TextView emblem = text("📖  ۞", 27, Color.rgb(255,220,103), true);
+        emblem.setTextSize(27);
         emblem.setGravity(Gravity.CENTER);
         header.addView(emblem);
         TextView heading = text("নতুন সংস্করণ পাওয়া গেছে", 23, Color.WHITE, true);
+        heading.setTextSize(23);
         heading.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams headingLp = new LinearLayout.LayoutParams(-1, -2);
         headingLp.topMargin = dp(7);
@@ -411,6 +413,7 @@ public class MainActivity extends Activity {
 
         TextView message = text("নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপের নতুন সংস্করণ প্রকাশিত হয়েছে। অ্যাপের নতুন সংস্করণ ব্যবহার করতে আপডেট ডাউনলোড করুন।",
                 18, Color.rgb(35, 35, 30), false);
+        message.setTextSize(18);
         message.setGravity(Gravity.CENTER);
         message.setLineSpacing(dp(5), 1.05f);
         LinearLayout.LayoutParams messageLp = new LinearLayout.LayoutParams(-1, -2);
@@ -418,6 +421,7 @@ public class MainActivity extends Activity {
         card.addView(message, messageLp);
 
         TextView ornament = text("━━━━━━━━━━  ✦  ━━━━━━━━━━", 15, Color.rgb(17,126,62), true);
+        ornament.setTextSize(15);
         ornament.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams ornamentLp = new LinearLayout.LayoutParams(-1, -2);
         ornamentLp.bottomMargin = dp(15);
@@ -427,6 +431,7 @@ public class MainActivity extends Activity {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER);
         TextView later = text("এখন নয়", 17, Color.WHITE, true);
+        later.setTextSize(17);
         later.setGravity(Gravity.CENTER);
         later.setPadding(dp(8), dp(13), dp(8), dp(13));
         GradientDrawable laterBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -438,6 +443,7 @@ public class MainActivity extends Activity {
         actions.addView(later, new LinearLayout.LayoutParams(0, -2, 0.82f));
 
         TextView download = text("⬇  আপডেট ডাউনলোড", 17, Color.WHITE, true);
+        download.setTextSize(17);
         download.setGravity(Gravity.CENTER);
         download.setPadding(dp(7), dp(13), dp(7), dp(13));
         GradientDrawable downloadBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
