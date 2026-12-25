@@ -2238,7 +2238,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-shufah-01.json?v=shufahCompleteTranslation20261225c",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-aqdiyah-01.json?v=aqdiyah36FullRows20261225a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-wasiyyah-01.json?v=wasiyyah13FullRows20261225c",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-wala-01.json?v=wala25FullRows20261225a"];
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-wala-01.json?v=wala25FullRows20261225b"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
  const mergeSupplement=extra=>{
@@ -2517,7 +2517,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
     hadith_id:localId,local_id:localId,_globalHadithNumber:0,
     ar:arabicEntries[key].trim(),bn:entries[key].trim(),en:'',narrator:'',
     note:importantNotes[key],
-    reference:'Muwatta Malik, Book 38, Hadith '+localId+'; Arabic reference '+(1467+index),
+    reference:'Muwatta Malik, Book 38, chapter sequence '+localId+'; Arabic reference '+(1467+index),
     grade:'',source:'Curated Muwatta Wala/Itq Arabic, Bengali translation and full-note supplement',
     chapterId:38,chapter:{chapter_number:38},topicTitle:String(data.titles[key]).trim(),
     crossReferences:Array.isArray(crossReferences[key])?crossReferences[key]:[],
