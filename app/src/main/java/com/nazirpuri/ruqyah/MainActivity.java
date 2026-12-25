@@ -454,11 +454,7 @@ public class MainActivity extends Activity {
         download.setBackground(downloadBg);
         download.setOnClickListener(v -> {
             dialog.dismiss();
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(apkDownloadUrl));
-            try { startActivity(intent); }
-            catch (Exception error) {
-                android.widget.Toast.makeText(this, "ডাউনলোড লিংক খোলা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", android.widget.Toast.LENGTH_LONG).show();
-            }
+            downloadAndInstallUpdate(apkDownloadUrl);
         });
         LinearLayout.LayoutParams downloadLp = new LinearLayout.LayoutParams(0, -2, 1.18f);
         downloadLp.leftMargin = dp(9);
@@ -479,6 +475,179 @@ public class MainActivity extends Activity {
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
             params.dimAmount = 0.62f;
             window.setAttributes(params);
+        }
+    }
+
+
+    // Download the APK inside this app, then hand it to Android's built-in
+    // Package Installer. No browser or third-party downloader is launched.
+    private void downloadAndInstallUpdate(String apkUrl) {
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("ইনস্টল করার অনুমতি")
+                .setMessage("নতুন সংস্করণ ইনস্টল করতে Android-এর অনুমতি একবার চালু করতে হবে। সেটিংসে এই অ্যাপের জন্য “এই উৎস থেকে অ্যাপ ইনস্টল” অনুমতি দিন, তারপর আবার আপডেট ডাউনলোড চাপুন।")
+                .setPositiveButton("সেটিংস", (d, w) -> {
+                    try {
+                        Intent settings = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName()));
+                        startActivity(settings);
+                    } catch (Exception e) {
+                        android.widget.Toast.makeText(this, "অনুমতির সেটিংস খোলা যায়নি।", android.widget.Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("বাতিল", null)
+                .show();
+            return;
+        }
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22), dp(20), dp(22), dp(18));
+        TextView status = text("নতুন আপডেট ডাউনলোড হচ্ছে…", 17, Color.rgb(12,73,52), true);
+        status.setGravity(Gravity.CENTER);
+        panel.addView(status);
+        ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setProgress(0);
+        LinearLayout.LayoutParams progressLp = new LinearLayout.LayoutParams(-1, dp(10));
+        progressLp.topMargin = dp(18);
+        panel.addView(progress, progressLp);
+        TextView percent = text("0%", 14, Color.rgb(45,75,55), true);
+        percent.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams percentLp = new LinearLayout.LayoutParams(-1, -2);
+        percentLp.topMargin = dp(9);
+        panel.addView(percent, percentLp);
+        android.app.AlertDialog downloadDialog = new android.app.AlertDialog.Builder(this)
+            .setTitle("অ্যাপ আপডেট")
+            .setView(panel)
+            .setNegativeButton("বাতিল", (d, w) -> { })
+            .create();
+        downloadDialog.setOnCancelListener(d -> { });
+        downloadDialog.show();
+
+        java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean(false);
+        downloadDialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> {
+            cancelled.set(true);
+            status.setText("ডাউনলোড বাতিল করা হচ্ছে…");
+        });
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            File apkFile = new File(getCacheDir(), "nazirpuri-update.apk");
+            try {
+                conn = (HttpURLConnection) new URL(apkUrl).openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(20000);
+                conn.setReadTimeout(30000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", "NazirpuriRuqyahAndroidApp");
+                int response = conn.getResponseCode();
+                if (response != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + response);
+                int total = conn.getContentLength();
+                long downloaded = 0;
+                try (InputStream in = conn.getInputStream();
+                     FileOutputStream out = new FileOutputStream(apkFile, false)) {
+                    byte[] buffer = new byte[16 * 1024];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) {
+                        if (cancelled.get()) throw new IOException("Download cancelled");
+                        out.write(buffer, 0, count);
+                        downloaded += count;
+                        final int p = total > 0 ? (int)Math.min(100, downloaded * 100 / total) : -1;
+                        final String label = p >= 0 ? p + "%" : android.text.format.Formatter.formatShortFileSize(this, downloaded);
+                        mainHandler.post(() -> {
+                            if (!isFinishing() && !isDestroyed()) {
+                                if (p >= 0) progress.setProgress(p);
+                                percent.setText(label);
+                            }
+                        });
+                    }
+                    out.flush();
+                }
+                if (cancelled.get()) throw new IOException("Download cancelled");
+                if (!apkFile.isFile() || apkFile.length() < 100000) throw new IOException("Downloaded APK is incomplete");
+                android.content.pm.PackageManager pm = getPackageManager();
+                android.content.pm.PackageInfo downloadedInfo = pm.getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
+                if (downloadedInfo == null || !getPackageName().equals(downloadedInfo.packageName)) {
+                    throw new IOException("APK package identity mismatch");
+                }
+                mainHandler.post(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        status.setText("ডাউনলোড সম্পন্ন। ইনস্টল প্রস্তুত করা হচ্ছে…");
+                        percent.setText("100%");
+                        installDownloadedApk(apkFile, downloadDialog);
+                    }
+                });
+            } catch (Exception error) {
+                apkFile.delete();
+                mainHandler.post(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        downloadDialog.dismiss();
+                        android.widget.Toast.makeText(this,
+                            cancelled.get() ? "ডাউনলোড বাতিল হয়েছে।" : "আপডেট ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    }
+                });
+                android.util.Log.e("NazirpuriUpdate", "In-app APK download failed", error);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }, "nazirpuri-apk-download").start();
+    }
+
+    private void installDownloadedApk(File apkFile, android.app.AlertDialog downloadDialog) {
+        try {
+            android.content.pm.PackageInstaller installer = getPackageManager().getPackageInstaller();
+            android.content.pm.PackageInstaller.SessionParams params =
+                new android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            params.setAppPackageName(getPackageName());
+            int sessionId = installer.createSession(params);
+            try (android.content.pm.PackageInstaller.Session session = installer.openSession(sessionId);
+                 InputStream in = new java.io.FileInputStream(apkFile);
+                 java.io.OutputStream out = session.openWrite("nazirpuri-update.apk", 0, apkFile.length())) {
+                byte[] buffer = new byte[16 * 1024];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                session.fsync(out);
+            }
+            Intent callback = new Intent(this, UpdateInstallReceiver.class);
+            callback.setAction(getPackageName() + ".UPDATE_INSTALL_STATUS");
+            int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            if (android.os.Build.VERSION.SDK_INT >= 23) flags |= android.app.PendingIntent.FLAG_MUTABLE;
+            android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(this, sessionId, callback, flags);
+            android.content.pm.PackageInstaller.Session session = installer.openSession(sessionId);
+            session.commit(pending.getIntentSender());
+            session.close();
+            downloadDialog.dismiss();
+            android.widget.Toast.makeText(this,
+                "ডাউনলোড সম্পন্ন। Android-এর ইনস্টল নিশ্চিতকরণ পর্দায় “ইনস্টল” চাপুন।",
+                android.widget.Toast.LENGTH_LONG).show();
+        } catch (Exception error) {
+            downloadDialog.dismiss();
+            android.util.Log.e("NazirpuriUpdate", "Unable to start package installation", error);
+            android.widget.Toast.makeText(this,
+                "ইনস্টল শুরু করা যায়নি। অ্যাপের ইনস্টল অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।",
+                android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    public static class UpdateInstallReceiver extends android.content.BroadcastReceiver {
+        @Override public void onReceive(android.content.Context context, Intent intent) {
+            int status = intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS,
+                android.content.pm.PackageInstaller.STATUS_FAILURE);
+            if (status == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                Intent confirmation = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                if (confirmation != null) {
+                    confirmation.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(confirmation);
+                }
+            } else if (status == android.content.pm.PackageInstaller.STATUS_SUCCESS) {
+                android.widget.Toast.makeText(context, "অ্যাপ আপডেট সফলভাবে ইনস্টল হয়েছে।",
+                    android.widget.Toast.LENGTH_LONG).show();
+            } else {
+                String message = intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE);
+                android.widget.Toast.makeText(context, "ইনস্টল সম্পন্ন হয়নি। " + (message == null ? "" : message),
+                    android.widget.Toast.LENGTH_LONG).show();
+            }
         }
     }
 
