@@ -2295,8 +2295,21 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   }else{
    rows.push(...kiraArdRows);
   }
+  const kiraBounds=new Map();
+  rows.forEach((row,index)=>{
+   row._globalHadithNumber=index+1;
+   const chapter=String(Number(row.chapterId||row.chapter?.chapter_number||1));
+   if(!kiraBounds.has(chapter))kiraBounds.set(chapter,{first:index+1,last:index+1});
+   else kiraBounds.get(chapter).last=index+1;
+  });
+  for(const [chapter,bounds] of kiraBounds){
+   if(metaData&&metaData[chapter])metaData[chapter].hadis_range=bounds.first+'-'+bounds.last;
+  }
+  if(typeof $==='function'&&$('bookstats')){
+   $('bookstats').textContent=bn(rows.length)+'টি হাদীস · '+bn(Object.keys(metaData||{}).length)+'টি অধ্যায়';
+  }
  }
-Qirad is curated as 26 app-sequence records. The upstream HadithsJSONFormat
+ // Qirad is curated as 26 app-sequence records. The upstream HadithsJSONFormat
  // chapter has only 16 broad records (and most omit Arabic), so using it directly
  // leaves most of this chapter absent or blank. Replace that chapter atomically
  // from the verified Arabic/translation/full-note supplement once all 26 are present.
