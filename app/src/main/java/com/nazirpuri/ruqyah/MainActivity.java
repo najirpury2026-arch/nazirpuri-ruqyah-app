@@ -483,9 +483,19 @@ public class MainActivity extends Activity {
     // Package Installer. No browser or third-party downloader is launched.
     private void downloadAndInstallUpdate(String apkUrl) {
         if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            android.content.SharedPreferences updatePrefs =
+                getSharedPreferences("app_preferences", MODE_PRIVATE);
+            boolean firstPermissionNotice =
+                !updatePrefs.getBoolean("update_install_permission_notice_shown_v1", false);
+            String permissionMessage = firstPermissionNotice
+                ? "আপনি নাজিরপুরী অ্যাপের নতুন সংস্করণ ইনস্টল করতে যাচ্ছেন। Android নিরাপত্তার কারণে সব বাইরের APK ইনস্টলের ক্ষেত্রেই একটি সাধারণ সতর্কবার্তা দেখায়—এটি অ্যাপটি নষ্ট বা ঝুঁকিপূর্ণ, এমন প্রমাণ নয়। আপডেটটি কেবল আমাদের প্রকাশিত নির্ভরযোগ্য উৎস থেকে নেওয়া হয়েছে কি না নিশ্চিত হয়ে তবেই এই অ্যাপের জন্য অনুমতি দিন। অনুমতি দিলে আবার “আপডেট ডাউনলোড” চাপুন।"
+                : "অ্যাপের আপডেট ইনস্টল করতে এই অ্যাপের জন্য অনুমতি চালু করুন। অনুমতি চালু হলে আবার “আপডেট ডাউনলোড” চাপুন।";
+            if (firstPermissionNotice) {
+                updatePrefs.edit().putBoolean("update_install_permission_notice_shown_v1", true).apply();
+            }
             new android.app.AlertDialog.Builder(this)
                 .setTitle("ইনস্টল করার অনুমতি")
-                .setMessage("আপনি নাজিরপুরী অ্যাপের নতুন সংস্করণ ইনস্টল করতে যাচ্ছেন। Android নিরাপত্তার কারণে সব বাইরের APK ইনস্টলের ক্ষেত্রেই একটি সাধারণ সতর্কবার্তা দেখায়—এটি অ্যাপটি নষ্ট বা ঝুঁকিপূর্ণ, এমন প্রমাণ নয়। আপডেটটি কেবল আমাদের প্রকাশিত নির্ভরযোগ্য উৎস থেকে নেওয়া হয়েছে কি না নিশ্চিত হয়ে তবেই এই অ্যাপের জন্য অনুমতি দিন। অনুমতি দিলে আবার “আপডেট ডাউনলোড” চাপুন।")
+                .setMessage(permissionMessage)
                 .setPositiveButton("সেটিংস", (d, w) -> {
                     try {
                         Intent settings = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
