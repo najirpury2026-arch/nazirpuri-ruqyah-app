@@ -277,7 +277,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams waLp = new LinearLayout.LayoutParams(-2, -2);
         waLp.leftMargin = dp(7);
         contacts.addView(wa, waLp);
-        TextView phone = text("০১৬১৪-৭৭৬৫৯২", 17, Color.rgb(255,225,151), true);
+        TextView phone = text("01614-776592", 17, Color.rgb(255,225,151), true);
         LinearLayout.LayoutParams phoneLp = new LinearLayout.LayoutParams(-2, -2);
         phoneLp.leftMargin = dp(10);
         contacts.addView(phone, phoneLp);
