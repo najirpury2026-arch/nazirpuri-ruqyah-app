@@ -277,10 +277,10 @@ public class MainActivity extends Activity {
         noteLp.topMargin = dp(20);
         card.addView(note, noteLp);
 
-        TextView enter = text("✦   এ্যাপে প্রবেশ করুন   ➜", 18, Color.rgb(5,57,43), true);
+        TextView enter = text("✦   এ্যাপে প্রবেশ করুন   ➜", 22, Color.rgb(5,57,43), true);
         enter.setGravity(Gravity.CENTER);
-        enter.setPadding(dp(20), dp(16), dp(20), dp(16));
-        enter.setMinHeight(dp(60));
+        enter.setPadding(dp(20), dp(18), dp(20), dp(18));
+        enter.setMinHeight(dp(70));
         enter.setLetterSpacing(0.015f);
         enter.setShadowLayer(dp(1), 0, dp(1), Color.argb(45,0,0,0));
         GradientDrawable enterBg = new GradientDrawable(
