@@ -219,57 +219,21 @@ public class MainActivity extends Activity {
         introLp.topMargin = dp(15);
         card.addView(intro, introLp);
 
-        TextView tagline = text("পড়ুন  •  শিখুন  •  বুঝুন  •  আমলে এগিয়ে চলুন", 14,
-                Color.rgb(255,225,151), true);
-        tagline.setGravity(Gravity.CENTER);
-        tagline.setLineSpacing(dp(2), 1.0f);
-        LinearLayout.LayoutParams taglineLp = new LinearLayout.LayoutParams(-1, -2);
-        taglineLp.topMargin = dp(10);
-        card.addView(tagline, taglineLp);
-
-        TextView sectionTitle = text("এক অ্যাপেই ইলম, আমল ও দ্বীনি জীবনের সহায়তা", 17, Color.rgb(255,225,151), true);
+        TextView sectionTitle = text("আমাদের অ্যাপে রয়েছে", 17, Color.rgb(255,225,151), true);
         sectionTitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
         sectionLp.topMargin = dp(20);
-        sectionLp.bottomMargin = dp(12);
+        sectionLp.bottomMargin = dp(8);
         card.addView(sectionTitle, sectionLp);
 
-        String[] names = {"কুরআন","হাদীস","তাফসীর","দরসী কিতাব","ফাতাওয়া","মাসায়েল",
-                "ইসলামিক কিতাব","ইলম","আমল","দ্বীনি শিক্ষা","রুকইয়া","প্রয়োজনীয় সেবা"};
-        String[] symbols = {"📖","📚","📝","📘","⚖️","📋","📚","🎓","🤲","🕌","🛡️","🌿"};
-        int[] colors = {0xff21865d,0xff2879a8,0xff7954a0,0xffa47732,0xff20857c,0xffb45e35,
-                0xff496fa5,0xff94702b,0xffa84e78,0xff3e8059,0xff28758f,0xff8060a0};
-        for (int r = 0; r < 4; r++) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
-            if (r > 0) rowLp.topMargin = dp(8);
-            card.addView(row, rowLp);
-            for (int c = 0; c < 3; c++) {
-                final int k = r * 3 + c;
-                LinearLayout tile = new LinearLayout(this);
-                tile.setOrientation(LinearLayout.VERTICAL);
-                tile.setGravity(Gravity.CENTER);
-                tile.setPadding(dp(3), dp(8), dp(3), dp(7));
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(colors[k]);
-                bg.setCornerRadius(dp(13));
-                bg.setStroke(dp(1), Color.argb(90,255,255,255));
-                tile.setBackground(bg);
-                TextView icon = text(symbols[k], 23, Color.WHITE, true);
-                icon.setGravity(Gravity.CENTER);
-                tile.addView(icon);
-                TextView label = text(names[k], 12, Color.WHITE, true);
-                label.setGravity(Gravity.CENTER);
-                label.setMaxLines(2);
-                label.setMinHeight(dp(32));
-                tile.addView(label);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(78), 1f);
-                if (c > 0) lp.leftMargin = dp(6);
-                row.addView(tile, lp);
-            }
-        }
+        TextView categories = text("কুরআন, হাদীস, তাফসীর, দরসী কিতাব, ফাতাওয়া, মাসায়েল, ইসলামিক কিতাব, ইলম, আমল, দ্বীনি শিক্ষা, রুকইয়া ও প্রয়োজনীয় সেবা।",
+                14, Color.rgb(245,250,244), false);
+        categories.setGravity(Gravity.CENTER);
+        categories.setLineSpacing(dp(5), 1.08f);
+        LinearLayout.LayoutParams categoriesLp = new LinearLayout.LayoutParams(-1, -2);
+        categoriesLp.leftMargin = dp(5);
+        categoriesLp.rightMargin = dp(5);
+        card.addView(categories, categoriesLp);
 
         TextView compiler = text("সংকলন ও সম্পাদনায়", 15, Color.rgb(255,225,151), true);
         compiler.setGravity(Gravity.CENTER);
