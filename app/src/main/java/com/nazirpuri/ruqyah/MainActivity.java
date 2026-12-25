@@ -235,8 +235,7 @@ public class MainActivity extends Activity {
         roleLp.topMargin = dp(5);
         card.addView(role, roleLp);
 
-        TextView contacts = text("01614-776592
-01814-778862", 15,
+        TextView contacts = text("01614-776592\n01814-778862", 15,
                 Color.rgb(255,225,151), true);
         contacts.setGravity(Gravity.CENTER);
         contacts.setLineSpacing(dp(3), 1.05f);
@@ -244,8 +243,7 @@ public class MainActivity extends Activity {
         contactsLp.topMargin = dp(15);
         card.addView(contacts, contactsLp);
 
-        TextView description = text("আমাদের এ্যাপে কুরআন, সুন্নাহ, ইলম, আমল, দ্বীনি শিক্ষা,
-মাসায়েল,ফাতাওয়া,ইসলামিক কিতাব, রুকইয়া ও প্রয়োজনীয় সেবা এক জায়গায় পাবেন ।",
+        TextView description = text("আমাদের এ্যাপে কুরআন, সুন্নাহ, ইলম, আমল, দ্বীনি শিক্ষা,\nমাসায়েল,ফাতাওয়া,ইসলামিক কিতাব, রুকইয়া ও প্রয়োজনীয় সেবা এক জায়গায় পাবেন ।",
                 15, Color.WHITE, false);
         description.setGravity(Gravity.CENTER);
         description.setLineSpacing(dp(5), 1.06f);
@@ -1147,8 +1145,7 @@ public class MainActivity extends Activity {
         root.addView(countView,countLp);
         root.addView(countLabel,new LinearLayout.LayoutParams(-1,-2));
 
-        TextView tap = text("📿
-তাসবীহ্ পড়েছি",22,Color.WHITE,true);
+        TextView tap = text("📿\nতাসবীহ্ পড়েছি",22,Color.WHITE,true);
         tap.setGravity(Gravity.CENTER);
         tap.setLineSpacing(dp(8),1f);
         GradientDrawable tapBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -1768,8 +1765,7 @@ public class MainActivity extends Activity {
                     host.toLowerCase(java.util.Locale.US).endsWith(".mp3quran.net"));
             } catch (Exception ignored) { }
             if (safe == null || !trustedAudioHost || audioUrl == null ||
-                    audioUrl.contains("..") || audioUrl.contains("\
-")) {
+                    audioUrl.contains("..") || audioUrl.contains("\\n")) {
                 notifyQuranAudio("nqAudioDownloadError", name, "অডিও সার্ভারের ঠিকানা যাচাই করা যায়নি। ক্বারী আবার নির্বাচন করুন।");
                 return;
             }
@@ -2541,27 +2537,16 @@ public class MainActivity extends Activity {
         page.addView(subtitle, subp);
 
         addInfoHeading(page, "পরিচালনায়");
-        addInfoText(page, "মুফতী রুহুল আমীন নাজিরপুরী
-মুফতী, মুহাদ্দিস, লেখক এবং বিশিষ্ট রাক্বী ও মুদাব্বির");
+        addInfoText(page, "মুফতী রুহুল আমীন নাজিরপুরী\nমুফতী, মুহাদ্দিস, লেখক এবং বিশিষ্ট রাক্বী ও মুদাব্বির");
         addInfoHeading(page, "আমাদের মূলনীতি ও অঙ্গীকার");
-        addInfoText(page, "• আল্লাহর উপর পূর্ণ আস্থা ও ভরসা করা
-• কুরআন-সুন্নাহর অনুসরণ করা
-• রোগীদের গোপনীয়তা রক্ষা করা
-• রোগীর কথা মনোযোগ দিয়ে শোনা এবং সমস্যার ধরন বুঝে যথাসাধ্য পরামর্শ দেওয়া
-• চিকিৎসা বা রুকইয়ার ফলাফল সম্পর্কে অবাস্তব নিশ্চয়তা না দেওয়া
-• শরিয়তসম্মত সেবা প্রদান করা।");
+        addInfoText(page, "• আল্লাহর উপর পূর্ণ আস্থা ও ভরসা করা\n• কুরআন-সুন্নাহর অনুসরণ করা\n• রোগীদের গোপনীয়তা রক্ষা করা\n• রোগীর কথা মনোযোগ দিয়ে শোনা এবং সমস্যার ধরন বুঝে যথাসাধ্য পরামর্শ দেওয়া\n• চিকিৎসা বা রুকইয়ার ফলাফল সম্পর্কে অবাস্তব নিশ্চয়তা না দেওয়া\n• শরিয়তসম্মত সেবা প্রদান করা।");
         addInfoHeading(page, "রোগীর প্রতি আমাদের অঙ্গীকার");
         addInfoText(page, "প্রত্যেক রোগীর সঙ্গে সম্মান, ধৈর্য ও সহানুভূতিশীল আচরণ করা, ব্যক্তিগত তথ্যের গোপনীয়তা রক্ষা করা, সহজ ভাষায় প্রয়োজনীয় দিকনির্দেশনা দেওয়া এবং প্রয়োজন অনুযায়ী যোগ্য চিকিৎসকের পরামর্শ নিতে উৎসাহিত করা।");
         addInfoHeading(page, "আমাদের সেবার নীতি");
         addInfoText(page, "রুকইয়া শরয়ী কুরআন ও সহিহ সুন্নাহভিত্তিক একটি আধ্যাত্মিক সহায়তা। শিফা একমাত্র আল্লাহ তাআলার পক্ষ থেকে আসে। আমরা সাধ্যমতো আন্তরিক সেবা ও পরামর্শ দেওয়ার চেষ্টা করি।");
         
         addInfoHeading(page, "প্রতিষ্ঠানের ঠিকানা ও যোগাযোগ");
-        addInfoText(page, "নাজিরপুরী রুকইয়া ও দাওয়াখানা
-ফাইভ স্টার সুপার মার্কেট, ৫ম তলা, সিপাহীপাড়া চৌরাস্তা, রামপাল, মুন্সীগঞ্জ সদর, মুন্সীগঞ্জ।
-চেম্বার: প্রতিদিন সকাল ৯টা থেকে রাত ১১টা পর্যন্ত।
-WhatsApp: 01614-776592
-সিরিয়াল: 01814-778862
-কামাল শেখ: 01410-776592");
+        addInfoText(page, "নাজিরপুরী রুকইয়া ও দাওয়াখানা\nফাইভ স্টার সুপার মার্কেট, ৫ম তলা, সিপাহীপাড়া চৌরাস্তা, রামপাল, মুন্সীগঞ্জ সদর, মুন্সীগঞ্জ।\nচেম্বার: প্রতিদিন সকাল ৯টা থেকে রাত ১১টা পর্যন্ত।\nWhatsApp: 01614-776592\nসিরিয়াল: 01814-778862\nকামাল শেখ: 01410-776592");
 
         // Introductory video is deliberately the final section on this page.
         addInfoHeading(page, "প্রতিষ্ঠানের পরিচিতিমূলক ভিডিও");
@@ -2655,11 +2640,7 @@ WhatsApp: 01614-776592
         addInfoHeading(page, "গুরুত্বপূর্ণ স্বাস্থ্য-সতর্কতা");
         addInfoText(page, "রুকইয়া আধ্যাত্মিক সহায়তা; এটি চিকিৎসকের পরীক্ষা, রোগ নির্ণয় বা চিকিৎসার বিকল্প নয়। শ্বাসকষ্ট, বুকব্যথা বা অন্য কোনো শারীরিক সমস্যায় যোগ্য চিকিৎসকের পরামর্শ নিন। চিকিৎসা বন্ধ বা বিলম্ব করবেন না। কোনো সমস্যাকে নিশ্চিতভাবে জিন, জাদু বা বদনজরের ফল বলা হয় না।");
         addInfoHeading(page, "পরামর্শ ও যোগাযোগ");
-        addInfoText(page, "মুফতী রুহুল আমীন নাজিরপুরী
-WhatsApp: 01614-776592
-সিরিয়ালের জন্য কল: 01814-778862
-কামাল শেখ: 01410-776592
-ঠিকানা: ফাইভ স্টার সুপার মার্কেট, ৫ম তলা, সিপাহীপাড়া চৌরাস্তা, রামপাল, মুন্সীগঞ্জ সদর, মুন্সীগঞ্জ।");
+        addInfoText(page, "মুফতী রুহুল আমীন নাজিরপুরী\nWhatsApp: 01614-776592\nসিরিয়ালের জন্য কল: 01814-778862\nকামাল শেখ: 01410-776592\nঠিকানা: ফাইভ স্টার সুপার মার্কেট, ৫ম তলা, সিপাহীপাড়া চৌরাস্তা, রামপাল, মুন্সীগঞ্জ সদর, মুন্সীগঞ্জ।");
         TextView backButton = text("‹  প্রতিষ্ঠানের পরিচিতিতে ফিরে যান", 15, Color.WHITE, true);
         backButton.setGravity(Gravity.CENTER);
         backButton.setPadding(dp(14), dp(14), dp(14), dp(14));
@@ -3339,8 +3320,7 @@ WhatsApp: 01614-776592
         String current = p.getString("quran_arabic_font", "Noorehuda");
         int checked = "KFGQPC".equals(current) ? 1 : 0;
         new android.app.AlertDialog.Builder(this)
-            .setTitle("কুরআনের লিপি: বাংলাদেশি (ইন্দো-পাক)
-ফন্ট নির্বাচন করুন")
+            .setTitle("কুরআনের লিপি: বাংলাদেশি (ইন্দো-পাক)\nফন্ট নির্বাচন করুন")
             .setSingleChoiceItems(opts, checked, (d, which) -> {
                 String selected = opts[which];
                 p.edit().putString("quran_arabic_font", selected)
@@ -3445,9 +3425,7 @@ WhatsApp: 01614-776592
     }
     private void showAboutDialog() {
         new android.app.AlertDialog.Builder(this).setTitle("নাজিরপুরী রুকইয়া ও দাওয়াখানা")
-            .setMessage("কুরআন • সুন্নাহ • ইলম • আমল\
-\
-মুফতী রুহুল আমীন নাজিরপুরীর তত্ত্বাবধানে পরিচালিত দ্বীনি শিক্ষা ও রুকইয়া সেবা কেন্দ্রের সহযোগী অ্যাপ।")
+            .setMessage("কুরআন • সুন্নাহ • ইলম • আমল\\n\\nমুফতী রুহুল আমীন নাজিরপুরীর তত্ত্বাবধানে পরিচালিত দ্বীনি শিক্ষা ও রুকইয়া সেবা কেন্দ্রের সহযোগী অ্যাপ।")
             .setPositiveButton("ঠিক আছে",null).show();
     }
     private void showContactDialog() {
@@ -3732,7 +3710,7 @@ WhatsApp: 01614-776592
             + "})();";
     }
 
-    // Lightweight native UI localization. Hadith/Quran source text remains unchanged.
+    // Lightweight native UI localization. Quran and Hadith source text is preserved.
     private String localizedText(String source) {
         String lang = getSharedPreferences("app_preferences", MODE_PRIVATE).getString("app_language", "bn");
         if ("bn".equals(lang) || source == null) return source;
@@ -3775,11 +3753,6 @@ WhatsApp: 01614-776592
             {"অ্যাপ মেনু","App Menu","قائمة التطبيق","ایپ مینو"},
             {"এ্যাপে প্রবেশ করুন","Enter App","الدخول إلى التطبيق","ایپ میں داخل ہوں"},
             {"ভাষা নির্বাচন করুন","Choose Language","اختر اللغة","زبان منتخب کریں"},
-            {"বাংলা","Bangla","البنغالية","بنگالی"},
-            {"আরবি","Arabic","العربية","عربی"},
-            {"উর্দু","Urdu","الأردية","اردو"},
-            {"ইংরেজি","English","الإنجليزية","انگریزی"},
-            {"বন্ধ","Close","إغلاق","بند کریں"},
             {"নির্বাচিত হয়েছে","Selected","تم الاختيار","منتخب ہو گیا"}
         };
         int column = "en".equals(lang) ? 1 : ("ar".equals(lang) ? 2 : 3);
