@@ -132,16 +132,10 @@ public class MainActivity extends Activity {
         // Noorehuda is the default for first-time users only.
         // Preserve an explicit KFGQPC or Me Quran selection across app launches.
         android.content.SharedPreferences fontPrefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
-        // Set Bengali as the initial language for fresh installs and migrate existing
-        // installations once. After this one-time migration, preserve the user's choice.
-        if (!fontPrefs.getBoolean("app_language_bn_default_migrated", false)) {
-            fontPrefs.edit()
-                .putString("app_language", "bn")
-                .putBoolean("app_language_bn_default_migrated", true)
-                .apply();
-        } else if (!fontPrefs.contains("app_language")) {
-            fontPrefs.edit().putString("app_language", "bn").apply();
-        }
+        // Bengali is the app default on every fresh app entry, for both new
+        // and existing installations. A different language may be selected
+        // during the current session, but the next app launch starts in Bengali.
+        fontPrefs.edit().putString("app_language", "bn").apply();
         if (!fontPrefs.contains("arabic_font")) {
             fontPrefs.edit().putString("arabic_font", "Noorehuda (Default)").apply();
         }
@@ -3266,12 +3260,12 @@ public class MainActivity extends Activity {
         if ("ar".equals(code)) return "العربية";
         if ("ur".equals(code)) return "اردو";
         if ("en".equals(code)) return "English";
-        return "বাংলা";
+        return "বাংলা (ডিফল্ট)";
     }
 
     private void showLanguagePicker() {
         android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
-        final String[] labels = {"বাংলা", "العربية", "اردو", "English"};
+        final String[] labels = {"বাংলা (ডিফল্ট)", "العربية", "اردو", "English"};
         final String[] codes = {"bn", "ar", "ur", "en"};
         String current = prefs.getString("app_language", "bn");
         int checked = 0;
