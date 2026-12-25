@@ -318,18 +318,27 @@ public class MainActivity extends Activity {
         noteLp.topMargin = dp(20);
         card.addView(note, noteLp);
 
-        TextView enter = text("এ্যাপে প্রবেশ করুন", 17, Color.rgb(7,54,43), true);
+        TextView enter = text("✦   এ্যাপে প্রবেশ করুন   ➜", 18, Color.rgb(5,57,43), true);
         enter.setGravity(Gravity.CENTER);
-        enter.setPadding(dp(18), dp(13), dp(18), dp(13));
-        GradientDrawable enterBg = new GradientDrawable();
-        enterBg.setColor(Color.rgb(255,225,151));
-        enterBg.setCornerRadius(dp(28));
+        enter.setPadding(dp(20), dp(16), dp(20), dp(16));
+        enter.setMinHeight(dp(60));
+        enter.setLetterSpacing(0.015f);
+        enter.setShadowLayer(dp(1), 0, dp(1), Color.argb(45,0,0,0));
+        GradientDrawable enterBg = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(255,239,183), Color.rgb(255,211,111), Color.rgb(255,231,160)});
+        enterBg.setCornerRadius(dp(30));
+        enterBg.setStroke(dp(2), Color.rgb(255,248,218));
         enter.setBackground(enterBg);
+        enter.setElevation(dp(7));
         enter.setClickable(true);
         enter.setFocusable(true);
+        enter.setContentDescription("এ্যাপে প্রবেশ করুন");
         enter.setOnClickListener(v -> showHome());
         LinearLayout.LayoutParams enterLp = new LinearLayout.LayoutParams(-1, -2);
-        enterLp.topMargin = dp(22);
+        enterLp.topMargin = dp(24);
+        enterLp.leftMargin = dp(5);
+        enterLp.rightMargin = dp(5);
         card.addView(enter, enterLp);
 
         page.addView(card, new LinearLayout.LayoutParams(-1, -2));
