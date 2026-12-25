@@ -666,6 +666,7 @@ public class MainActivity extends Activity {
         destroyAllScreenWebViews();
         root = new LinearLayout(this);
         root.setTag("NAZIRPURI_HOME_SCREEN");
+        root.setLayoutDirection(isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundResource(R.drawable.islamic_background); // Lightweight native drawable; no large bitmap bundled.
 
@@ -2797,6 +2798,7 @@ public class MainActivity extends Activity {
         releaseWebView();
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setLayoutDirection(isRtlLanguage() ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         root.setBackgroundColor(Color.rgb(190, 222, 219));
 
         LinearLayout toolbar = new LinearLayout(this);
@@ -3243,7 +3245,7 @@ public class MainActivity extends Activity {
         View divider=new View(this); divider.setBackgroundColor(Color.rgb(192,225,220));
         card.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
     }
-    private String getSelectedLanguageLabel() {
+    private boolean isRtlLanguage() {\n        String lang = getSharedPreferences("app_preferences", MODE_PRIVATE).getString("app_language", "bn");\n        return "ar".equals(lang) || "ur".equals(lang);\n    }\n\n    private String getSelectedLanguageLabel() {
         android.content.SharedPreferences prefs = getSharedPreferences("app_preferences", MODE_PRIVATE);
         String code = prefs.getString("app_language", "bn");
         if ("ar".equals(code)) return "العربية";
@@ -3262,15 +3264,15 @@ public class MainActivity extends Activity {
             if (codes[i].equals(current)) { checked = i; break; }
         }
         new android.app.AlertDialog.Builder(this)
-            .setTitle("ভাষা নির্বাচন করুন")
+            .setTitle(localizedText("ভাষা নির্বাচন করুন"))
             .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                 prefs.edit().putString("app_language", codes[which]).apply();
                 dialog.dismiss();
                 android.widget.Toast.makeText(this,
-                    labels[which] + " নির্বাচিত হয়েছে", android.widget.Toast.LENGTH_SHORT).show();
+                    labels[which] + " " + localizedText("নির্বাচিত হয়েছে"), android.widget.Toast.LENGTH_SHORT).show();
                 showSettings();
             })
-            .setNegativeButton("বন্ধ", null)
+            .setNegativeButton(localizedText("বন্ধ"), null)
             .show();
     }
 
@@ -3703,7 +3705,63 @@ public class MainActivity extends Activity {
             + "})();";
     }
 
+    // Lightweight native UI localization. Hadith/Quran source text remains unchanged.
+    private String localizedText(String source) {
+        String lang = getSharedPreferences("app_preferences", MODE_PRIVATE).getString("app_language", "bn");
+        if ("bn".equals(lang) || source == null) return source;
+        String[][] rows = {
+            {"কুরআন","Quran","القرآن","قرآن"},
+            {"কুরআন ও তাফসীর","Quran & Tafsir","القرآن والتفسير","قرآن و تفسیر"},
+            {"হাদীস","Hadith","الحديث","حدیث"},
+            {"নামাজের সময়সূচী","Prayer Times","مواقيت الصلاة","نماز کے اوقات"},
+            {"তিলাওয়াত","Recitation","التلاوة","تلاوت"},
+            {"অডিও তেলাওয়াত","Audio Recitation","التلاوة الصوتية","آڈیو تلاوت"},
+            {"অনুবাদসহ তেলাওয়াত","Recitation with Translation","التلاوة مع الترجمة","ترجمے کے ساتھ تلاوت"},
+            {"রুকইয়া","Ruqyah","الرقية","رقیہ"},
+            {"কিতাব","Books","الكتب","کتب"},
+            {"কুরআন শিক্ষা","Quran Learning","تعليم القرآن","قرآن کی تعلیم"},
+            {"দু'আ","Dua","الدعاء","دعائیں"},
+            {"কিবলা","Qibla","القبلة","قبلہ"},
+            {"তাসবীহ্","Tasbih","التسبيح","تسبیح"},
+            {"মসজিদ খুঁজুন","Find a Mosque","ابحث عن مسجد","مسجد تلاش کریں"},
+            {"ইসলামিক নাম","Islamic Names","أسماء إسلامية","اسلامی نام"},
+            {"ক্যালেন্ডার","Calendar","التقويم","کیلنڈر"},
+            {"গুরুত্বপূর্ণ দিন","Important Days","الأيام المهمة","اہم دن"},
+            {"অন্যান্য","More","المزيد","مزید"},
+            {"আমাদের সেবা","Our Services","خدماتنا","ہماری خدمات"},
+            {"আমাদের ওয়েবসাইট","Our Website","موقعنا الإلكتروني","ہماری ویب سائٹ"},
+            {"সেটিংস","Settings","الإعدادات","ترتیبات"},
+            {"ভাষা","Language","اللغة","زبان"},
+            {"আরবি ফন্ট","Arabic Font","الخط العربي","عربی فونٹ"},
+            {"বাংলা ফন্ট","Bangla Font","خط البنغالية","بنگالی فونٹ"},
+            {"কুরআনের লিপি","Quran Script","رسم المصحف","قرآن کا رسم الخط"},
+            {"কুরআনের ফন্ট","Quran Font","خط القرآن","قرآن فونٹ"},
+            {"আরবি লেখার সাইজ","Arabic Text Size","حجم النص العربي","عربی متن کا سائز"},
+            {"বাংলা লেখার সাইজ","Bangla Text Size","حجم النص البنغالي","بنگالی متن کا سائز"},
+            {"ওয়েবসাইট খুলুন  ›","Open Website  ›","افتح الموقع  ›","ویب سائٹ کھولیں  ›"},
+            {"আমাদের সম্পর্কে জানুন  ›","About Us  ›","معلومات عنا  ›","ہمارے بارے میں  ›"},
+            {"পরিচালনায়","Managed by","بإشراف","زیرِ نگرانی"},
+            {"হোয়াটসঅ্যাপ: 01614-776592  •  যোগাযোগ করুন","WhatsApp: 01614-776592  •  Contact Us","واتساب: 01614-776592  •  اتصل بنا","واٹس ایپ: 01614-776592  •  رابطہ کریں"},
+            {"আমাদের ফেসবুক পেজ","Our Facebook Page","صفحتنا على فيسبوك","ہمارا فیس بک صفحہ"},
+            {"আসসালামু আলাইকুম","Peace be upon you","السلام عليكم","السلام علیکم"},
+            {"দ্বীনি শিক্ষা, আমল ও প্রয়োজনীয় সেবা—এক জায়গায়","Islamic learning, practice and essential services — all in one place","التعلم الإسلامي والعمل والخدمات الضرورية — في مكان واحد","دینی تعلیم، عمل اور ضروری خدمات — ایک جگہ"},
+            {"অ্যাপ মেনু","App Menu","قائمة التطبيق","ایپ مینو"},
+            {"এ্যাপে প্রবেশ করুন","Enter App","الدخول إلى التطبيق","ایپ میں داخل ہوں"},
+            {"ভাষা নির্বাচন করুন","Choose Language","اختر اللغة","زبان منتخب کریں"},
+            {"বাংলা","Bangla","البنغالية","بنگالی"},
+            {"আরবি","Arabic","العربية","عربی"},
+            {"উর্দু","Urdu","الأردية","اردو"},
+            {"ইংরেজি","English","الإنجليزية","انگریزی"},
+            {"বন্ধ","Close","إغلاق","بند کریں"},
+            {"নির্বাচিত হয়েছে","Selected","تم الاختيار","منتخب ہو گیا"}
+        };
+        int column = "en".equals(lang) ? 1 : ("ar".equals(lang) ? 2 : 3);
+        for (String[] row : rows) if (row[0].equals(source)) return row[column];
+        return source;
+    }
+
     private TextView text(String value,int size,int color,boolean bold){
+        value = localizedText(value);
         TextView v=new TextView(this);
         boolean hasArabic = value.codePoints().anyMatch(c ->
                 (c >= 0x0600 && c <= 0x06FF) || (c >= 0x0750 && c <= 0x077F) ||
