@@ -186,45 +186,17 @@ public class MainActivity extends Activity {
         scroll.setClipToPadding(false);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setGravity(Gravity.CENTER_HORIZONTAL);
-        page.setPadding(dp(16), dp(22), dp(16), dp(24));
+        page.setGravity(Gravity.CENTER);
+        page.setPadding(dp(18), dp(30), dp(18), dp(30));
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPadding(dp(18), dp(24), dp(18), dp(22));
+        card.setPadding(dp(20), dp(25), dp(20), dp(25));
         GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{Color.rgb(5,48,39), Color.rgb(10,91,64), Color.rgb(18,112,78)});
         cardBg.setCornerRadius(dp(24));
         card.setBackground(cardBg);
         card.setElevation(dp(5));
-
-        TextView salam = text("আসসালামু আলাইকুম ওয়ারহমাতুল্লাহ্", 18, Color.rgb(255,225,151), true);
-        salam.setGravity(Gravity.CENTER);
-        card.addView(salam);
-        TextView brand = text("নাজিরপুরী ইসলামিক লাইব্রেরী", 24, Color.WHITE, true);
-        brand.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams brandLp = new LinearLayout.LayoutParams(-1, -2);
-        brandLp.topMargin = dp(13);
-        card.addView(brand, brandLp);
-        TextView welcome = text("এর পক্ষ থেকে আপনাকে স্বাগতম", 16, Color.rgb(255,225,151), true);
-        welcome.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams welcomeLp = new LinearLayout.LayoutParams(-1, -2);
-        welcomeLp.topMargin = dp(7);
-        card.addView(welcome, welcomeLp);
-        TextView intro = text("কুরআন ও সুন্নাহভিত্তিক জ্ঞানচর্চা, কিতাব অধ্যয়ন, মাসআলা জানা এবং দৈনন্দিন আমলের সহায়তা—সব এক ঠিকানায়।", 15,
-                Color.rgb(245,250,244), false);
-        intro.setGravity(Gravity.CENTER);
-        intro.setLineSpacing(dp(5), 1.08f);
-        LinearLayout.LayoutParams introLp = new LinearLayout.LayoutParams(-1, -2);
-        introLp.topMargin = dp(15);
-        card.addView(intro, introLp);
-
-        TextView sectionTitle = text("আমাদের অ্যাপে রয়েছে", 17, Color.rgb(255,225,151), true);
-        sectionTitle.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
-        sectionLp.topMargin = dp(20);
-        sectionLp.bottomMargin = dp(8);
-        card.addView(sectionTitle, sectionLp);
 
         TextView categories = text("কুরআন, হাদীস, তাফসীর, দরসী কিতাব, ফাতাওয়া, মাসায়েল, ইসলামিক কিতাব, ইলম, আমল, দ্বীনি শিক্ষা, রুকইয়া ও প্রয়োজনীয় সেবা।",
                 14, Color.rgb(245,250,244), false);
@@ -269,10 +241,10 @@ public class MainActivity extends Activity {
         contacts.addView(imo);
         TextView wa = text("☎", 18, Color.WHITE, true);
         wa.setGravity(Gravity.CENTER);
-        wa.setPadding(dp(7), dp(3), dp(7), dp(3));
+        wa.setPadding(dp(6), dp(6), dp(6), dp(6));
         GradientDrawable waBg = new GradientDrawable();
         waBg.setColor(Color.rgb(37,174,91));
-        waBg.setCornerRadius(dp(20));
+        waBg.setCornerRadius(dp(18));
         wa.setBackground(waBg);
         LinearLayout.LayoutParams waLp = new LinearLayout.LayoutParams(-2, -2);
         waLp.leftMargin = dp(7);
@@ -313,7 +285,7 @@ public class MainActivity extends Activity {
         enterLp.rightMargin = dp(5);
         card.addView(enter, enterLp);
 
-        page.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);\n        cardLp.gravity = Gravity.CENTER;\n        page.addView(card, cardLp);
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setAppContentView(root, false);
