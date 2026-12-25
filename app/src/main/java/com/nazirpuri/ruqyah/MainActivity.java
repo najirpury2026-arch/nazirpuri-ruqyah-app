@@ -781,7 +781,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(50),dp(50));
             tile.addView(icon, iconLp);
 
-            TextView label = text(titles[i],17,Color.rgb(35,66,49),true);
+            TextView label = text(localizedHomeCategory(titles[i]),17,Color.rgb(35,66,49),true);
             label.setGravity(Gravity.CENTER);
             label.setMaxLines(3);
             label.setLineSpacing(dp(1),1.04f);
@@ -1291,7 +1291,7 @@ public class MainActivity extends Activity {
         TextView icon = text("📚",25,Color.rgb(170,126,35),true);
         icon.setGravity(Gravity.CENTER);
         tile.addView(icon,new LinearLayout.LayoutParams(dp(50),dp(50)));
-        TextView label = text("ফাতাওয়ার কিতাব",14,Color.rgb(35,66,49),true);
+        TextView label = text(localizedHomeCategory("ফাতাওয়ার কিতাব"),14,Color.rgb(35,66,49),true);
         label.setGravity(Gravity.CENTER);
         label.setMaxLines(3);
         label.setLineSpacing(dp(1),1.04f);
@@ -3275,7 +3275,8 @@ public class MainActivity extends Activity {
                 dialog.dismiss();
                 android.widget.Toast.makeText(this,
                     labels[which] + " " + localizedText("নির্বাচিত হয়েছে"), android.widget.Toast.LENGTH_SHORT).show();
-                showSettings();
+                screenBackStack.clear();
+                showHome();
             })
             .setNegativeButton(localizedText("বন্ধ"), null)
             .show();
@@ -3711,7 +3712,8 @@ public class MainActivity extends Activity {
     }
 
     // Lightweight native UI localization. Quran and Hadith source text is preserved.
-    private String localizedText(String source) {
+    // Translate only the home-screen category tiles. Book and section content stays untouched.
+    private String localizedHomeCategory(String source) {
         String lang = getSharedPreferences("app_preferences", MODE_PRIVATE).getString("app_language", "bn");
         if ("bn".equals(lang) || source == null) return source;
         String[][] rows = {
@@ -3735,6 +3737,17 @@ public class MainActivity extends Activity {
             {"অন্যান্য","More","المزيد","مزید"},
             {"আমাদের সেবা","Our Services","خدماتنا","ہماری خدمات"},
             {"আমাদের ওয়েবসাইট","Our Website","موقعنا الإلكتروني","ہماری ویب سائٹ"},
+            {"ফাতাওয়ার কিতাব","Fatawa Books","كتب الفتاوى","فتاویٰ کی کتابیں"}
+        };
+        int column = "en".equals(lang) ? 1 : ("ar".equals(lang) ? 2 : 3);
+        for (String[] row : rows) if (row[0].equals(source)) return row[column];
+        return source;
+    }
+
+    private String localizedText(String source) {
+        String lang = getSharedPreferences("app_preferences", MODE_PRIVATE).getString("app_language", "bn");
+        if ("bn".equals(lang) || source == null) return source;
+        String[][] rows = {
             {"সেটিংস","Settings","الإعدادات","ترتیبات"},
             {"ভাষা","Language","اللغة","زبان"},
             {"আরবি ফন্ট","Arabic Font","الخط العربي","عربی فونٹ"},
