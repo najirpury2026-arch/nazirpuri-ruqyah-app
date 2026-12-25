@@ -3472,7 +3472,7 @@ public class MainActivity extends Activity {
             android.content.ClipboardManager clipboard =
                 (android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
             android.content.ClipData clip = android.content.ClipData.newUri(
-                getContentResolver(), "নাজিরপুরী অ্যাপ APK", apkUri);
+                getContentResolver(), "নাজিরপুরী ইসলামিক লাইব্রেরী APK", apkUri);
             clipboard.setPrimaryClip(clip);
             android.widget.Toast.makeText(this,
                 "APK ফাইলের URI কপি হয়েছে। যেসব অ্যাপ ফাইল পেস্ট সমর্থন করে সেখানে পেস্ট করুন; না হলে ‘APK ফাইল শেয়ার করুন’ ব্যবহার করুন।",
