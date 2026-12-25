@@ -206,12 +206,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams brandLp = new LinearLayout.LayoutParams(-1, -2);
         brandLp.topMargin = dp(13);
         card.addView(brand, brandLp);
-        TextView welcome = text("এর পক্ষ থেকে আপনাকে স্বাগতম", 16, Color.rgb(255,225,151), true);
-        welcome.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams welcomeLp = new LinearLayout.LayoutParams(-1, -2);
-        welcomeLp.topMargin = dp(7);
-        card.addView(welcome, welcomeLp);
-
         TextView sectionTitle = text("আমাদের অ্যাপে রয়েছে", 17, Color.rgb(255,225,151), true);
         sectionTitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
