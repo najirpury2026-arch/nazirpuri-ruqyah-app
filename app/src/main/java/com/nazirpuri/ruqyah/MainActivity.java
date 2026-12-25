@@ -488,7 +488,7 @@ public class MainActivity extends Activity {
         header.addView(heading, headingLp);
         card.addView(header);
 
-        TextView message = text("নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপের নতুন সংস্করণ প্রকাশিত হয়েছে। অ্যাপের নতুন সংস্করণ ব্যবহার করতে আপডেট ডাউনলোড করুন।",
+        TextView message = text("নাজিরপুরী ইসলামিক লাইব্রেরী অ্যাপের নতুন সংস্করণ প্রকাশিত হয়েছে। অ্যাপের নতুন সংস্করণ ব্যবহার করতে আপডেট ডাউনলোড করুন।",
                 18, Color.rgb(35, 35, 30), false);
         message.setTextSize(18);
         message.setGravity(Gravity.CENTER);
@@ -805,7 +805,7 @@ public class MainActivity extends Activity {
         headerTop.addView(settings, new LinearLayout.LayoutParams(dp(44),dp(42)));
         header.addView(headerTop, new LinearLayout.LayoutParams(-1,dp(52)));
 
-        TextView brand = text("নাজিরপুরী রুকইয়া ও দাওয়াখানা", 22, Color.WHITE, true);
+        TextView brand = text("নাজিরপুরী ইসলামিক লাইব্রেরী", 22, Color.WHITE, true);
         brand.setGravity(Gravity.CENTER);
         header.addView(brand);
         TextView tagline = text("কুরআন • সুন্নাহ • ইলম • আমল", 13, Color.rgb(246,224,174), false);
@@ -3453,10 +3453,10 @@ public class MainActivity extends Activity {
             Intent share = new Intent(Intent.ACTION_SEND);
             share.setType("application/vnd.android.package-archive");
             share.putExtra(Intent.EXTRA_STREAM, apkUri);
-            share.putExtra(Intent.EXTRA_SUBJECT, "নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপ");
-            share.putExtra(Intent.EXTRA_TEXT, "নাজিরপুরী রুকইয়া ও দাওয়াখানা অ্যাপের APK ফাইল");
+            share.putExtra(Intent.EXTRA_SUBJECT, "নাজিরপুরী ইসলামিক লাইব্রেরী অ্যাপ");
+            share.putExtra(Intent.EXTRA_TEXT, "নাজিরপুরী ইসলামিক লাইব্রেরী অ্যাপের APK ফাইল");
             share.setClipData(android.content.ClipData.newUri(getContentResolver(),
-                "নাজিরপুরী অ্যাপ APK", apkUri));
+                "নাজিরপুরী ইসলামিক লাইব্রেরী APK", apkUri));
             share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(share, "APK ফাইল শেয়ার করুন"));
         } catch (Exception e) {
@@ -3501,8 +3501,8 @@ public class MainActivity extends Activity {
             }).setNegativeButton("বন্ধ",null).show();
     }
     private void showAboutDialog() {
-        new android.app.AlertDialog.Builder(this).setTitle("নাজিরপুরী রুকইয়া ও দাওয়াখানা")
-            .setMessage("কুরআন • সুন্নাহ • ইলম • আমল\\n\\nমুফতী রুহুল আমীন নাজিরপুরীর তত্ত্বাবধানে পরিচালিত দ্বীনি শিক্ষা ও রুকইয়া সেবা কেন্দ্রের সহযোগী অ্যাপ।")
+        new android.app.AlertDialog.Builder(this).setTitle("নাজিরপুরী ইসলামিক লাইব্রেরী")
+            .setMessage("কুরআন • সুন্নাহ • ইলম • আমল\\n\\nমুফতী রুহুল আমীন নাজিরপুরীর তত্ত্বাবধানে পরিচালিত একটি দ্বীনি জ্ঞানভান্ডার।")
             .setPositiveButton("ঠিক আছে",null).show();
     }
     private void showContactDialog() {
