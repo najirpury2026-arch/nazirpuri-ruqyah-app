@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
         TextView salam = text("আসসালামু আলাইকুম ওয়ারহমাতুল্লাহ্", 18, Color.rgb(255,225,151), true);
         salam.setGravity(Gravity.CENTER);
         card.addView(salam);
-        TextView brand = text("নাজিরপুরী লাইব্রেরী এ্যাপ", 24, Color.WHITE, true);
+        TextView brand = text("নাজিরপুরী ইসলামিক লাইব্রেরী", 24, Color.WHITE, true);
         brand.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams brandLp = new LinearLayout.LayoutParams(-1, -2);
         brandLp.topMargin = dp(13);
