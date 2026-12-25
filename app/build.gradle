@@ -81,7 +81,7 @@ tasks.register('generateLauncherIcon') {
             g.setColor(color); g.fill(shape)
         }
         drawCentered('নাজিরপুরী', 94f, 369, new java.awt.Color(255, 241, 118))
-        drawCentered('রুকইয়া ও দাওয়াখানা', 61f, 440, new java.awt.Color(255, 255, 255))
+        drawCentered('ইসলামিক লাইব্রেরী', 61f, 440, new java.awt.Color(255, 255, 255))
         g.dispose()
         javax.imageio.ImageIO.write(img, 'png', outFile)
     }
