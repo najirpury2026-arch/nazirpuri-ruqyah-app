@@ -371,6 +371,7 @@ public class MainActivity extends Activity {
         }, "nazirpuri-update-check").start();
     }
 
+    // Release rebuild: preserve the approved Solaiman Lipi emerald-and-gold update notice.
     // Colorful Solaiman Lipi update notice, styled to match the approved emerald-and-gold design.
     private void showStyledUpdateDialog(String apkDownloadUrl) {
         Dialog dialog = new Dialog(this);
