@@ -198,6 +198,27 @@ public class MainActivity extends Activity {
         card.setBackground(cardBg);
         card.setElevation(dp(5));
 
+        TextView salam = text("আসসালামু আলাইকুম ওয়ারহমাতুল্লাহ্", 18, Color.rgb(255,225,151), true);
+        salam.setGravity(Gravity.CENTER);
+        card.addView(salam);
+        TextView brand = text("নাজিরপুরী ইসলামিক লাইব্রেরী", 24, Color.WHITE, true);
+        brand.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams brandLp = new LinearLayout.LayoutParams(-1, -2);
+        brandLp.topMargin = dp(13);
+        card.addView(brand, brandLp);
+        TextView welcome = text("এর পক্ষ থেকে আপনাকে স্বাগতম", 16, Color.rgb(255,225,151), true);
+        welcome.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams welcomeLp = new LinearLayout.LayoutParams(-1, -2);
+        welcomeLp.topMargin = dp(7);
+        card.addView(welcome, welcomeLp);
+
+        TextView sectionTitle = text("আমাদের অ্যাপে রয়েছে", 17, Color.rgb(255,225,151), true);
+        sectionTitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
+        sectionLp.topMargin = dp(20);
+        sectionLp.bottomMargin = dp(8);
+        card.addView(sectionTitle, sectionLp);
+
         TextView categories = text("কুরআন, হাদীস, তাফসীর, দরসী কিতাব, ফাতাওয়া, মাসায়েল, ইসলামিক কিতাব, ইলম, আমল, দ্বীনি শিক্ষা, রুকইয়া ও প্রয়োজনীয় সেবা।",
                 14, Color.rgb(245,250,244), false);
         categories.setGravity(Gravity.CENTER);
