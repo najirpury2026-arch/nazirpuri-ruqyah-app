@@ -102,17 +102,28 @@ tasks.register('prepareArabicFonts') {
         fonts.each { name, address ->
             def target = new File(assetsDir, name)
             if (target.exists() && target.length() >= 10000) return
-            try {
-                def connection = new URL(address).openConnection()
-                connection.connectTimeout = 12000
-                connection.readTimeout = 20000
-                connection.setRequestProperty('User-Agent', 'NazirpuriRuqyahAndroidBuild')
-                connection.getInputStream().withCloseable { input ->
-                    target.withOutputStream { output -> output << input }
+            Exception lastError = null
+            // Retry transient upstream failures (notably GitHub raw HTTP 503).
+            for (int attempt = 1; attempt <= 5; attempt++) {
+                try {
+                    def connection = new URL(address).openConnection()
+                    connection.connectTimeout = 20000
+                    connection.readTimeout = 30000
+                    connection.setRequestProperty('User-Agent', 'NazirpuriRuqyahAndroidBuild')
+                    connection.setRequestProperty('Cache-Control', 'no-cache')
+                    connection.getInputStream().withCloseable { input ->
+                        target.withOutputStream { output -> output << input }
+                    }
+                    lastError = null
+                    break
+                } catch (Exception ex) {
+                    lastError = ex
+                    target.delete()
+                    if (attempt < 5) sleep(attempt * 3000L)
                 }
-            } catch (Exception ex) {
-                target.delete()
-                throw new GradleException("Unable to fetch required Arabic font ${name}: ${ex.message}", ex)
+            }
+            if (lastError != null) {
+                throw new GradleException("Unable to fetch required Arabic font ${name} after 5 attempts: ${lastError.message}", lastError)
             }
             if (!target.exists() || target.length() < 10000) {
                 throw new GradleException("Required Arabic font file ${name} is missing or invalid")
