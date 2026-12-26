@@ -2239,11 +2239,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-aqdiyah-01.json?v=aqdiyah36FullRows20261225a",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-wasiyyah-01.json?v=wasiyyah13FullRows20261225c",
   "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-wala-01.json?v=wala25FullRows20261225b",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-mukatab-01.json?v=mukatabCompleteSeven20261225c","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-mudabbar-01.json?v=mudabbarFullNotes20261226a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-overview.json?v=hududOverview20261226e","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1525-1526.json?v=hudud1525-1526bn20261226b","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1527.json?v=hudud1527bn20261226c",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1528.json?v=hudud1528bn20261226c",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1531.json?v=hudud1531bn20261226b",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1532.json?v=hudud1532bn20261226b",
-  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1533.json?v=hudud1533bn20261226b","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1529.json?v=hudud1529bn20261226b","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1530.json?v=hudud1530bn20261226b"];
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-mukatab-01.json?v=mukatabCompleteSeven20261225c","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-mudabbar-01.json?v=mudabbarFullNotes20261226a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-overview.json?v=hududOverview20261226e","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1525-1526.json?v=hududMapFix20261226a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1527.json?v=hududMapFix20261226b",
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1528.json?v=hududMapFix20261226c",
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1531.json?v=hududMapFix20261226f",
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1532.json?v=hududMapFix20261226g",
+  "https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1533.json?v=hududMapFix20261226h","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1529.json?v=hududMapFix20261226d","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1530.json?v=hududMapFix20261226e"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
  const mergeSupplement=extra=>{
@@ -2729,14 +2729,14 @@ async function ensureMuwattaNotesForRows(rows){
  // Always load Hudud supplements in the chapter-level fallback as well.
  // The published Arabic-reference number (1527) differs from USC-MSA local ID (25).
  const hududSupplementUrls=[
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1525-1526.json?v=hududReaderDirect20261226b',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1527.json?v=hududReaderDirect20261226b',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1528.json?v=hududReaderDirect20261226b',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1529.json?v=hududReaderDirect20261226b',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1530.json?v=hududReaderDirect20261226b',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1531.json?v=hududReaderDirect20261226b',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1532.json?v=hududReaderDirect20261226b',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1533.json?v=hududReaderDirect20261226b'
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1525-1526.json?v=hududMapFix20261226a',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1527.json?v=hududMapFix20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1528.json?v=hududMapFix20261226c',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1529.json?v=hududMapFix20261226d',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1530.json?v=hududMapFix20261226e',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1531.json?v=hududMapFix20261226f',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1532.json?v=hududMapFix20261226g',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1533.json?v=hududMapFix20261226h'
  ];
  // Use the Android-aware shared fetcher so the reader has native async download,
  // persistent cache, CDN mirror and browser fallback.
