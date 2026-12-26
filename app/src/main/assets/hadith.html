@@ -2757,6 +2757,14 @@ async function ensureMuwattaNotesForRows(rows){
   if(part.importantNotes&&typeof part.importantNotes==='object')notes={...notes,...part.importantNotes};
   hududLoadedKeys+=Object.keys(part.entries||{}).length;
  }
+ // Hudud's visible app sequence is 1525–1559, while the verified Arabic
+ // index used by the canonical file is 1500–1536 (with source gaps 1519/1528).
+ // These are two numbering systems. Never use an upstream reference number
+ // to choose a Hudud translation: map the 35 displayed rows by chapter order.
+ const hududCanonicalKeys=Array.from({length:37},(_,i)=>'41:'+(1500+i))
+  .filter(key=>key!=='41:1519'&&key!=='41:1528');
+ if(hududCanonicalKeys.length!==35||hududLoadedKeys<35)
+  throw new Error('কিতাবুল হুদুদের ৩৫টি অনুবাদ-ফুলনোটের ক্রম সম্পূর্ণ নয়');
  curatedMuwattaImportantNotes=notes;
  if(!hududLoadedKeys)throw new Error('কিতাবুল হুদুদের বাংলা অনুবাদ ও ফুলনোট সার্ভার থেকে আনা যায়নি');
  const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
@@ -2806,8 +2814,9 @@ async function ensureMuwattaNotesForRows(rows){
   if(noteKey)h._muwattaNoteKey=noteKey;else delete h._muwattaNoteKey;
   if(arabicKey)h._muwattaArabicKey=arabicKey;else delete h._muwattaArabicKey;
   const hududKeyCandidates=[publishedArabicKey,publishedBookKey,exactArabicKey,trustedReferenceKey,...(!h.ar?keys:[])].filter(Boolean);
-  const hududNoteKey=hududKeyCandidates.find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
-  const translationKey=hududKeyCandidates.find(key=>typeof translations[key]==='string'&&translations[key].trim())||'';
+  const hududOrdinalKey=chapter==='41'?hududCanonicalKeys[ordinal-1]||'':'';
+  const hududNoteKey=[hududOrdinalKey,...hududKeyCandidates].find(key=>key&&typeof notes[key]==='string'&&notes[key].trim())||'';
+  const translationKey=[hududOrdinalKey,...hududKeyCandidates].find(key=>key&&typeof translations[key]==='string'&&translations[key].trim())||'';
   if(found){h.note=found;applied++;}
   if(hududNoteKey){h.note=notes[hududNoteKey];h._muwattaNoteKey=hududNoteKey;applied++;}
   if(translationKey){h.bn=translations[translationKey].trim();h.bnTranslationType='independent-draft';}
