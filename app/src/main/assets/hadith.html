@@ -2726,18 +2726,33 @@ async function ensureMuwattaNotesForRows(rows){
  // Always load Hudud supplements in the chapter-level fallback as well.
  // The published Arabic-reference number (1527) differs from USC-MSA local ID (25).
  const hududSupplementUrls=[
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1525-1526.json?v=hududChapterFallback20261226a',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1527.json?v=hududChapterFallback20261226a',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1528.json?v=hududChapterFallback20261226a',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1529.json?v=hududChapterFallback20261226a',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1530.json?v=hududChapterFallback20261226a',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1531.json?v=hududChapterFallback20261226a',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1532.json?v=hududChapterFallback20261226a',
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1533.json?v=hududChapterFallback20261226a'
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1525-1526.json?v=hududReaderDirect20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1527.json?v=hududReaderDirect20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1528.json?v=hududReaderDirect20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1529.json?v=hududReaderDirect20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1530.json?v=hududReaderDirect20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1531.json?v=hududReaderDirect20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1532.json?v=hududReaderDirect20261226b',
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-1533.json?v=hududReaderDirect20261226b'
  ];
- const hududParts=await Promise.all(hududSupplementUrls.map(async partUrl=>{try{return await fetchFreshMuwattaNotes(partUrl)}catch(error){return null}}));
- for(const part of hududParts){if(!part)continue;if(part.entries&&typeof part.entries==='object')translations={...translations,...part.entries};if(part.importantNotes&&typeof part.importantNotes==='object')notes={...notes,...part.importantNotes};}
+ // Use the Android-aware shared fetcher so the reader has native async download,
+ // persistent cache, CDN mirror and browser fallback.
+ const hududParts=await Promise.all(hududSupplementUrls.map(async partUrl=>{
+  try{
+   const part=await fetchHadithJson(partUrl);
+   if(!part||typeof part!=='object'||!part.entries||!part.importantNotes)throw new Error('হুদুদ সম্পূরক ডেটা অসম্পূর্ণ');
+   return part;
+  }catch(error){console.warn('Hudud supplement failed:',partUrl,error);return null;}
+ }));
+ let hududLoadedKeys=0;
+ for(const part of hududParts){
+  if(!part)continue;
+  if(part.entries&&typeof part.entries==='object')translations={...translations,...part.entries};
+  if(part.importantNotes&&typeof part.importantNotes==='object')notes={...notes,...part.importantNotes};
+  hududLoadedKeys+=Object.keys(part.entries||{}).length;
+ }
  curatedMuwattaImportantNotes=notes;
+ if(!hududLoadedKeys)throw new Error('কিতাবুল হুদুদের বাংলা অনুবাদ ও ফুলনোট সার্ভার থেকে আনা যায়নি');
  const normalizeArabicKey=value=>String(value||'').normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640\s\p{P}\p{Cf}]/gu,'');
  const arabicKeyByText=new Map();
  for(const [key,value] of Object.entries(arabicEntries||{})){
@@ -2757,7 +2772,8 @@ async function ensureMuwattaNotesForRows(rows){
   const chapterCandidates=[chapter,...[selectedChapter].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)))];
   // Match the published chapter-local hadith number before the upstream row id.
   const referenceHadithId=(String(h.reference||'').match(/Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
-  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\s+reference\s*:?\s*Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
+  const referenceText=String(h.reference||'');
+  const publishedArabicReferenceId=(referenceText.match(/Arabic\s+reference\s*:?\s*Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1]||(referenceText.match(/Arabic\s+reference\s*:?\s*(\d+)/i)||[])[1];
   const publishedArabicKey=publishedArabicReferenceId?chapter+':'+String(Number(publishedArabicReferenceId)):'';
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
@@ -2783,8 +2799,11 @@ async function ensureMuwattaNotesForRows(rows){
   // re-guesses a neighboring note from shifted upstream row numbers.
   if(noteKey)h._muwattaNoteKey=noteKey;else delete h._muwattaNoteKey;
   if(arabicKey)h._muwattaArabicKey=arabicKey;else delete h._muwattaArabicKey;
+  const hududKeyCandidates=[publishedArabicKey,publishedBookKey,exactArabicKey,trustedReferenceKey,...(!h.ar?keys:[])].filter(Boolean);
+  const hududNoteKey=hududKeyCandidates.find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
+  const translationKey=hududKeyCandidates.find(key=>typeof translations[key]==='string'&&translations[key].trim())||'';
   if(found){h.note=found;applied++;}
-  const translationKey=[exactArabicKey,trustedReferenceKey,publishedArabicKey,publishedBookKey,...(!h.ar?keys:[])].filter(Boolean).find(key=>typeof translations[key]==='string'&&translations[key].trim());
+  if(hududNoteKey){h.note=notes[hududNoteKey];h._muwattaNoteKey=hududNoteKey;applied++;}
   if(translationKey){h.bn=translations[translationKey].trim();h.bnTranslationType='independent-draft';}
   if(arabic){h.ar=arabic;arabicApplied++;}
   h._muwattaHydrated=!!(h._muwattaNoteKey&&h.note&&h.bn);
