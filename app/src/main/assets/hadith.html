@@ -2575,6 +2575,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   // The upstream source's internal id can differ from its published book hadith number.
   // Prefer the explicit USC-MSA "Book N, Hadith M" reference when matching curated keys.
   const referenceHadithId=(String(h.reference||'').match(/Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1];
+  // Muwatta Arabic-reference numbering (e.g. 1527) differs from the source's
+  // USC-MSA chapter-local number (e.g. 25). Curated supplements use the
+  // published Arabic reference, so match that exact number before any ordinal fallback.
+  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\\s+reference\\s*:?\\s*Book\\s+\\d+\\s*,?\\s*Hadith\\s+(\\d+)/i)||[])[1]||'';
+  const publishedArabicReferenceKey=publishedArabicReferenceId?chapterId+':'+String(Number(publishedArabicReferenceId)):'';
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
   const idKeys=[...new Set(ids.map(id=>chapterId+':'+id))];
@@ -2612,7 +2617,6 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   // Some source rows carry the published Arabic reference (e.g. 957/958)
   // while the curated supplement uses the app's compact chapter ordinal (20:239/240).
   // Resolve that mismatch only through a unique cross-reference entry in this same chapter.
-  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\s+reference\s*:?\s*(\d+)/i)||[])[1]||'';
   const publishedReferenceMatches=publishedArabicReferenceId?Object.entries(crossReferences)
    .filter(([candidate,refs])=>candidate.startsWith(chapterId+':')&&Array.isArray(refs)
     &&refs.some(ref=>new RegExp('Arabic\\s+reference\\s*:?\\s*'+publishedArabicReferenceId+'\\b','i').test(String(ref)))
@@ -2628,11 +2632,11 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
    &&typeof entries[referenceKey]==='string'&&entries[referenceKey].trim()
    &&typeof importantNotes[referenceKey]==='string'&&importantNotes[referenceKey].trim()
    ?referenceKey:'';
-  const noteCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,bookReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  const noteCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,publishedArabicReferenceKey,orderedFallbackKey,bookReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
   const noteKey=noteCandidates.find(candidate=>typeof importantNotes[candidate]==='string'&&importantNotes[candidate].trim())||'';
   const curatedNote=noteKey?importantNotes[noteKey]:'';
   if(typeof curatedNote==='string'&&curatedNote.trim()){h.note=curatedNote;h._muwattaNoteKey=noteKey;notesApplied++;}else{delete h._muwattaNoteKey;}
-  const translationCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,orderedFallbackKey,bookReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
+  const translationCandidates=[exactArabicKey,trustedReferenceKey,publishedReferenceKey,publishedArabicReferenceKey,orderedFallbackKey,bookReferenceKey,...(!hadArabicInput?idKeys:[])].filter(Boolean);
   const translationKey=translationCandidates.find(candidate=>typeof entries[candidate]==='string'&&entries[candidate].trim())||'';
   const translation=translationKey?entries[translationKey]:'';
   if(typeof translation==='string'&&translation.trim()){
