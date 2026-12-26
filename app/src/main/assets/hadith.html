@@ -2815,8 +2815,9 @@ async function ensureMuwattaNotesForRows(rows){
   if(arabicKey)h._muwattaArabicKey=arabicKey;else delete h._muwattaArabicKey;
   const hududKeyCandidates=[publishedArabicKey,publishedBookKey,exactArabicKey,trustedReferenceKey,...(!h.ar?keys:[])].filter(Boolean);
   const hududOrdinalKey=chapter==='41'?hududCanonicalKeys[ordinal-1]||'':'';
-  const hududNoteKey=[hududOrdinalKey,...hududKeyCandidates].find(key=>key&&typeof notes[key]==='string'&&notes[key].trim())||'';
-  const translationKey=[hududOrdinalKey,...hududKeyCandidates].find(key=>key&&typeof translations[key]==='string'&&translations[key].trim())||'';
+  // Prefer the exact Arabic-matn identity. The displayed/global row ordinal can be offset by preceding source rows and must never override a verified Arabic match.
+  const hududNoteKey=[exactArabicKey,trustedReferenceKey,...hududKeyCandidates,hududOrdinalKey].filter((key,index,array)=>key&&array.indexOf(key)===index).find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
+  const translationKey=[exactArabicKey,trustedReferenceKey,...hududKeyCandidates,hududOrdinalKey].filter((key,index,array)=>key&&array.indexOf(key)===index).find(key=>typeof translations[key]==='string'&&translations[key].trim())||'';
   if(found){h.note=found;applied++;}
   if(hududNoteKey){h.note=notes[hududNoteKey];h._muwattaNoteKey=hududNoteKey;applied++;}
   if(translationKey){h.bn=translations[translationKey].trim();h.bnTranslationType='independent-draft';}
