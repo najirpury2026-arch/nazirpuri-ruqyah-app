@@ -2262,7 +2262,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  if(supplementFailures)console.warn('কিছু সম্পূরক হাদীস-নোট ডাউনলোড হয়নি:',supplementFailures);
  // Load Hudud last, after parallel supplements, so stale cached/legacy maps can never
  // overwrite the verified Arabic-reference numbering and its matching translation/full notes.
- const hududCanonicalUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-canonical.json?v=hududCanonicalAll35_20261226c';
+ const hududCanonicalUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-canonical.json?v=hududCanonicalAll35_20261226d';
  const hududCanonical=await fetchFreshMuwattaNotes(hududCanonicalUrl);
  const expectedHududKeys=Array.from({length:37},(_,i)=>'41:'+(1500+i)).filter(key=>key!=='41:1519'&&key!=='41:1528');
  const completeHudud=expectedHududKeys.every(key=>
@@ -2739,7 +2739,7 @@ async function ensureMuwattaNotesForRows(rows){
  // Always use the same canonical Hudud dataset in the chapter-level recovery path.
  // This prevents older shifted supplements from overwriting the corrected 35-entry mapping.
  const hududSupplementUrls=[
-  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-canonical.json?v=hududCanonicalAll35_20261226c'
+  'https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-hudud-canonical.json?v=hududCanonicalAll35_20261226d'
  ];
  // Use the Android-aware shared fetcher so the reader has native async download,
  // persistent cache, CDN mirror and browser fallback.
