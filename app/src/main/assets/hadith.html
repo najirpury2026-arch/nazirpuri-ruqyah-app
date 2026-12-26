@@ -2816,8 +2816,10 @@ async function ensureMuwattaNotesForRows(rows){
   const hududKeyCandidates=[publishedArabicKey,publishedBookKey,exactArabicKey,trustedReferenceKey,...(!h.ar?keys:[])].filter(Boolean);
   const hududOrdinalKey=chapter==='41'?hududCanonicalKeys[ordinal-1]||'':'';
   // Prefer the exact Arabic-matn identity. The displayed/global row ordinal can be offset by preceding source rows and must never override a verified Arabic match.
-  const hududNoteKey=[exactArabicKey,trustedReferenceKey,...hududKeyCandidates,hududOrdinalKey].filter((key,index,array)=>key&&array.indexOf(key)===index).find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
-  const translationKey=[exactArabicKey,trustedReferenceKey,...hududKeyCandidates,hududOrdinalKey].filter((key,index,array)=>key&&array.indexOf(key)===index).find(key=>typeof translations[key]==='string'&&translations[key].trim())||'';
+  // Hudud uses a distinct app numbering range (1525–1559) from the source corpus (1500–1536). Its verified chapter-order key must win over upstream/global IDs, which can point at a different narration.
+  const hududCandidates=[hududOrdinalKey,exactArabicKey,trustedReferenceKey,...hududKeyCandidates].filter((key,index,array)=>key&&array.indexOf(key)===index);
+  const hududNoteKey=hududCandidates.find(key=>typeof notes[key]==='string'&&notes[key].trim())||'';
+  const translationKey=hududCandidates.find(key=>typeof translations[key]==='string'&&translations[key].trim())||'';
   if(found){h.note=found;applied++;}
   if(hududNoteKey){h.note=notes[hududNoteKey];h._muwattaNoteKey=hududNoteKey;applied++;}
   if(translationKey){h.bn=translations[translationKey].trim();h.bnTranslationType='independent-draft';}
