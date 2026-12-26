@@ -2,65 +2,57 @@
   "book": "موطأ الإمام مالك — كتاب الحدود",
   "translationLanguage": "bn",
   "scope": "chapter-introduction-only",
-  "range": "Book 41 in the app's current reference mapping; individual narration count and global numbering remain under edition-by-edition verification",
+  "range": "Book 41 (كتاب الحدود), app reference range 1500–1536; numbering is tied to the selected Yahya al-Laythi-based online index and must be checked against each Arabic matn.",
   "updatedAt": "2026-12-26",
-  "progress": "কিতাবুল-হুদুদের সূচি-তথ্য আরও নির্দিষ্ট করা হয়েছে: ১১ পরিচ্ছেদ, ৩৭টি সূচিভুক্ত বর্ণনা, ১৫৪৬–১৫৮২। অ্যাপে নিরাপদ অধ্যয়নের জন্য স্বীকারোক্তি, অভিযোগ-প্রমাণ, বিচারিক কর্তৃত্ব, অধিকার ও বর্ণনার স্তরভিত্তিক বিষয়মানচিত্র যুক্ত হয়েছে। পৃথক আরবি মূল পাঠের সঙ্গে রেফারেন্স মিল না হওয়া পর্যন্ত বর্ণনা-ভিত্তিক অনুবাদ যোগ করা হয়নি।",
+  "progress": "নম্বর-যাচাই সংশোধন: অ্যাপের Book 41 / কিতাবুল হুদুদ-এর কার্যকর রেফারেন্স-সীমা ১৫০০–১৫৩৬। ১৫৪৬–১৫৮২-কে এই অ্যাপের মূল নম্বর হিসেবে দেখানো হবে না; সেটি ভিন্ন সূচি/সংস্করণের রেফারেন্স হতে পারে। বিদ্যমান অনুবাদ-ফুলনোটের সঙ্গে মূল আরবি পাঠ মিলিয়ে ঘাটতি পূরণের কাজ চলমান।",
   "chapterIntroductions": {
     "41": "### কিতাবুল-হুদুদ (كتاب الحدود)\nঅ্যাপের বর্তমান সূচিতে অধ্যায়টি ৪১ নম্বর কিতাব হিসেবে দেখানো হয়েছে। তবে মুয়াত্তার বিভিন্ন বর্ণনা ও মুদ্রিত/ডিজিটাল সংস্করণে কিতাবের ক্রম, বর্ণনার সংখ্যা এবং ধারাবাহিক নম্বর এক নয়। কোনো কোনো সূচিতে একই অধ্যায়ের একটি বর্ণনার রেফারেন্স ১৫১১, অন্য সংস্করণে ১৫৫৫; আবার অন্য ৪৬-কিতাবের বিন্যাসে হুদুদ ৪৩তম কিতাব হিসেবে এসেছে। তাই এগুলোকে একই নম্বর-ব্যবস্থা ধরে নেওয়া যাবে না।\n\n### বর্ণনার পরিচয়\nএ অধ্যায়ে বর্ণনার ধরন—মারফূ‘, মওকূফ, মাকতূ‘, মুরসাল, বালাগ এবং ইমাম মালিকের নিজস্ব ফিকহি বক্তব্য—আলাদা করে চিহ্নিত করতে হবে। একই অধ্যায়ে থাকা মানেই প্রতিটি বক্তব্য নবী ﷺ-এর হাদীস নয়।\n\n### আলোচনার মূলনীতি\nএটি প্রাচীন ফিকহি গ্রন্থের ঐতিহাসিক ও শিক্ষামূলক অধ্যয়ন। আলোচনায় ন্যায়বিচার, প্রমাণের নির্ভরযোগ্যতা, বিচারিক কর্তৃত্ব, অধিকার ও মানবমর্যাদার নীতি প্রাধান্য পাবে। বিচ্ছিন্ন বর্ণনা থেকে কোনো ব্যক্তি বা গোষ্ঠী নিজে শাস্তি প্রয়োগের অধিকার পায় না।\n\n### পাঠ-সতর্কতা\nএখানে শাস্তি কার্যকর করার পদ্ধতি বা সহিংসতার বিবরণ দেওয়া হবে না। প্রতিটি পাঠের অনুবাদ ও ফুলনোট যোগ করার আগে নির্বাচিত মূল আরবি সংস্করণ, পূর্ণ পাঠ, বর্ণনার স্তর এবং একই পাঠের বিকল্প রেফারেন্স মিলিয়ে যাচাই করতে হবে।\n\n### সংস্করণ ও নম্বর যাচাই\nঅ্যাপে একটি নির্দিষ্ট মূল সংস্করণকে ভিত্তি করতে হবে। অন্য সংস্করণের নম্বর কেবল তখনই ক্রস-রেফারেন্স হিসেবে দেখানো যাবে, যখন আরবি পাঠ মিলিয়ে একই বর্ণনা নিশ্চিত হয়। পূর্ণ আরবি পাঠের সঙ্গে মিল না হওয়া পর্যন্ত মোট বর্ণনার সংখ্যা চূড়ান্ত বলা হবে না।\n\n### পাঠসংখ্যার সংস্করণভেদ\nবিভিন্ন ডিজিটাল সূচিতে এই কিতাবের পাঠসংখ্যা এক নয়—একটি সূচিতে ৩৩টি, অন্যটিতে ৩৭টি; আর বশশার আওয়াদ মা‘রূফের ১৯৯৭ সালের নির্দিষ্ট সংস্করণে ১১ অধ্যায়ে ৬৭টি নম্বরযুক্ত পাঠ রয়েছে। এগুলোকে একই সংস্করণের গণনা হিসেবে দেখানো যাবে না। প্রতিটি পাঠের আরবি শুরু, সনদ ও পূর্ণ পাঠ মিলিয়ে তবেই সমতুল্যতা নির্ধারণ করতে হবে।\n\n### অধ্যয়নের নিরাপদ বিষয়ভিত্তিক মানচিত্র\nএই কিতাবের পাঠগুলো অধ্যয়নের সময় স্বীকারোক্তি ও বক্তব্যের মূল্যায়ন, অভিযোগ ও অপবাদ, সাক্ষ্য-প্রমাণ, বিচারিক কর্তৃত্ব, ন্যায়বিচার, সম্পদ ও অধিকার সংরক্ষণ এবং বর্ণনার স্তর আলাদা করে দেখা হবে। কোনো ব্যক্তির একক অভিযোগ বা অনুমানকে প্রমাণের বিকল্প ধরা যাবে না; বিচারিক সিদ্ধান্তকে ব্যক্তিগত প্রতিশোধ বা ব্যক্তিগত আইন-প্রয়োগের অনুমতি হিসেবেও উপস্থাপন করা যাবে না।"
   },
   "sourceAudit": {
     "chapterTitle": "كتاب الحدود",
     "appBookLabel": 41,
-    "numberingStatus": "cross-edition mapping unresolved",
-    "countStatus": "not finalized",
+    "numberingStatus": "app working numbering identified as 1500–1536; verify row-by-row against Arabic base text",
+    "countStatus": "37-number span (1500–1536) identified; exact count and row alignment require checking every Arabic record",
     "observedDifferences": [
       {
-        "source": "Sunnah.com / online Book 41 indexing",
-        "observation": "Book 41 is labelled Hudud; one indexed report is shown as global reference 1511."
+        "source": "Sunnah.com — Muwatta Malik, Book 41 (Hudud)",
+        "observation": "Book 41 is indexed as Hudud; its report pages use the 1500-series numbering. This is the closest working reference for the app's existing 1505–1533 records."
       },
       {
-        "source": "HadithBD Islamic Foundation indexing",
-        "observation": "Hudud is labelled section 41; a corresponding indexed report is shown with reference 1555."
+        "source": "Safha — Muwatta Malik, Book 41, Arabic and Bangla index",
+        "observation": "Displays Book 41 entries in the 1500–1536 range; individual matn must still be matched before using any number as a definitive cross-reference."
       },
       {
-        "source": "A separate 46-book Yahya al-Laythi contents listing",
-        "observation": "Hudud is listed as Book 43, with a different global numbering span and count."
+        "source": "Islamtics — Muwatta Malik, Book 41",
+        "observation": "Its index reports 37 records. Treat this as an index count, not independent proof that every record matches the app's Arabic base text."
       },
       {
-        "source": "Islam Museum — Bashshar Awwad Ma'ruf 1997 edition, Yahya al-Laythi transmission",
-        "observation": "This specific edition lists Hudud as Book 27, with 67 numbered texts (2374–2440) across 11 chapters; these are edition-local numbers and must not be copied into the app's Book 41 numbering."
+        "source": "HadithBD Islamic Foundation section 41",
+        "observation": "A separate index presents references 1546–1582. These numbers conflict with the app's 1500-series mapping and must not be inserted into app keys unless the complete Arabic matn and chain are matched."
       },
       {
-        "source": "Jawami' al-Kalim online Book 41 index",
-        "observation": "The index currently reports 33 hadith entries for Hudud; this count is index-specific and has not been reconciled against the app's selected Arabic base text."
-      },
-      {
-        "source": "Islamtics online Book 41 index",
-        "observation": "The index currently reports 37 records; this count differs from other online indexes and should not be treated as the app's final count."
-      },
-      {
-        "source": "HadithBD — Muwatta Malik (Islamic Foundation), Section 41 Hudud",
-        "observation": "The section index currently lists 37 entries numbered 1546–1582. This is an index-specific working reference range only; the repository does not yet contain the matching Book 41 Arabic rows needed to verify each item against the app's selected base text."
+        "source": "Bashshar Awwad Ma'ruf 1997 edition",
+        "observation": "A separately numbered edition lists Hudud as Book 27 with 67 numbered texts (2374–2440) across 11 chapters; edition-local numbering only."
       }
     ],
-    "editorialDecision": "Do not transfer book numbers, hadith numbers, or total counts between editions without matching the complete Arabic text. The HadithBD Islamic Foundation index provides a working cross-reference of 37 entries numbered 1546–1582, but this is not yet verified against the app's selected Arabic base text. The app will retain its chosen source's actual Arabic sequence and identify other references only as cross-references. A separately documented Bashshar Awwad Ma'ruf 1997 edition may be cited as Book 27 / 67 texts / 2374–2440 / 11 chapters, but only as an edition-specific comparison, not as the app's primary numbering. Online index counts of 33 and 37 are recorded as separate index observations only; they are not proof of missing or extra narrations until each Arabic matn and chain is compared.",
-    "status": "chapter index metadata and safe thematic study map added; individual Arabic matn matching and translation remain pending",
+    "editorialDecision": "Use Book 41 / 1500–1536 as the app's working numbering because the existing app data and multiple Book 41 indexes use the 1500-series. Do not substitute 1546–1582 or the 2374–2440 numbering from other editions. For each row, match the complete Arabic matn and chain before confirming its number, translation, or grading. Distinguish marfu', mawquf, maqtu', mursal, balagh, and Malik's own legal commentary. Keep the discussion historical and educational, centered on evidentiary principles, rights, and judicial authority; do not provide practical directions for carrying out punishments.",
+    "status": "working numbering corrected to 1500–1536; existing translation and note rows need row-by-row Arabic alignment; missing rows tracked separately",
     "workingReferenceMap": {
-      "source": "HadithBD Islamic Foundation Section 41 index",
+      "source": "Book 41 / Hudud indexes (cross-checked against existing app data)",
       "section": "كتاب الحدود",
       "count": 37,
-      "firstReference": 1546,
-      "lastReference": 1582,
-      "use": "cross-reference only; do not populate app hadith records until each complete Arabic matn and chain is matched",
-      "verificationStatus": "index range verified; app Arabic text alignment pending"
+      "firstReference": 1500,
+      "lastReference": 1536,
+      "use": "working app reference range; confirm each row by full Arabic matn and chain",
+      "verificationStatus": "range corrected; individual row alignment remains in progress"
     },
     "indexDetails": {
-      "source": "HadithBD — Muwatta Malik (Islamic Foundation), Section 41",
+      "source": "Book 41 / Hudud online indexes",
       "chapterCount": 11,
       "entryCount": 37,
-      "referenceRange": "1546–1582",
-      "verifiedAs": "published index metadata",
-      "notVerifiedAs": "a one-to-one match with the app's currently selected Arabic base-text rows"
+      "referenceRange": "1500–1536",
+      "verifiedAs": "working reference range shown by Book 41 indexes and app data",
+      "notVerifiedAs": "final one-to-one match for every Arabic base-text row"
     },
     "safeStudyMap": [
       {
@@ -83,7 +75,23 @@
         "theme": "বর্ণনার ধরন ও ফিকহি সিদ্ধান্ত",
         "studyFocus": "মারফূ‘, মওকূফ, মাকতূ‘, মুরসাল, বালাগ এবং ইমাম মালিকের নিজস্ব বক্তব্য পৃথক করা; সরাসরি বর্ণনা ও ফকীহের ইস্তিনবাত আলাদা রাখা।"
       }
-    ]
+    ],
+    "missingRows": {
+      "identifiedMissingKeys": [
+        "41:1500",
+        "41:1501",
+        "41:1502",
+        "41:1503",
+        "41:1504",
+        "41:1522",
+        "41:1523",
+        "41:1524",
+        "41:1534",
+        "41:1535",
+        "41:1536"
+      ],
+      "note": "These keys were not present in the currently inspected translation JSON chunks. Do not create translations until each exact Arabic matn and chain is retrieved and matched."
+    }
   },
   "sourceLinks": {
     "islamicFoundationIndex": "https://www.hadithbd.com/hadith/muwatta-malik/section/41",
