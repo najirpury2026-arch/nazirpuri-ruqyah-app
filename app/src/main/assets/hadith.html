@@ -2578,7 +2578,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
   // Muwatta Arabic-reference numbering (e.g. 1527) differs from the source's
   // USC-MSA chapter-local number (e.g. 25). Curated supplements use the
   // published Arabic reference, so match that exact number before any ordinal fallback.
-  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\\s+reference\\s*:?\\s*Book\\s+\\d+\\s*,?\\s*Hadith\\s+(\\d+)/i)||[])[1]||'';
+  const publishedArabicReferenceId=(String(h.reference||'').match(/Arabic\s+reference\s*:?\s*Book\s+\d+\s*,?\s*Hadith\s+(\d+)/i)||[])[1]||'';
   const publishedArabicReferenceKey=publishedArabicReferenceId?chapterId+':'+String(Number(publishedArabicReferenceId)):'';
   const sourceIds=[h.local_id,h.hadith_id].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='').map(v=>String(Number(v)));
   const ids=[...new Set([referenceHadithId,...sourceIds,String(ordinal)].filter(v=>v!==undefined&&v!==null&&String(v).trim()!==''))];
