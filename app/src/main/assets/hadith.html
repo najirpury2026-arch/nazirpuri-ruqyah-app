@@ -2119,7 +2119,10 @@ async function loadTopicDirectoryBook(book,onProgress){
      // Exclude editorial continuation notes that have neither Arabic matn nor an Arabic hadith reference (for example, '(with regards to above)'). Keep genuine numbered narrations even if their Arabic field is missing, so no text is fabricated and the Bengali source can still be reviewed.
      const hasArabicReference=/Arabic reference\\s*:/i.test(ref);
      const isUnnumberedEditorialNote=book.id==='muwatta'&&!h.ar.trim()&&!hasArabicReference;
-     if(!isUnnumberedEditorialNote&&(h.ar||h.en||h.local_id)){rows.push(h);chapterRows.push(h);}
+     // Muwatta source files include Arabic باب headings as rows. They are chapter labels,
+     // not narrations, so exclude them before global numbering and chapter-range calculation.
+     const isMuwattaChapterHeading=book.id==='muwatta'&&/^باب(?:\\s|$)/u.test(h.ar.trim());
+     if(!isUnnumberedEditorialNote&&!isMuwattaChapterHeading&&(h.ar||h.en||h.local_id)){rows.push(h);chapterRows.push(h);}
     });
     if(chapterRows.length){
      const ids=chapterRows.map(h=>h.local_id);
