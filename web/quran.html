@@ -127,8 +127,8 @@ html,body{background:#edf4fb;color:#344b48}
 
 @media(max-width:420px){#nq-reader{padding:4px 5px 110px!important}.nq-imdadia-reader{padding-left:0!important;padding-right:0!important}.nq-imdadia-caption{font-size:14px!important;padding:7px 8px!important}.nq-imdadia-nav button,.nq-imdadia-switch button{font-size:13px!important;padding:7px 9px!important;}}
 /* Prevent Quran glyphs/diacritics at line ends from being clipped in Android WebView. */
-/* Indo-Pak DigitalKhatt text needs a font with matching Arabic shaping and extended marks. Keep NooreHuda as the app default; use Android's Noto Naskh Arabic for this script to avoid isolated/broken final forms. */
-.nq-arabic.nq-indopak{font-family:'Noto Naskh Arabic','Noto Sans Arabic',NooreHuda,serif!important;font-feature-settings:normal!important;font-variant-ligatures:normal!important;font-kerning:auto!important;letter-spacing:normal!important;word-break:normal!important;overflow-wrap:normal!important;}
+/* Match the Android app: use the selected Quran font for Indo-Pak text, not the browser's system Noto fallback. */
+.nq-arabic.nq-indopak{font-family:var(--nq-arabic-font,NooreHuda),serif!important;font-feature-settings:normal!important;font-variant-ligatures:normal!important;font-kerning:auto!important;letter-spacing:normal!important;word-break:normal!important;overflow-wrap:normal!important;}
 
 .nq-arabic{display:block!important;max-width:100%!important;overflow:visible!important;line-height:2.4!important;padding:.08em .28em .24em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}.nq-arabic .nq-ayah-medallion{margin-inline:.18em!important;flex-shrink:0!important}
 .nq-hafizi-lines{grid-template-rows:repeat(15,minmax(2.45em,auto))!important;overflow:visible!important}
