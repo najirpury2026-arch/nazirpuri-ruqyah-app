@@ -983,7 +983,7 @@ function renderSurahView(which){
    var words=(bv&&bv.words||[]).filter(function(w){return w.char_type_name!=='end'&&w.char_type!=='end'});
    if(!words.length)return '<article class="nq-card" data-nq-ayah="'+aid+'"><b>শব্দে শব্দে অর্থ — আয়াত নং - '+bn(aid)+'</b><p>এই আয়াতের শব্দার্থ বর্তমানে পাওয়া যাচ্ছে না।</p></article>';
    return '<article class="nq-card" data-nq-ayah="'+aid+'"><b>শব্দে শব্দে অর্থ — আয়াত নং - '+bn(aid)+'</b><div class="nq-word-grid">'+words.map(function(w,i){
-    var ar=w.text_indopak||w.text_indopak_nastaleeq||w.text_uthmani||w.text||'';
+    var ar=w.text_indopak_nastaleeq||w.text_indopak||w.text_uthmani||w.text||'';
     var bt=w.translation&&typeof w.translation==='object'?(w.translation.text||w.translation.name||''):w.translation||'';
     return '<span class="nq-word"><strong>'+esc(ar)+'</strong><small>'+esc(bt||'বাংলা অর্থ নেই')+'</small><small class="nq-word-ur" lang="ur" dir="rtl">'+esc(uw[i]||'اردو معنی دستیاب نہیں')+'</small></span>';
    }).join('')+'</div></article>';
