@@ -2161,31 +2161,40 @@ let curatedMuwattaArabicEntries=(window.__NAZIRPURI_MUWATTA_ARABIC__&&typeof win
 let curatedMuwattaChapterIntroductions={};
 let curatedMuwattaLoadPromise=null;
 async function fetchFreshMuwattaNotes(url){
- // Versioned URLs are immutable snapshots. Prefer the first-download native cache
- // so the complete Muwatta corpus remains available immediately on later offline visits.
- if(window.AndroidHadith){
-  try{
-   const saved=AndroidHadith.getCachedJson(url);
-   if(saved){
-    const cached=JSON.parse(String(saved).replace(/^\\uFEFF/,''));
-    if(cached&&typeof cached==='object'&&cached.importantNotes&&Object.keys(cached.importantNotes).length)return cached;
-   }
-  }catch(cacheReadError){}
- }
- const freshUrl=url+'&refresh='+encodeURIComponent('notes-20261224h');
+ // Network-first: on every Muwatta refresh/reopen, request the latest GitHub JSON.
+ // Use a unique request URL so the Android native cache cannot return an older snapshot.
+ const freshUrl=url+'&refresh='+encodeURIComponent('muwatta-notes-'+Date.now());
  try{
-  const response=await fetch(freshUrl,{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=JSON.parse(String(await response.text()).replace(/^\\uFEFF/,''));
- if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object')throw new Error('টিকা-সূত্র ডেটার কাঠামো সঠিক নয়');
-  if(!Object.keys(data.importantNotes).length)throw new Error('মূল ফুলনোটের তালিকা খালি এসেছে');
+  let data=null;
+  try{
+   const response=await fetch(freshUrl,{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   data=JSON.parse(String(await response.text()).replace(/^\\uFEFF/,''));
+  }catch(webError){
+   // Native fallback also receives the unique URL, forcing a network lookup
+   // instead of reading the older cached URL.
+   data=await fetchHadithJson(freshUrl);
+  }
+  if(!data||typeof data!=='object'||!data.importantNotes||typeof data.importantNotes!=='object'||!Object.keys(data.importantNotes).length){
+   throw new Error('টিকা-সূত্র ডেটার কাঠামো সঠিক নয় বা তালিকা খালি');
+  }
   if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data));}catch(cacheError){}}
   return data;
  }catch(freshError){
-  // Offline fallback: use previously downloaded data only when the network is unavailable.
-  let cached=null;
-  try{cached=await fetchHadithJson(url);}catch(cacheError){}
-  if(cached&&typeof cached==='object'&&cached.importantNotes&&Object.keys(cached.importantNotes).length)return cached;
+  // Offline only: fall back to the last successfully downloaded snapshot.
+  try{
+   if(window.AndroidHadith){
+    const saved=AndroidHadith.getCachedJson(url);
+    if(saved){
+     const cached=JSON.parse(String(saved).replace(/^\\uFEFF/,''));
+     if(cached&&typeof cached==='object'&&cached.importantNotes&&Object.keys(cached.importantNotes).length)return cached;
+    }
+   }
+  }catch(cacheReadError){}
+  try{
+   const cached=await fetchHadithJson(url);
+   if(cached&&typeof cached==='object'&&cached.importantNotes&&Object.keys(cached.importantNotes).length)return cached;
+  }catch(cacheError){}
   const bundled=window.__NAZIRPURI_MUWATTA_NOTES__;
   if(bundled&&typeof bundled==='object'&&Object.keys(bundled).length)return {importantNotes:bundled,arabicEntries:window.__NAZIRPURI_MUWATTA_ARABIC__||{}};
   throw freshError;
