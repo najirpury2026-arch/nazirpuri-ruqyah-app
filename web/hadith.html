@@ -5108,6 +5108,9 @@ function footnoteTextHtml(value){
   // Present every Muwatta full note in the same five reader-facing sections.
   // Existing section bodies are moved intact; source-only headings are omitted.
   const buckets={main:[],word:[],madhhab:[],scholars:[],learning:[]};
+  // Keep any introductory text before the first recognized source heading inside section 1,
+  // so no unlabelled paragraph appears above the five canonical headings.
+  if(prefix.trim())buckets.main.push(prefix.trim());
   const classifyMuwattaSection=title=>{
    const t=String(title||'').replace(/\s+/gu,' ').trim();
    if(/সূত্র|রেফারেন্স|সমান্তরাল/u.test(t))return null;
@@ -5143,7 +5146,7 @@ function footnoteTextHtml(value){
    const content=body||'<div class="note-line note-paragraph" dir="ltr" lang="bn">এই শিরোনামে পৃথক আলোচনা এই বর্ণনার সংরক্ষিত ফুলনোটে নেই।</div>';
    return '<section class="note-section"><div dir="ltr" lang="bn" class="note-section-heading '+cls+'">'+serial+'. '+label+'</div>'+content+'</section>';
   }).join('');
-  return prefix+rebuilt;
+  return rebuilt;
  }
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
  const ordered=groups.map((item,index)=>{
