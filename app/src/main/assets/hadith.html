@@ -5151,9 +5151,9 @@ function footnoteTextHtml(value){
   const groups=[[],[],[],[],[]];
   let activeGroup=0;
   const cleanLabel=value=>String(value||'')
-   .replace(/[\\u200B-\\u200D\\uFEFF]/g,'')
-   .replace(/^[০-৯0-9]+[.)।]\\s*/u,'')
-   .replace(/[:：]+$/u,'').trim().replace(/\\s+/gu,' ');
+   .replace(/[\u200B-\u200D\uFEFF]/g,'')
+   .replace(/^[০-৯0-9]+[.)।]\s*/u,'')
+   .replace(/[:：]+$/u,'').trim().replace(/\s+/gu,' ');
   const classifyLabel=value=>{
    const v=cleanLabel(value);
    if(/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য|বিষয়বস্তু|বিষয়বস্তু|বর্ণনার পরিচয়(?: ও সনদ)?|বর্ণনার ধরন|ঘটনার ধারাবাহিকতা|পাঠের স্তর|বিষয়ভিত্তিক ব্যাখ্যা|শানে নুযুল|প্রেক্ষাপট|গুরুত্বপূর্ণ টিকা)$/u.test(v))return 0;
@@ -5167,8 +5167,8 @@ function footnoteTextHtml(value){
   for(const rawLine of lines){
    const line=String(rawLine||'').trim();
    if(!line)continue;
-   const numbered=line.match(/^(?:[০-৯0-9]+[.)।]\\s*)?(.+?)\\s*[:：]\\s*(.*)$/u);
-   const bare=line.match(/^(?:[০-৯0-9]+[.)।]\\s*)?(.+?)\\s*[:：]?$/u);
+   const numbered=line.match(/^(?:[০-৯0-9]+[.)।]\s*)?(.+?)\s*[:：]\s*(.*)$/u);
+   const bare=line.match(/^(?:[০-৯0-9]+[.)।]\s*)?(.+?)\s*[:：]?$/u);
    const label=numbered?cleanLabel(numbered[1]):(bare?cleanLabel(bare[1]):'');
    const target=label?classifyLabel(label):-1;
    if(target>=0){
