@@ -2000,6 +2000,39 @@ window.__hadithNativeFetchResult=function(id,json,error){
  delete window.__hadithNativeFetchCallbacks[id];
  callback(json,error);
 };
+// Persistent browser-side JSON cache for Hadith chapters and supplements.
+// Android builds additionally use AndroidHadith's native on-device cache.
+let hadithJsonCacheDbPromise=null;
+function openHadithJsonCacheDb(){
+ if(!window.indexedDB)return Promise.resolve(null);
+ if(hadithJsonCacheDbPromise)return hadithJsonCacheDbPromise;
+ hadithJsonCacheDbPromise=new Promise(resolve=>{
+  try{
+   const request=indexedDB.open('nazirpuri-hadith-json-cache',1);
+   request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('json'))request.result.createObjectStore('json',{keyPath:'url'});};
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>resolve(null);
+  }catch(error){resolve(null)}
+ });
+ return hadithJsonCacheDbPromise;
+}
+async function readHadithJsonCache(url){
+ const db=await openHadithJsonCacheDb();if(!db)return null;
+ return new Promise(resolve=>{
+  try{const request=db.transaction('json','readonly').objectStore('json').get(String(url));
+   request.onsuccess=()=>{try{resolve(request.result?JSON.parse(request.result.data):null)}catch(error){resolve(null)}};
+   request.onerror=()=>resolve(null);
+  }catch(error){resolve(null)}
+ });
+}
+async function writeHadithJsonCache(url,data){
+ const db=await openHadithJsonCacheDb();if(!db)return;
+ await new Promise(resolve=>{
+  try{const tx=db.transaction('json','readwrite');tx.objectStore('json').put({url:String(url),data:JSON.stringify(data),savedAt:Date.now()});
+   tx.oncomplete=()=>resolve();tx.onerror=()=>resolve();tx.onabort=()=>resolve();
+  }catch(error){resolve()}
+ });
+}
 async function fetchHadithJsonUncached(url){
  // Read an existing local cache first; this is a quick disk lookup.
  if(window.AndroidHadith){
@@ -2026,6 +2059,8 @@ async function fetchHadithJsonUncached(url){
    }
   }
  }
+ const browserCached=await readHadithJsonCache(url);
+ if(browserCached&&typeof browserCached==='object')return browserCached;
  const candidates=[url];
  // Muwatta chapters use a pinned GitHub raw URL. Try jsDelivr as its mirror,
  // then the raw URL; the general Hadith API CDN also keeps its raw fallback.
@@ -2050,6 +2085,7 @@ async function fetchHadithJsonUncached(url){
     const data=JSON.parse(String(responseText).replace(/^\\uFEFF/,''));
     if(data==null||(typeof data!=='object'))throw new Error('ডেটার ফরম্যাট সঠিক নয়');
     if(window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data))}catch(e){}}
+    await writeHadithJsonCache(url,data);
     return data;
    }catch(error){
     lastError=error;
@@ -5250,12 +5286,11 @@ async function loadHadith(n){
   if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);
   const chapterRows=datasetRows.filter(h=>String(h.chapterId||h.chapter?.chapter_number||1)===chapterKey);
   let muwattaNoteLoadError='';
-  if(chapterBookId==='muwatta'){
-   try{await ensureMuwattaNotesForRows(chapterRows);}
-   catch(noteError){muwattaNoteLoadError=String(noteError&&noteError.message||noteError);}
-  }
-  // Check after every asynchronous boundary, before touching reader visibility.
-  if(token!==hadithLoadToken||!current||current.id!==chapterBookId||String(selectedChapter||'')!==chapterKey||hadithPageMode!=='reader')return;
+  // Start note hydration without blocking the reader's first paint.
+  const muwattaNoteLoadPromise=chapterBookId==='muwatta'
+   ?ensureMuwattaNotesForRows(chapterRows).catch(noteError=>{muwattaNoteLoadError=String(noteError&&noteError.message||noteError);return null;})
+   :Promise.resolve(null);
+  // No asynchronous wait before rendering the selected Hadith reader.
   if(!chapterRows.length){
    $('hadiths').classList.remove('hidden');
    $('hadiths').innerHTML='<div class="detail"><button class="go" id="localHadithBack">‹ অধ্যায়ে ফিরুন</button></div><div class="status">এই অধ্যায়ের সংরক্ষিত হাদীসের তালিকা পাওয়া যায়নি। অধ্যায়টি আবার খুলুন।</div>';
@@ -5295,7 +5330,14 @@ async function loadHadith(n){
   };
   $('localHadithSearchBtn').onclick=runSearch;
   $('localHadithSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
-  renderAll();return;
+  renderAll();
+  if(chapterBookId==='muwatta')muwattaNoteLoadPromise.then(()=>{
+   if(token!==hadithLoadToken||!current||current.id!==chapterBookId||String(selectedChapter||'')!==chapterKey||hadithPageMode!=='reader')return;
+   renderAll();
+   const status=$('moreStatus');
+   if(status)status.textContent=muwattaNoteLoadError?'ফুলনোট লোডে সমস্যা: '+muwattaNoteLoadError:'বাংলা অনুবাদ ও ফুলনোট প্রস্তুত।';
+  });
+  return;
  }
  hadithPageMode='reader';if(window.AndroidHadith)AndroidHadith.setReaderOpen(true);if(!history.state||!history.state.nazirHadithReader){history.pushState({nazirHadithReader:true},'', '#hadith-'+selectedChapter+'-'+n);}const [a,b]=parseRange(metaData[selectedChapter]?.hadis_range);chapterHadithEnd=b;hadithLoadToken++;hadithBatchBusy=false;nextHadithNumber=Number(n);$('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');$('hadiths').innerHTML='<div class="detail"><button class="go" id="hadithBack" type="button">‹ অধ্যায়ে ফিরুন</button><div class="dtitle" style="margin-top:14px">হাদীস '+bn(n)+' থেকে এই অধ্যায়ের শেষ পর্যন্ত</div></div><div id="hadithList"></div><div class="status" id="moreStatus">হাদীসগুলো লোড হচ্ছে…</div>';$('hadithBack').onclick=()=>restoreHadithChapterPosition();window.scrollTo({top:0,behavior:'instant'});await loadAllFollowingHadiths(hadithLoadToken)}
 window.addEventListener('popstate',function(){if(!$('hadithList')||!$('hadithList').isConnected)return;hadithLoadToken++;hadithBatchBusy=false;restoreHadithChapterPosition();});
@@ -5400,37 +5442,16 @@ function updateHadithOfflineUi(message,complete,failures){
  const mb=(globalHadithCorpus.size*2450/1048576).toFixed(2);
  if(count)count.textContent=bn(globalHadithCorpus.size)+'টি হাদীসের তথ্য · আনুমানিক '+mb+' MB সংরক্ষিত'+(failures?' · '+bn(failures)+'টি অংশ অসম্পূর্ণ':'');
 }
-// Restore the saved offline corpus first. Only show download progress when data is
-// missing or incomplete; completed offline data must not be downloaded on every entry.
+// Restore only what is already saved. Do not download every Hadith book on entry:
+// chapter files and supplements are cached when the reader actually needs them.
 setTimeout(async()=>{
  const panel=$('hadithOfflineProgress');
- let previouslyCompleted=false;try{previouslyCompleted=localStorage.getItem('nazir-hadith-corpus-v1-complete')==='1'||Number(localStorage.getItem('nazir-hadith-corpus-v1-count')||0)>0}catch(e){}
- // Keep the progress panel hidden on entry after a successful offline save.
- if(previouslyCompleted&&panel)panel.style.display='none';
  try{
   await restoreGlobalHadithCorpus();
-  if(globalHadithCorpusComplete){
-   if(panel)panel.style.display='none';
-   return;
-  }
-  if(panel)panel.style.display='block';
-  loadGlobalHadithCorpus(message=>{
-   updateHadithOfflineUi('হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message,false);
-  }).then(result=>{
-   const message=result.failures
-    ?'ডাউনলোড আংশিক হয়েছে। ইন্টারনেট চালু রেখে পরে আবার চেষ্টা করুন।'
-    :'আলহামদুলিল্লাহ! হাদীস বিভাগের উপলব্ধ সব ডেটা ফোনে সংরক্ষিত হয়েছে।';
-   updateHadithOfflineUi(message,!result.failures,result.failures);
-   if(!result.failures&&panel)panel.style.display='none';
-  }).catch(()=>{
-   updateHadithOfflineUi('হাদীসের ডেটা ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',false,1);
-  });
- }catch(e){
-  if(panel)panel.style.display='block';
-  loadGlobalHadithCorpus(message=>updateHadithOfflineUi('হাদীসের কিতাবগুলো ফোনে সংরক্ষণ হচ্ছে… '+message,false)).catch(()=>{
-   updateHadithOfflineUi('হাদীসের ডেটা ডাউনলোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',false,1);
-  });
- }
+  if(panel)panel.style.display='none';
+  const label=$('hadithOfflineMessage');
+  if(label)label.textContent='প্রথমবার অধ্যায় খুললে ডেটা সংরক্ষিত হবে; পরে ইন্টারনেট ছাড়াই পড়তে পারবেন।';
+ }catch(error){if(panel)panel.style.display='none';}
 },120);
 // Android system Back: dismiss the keyboard first, then preserve the
 // Hadith reader -> chapter -> book -> catalogue navigation handler above.
