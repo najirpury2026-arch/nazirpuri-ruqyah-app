@@ -2271,6 +2271,7 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  ,"https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-early-01-a.json?v=fiveHeadingEarly20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-early-01-b.json?v=fiveHeadingEarly20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-early-01-a.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-early-01-b.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-zakat-janazah-b.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-late-16-17-a.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-zakat-b.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-fasting-a.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-hajj-a.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-hajj-c2.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-family-a.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-talaq-b.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-transactions-a.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-final-books-a.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-last-base-gaps.json?v=fiveHeadings20261229a","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-family-c.json?v=fiveHeadings20261229b","https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/muwatta-five-heading-hajj-b2.json?v=fiveHeadings20261229b"];
  const supplementFields=['entries','arabicEntries','titles','crossReferences','importantNotes','chapterIntroductions'];
  let supplementCursor=0,supplementFailures=0;
+ const supplementResults=new Array(supplementUrls.length);
  const mergeSupplement=extra=>{
   if(!extra||typeof extra!=='object')return;
   for(const field of supplementFields){
@@ -2281,12 +2282,14 @@ async function loadCuratedMuwattaBanglaTranslations(rows){
  };
  const supplementWorker=async()=>{
   while(supplementCursor<supplementUrls.length){
-   const url=supplementUrls[supplementCursor++];
-   try{mergeSupplement(await fetchFreshMuwattaNotes(url));}
+   const index=supplementCursor++,url=supplementUrls[index];
+   try{supplementResults[index]=await fetchFreshMuwattaNotes(url);}
    catch(error){supplementFailures++;}
   }
  };
  await Promise.all(Array.from({length:Math.min(6,supplementUrls.length)},()=>supplementWorker()));
+ // Merge in declared order after parallel downloads so later verified overrides always win.
+ for(const extra of supplementResults)mergeSupplement(extra);
  if(supplementFailures)console.warn('কিছু সম্পূরক হাদীস-নোট ডাউনলোড হয়নি:',supplementFailures);
  // Load Hudud last, after parallel supplements, so stale cached/legacy maps can never
  // overwrite the verified Arabic-reference numbering and its matching translation/full notes.
