@@ -5076,7 +5076,17 @@ function footnoteTextHtml(value){
  // section's own content (including following sub-points) attached to its heading.
  const sectionPattern=/<section class="note-section">[\s\S]*?<\/section>/gu;
  const matches=[...rendered.matchAll(sectionPattern)];
- if(matches.length<2)return rendered;
+ if(matches.length===0){
+  if(current&&current.id==='muwatta'){
+   const labels=[['হাদীসের মূল বক্তব্য','note-heading-main'],['শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা','note-heading-wordmeaning'],['চার মাযহাবের মতামত','note-heading-madhhab'],['মুহাদ্দিসীনে কেরামের মতামত','note-heading-scholars'],['আমল ও শিক্ষা','note-heading-learning']];
+   return labels.map((item,index)=>{
+    const serial=String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
+    const body=index===0?rendered:'<div class="note-line note-paragraph" dir="ltr" lang="bn">এই শিরোনামে পৃথক আলোচনা এই বর্ণনার সংরক্ষিত ফুলনোটে নেই।</div>';
+    return '<section class="note-section"><div dir="ltr" lang="bn" class="note-section-heading '+item[1]+'">'+serial+'. '+item[0]+'</div>'+body+'</section>';
+   }).join('');
+  }
+  return rendered;
+ }
  const prefix=rendered.slice(0,matches[0].index);
  const groups=matches.map((match,index)=>{
   const start=match.index;
