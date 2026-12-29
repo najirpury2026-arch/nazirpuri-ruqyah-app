@@ -5119,14 +5119,20 @@ function footnoteTextHtml(value){
  // Only the five agreed headings may become numbered sections; all other labels remain prose.
  if(current&&current.id==='muwatta'){
   const repaired=[];
-  const label=v=>String(v||'').replace(/[\\u200B-\\u200D\\uFEFF]/g,'').replace(/^[০-৯0-9]+[.)।]\\s*/u,'').replace(/[:：]+$/u,'').trim().replace(/\\s+/gu,' ');
+  const label=v=>String(v||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/^[০-৯0-9]+[.)।]\s*/u,'').replace(/[:：]+$/u,'').trim().replace(/\s+/gu,' ');
   for(let k=0;k<lines.length;k++){
    const a=label(lines[k]),b=label(lines[k+1]),c=label(lines[k+2]),d=label(lines[k+3]);
-   if(a==='শব্দের অর্থ'&&b==='বা'&&c==='সংক্ষিপ্ত'&&d==='ব্যাখ্যা'){repaired.push('শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা:');k+=3;continue;}
-   if(a==='শব্দের অর্থ বা সংক্ষিপ্ত'&&b==='ব্যাখ্যা'){repaired.push('শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা:');k++;continue;}
+   if(a==='শব্দের অর্থ'&&b==='বা'&&c==='সংক্ষিপ্ত'&&d==='ব্যাখ্যা'){repaired.push('শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা:');k+=3;continue;}
+   if((a==='শব্দের অর্থ বা সংক্ষিপ্ত'||a==='শব্দার্থ ও সংক্ষিপ্ত')&&b==='ব্যাখ্যা'){repaired.push('শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা:');k++;continue;}
    if(a==='চার মাযহাবের'&&b==='মতামত'){repaired.push('চার মাযহাবের মতামত:');k++;continue;}
+   if(a==='চার'&&b==='মাযহাবের'&&c==='মতামত'){repaired.push('চার মাযহাবের মতামত:');k+=2;continue;}
    if(a==='মুহাদ্দিসীনে কেরামের'&&b==='মতামত'){repaired.push('মুহাদ্দিসীনে কেরামের মতামত:');k++;continue;}
+   if(a==='মুহাদ্দিসীনে'&&b==='কেরামের'&&c==='মতামত'){repaired.push('মুহাদ্দিসীনে কেরামের মতামত:');k+=2;continue;}
+   if(a==='হাদীসের মূল'&&b==='বক্তব্য'){repaired.push('হাদীসের মূল বক্তব্য:');k++;continue;}
+   if(a==='হাদীসের'&&b==='মূল'&&c==='বক্তব্য'){repaired.push('হাদীসের মূল বক্তব্য:');k+=2;continue;}
    if(a==='আমল'&&b==='ও'&&c==='শিক্ষা'){repaired.push('আমল ও শিক্ষা:');k+=2;continue;}
+   if(a==='আমল ও'&&b==='শিক্ষা'){repaired.push('আমল ও শিক্ষা:');k++;continue;}
+   if(a==='শিক্ষা ও'&&b==='আমল'){repaired.push('আমল ও শিক্ষা:');k++;continue;}
    repaired.push(lines[k]);
   }
   lines.splice(0,lines.length,...repaired);
@@ -5190,11 +5196,11 @@ function footnoteTextHtml(value){
    let canonicalMuwattaTitle='';
    if(current&&current.id==='muwatta'){
     const compact=detectedTitle.replace(/\\s+/gu,' ').trim();
-    if(/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য)$/u.test(compact))canonicalMuwattaTitle='হাদীসের মূল বক্তব্য';
-    else if(/^(?:শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের অর্থ)$/u.test(compact))canonicalMuwattaTitle='শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা';
-    else if(/^(?:চার মাযহাবের মতামত|চার মাযহাবের দৃষ্টিভঙ্গি)$/u.test(compact))canonicalMuwattaTitle='চার মাযহাবের মতামত';
-    else if(/^(?:মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম)$/u.test(compact))canonicalMuwattaTitle='মুহাদ্দিসীনে কেরামের মতামত';
-    else if(/^(?:আমল ও শিক্ষা|শিক্ষা ও আমল|আমলগত শিক্ষা|আমাদের শিক্ষা ও করণীয়)$/u.test(compact))canonicalMuwattaTitle='আমল ও শিক্ষা';
+    if(/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য|বর্ণনার ধরন|বর্ণনার পরিচয়(?: ও সনদ)?|বিষয়বস্তু)$/u.test(compact))canonicalMuwattaTitle='হাদীসের মূল বক্তব্য';
+    else if(/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের অর্থ|শব্দের ব্যাখ্যা|গুরুত্বপূর্ণ শব্দ ও ভাষারীতি|শব্দে শব্দে মর্ম|আরবি বাক্যের ব্যাখ্যা)$/u.test(compact))canonicalMuwattaTitle='শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা';
+    else if(/^(?:চার মাযহাবের মতামত|চার মাযহাবের দৃষ্টিভঙ্গি|হানাফি মাযহাব|মালিকি মাযহাব|শাফেয়ি মাযহাব|হাম্বলি মাযহাব|অন্যান্য মাযহাব|ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|হানাফি অগ্রাধিকার ও তুলনামূলক আলোচনা)$/u.test(compact))canonicalMuwattaTitle='চার মাযহাবের মতামত';
+    else if(/^(?:মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম|মুহাদ্দিস|বর্ণনার পরিচয় ও সনদ|সমর্থক হাদীস|দলিল ও সমান্তরাল সূত্র|সূত্র|রেফারেন্স|ফুলনোট ও অন্যান্য সূত্র)$/u.test(compact))canonicalMuwattaTitle='মুহাদ্দিসীনে কেরামের মতামত';
+    else if(/^(?:আমল ও শিক্ষা|শিক্ষা ও আমল|আমলগত শিক্ষা|আমাদের শিক্ষা ও করণীয়|আমল|শিক্ষা|করণীয়|করণীয়|ফজিলত|উপকারিতা|সারকথা|উপসংহার|গুরুত্বপূর্ণ টিকা)$/u.test(compact))canonicalMuwattaTitle='আমল ও শিক্ষা';
     // No other label (including a bare "মতামত", "ব্যাখ্যা", or a madhhab name)
     // is allowed to create a sixth numbered section in Muwatta notes.
     if(!canonicalMuwattaTitle){
@@ -5249,9 +5255,38 @@ function footnoteTextHtml(value){
   return {block,priority,index};
  });
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
- const ordered=groups.map((item,index)=>{
+ // Several legacy subheadings may map to the same one of the five canonical
+ // sections. Merge their bodies so no repeated numbered heading is displayed.
+ const canonicalTitles=['','হাদীসের মূল বক্তব্য','শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা','চার মাযহাবের মতামত','মুহাদ্দিসীনে কেরামের মতামত','আমল ও শিক্ষা'];
+ const mergedGroups=[];
+ const mergedByKey=new Map();
+ for(const item of groups){
+  const key=(current&&current.id==='muwatta'&&item.priority>=1&&item.priority<=5)
+   ?'muwatta-'+item.priority
+   :'other-'+item.index;
+  const headingMarkup=(item.block.match(/<div[^>]*class="note-section-heading[^"]*"[^>]*>[\s\S]*?<\/div>/u)||[])[0]||'';
+  const body=item.block
+   .replace(/^<section class="note-section">/u,'')
+   .replace(/<div[^>]*class="note-section-heading[^"]*"[^>]*>[\s\S]*?<\/div>/u,'')
+   .replace(/<\/section>\s*$/u,'');
+  if(mergedByKey.has(key)){
+   mergedByKey.get(key).bodies.push(body);
+  }else{
+   const entry={priority:item.priority,index:item.index,key,headingMarkup,bodies:[body],title:(current&&current.id==='muwatta'&&item.priority>=1&&item.priority<=5)?canonicalTitles[item.priority]:''};
+   mergedByKey.set(key,entry);
+   mergedGroups.push(entry);
+  }
+ }
+ mergedGroups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
+ const ordered=mergedGroups.map((item,index)=>{
   const serial=String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
-  return item.block.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\s*/u,'$1'+serial+'. ');
+  let headingMarkup=item.headingMarkup;
+  if(item.title){
+   headingMarkup=headingMarkup.replace(/>([\s\S]*?)<\/div>$/u,'>'+serial+'. '+item.title+'</div>');
+  }else{
+   headingMarkup=headingMarkup.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\s*/u,'$1'+serial+'. ');
+  }
+  return '<section class="note-section">'+headingMarkup+item.bodies.join('')+'</section>';
  }).join('');
  return prefix+ordered;
 }
