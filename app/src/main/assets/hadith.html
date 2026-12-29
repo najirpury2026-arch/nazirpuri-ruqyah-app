@@ -4852,6 +4852,15 @@ function footnoteTextHtml(value){
  clean=clean.replace(/দলিল[\s\u200B]+ও[\s\u200B]+সমান্তরাল[\s\u200B]+সূত্র/gu,'দলিল ও সমান্তরাল সূত্র');
  clean=clean.replace(/হাদীসের[\s\u200B]+মূল[\s\u200B]+বক্তব্য/gu,'হাদীসের মূল বক্তব্য');
  clean=clean.replace(/আমল[\s\u200B]+ও[\s\u200B]+শিক্ষা/gu,'আমল ও শিক্ষা');
+ // Normalize duplicated and wrapped Muwatta canonical headings before parsing.
+ // Remove the repeated suffix that produced:
+ // "শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা ও সংক্ষিপ্ত ব্যাখ্যা".
+ clean=clean.replace(/(^|\\n)[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?শব্দের[ \\t]*অর্থ[ \\t]+বা[ \\t]+সংক্ষিপ্ত[ \\t]+ব্যাখ্যা[ \\t]+ও[ \\t]+সংক্ষিপ্ত[ \\t]+ব্যাখ্যা(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা');
+ clean=clean.replace(/(^|\\n)[ \\t]*শব্দের[ \\t]*অর্থ[ \\t]+বা[ \\t]+সংক্ষিপ্ত[ \\t]+ব্যাখ্যা[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?ও[ \\t]+সংক্ষিপ্ত[ \\t]+ব্যাখ্যা(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা');
+ // Join the two remaining canonical headings even when the source puts their
+ // final word on a separate line (and optionally gives that fragment a number).
+ clean=clean.replace(/(^|\\n)[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?চার[ \\t]+মাযহাবের[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?মতামত(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1চার মাযহাবের মতামত');
+ clean=clean.replace(/(^|\\n)[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?মুহাদ্দিসীনে[ \\t]+কেরামের[ \\t]*\\n[ \\t]*(?:[০-৯0-9]+[.)।][ \\t]*)?মতামত(?=[ \\t]*[:：]?[ \\t]*(?:\\n|$))/gu,'$1মুহাদ্দিসীনে কেরামের মতামত');
  // Join numbered section titles even when editors split every word onto separate lines.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*(ফিকহি)\s*(ব্যাখ্যা)/gu,'$1 $2 $3');
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*(দলিল)\s*(ও)\s*(সমান্তরাল)\s*(সূত্র)/gu,'$1 $2 $3 $4 $5');
