@@ -5099,7 +5099,7 @@ function footnoteTextHtml(value){
   // Existing section bodies are moved intact; source-only headings are omitted.
   const buckets={main:[],word:[],madhhab:[],scholars:[],learning:[]};
   const classifyMuwattaSection=title=>{
-   const t=String(title||'').replace(/\\s+/gu,' ').trim();
+   const t=String(title||'').replace(/\s+/gu,' ').trim();
    if(/সূত্র|রেফারেন্স|সমান্তরাল/u.test(t))return null;
    if(/শব্দ|আরবি বাক্য|ভাষারীতি/u.test(t))return 'word';
    if(/মুহাদ্দিস|সনদ|বর্ণনার ধরন|রাবী|রাবি|গ্রেড|তাহকীক|মারফূ|মুরসাল|মওকুফ|মাকতূ/u.test(t))return 'scholars';
@@ -5108,14 +5108,14 @@ function footnoteTextHtml(value){
    return 'main';
   };
   for(const item of groups){
-   const heading=(item.block.match(/class="note-section-heading[^"]*"[^>]*>([\\s\\S]*?)<\\/div>/u)||[])[1]||'';
-   const title=heading.replace(/<[^>]*>/g,'').replace(/^[০-৯0-9]+[.)।]\\s*/u,'').trim();
+   const heading=(item.block.match(/class="note-section-heading[^"]*"[^>]*>([\s\S]*?)<\/div>/u)||[])[1]||'';
+   const title=heading.replace(/<[^>]*>/g,'').replace(/^[০-৯0-9]+[.)।]\s*/u,'').trim();
    const bucket=classifyMuwattaSection(title);
    if(bucket){
     const body=item.block
      .replace(/<section class="note-section">/u,'')
-     .replace(/<div[^>]*class="note-section-heading[^"]*"[^>]*>[\\s\\S]*?<\\/div>/u,'')
-     .replace(/<\\/section>\\s*$/u,'').trim();
+     .replace(/<div[^>]*class="note-section-heading[^"]*"[^>]*>[\s\S]*?<\/div>/u,'')
+     .replace(/<\/section>\s*$/u,'').trim();
     if(body)buckets[bucket].push(body);
    }
   }
