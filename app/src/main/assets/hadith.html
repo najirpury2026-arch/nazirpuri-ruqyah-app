@@ -5315,17 +5315,13 @@ function footnoteTextHtml(value){
   else if(/চার মাযহাবের মতামত|চার মাযহাবের দৃষ্টিভঙ্গি/u.test(title))priority=3;
   else if(/মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম|মুহাদ্দিস/u.test(title))priority=4;
   else if(/আমল ও শিক্ষা|আমলগত শিক্ষা|আমাদের শিক্ষা/u.test(title))priority=5;
-  else if(/বর্ণনার ধরন|বর্ণনার পরিচয়/u.test(title))priority=6;
-  else if(/ঘটনার ধারাবাহিকতা|বিষয়ভিত্তিক ব্যাখ্যা|পাঠের স্তর/u.test(title))priority=7;
-  else if(/কুরআনের/u.test(title))priority=8;
-  else if(/ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|হানাফি/u.test(title))priority=9;
-  else if(/সমর্থক হাদীস|দলিল ও সমান্তরাল|ফুলনোট ও অন্যান্য সূত্র/u.test(title))priority=10;
+  else priority=5; // Fold any legacy extra section into the fifth canonical section; never show a sixth heading.
   return {block,priority,index};
  });
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
  // Several legacy subheadings may map to the same one of the five canonical
  // sections. Merge their bodies so no repeated numbered heading is displayed.
- const canonicalTitles=['','হাদীসের মূল বক্তব্য','শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা','চার মাযহাবের মতামত','মুহাদ্দিসীনে কেরামের মতামত','আমল ও শিক্ষা'];
+ const canonicalTitles=['','হাদীসের মূল বক্তব্য','শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা','চার মাযহাবের মতামত','মুহাদ্দিসীনে কেরামের মতামত','আমল ও শিক্ষা'];
  const mergedGroups=[];
  const mergedByKey=new Map();
  for(const item of groups){
@@ -6206,17 +6202,13 @@ body.in-reader .hadith .footnote .note-pair .note-ar{
   else if(/চার মাযহাবের মতামত|চার মাযহাবের দৃষ্টিভঙ্গি/u.test(title))priority=3;
   else if(/মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম|মুহাদ্দিস/u.test(title))priority=4;
   else if(/আমল ও শিক্ষা|আমলগত শিক্ষা|আমাদের শিক্ষা/u.test(title))priority=5;
-  else if(/বর্ণনার ধরন|বর্ণনার পরিচয়/u.test(title))priority=6;
-  else if(/ঘটনার ধারাবাহিকতা|বিষয়ভিত্তিক ব্যাখ্যা|পাঠের স্তর/u.test(title))priority=7;
-  else if(/কুরআনের/u.test(title))priority=8;
-  else if(/ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|হানাফি/u.test(title))priority=9;
-  else if(/সমর্থক হাদীস|দলিল ও সমান্তরাল|ফুলনোট ও অন্যান্য সূত্র/u.test(title))priority=10;
+  else priority=5; // Fold any legacy extra section into the fifth canonical section; never show a sixth heading.
   return {block,priority,index};
  });
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
  // Several legacy subheadings may map to the same one of the five canonical
  // sections. Merge their bodies so no repeated numbered heading is displayed.
- const canonicalTitles=['','হাদীসের মূল বক্তব্য','শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা','চার মাযহাবের মতামত','মুহাদ্দিসীনে কেরামের মতামত','আমল ও শিক্ষা'];
+ const canonicalTitles=['','হাদীসের মূল বক্তব্য','শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা','চার মাযহাবের মতামত','মুহাদ্দিসীনে কেরামের মতামত','আমল ও শিক্ষা'];
  const mergedGroups=[];
  const mergedByKey=new Map();
  for(const item of groups){
