@@ -4794,6 +4794,10 @@ function highlightHadithSearchText(value){
  if(plain)out.push(esc(plain));
  return out.join('');
 }
+function isMuwattaNoteContext(){
+ const book=current||{};
+ return /muwatta|malik|মুয়াত্তা|موطأ/i.test([book.id||'',book.bn||'',book.ar||'',book.topicDir||'',book.name||'',book.title||'',book.englishName||''].join(' '));
+}
 function footnoteTextHtml(value){
  // Preserve bold HTML section titles before the general HTML cleaner strips their tags.
  // Saved Muwatta notes commonly store each topic as <b>১. শিরোনাম:</b>.
@@ -4825,7 +4829,7 @@ function footnoteTextHtml(value){
  // Remove the complete parallel-source subsection from every Muwatta prayer-chapter
  // note here, after HTML and escaped line breaks have been normalized. This shared
  // formatter also covers locally rendered note cards that bypass hadithCard().
- if(current&&current.id==='muwatta'){
+ if(isMuwattaNoteContext()){
   const lines=clean.split('\n');
   const kept=[];
   let removingParallel=false;
@@ -5124,7 +5128,7 @@ function footnoteTextHtml(value){
  lines.splice(0,lines.length,...joinedSplitHeadingLines);
  // Muwatta: reliably join split headings even when each fragment carries an old serial.
  // Only the five agreed headings may become numbered sections; all other labels remain prose.
- if(current&&current.id==='muwatta'){
+ if(isMuwattaNoteContext()){
   const repaired=[];
   const label=v=>String(v||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/^[০-৯0-9]+[.)।]\s*/u,'').replace(/[:：]+$/u,'').trim().replace(/\s+/gu,' ');
   for(let k=0;k<lines.length;k++){
@@ -5147,7 +5151,7 @@ function footnoteTextHtml(value){
  // Rebuild every Muwatta full note into the same five ordered main sections.
  // Existing source labels are routed into the closest agreed section; their prose is
  // preserved, while legacy headings such as "বর্ণনার ধরন" are not shown as headings.
- if(current&&current.id==='muwatta'){
+ if(isMuwattaNoteContext()){
   const groups=[[],[],[],[],[]];
   let activeGroup=0;
   const cleanLabel=value=>String(value||'')
@@ -5257,7 +5261,7 @@ function footnoteTextHtml(value){
   if(heading){
    const detectedTitle=heading[1].trim().replace(/^[০-৯0-9]+[.)।]\\s*/u,'').trim();
    let canonicalMuwattaTitle='';
-   if(current&&current.id==='muwatta'){
+   if(isMuwattaNoteContext()){
     const compact=detectedTitle.replace(/\s+/gu,' ').trim();
     if(/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য|বর্ণনার ধরন|বর্ণনার পরিচয়(?: ও সনদ)?|ঘটনার ধারাবাহিকতা|পাঠের স্তর|বিষয়ভিত্তিক ব্যাখ্যা|শানে নুযুল|প্রেক্ষাপট|বিষয়বস্তু)$/u.test(compact))canonicalMuwattaTitle='হাদীসের মূল বক্তব্য';
     else if(/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের অর্থ|শব্দের ব্যাখ্যা|গুরুত্বপূর্ণ শব্দ ও ভাষারীতি|শব্দে শব্দে মর্ম|আরবি বাক্যের ব্যাখ্যা)$/u.test(compact))canonicalMuwattaTitle='শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা';
@@ -6144,7 +6148,7 @@ body.in-reader .hadith .footnote .note-pair .note-ar{
   if(heading){
    const detectedTitle=heading[1].trim().replace(/^[০-৯0-9]+[.)।]\\s*/u,'').trim();
    let canonicalMuwattaTitle='';
-   if(current&&current.id==='muwatta'){
+   if(isMuwattaNoteContext()){
     const compact=detectedTitle.replace(/\s+/gu,' ').trim();
     if(/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য|বর্ণনার ধরন|বর্ণনার পরিচয়(?: ও সনদ)?|ঘটনার ধারাবাহিকতা|পাঠের স্তর|বিষয়ভিত্তিক ব্যাখ্যা|শানে নুযুল|প্রেক্ষাপট|বিষয়বস্তু)$/u.test(compact))canonicalMuwattaTitle='হাদীসের মূল বক্তব্য';
     else if(/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের অর্থ|শব্দের ব্যাখ্যা|গুরুত্বপূর্ণ শব্দ ও ভাষারীতি|শব্দে শব্দে মর্ম|আরবি বাক্যের ব্যাখ্যা)$/u.test(compact))canonicalMuwattaTitle='শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা';
