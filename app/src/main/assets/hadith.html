@@ -5175,7 +5175,7 @@ function footnoteTextHtml(value){
     activeGroup=target;
     const detail=numbered?(numbered[2]||'').trim():'';
     // Keep madhhab names as subordinate labels inside section three.
-    if(target===2&&isSchoolLabel(label))groups[2].push(label+':');
+    if(target===2&&(isSchoolLabel(label)||label==='অন্যান্য মাযহাব'))groups[2].push(label+':');
     else if(target===3&&/^(?:সতর্কতা|সাবধানতা|দলিল-সংক্রান্ত সতর্কতা)$/u.test(label))groups[3].push('সতর্কতা:');
     if(detail)groups[target].push(detail);
     continue;
@@ -5250,8 +5250,10 @@ function footnoteTextHtml(value){
    continue;
   }
   const madhhabSubheading=line.match(/^(হানাফি|মালিকি|শাফেয়ি|শাফিঈ|হাম্বলি) মাযহাব[:：]?$/u);
-  if(current&&current.id==='muwatta'&&madhhabSubheading){
-   addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;"><strong>'+esc(madhhabSubheading[1]+' মাযহাব:')+'</strong></div>');
+  const otherMadhhabSubheading=/^অন্যান্য মাযহাব[:：]?$/u.test(line);
+  if(current&&current.id==='muwatta'&&(madhhabSubheading||otherMadhhabSubheading)){
+   const subheadingText=madhhabSubheading?(madhhabSubheading[1]+' মাযহাব:'):'অন্যান্য মাযহাব:';
+   addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;"><strong>'+esc(subheadingText)+'</strong></div>');
    continue;
   }
   const heading=line.match(new RegExp('^((?:[০-৯0-9]+[.)।]\\s*)?'+titleSource+')(?:\\s*[:：]\\s*(.*))?\\s*
