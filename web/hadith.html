@@ -5094,10 +5094,51 @@ function footnoteTextHtml(value){
   else if(/আমাদের শিক্ষা|আমলগত শিক্ষা|আমল ও শিক্ষা/u.test(title))priority=10;
   return {block,priority,index};
  });
+ if(current&&current.id==='muwatta'){
+  // Present every Muwatta full note in the same five reader-facing sections.
+  // Existing section bodies are moved intact; source-only headings are omitted.
+  const buckets={main:[],word:[],madhhab:[],scholars:[],learning:[]};
+  const classifyMuwattaSection=title=>{
+   const t=String(title||'').replace(/\\s+/gu,' ').trim();
+   if(/সূত্র|রেফারেন্স|সমান্তরাল/u.test(t))return null;
+   if(/শব্দ|আরবি বাক্য|ভাষারীতি/u.test(t))return 'word';
+   if(/মুহাদ্দিস|সনদ|বর্ণনার ধরন|রাবী|রাবি|গ্রেড|তাহকীক|মারফূ|মুরসাল|মওকুফ|মাকতূ/u.test(t))return 'scholars';
+   if(/মাযহাব|ফিকহ|মাসআলা|বিধান|হানাফি|শাফেয়ি|মালিকি|হাম্বলি|আইনি|ফতোয়া/u.test(t))return 'madhhab';
+   if(/আমল|শিক্ষা|করণীয়|করণীয়|সতর্কতা|প্রয়োগের সীমা|ফজিলত|উপকারিতা|উপসংহার|সারকথা/u.test(t))return 'learning';
+   return 'main';
+  };
+  for(const item of groups){
+   const heading=(item.block.match(/class="note-section-heading[^"]*"[^>]*>([\\s\\S]*?)<\\/div>/u)||[])[1]||'';
+   const title=heading.replace(/<[^>]*>/g,'').replace(/^[০-৯0-9]+[.)।]\\s*/u,'').trim();
+   const bucket=classifyMuwattaSection(title);
+   if(bucket){
+    const body=item.block
+     .replace(/<section class="note-section">/u,'')
+     .replace(/<div[^>]*class="note-section-heading[^"]*"[^>]*>[\\s\\S]*?<\\/div>/u,'')
+     .replace(/<\\/section>\\s*$/u,'').trim();
+    if(body)buckets[bucket].push(body);
+   }
+  }
+  const specs=[
+   ['main','হাদীসের মূল বক্তব্য','note-heading-main'],
+   ['word','শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা','note-heading-wordmeaning'],
+   ['madhhab','চার মাযহাবের মতামত','note-heading-madhhab'],
+   ['scholars','মুহাদ্দিসীনে কেরামের মতামত','note-heading-scholars'],
+   ['learning','আমল ও শিক্ষা','note-heading-learning']
+  ];
+  const rebuilt=specs.map((spec,index)=>{
+   const [key,label,cls]=spec;
+   const serial=String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
+   const body=buckets[key].join('<div class="note-section-divider" aria-hidden="true"></div>');
+   const content=body||'<div class="note-line note-paragraph" dir="ltr" lang="bn">এই শিরোনামে পৃথক আলোচনা এই বর্ণনার সংরক্ষিত ফুলনোটে নেই।</div>';
+   return '<section class="note-section"><div dir="ltr" lang="bn" class="note-section-heading '+cls+'">'+serial+'. '+label+'</div>'+content+'</section>';
+  }).join('');
+  return prefix+rebuilt;
+ }
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
  const ordered=groups.map((item,index)=>{
   const serial=String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
-  return item.block.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\s*/u,'$1'+serial+'. ');
+  return item.block.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\\s*/u,'$1'+serial+'. ');
  }).join('');
  return prefix+ordered;
 }
@@ -5887,3 +5928,16 @@ body.in-reader .hadith .footnote .note-pair .note-ar{
  text-align:right!important;
 }
 </style>
+\n<style id="muwatta-five-standard-headings-v1">
+body.muwatta-reader #hadiths .hadith .footnote-text .note-section-heading{
+ display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;
+ font-size:clamp(11px,3.45vw,15px)!important;line-height:1.65!important;
+ padding:8px 9px!important;margin:13px 0 7px!important;
+}
+body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-main{color:#174f86!important;background:#eaf3ff!important;border-left-color:#397fc0!important}
+body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-wordmeaning{color:#145f54!important;background:#e7f5ef!important;border-left-color:#27866f!important}
+body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-madhhab{color:#6c438e!important;background:#f4edfb!important;border-left-color:#9164b7!important}
+body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-scholars{color:#80521d!important;background:#fff4df!important;border-left-color:#c18a35!important}
+body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-learning{color:#176c68!important;background:#e7f5f3!important;border-left-color:#278d86!important}
+</style>\n
