@@ -1450,6 +1450,47 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar{
 }
 </style>
 
+
+<style id="fullnote-arabic-direction-final-v2">
+/* Arabic runs must read right-to-left even when embedded in Bengali sentences. */
+body.in-reader .hadith .footnote-text bdi.note-ar,
+body.in-reader .hadith .footnote-text .note-pair .note-ar {
+  display:inline-block!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  vertical-align:baseline!important;
+  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+}
+body.in-reader .hadith .footnote-text .note-ar-line {
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  direction:rtl!important;
+  unicode-bidi:embed!important;
+  text-align:right!important;
+  text-align-last:right!important;
+}
+body.in-reader .hadith .footnote-text .note-ar-line .note-ar {
+  display:inline-block!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  max-width:100%!important;
+}
+body.in-reader .hadith .footnote-text .note-line,
+body.in-reader .hadith .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote-text .note-subpoint-text {
+  direction:ltr!important;
+  unicode-bidi:plaintext!important;
+  writing-mode:horizontal-tb!important;
+}
+</style>
+
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
 <section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
