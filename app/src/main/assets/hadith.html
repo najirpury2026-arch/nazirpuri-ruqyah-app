@@ -3612,7 +3612,7 @@ async function selectChapter(k){
    if(current.id==='bukhari'){
     try{
      if(!curatedBukhariNoteLoadPromise){
-      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading68';
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading69';
       curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
        if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
        curatedBukhariNoteData=data;
@@ -6900,6 +6900,38 @@ body.in-reader .hadith .footnote-text .note-ar-line .note-ar {
   max-width:100%!important;
   margin-left:auto!important;
   margin-right:0!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+</style>
+
+<style id="bukhari-fullnote-arabic-right-align-v4">
+/* RTL text uses the right edge as its inline start; avoid flex-end in an RTL row. */
+body.in-reader .hadith .footnote .footnote-text .note-ar-line,
+body.in-reader .hadith .footnote-text .note-ar-line {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  writing-mode:horizontal-tb!important;
+  margin:7px 0 11px!important;
+  padding:2px 0!important;
+}
+body.in-reader .hadith .footnote .footnote-text .note-ar-line .note-ar,
+body.in-reader .hadith .footnote-text .note-ar-line .note-ar {
+  display:inline-block!important;
+  width:auto!important;
+  max-width:100%!important;
+  margin:0!important;
   direction:rtl!important;
   unicode-bidi:isolate!important;
   text-align:right!important;
