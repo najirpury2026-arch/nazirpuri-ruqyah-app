@@ -6783,3 +6783,23 @@ body.in-reader .hadith .hbn:not(.english-translation):not(.urdu-translation){
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="hadith-bengali-translation-true-justify-v2">
+/* Bengali hadith translations: align both paragraph edges, including the final line. */
+#hadiths .hadith .hbn:not(.english-translation):not(.urdu-translation),
+body.in-reader #hadiths .hadith .hbn:not(.english-translation):not(.urdu-translation),
+.hadith .hbn:not(.english-translation):not(.urdu-translation) {
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  direction:ltr!important;
+  unicode-bidi:plaintext!important;
+  text-align:justify!important;
+  text-align-last:justify!important;
+  -webkit-text-align-last:justify!important;
+  text-justify:inter-word!important;
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  hyphens:none!important;
+}
+</style>
