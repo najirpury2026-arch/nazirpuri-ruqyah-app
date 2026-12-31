@@ -1979,7 +1979,7 @@ let bukhariImanBabsData=null,bukhariImanBabsPromise=null;
 async function loadBukhariImanBabs(){
  if(bukhariImanBabsData)return bukhariImanBabsData;
  if(!bukhariImanBabsPromise){
-  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-iman-babs.json?v=bukhariImanBabs42v1';
+  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-iman-babs.json?v=bukhariImanBabs42v2';
   bukhariImanBabsPromise=(async()=>{
    let saved=null;
    if(window.AndroidHadith){try{const raw=AndroidHadith.getCachedJson(url);if(raw)saved=JSON.parse(raw)}catch(e){}}
