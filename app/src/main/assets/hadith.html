@@ -3612,7 +3612,7 @@ async function selectChapter(k){
    if(current.id==='bukhari'){
     try{
      if(!curatedBukhariNoteLoadPromise){
-      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading70';
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading71';
       curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
        if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
        curatedBukhariNoteData=data;
@@ -5090,7 +5090,7 @@ function footnoteTextHtml(value){
 
  // Split inline Bengali parenthesized sub-points so each marker starts a new line.
  clean=clean.replace(/[ \t]+(?=\([কখগঘঙচছজঝঞ]\)\s*)/gu,'\n');
- const renderInline=value=>String(value).split(/([\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]+(?:[\s\u00A0]+[\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]+)*)/gu).map(part=>!part?'':(/[\p{Script=Arabic}\u064B-\u065F\u0670\u06D6-\u06ED]/u.test(part)?'<bdi class="note-ar" lang="ar" dir="rtl" style="direction:rtl!important;unicode-bidi:isolate!important;display:inline!important;white-space:normal!important;">'+esc(part)+'</bdi>':esc(part))).join('');
+ const renderInline=value=>String(value).split(/((?:[\p{Script=Arabic}\p{M}\u0640\u0660-\u0669\u06F0-\u06F9\u060C\u061B\u061F\u066A-\u066D\u06D4()[\]]+)(?:[\s\u00A0]+(?:[\p{Script=Arabic}\p{M}\u0640\u0660-\u0669\u06F0-\u06F9\u060C\u061B\u061F\u066A-\u066D\u06D4()[\]]+))*)/gu).map(part=>!part?'':(/[\p{Script=Arabic}\p{M}\u0640]/u.test(part)?'<bdi class="note-ar" lang="ar" dir="rtl" style="direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;white-space:normal!important;text-align:right!important;">'+esc(part)+'</bdi>':esc(part))).join('');
  // Keep numbered Muwatta section titles together when the number and title were stored on separate source lines.
  clean=clean.replace(/([০-৯0-9]+[.)।])\s*\n\s*(?=(?:ফিকহি\s+ব্যাখ্যা|দলিল\s+ও\s+সমান্তরাল\s+সূত্র|আমল\s+ও\s+শিক্ষা)(?=\s|[:：]|$))/gu,'$1 ');
  const rawLines=clean.split(/\n+/).map(x=>x.trim()).filter(Boolean),lines=[],out=[];
@@ -5378,8 +5378,8 @@ function footnoteTextHtml(value){
   ];
   lines.splice(0,lines.length,...headings.flatMap((heading,index)=>[String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)])+'. '+heading+':',...(groups[index].length?groups[index]:[missingText[index]])]));
  }
- const isArabicLine=s=>/^[\p{Script=Arabic}\p{M}\u0640\s،؛,.!?()\[\]{}]+$/u.test(s)&&/[\p{Script=Arabic}]/u.test(s);
- const pair=(term,meaning)=>'<div class="note-pair" dir="ltr"><span class="note-ar" lang="ar" dir="rtl">'+esc(term.trim())+'</span><span class="note-equals">=</span><span class="note-bn" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;text-align-last:left!important;writing-mode:horizontal-tb!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(meaning.trim())+'</span></div>';
+ const isArabicLine=s=>/[\p{Script=Arabic}\p{M}\u0640]/u.test(s)&&!/[A-Za-z\u0980-\u09FF]/u.test(s);
+ const pair=(term,meaning)=>'<div class="note-pair" dir="rtl"><bdi class="note-ar" lang="ar" dir="rtl">'+esc(term.trim())+'</bdi><span class="note-equals">=</span><span class="note-bn" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;text-align-last:left!important;writing-mode:horizontal-tb!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(meaning.trim())+'</span></div>';
  const headingClass=title=>{
   const t=title.replace(/[০-৯0-9]+[.)।]\s*/u,'').trim();
   if(/হানাফি/u.test(t))return 'note-heading-hanafi';
@@ -5415,7 +5415,7 @@ function footnoteTextHtml(value){
    addContent(pair(line,meaning));i++;continue;
   }
   if(isArabicLine(line)){
-   addContent('<div class="note-ar-line" dir="rtl" lang="ar"><span class="note-ar" dir="rtl">'+esc(line)+'</span></div>');
+   addContent('<div class="note-ar-line" dir="rtl" lang="ar"><bdi class="note-ar" dir="rtl">'+esc(line)+'</bdi></div>');
    continue;
   }
   const inline=line.match(/^[‘’“”"']?([\p{Script=Arabic}\p{M}\u0640\s]+?)[‘’“”"']?\s+(?:(?:এখানে|অর্থ\s*[:：]?|=|—|–)\s*)(.+)$/u);
@@ -6071,6 +6071,67 @@ body.muwatta-reader #hadiths .hadith .note-ar-line {
   font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
 </style>
+
+<style id="fullnote-arabic-rtl-renderer-fix-v2">
+/* Final renderer-level fix: Arabic is an isolated RTL block, not merely an inline span. */
+body.in-reader .hadith .footnote-text .note-ar-line,
+body.in-reader .hadith .footnote .note-ar-line,
+body.in-reader .hadith .chapter-fullnote .note-ar-line {
+  display:block!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  writing-mode:horizontal-tb!important;
+}
+body.in-reader .hadith .footnote-text .note-ar-line > .note-ar,
+body.in-reader .hadith .footnote .note-ar-line > .note-ar,
+body.in-reader .hadith .chapter-fullnote .note-ar-line > .note-ar {
+  display:block!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  text-align:right!important;
+  text-align-last:right!important;
+  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+body.in-reader .hadith .footnote-text .note-pair,
+body.in-reader .hadith .footnote .note-pair,
+body.in-reader .hadith .chapter-fullnote .note-pair {
+  display:flex!important;
+  flex-direction:row!important;
+  direction:rtl!important;
+  justify-content:flex-start!important;
+  align-items:baseline!important;
+  width:100%!important;
+  text-align:right!important;
+}
+body.in-reader .hadith .footnote-text .note-pair > .note-ar,
+body.in-reader .hadith .footnote .note-pair > .note-ar,
+body.in-reader .hadith .chapter-fullnote .note-pair > .note-ar {
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  text-align:right!important;
+  flex:0 1 auto!important;
+  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+}
+body.in-reader .hadith .footnote-text bdi.note-ar,
+body.in-reader .hadith .footnote bdi.note-ar,
+body.in-reader .hadith .chapter-fullnote bdi.note-ar {
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+}
+</style>
+
 </body></html>
 
 
