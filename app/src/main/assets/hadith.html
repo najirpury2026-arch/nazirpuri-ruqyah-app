@@ -1975,6 +1975,28 @@ $('globalHadithQ').addEventListener('input',()=>{
 });let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
 const chapterApiCache={};
 let curatedBukhariNoteData=null;
+let bukhariImanBabsData=null,bukhariImanBabsPromise=null;
+async function loadBukhariImanBabs(){
+ if(bukhariImanBabsData)return bukhariImanBabsData;
+ if(!bukhariImanBabsPromise){
+  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-iman-babs.json?v=bukhariImanBabs42v1';
+  bukhariImanBabsPromise=(async()=>{
+   let saved=null;
+   if(window.AndroidHadith){try{const raw=AndroidHadith.getCachedJson(url);if(raw)saved=JSON.parse(raw)}catch(e){}}
+   const data=saved||await fetchHadithJson(url);
+   if(!data||!Array.isArray(data.items)||data.items.length!==42)throw new Error('কিতাবুল ঈমানের ৪২টি বাবের তালিকা সম্পূর্ণ পাওয়া যায়নি');
+   bukhariImanBabsData=data;
+   if(!saved&&window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data))}catch(e){}}
+   return data;
+  })().catch(error=>{bukhariImanBabsPromise=null;throw error;});
+ }
+ return bukhariImanBabsPromise;
+}
+function bukhariImanBabsMarkup(data){
+ if(!data||!Array.isArray(data.items))return '';
+ const items=data.items.map(item=>'<div style="padding:10px 9px;border-bottom:1px solid #d9e5e1"><div style="font-family:NoorehudaHadith,Noorehuda,serif;font-size:23px;line-height:1.9;text-align:center;direction:rtl;unicode-bidi:isolate;color:#174b40">'+esc(item.ar||'')+'</div><div style="font-size:14px;line-height:1.8;text-align:center;color:var(--text-color,#263238);margin-top:3px">'+bn(item.number)+'. '+esc(item.bn||'')+'</div></div>').join('');
+ return '<section style="margin:14px 0 18px;border:1px solid #b8d5cb;border-radius:13px;overflow:hidden;background:var(--card-bg,#fff)"><div style="padding:11px 10px;text-align:center;background:#eaf5f1;color:#174b40;font-weight:700">كِتَابُ الْإِيمَانِ<br><span style="font-size:14px;font-weight:600">কিতাবুল ঈমানের ৪২টি বাব — আরবি ও বাংলা অর্থ</span></div>'+items+'</section>';
+}
 let curatedBukhariNoteLoadPromise=null;
 // Arabic section headings for the 46 grouped chapters in this app's Tirmidhi dataset.
 // The source's Friday, Eid and travel sections are grouped into one app chapter (488–616).
@@ -3523,9 +3545,14 @@ async function selectChapter(k){
      });
     }catch(noteError){console.warn('Bukhari curated note load:',noteError);}
    }
+   let imanBabMarkup='';
+   if(current.id==='bukhari'&&String(k)==='2'){
+    try{const imanBabData=await loadBukhariImanBabs();imanBabMarkup=bukhariImanBabsMarkup(imanBabData);}
+    catch(imanBabError){console.warn('Bukhari Iman bab list:',imanBabError);}
+   }
    hadithPageMode='chapter';selectedChapter=String(k);
    $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
-   $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,v.hadis_range)+'<div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
+   $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,v.hadis_range)+imanBabMarkup+'<div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
    const list=$('hadithList');
    const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
    renderChapterRows(chapterRows);
