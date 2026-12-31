@@ -6681,3 +6681,31 @@ body.in-reader .hadith .footnote .note-pair .note-ar{
  text-align:right!important;
 }
 </style>
+
+
+<style id="bukhari-six-heading-mobile-readable-v2">
+/* Six-heading Bukhari notes: keep every heading fully visible on narrow Android WebViews. */
+body.in-reader .hadith .footnote,
+body.in-reader .hadith .footnote-text,
+body.in-reader .hadith .footnote-text * { max-width:100%; box-sizing:border-box; }
+body.in-reader .hadith .footnote-text .note-section-heading,
+body.in-reader .hadith .footnote-text b.note-section-heading,
+body.in-reader .hadith .footnote-text strong.note-section-heading {
+ display:block!important; width:100%!important; max-width:100%!important;
+ white-space:normal!important; word-break:normal!important;
+ overflow-wrap:anywhere!important; hyphens:none!important;
+ font-size:clamp(14px,4.1vw,16px)!important;
+ line-height:1.65!important; letter-spacing:0!important;
+ padding:9px 11px!important; margin:17px 0 9px!important;
+ border-radius:9px!important; box-sizing:border-box!important;
+}
+body.in-reader .hadith .footnote-text .note-section-heading:first-child { margin-top:4px!important; }
+body.in-reader .hadith .footnote-text { font-size:15px!important; line-height:1.95!important; white-space:normal!important; overflow-wrap:anywhere!important; }
+body.in-reader .hadith .footnote-text p,
+body.in-reader .hadith .footnote-text .note-paragraph { margin:0 0 12px!important; line-height:1.95!important; }
+body.in-reader .hadith .footnote-text ul,
+body.in-reader .hadith .footnote-text ol { padding-left:22px!important; margin:5px 0 12px!important; }
+body.in-reader .hadith .footnote-text li { margin:0 0 7px!important; line-height:1.9!important; }
+body.in-reader .hadith .footnote-text .note-ar,
+body.in-reader .hadith .footnote-text .note-ar-line { font-family:'NoorehudaHadith','Noorehuda',serif!important; }
+</style>
