@@ -3528,7 +3528,7 @@ async function selectChapter(k){
    if(current.id==='bukhari'){
     try{
      if(!curatedBukhariNoteLoadPromise){
-      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading63';
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading64';
       curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
        if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
        curatedBukhariNoteData=data;
@@ -6721,78 +6721,9 @@ body.in-reader .hadith .footnote .note-pair .note-ar{
 </style>
 
 
-<style id="bukhari-six-heading-mobile-readable-v2">
-/* Six-heading Bukhari notes: keep every heading fully visible on narrow Android WebViews. */
-body.in-reader .hadith .footnote,
-body.in-reader .hadith .footnote-text,
-body.in-reader .hadith .footnote-text * { max-width:100%; box-sizing:border-box; }
-body.in-reader .hadith .footnote-text .note-section-heading,
-body.in-reader .hadith .footnote-text b.note-section-heading,
-body.in-reader .hadith .footnote-text strong.note-section-heading {
- display:block!important; width:100%!important; max-width:100%!important;
- white-space:normal!important; word-break:normal!important;
- overflow-wrap:anywhere!important; hyphens:none!important;
- font-size:clamp(14px,4.1vw,16px)!important;
- line-height:1.65!important; letter-spacing:0!important;
- padding:9px 11px!important; margin:17px 0 9px!important;
- border-radius:9px!important; box-sizing:border-box!important;
-}
-body.in-reader .hadith .footnote-text .note-section-heading:first-child { margin-top:4px!important; }
-body.in-reader .hadith .footnote-text { font-size:15px!important; line-height:1.95!important; white-space:normal!important; overflow-wrap:anywhere!important; }
-body.in-reader .hadith .footnote-text p,
-body.in-reader .hadith .footnote-text .note-paragraph { margin:0 0 12px!important; line-height:1.95!important; }
-body.in-reader .hadith .footnote-text ul,
-body.in-reader .hadith .footnote-text ol { padding-left:22px!important; margin:5px 0 12px!important; }
-body.in-reader .hadith .footnote-text li { margin:0 0 7px!important; line-height:1.9!important; }
-body.in-reader .hadith .footnote-text .note-ar,
-body.in-reader .hadith .footnote-text .note-ar-line { font-family:'NoorehudaHadith','Noorehuda',serif!important; }
-</style>
+<!-- Removed obsolete bukhari-six-heading-mobile-readable-v2: Bukhari note format is five headings. -->
 
-<style id="bukhari-six-heading-final-display-v3">
-/* Final Android WebView override: canonical six headings must wrap naturally. */
-.footnote .footnote-text .note-section-heading,
-.footnote-text .note-section-heading,
-body.in-reader .hadith .footnote-text .note-section-heading {
- display:block!important;
- width:100%!important;
- min-width:0!important;
- max-width:100%!important;
- height:auto!important;
- min-height:0!important;
- box-sizing:border-box!important;
- white-space:normal!important;
- word-break:normal!important;
- overflow-wrap:anywhere!important;
- hyphens:none!important;
- text-overflow:clip!important;
- font-family:'SolaimanLipi','Noto Sans Bengali',sans-serif!important;
- font-size:clamp(14px,4.2vw,16px)!important;
- font-weight:800!important;
- line-height:1.7!important;
- letter-spacing:0!important;
- padding:9px 11px!important;
- margin:15px 0 8px!important;
- text-align:left!important;
- text-align-last:left!important;
- direction:ltr!important;
- border-radius:9px!important;
-}
-.footnote .footnote-text .note-section,
-.footnote-text .note-section {
- display:block!important;
- width:100%!important;
- min-width:0!important;
- max-width:100%!important;
- box-sizing:border-box!important;
-}
-.footnote .footnote-text .note-paragraph,
-.footnote-text .note-paragraph {
- white-space:normal!important;
- overflow-wrap:anywhere!important;
- word-break:normal!important;
- line-height:1.9!important;
-}
-</style>
+<!-- Removed obsolete bukhari-six-heading-final-display-v3: Bukhari note format is five headings. -->
 
 
 <style id="hadith-bengali-translation-full-justify-v1">
