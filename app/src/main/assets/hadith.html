@@ -4821,8 +4821,8 @@ function cleanHadithTranslationSourceNotes(value){
  let text=String(value||'');
  // Remove trailing cross-reference and print-edition details that were bundled
  // into the upstream Bengali translation, while preserving the translated matn.
- text=text.replace(/(?:\\s*\\n?\\s*\\([^()\\n]*(?:মুসলিম|আহমাদ|আবু\\s*দাউদ|তিরমিযী|তিরমিজি|নাসাঈ|নাসাই|ইবনে\\s*মাজাহ|হাঃ|হাদীস)[^()\\n]*\\))+\\s*(?:\\([^()\\n]*(?:আধুনিক\\s*প্রকাশনী|ইসলামিক\\s*ফাউন্ডেশন|ইসলামী\\s*ফাউন্ডেশন)[^()\\n]*\\))?\\s*$/u,'');
- text=text.replace(/\\s*\\([^()\\n]*(?:আধুনিক\\s*প্রকাশনী|ইসলামিক\\s*ফাউন্ডেশন|ইসলামী\\s*ফাউন্ডেশন)[^()\\n]*\\)\\s*$/u,'');
+ text=text.replace(/(?:\s*\n?\s*\([^()\n]*(?:মুসলিম|আহমাদ|আবু\s*দাউদ|তিরমিযী|তিরমিজি|নাসাঈ|নাসাই|ইবনে\s*মাজাহ|হাঃ|হাদীস)[^()\n]*\))+\s*(?:\([^()\n]*(?:আধুনিক\s*প্রকাশনী|ইসলামিক\s*ফাউন্ডেশন|ইসলামী\s*ফাউন্ডেশন)[^()\n]*\))?\s*$/u,'');
+ text=text.replace(/\s*\([^()\n]*(?:আধুনিক\s*প্রকাশনী|ইসলামিক\s*ফাউন্ডেশন|ইসলামী\s*ফাউন্ডেশন)[^()\n]*\)\s*$/u,'');
  return text.trim();
 }
 function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
