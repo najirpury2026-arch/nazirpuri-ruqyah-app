@@ -3522,6 +3522,12 @@ async function selectChapter(k){
      grade:item.grade||'',
      reference:item.reference||''
     })).filter(item=>item.ar||item.bn);
+    // Bukhari chapter API arrays are not consistently ordered (notably Kitab al-Iman 8–58).
+    // Sort by the global hadith number so the final narrations 57 and 58 are not hidden
+    // behind earlier IDs merely because the provider returned a shuffled array.
+    if(current.id==='bukhari'){
+     chapterRows.sort((a,b)=>Number(a.hadith_id)-Number(b.hadith_id));
+    }
     if(!chapterRows.length)throw new Error('এই অধ্যায়ে প্রদর্শনযোগ্য হাদীস পাওয়া যায়নি');
     chapterApiCache[chapterKey]=chapterRows;
    }
