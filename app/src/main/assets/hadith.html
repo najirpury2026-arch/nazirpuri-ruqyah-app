@@ -1973,6 +1973,8 @@ $('globalHadithQ').addEventListener('input',()=>{
  }
 });let current=null,metaData={},selectedChapter=null,datasetRows=[],datasetRowsBook=null;let hadithPageMode='books';const datasetJsonCache={};
 const chapterApiCache={};
+let curatedBukhariNoteData=null;
+let curatedBukhariNoteLoadPromise=null;
 // Arabic section headings for the 46 grouped chapters in this app's Tirmidhi dataset.
 // The source's Friday, Eid and travel sections are grouped into one app chapter (488–616).
 const TIRMIDHI_CHAPTER_AR={
@@ -3497,6 +3499,27 @@ async function selectChapter(k){
     })).filter(item=>item.ar||item.bn);
     if(!chapterRows.length)throw new Error('এই অধ্যায়ে প্রদর্শনযোগ্য হাদীস পাওয়া যায়নি');
     chapterApiCache[chapterKey]=chapterRows;
+   }
+   if(current.id==='bukhari'){
+    try{
+     if(!curatedBukhariNoteLoadPromise){
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading01';
+      curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
+       if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
+       curatedBukhariNoteData=data;
+       try{if(window.AndroidHadith)AndroidHadith.saveCachedJson(noteUrl,JSON.stringify(data));}catch(cacheError){}
+       return data;
+      }).catch(error=>{curatedBukhariNoteLoadPromise=null;throw error;});
+     }
+     const noteData=curatedBukhariNoteData||await curatedBukhariNoteLoadPromise;
+     chapterRows.forEach(item=>{
+      const curated=noteData.entries[String(Number(item.hadith_id))];
+      if(curated&&typeof curated.fullNote==='string'&&curated.fullNote.trim()){
+       item.note=curated.fullNote;
+       item.topicTitle=curated.title||'';
+      }
+     });
+    }catch(noteError){console.warn('Bukhari curated note load:',noteError);}
    }
    hadithPageMode='chapter';selectedChapter=String(k);
    $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
