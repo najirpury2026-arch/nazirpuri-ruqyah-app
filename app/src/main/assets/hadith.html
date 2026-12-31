@@ -1992,10 +1992,12 @@ async function loadBukhariImanBabs(){
  }
  return bukhariImanBabsPromise;
 }
-function bukhariImanBabsMarkup(data){
+function bukhariImanBabsMarkup(data,hadithId){
  if(!data||!Array.isArray(data.items))return '';
- const items=data.items.map(item=>'<div style="padding:10px 9px;border-bottom:1px solid #d9e5e1"><div style="font-family:NoorehudaHadith,Noorehuda,serif;font-size:23px;line-height:1.9;text-align:center;direction:rtl;unicode-bidi:isolate;color:#174b40">'+esc(item.ar||'')+'</div><div style="font-size:14px;line-height:1.8;text-align:center;color:var(--text-color,#263238);margin-top:3px">'+bn(item.number)+'. '+esc(item.bn||'')+'</div></div>').join('');
- return '<section style="margin:14px 0 18px;border:1px solid #b8d5cb;border-radius:13px;overflow:hidden;background:var(--card-bg,#fff)"><div style="padding:11px 10px;text-align:center;background:#eaf5f1;color:#174b40;font-weight:700">كِتَابُ الْإِيمَانِ<br><span style="font-size:14px;font-weight:600">কিতাবুল ঈমানের ৪২টি বাব — আরবি ও বাংলা অর্থ</span></div>'+items+'</section>';
+ const id=Number(hadithId);
+ const matches=data.items.filter(item=>Number(item.beforeHadith)===id).map(item=>({label:bn(item.number)+'.',ar:item.ar,bn:item.bn}));
+ (Array.isArray(data.supplementalBabs)?data.supplementalBabs:[]).filter(item=>Number(item.beforeHadith)===id).forEach(item=>matches.push({label:item.label||'',ar:item.ar,bn:item.bn}));
+ return matches.map(item=>'<section class="bukhari-iman-bab-inline" style="margin:13px 0 8px;padding:9px 9px 10px;border:1px solid #c9ddd5;border-radius:10px;background:var(--card-bg,#fff)"><div style="font-size:12px;font-weight:700;color:#28745b;text-align:center;margin-bottom:2px">'+esc(item.label||'')+' باب</div><div style="font-family:NoorehudaHadith,Noorehuda,serif;font-size:23px;line-height:1.9;text-align:center;direction:rtl;unicode-bidi:isolate;color:#174b40">'+esc(item.ar||'')+'</div><div style="font-size:14px;line-height:1.8;text-align:center;color:var(--text-color,#263238);margin-top:3px">'+esc(item.bn||'')+'</div></section>').join('');
 }
 let curatedBukhariNoteLoadPromise=null;
 // Arabic section headings for the 46 grouped chapters in this app's Tirmidhi dataset.
@@ -3545,16 +3547,16 @@ async function selectChapter(k){
      });
     }catch(noteError){console.warn('Bukhari curated note load:',noteError);}
    }
-   let imanBabMarkup='';
+   let imanBabData=null;
    if(current.id==='bukhari'&&String(k)==='2'){
-    try{const imanBabData=await loadBukhariImanBabs();imanBabMarkup=bukhariImanBabsMarkup(imanBabData);}
+    try{imanBabData=await loadBukhariImanBabs();}
     catch(imanBabError){console.warn('Bukhari Iman bab list:',imanBabError);}
    }
    hadithPageMode='chapter';selectedChapter=String(k);
    $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
-   $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,v.hadis_range)+imanBabMarkup+'<div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
+   $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,v.hadis_range)+'<div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
    const list=$('hadithList');
-   const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
+   const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>(imanBabData?bukhariImanBabsMarkup(imanBabData,item.hadith_id):'')+hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
    renderChapterRows(chapterRows);
    $('chapterBack').onclick=()=>{hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();window.scrollTo({top:0,behavior:'instant'});};
    const runChapterSearch=()=>{const query=normalizeHadithSearch($('hadithTextQ').value);renderChapterRows(query?chapterRows.filter(item=>normalizeHadithSearch([item.ar,item.bn,item.en,item.narrator].join(' ')).includes(query)):chapterRows);};
