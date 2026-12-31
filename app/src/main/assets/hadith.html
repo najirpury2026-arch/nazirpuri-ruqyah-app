@@ -5350,7 +5350,7 @@ function footnoteTextHtml(value){
    sectionOpen=true;
    // Keep school-specific labels as unnumbered sublabels inside the single
    // four-madhhab section; never promote them to extra numbered sections.
-   if(isMuwattaNoteContext()&&canonicalMuwattaTitle==='চার মাযহাবের মতামত'&&/^(?:হানাফি মাযহাব|মালিকি মাযহাব|শাফেয়ি মাযহাব|হাম্বলি মাযহাব|ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|হানাফি অগ্রাধিকার ও তুলনামূলক আলোচনা)$/u.test(detectedTitle)){
+   if(isMuwattaNoteContext()&&canonicalMuwattaTitle==='মাযহাব ও ইমাম বুখারী (রহ.)-এর মতামত'&&/^(?:হানাফি মাযহাব|মালিকি মাযহাব|শাফেয়ি মাযহাব|হাম্বলি মাযহাব|ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|হানাফি অগ্রাধিকার ও তুলনামূলক আলোচনা)$/u.test(detectedTitle)){
     addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:left!important;"><strong>'+esc(detectedTitle)+':</strong></div>');
    }
    if(heading[2])addContent('<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">'+renderInline(heading[2])+'</div>');
