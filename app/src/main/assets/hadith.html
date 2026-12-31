@@ -1,6 +1,7 @@
 <style id="muwatta-chapter-heading-bilingual-v1">.chapter-heading-ar{font-family:Noorehuda,serif;direction:rtl;text-align:center;font-size:23px;line-height:1.8;font-weight:700;color:#176b45;padding:2px 8px 0}.chapter-heading-bn{font-size:16px;font-weight:700;text-align:center;line-height:1.65;color:var(--text,#222);padding:0 8px 8px}.dtitle .chapter-heading-ar:empty{display:none}.chapter-heading-range{font-size:15px;font-weight:700;text-align:center;line-height:1.6;color:var(--blue,#176b9b);padding:2px 8px 10px}.chapter-intro{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 10px;padding:10px 8px 4px;border-bottom:1px solid #d7e6e1}.chapter-intro .chapter-heading-ar{width:100%}.chapter-intro .chapter-heading-bn{width:100%}.chapter>div:nth-child(2){flex:1;min-width:0;text-align:center}.chapter .chtitle:not(.chapter-heading-ar){text-align:center}.chapter .range{text-align:center}.chapter .chapter-heading-ar{width:100%;text-align:center}.chapter-overview{width:100%;margin:12px 0 4px;padding:12px 11px;background:var(--card,#f7faf8);border:1px solid var(--line,#d8e4df);border-radius:12px;text-align:left;box-sizing:border-box}.chapter-overview-heading{font-size:16px;font-weight:700;color:#176b45;margin:8px 0 6px;text-align:left}.chapter-overview-text{font-size:15px;line-height:1.85;color:var(--text,#222);white-space:normal;text-align:left}.chapter-fullnote{margin-top:4px}.chapter-overview-disclaimer{font-size:12px;color:var(--muted,#66736d);border-top:1px solid var(--line,#d8e4df);padding-top:7px;margin-top:10px}
 /* Five standard full-note headings: distinct, readable colors; Arabic/RTL note content remains untouched. */
 .note-heading-main{color:#174f86!important;background:#eaf3ff!important;border-left-color:#397fc0!important}
+.note-heading-context{color:#17675b!important;background:#e6f5f0!important;border-left-color:#2a927c!important}
 .note-heading-madhhab{color:#6c438e!important;background:#f4edfb!important;border-left-color:#9164b7!important}
 .note-heading-scholars{color:#80521d!important;background:#fff4df!important;border-left-color:#c18a35!important}
 .note-heading-wordmeaning{color:#145f54!important;background:#e7f5ef!important;border-left-color:#27866f!important}
@@ -5264,7 +5265,8 @@ function footnoteTextHtml(value){
   if(/হাম্বলি/u.test(t))return 'note-heading-hanbali';
   if(/বর্ণনার ধরন/u.test(t))return 'note-heading-kind';
   if(/হাদীসের মূল বক্তব্য|মূল বক্তব্য/u.test(t))return 'note-heading-main';
-  if(/চার মাযহাবের মতামত|চার মাযহাব|মাযহাবের মতামত/u.test(t))return 'note-heading-madhhab';
+  if(/বাবের সঙ্গে হাদীসের মুনাসাবাত|বাবের মুনাসাবাত|অধ্যায়ের সঙ্গে হাদীসের সম্পর্ক|অধ্যায়ের সাথে হাদীসের সম্পর্ক|মুনাসাবাত/u.test(t))return 'note-heading-context';
+  if(/মাযহাব ও ইমাম বুখারী|মাযহাবসমূহের মতামত|মাযহাবের মতামত|চার মাযহাবের মতামত|চার মাযহাব/u.test(t))return 'note-heading-madhhab';
   if(/মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিস|মুহাদ্দিসীনে/u.test(t))return 'note-heading-scholars';
   if(/ফিকহি ব্যাখ্যা|ব্যাখ্যা/u.test(t))return 'note-heading-fiqh';
   if(/চার মাযহাব|অন্যান্য মাযহাব/u.test(t))return 'note-heading-madhhab';
@@ -5321,11 +5323,12 @@ function footnoteTextHtml(value){
    let canonicalMuwattaTitle='';
    if(isMuwattaNoteContext()){
     const compact=detectedTitle.replace(/\s+/gu,' ').trim();
-    if(/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য|বর্ণনার মূল বক্তব্য|বর্ণনার সারকথা|হাদীসের পরিচয় ও মূল বক্তব্য|হাদীসের মর্ম|হাদীসের সারমর্ম|ঘটনার ধারাবাহিকতা|বিষয়ভিত্তিক ব্যাখ্যা|শানে নুযুল|প্রেক্ষাপট|বিষয়বস্তু)$/u.test(compact))canonicalMuwattaTitle='হাদীসের মূল বক্তব্য';
-    else if(/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ ও পরিভাষা|আরবি শব্দার্থ ও পরিভাষা|আরবি শব্দার্থ ও মূল বক্তব্য|আরবি শব্দার্থ ও মূল বিধান|গুরুত্বপূর্ণ আরবি শব্দ ও পরিভাষা|মূল পরিভাষা|শব্দার্থ ও ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের অর্থ|শব্দের ব্যাখ্যা|পরিভাষা|গুরুত্বপূর্ণ শব্দ ও ভাষারীতি|গুরুত্বপূর্ণ আরবি শব্দ|শব্দে শব্দে মর্ম|আরবি বাক্যের ব্যাখ্যা|শব্দের সংক্ষিপ্ত ব্যাখ্যা|ভাষাগত ব্যাখ্যা|বিস্তারিত ব্যাখ্যা)$/u.test(compact))canonicalMuwattaTitle='শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা';
-    else if(/^(?:চার মাযহাবের মতামত|চার মাযহাবের দৃষ্টিভঙ্গি|হানাফি মাযহাব|হানাফি মাযহাবের আলোকে|মালিকি মাযহাব|শাফেয়ি মাযহাব|হাম্বলি মাযহাব|অন্যান্য মাযহাব|ফিকহি আলোচনা|বিস্তারিত ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|বিষয়ভিত্তিক মাসআলা|মাযহাবভিত্তিক আলোচনা|ফিকহি মাসআলা|হানাফি অগ্রাধিকার ও তুলনামূলক আলোচনা|মাসআলা)$/u.test(compact))canonicalMuwattaTitle='চার মাযহাবের মতামত';
-    else if(/^(?:মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম|মুহাদ্দিস|বর্ণনার ধরন|বর্ণনার পরিচয়|বর্ণনার পরিচয় ও সনদ|বর্ণনার সনদ|বর্ণনার পরিচয় ও শ্রেণিবিন্যাস|বর্ণনার পরিচয় ও স্তর|সনদ ও বর্ণনার মান|সনদ ও বর্ণনার ধরন|সনদ-তাহকীক ও বিকল্প বর্ণনা|সনদ|হাদীসের মান|রেওয়ায়েতের মান|রাবীদের পরিচয়|রাবী পরিচিতি|পাঠের স্তর|সমর্থক হাদীস|দলিল ও সমান্তরাল সূত্র|সমান্তরাল সূত্র|কুরআনের দলিল|কুরআনের সাধারণ দলিল|দলিল|দলিল ও সূত্র|সূত্র|রেফারেন্স|হাদীসের সমর্থক বর্ণনা|ফুলনোট ও অন্যান্য সূত্র|সূত্র ও অন্যান্য সূত্র)$/u.test(compact))canonicalMuwattaTitle='মুহাদ্দিসীনে কেরামের মতামত';
-    else if(/^(?:আমল ও শিক্ষা|শিক্ষা ও আমল|আমলগত শিক্ষা|আমাদের শিক্ষা ও করণীয়|আমল|শিক্ষা|করণীয়|করণীয়|ফজিলত|উপকারিতা|সারকথা|উপসংহার|গুরুত্বপূর্ণ টিকা|সতর্কতা|সাবধানতা)$/u.test(compact))canonicalMuwattaTitle='আমল ও শিক্ষা';
+    if(/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য|বর্ণনার মূল বক্তব্য|বর্ণনার সারকথা|হাদীসের পরিচয় ও মূল বক্তব্য|হাদীসের মর্ম|হাদীসের সারমর্ম|ঘটনার ধারাবাহিকতা|বিষয়বস্তু)$/u.test(compact))canonicalMuwattaTitle='হাদীসের মূল বক্তব্য';
+    else if(/^(?:বাবের সঙ্গে হাদীসের মুনাসাবাত|বাবের মুনাসাবাত|বাবের সঙ্গে সম্পর্ক|অধ্যায়ের সঙ্গে হাদীসের সম্পর্ক|অধ্যায়ের সাথে হাদীসের সম্পর্ক|অধ্যায়ের সঙ্গে হাদীসের মুনাসাবাত|অধ্যায়ের সাথে হাদীসের মুনাসাবাত|মুনাসাবাত|বাব ও হাদীসের সম্পর্ক|বাবের সঙ্গে হাদীসের সামঞ্জস্য)$/u.test(compact))canonicalMuwattaTitle='বাবের সঙ্গে হাদীসের মুনাসাবাত';
+    else if(/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ ও পরিভাষা|আরবি শব্দার্থ ও পরিভাষা|আরবি শব্দার্থ ও মূল বক্তব্য|আরবি শব্দার্থ ও মূল বিধান|গুরুত্বপূর্ণ আরবি শব্দ ও পরিভাষা|মূল পরিভাষা|শব্দার্থ ও ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের অর্থ|শব্দের ব্যাখ্যা|পরিভাষা|গুরুত্বপূর্ণ শব্দ ও ভাষারীতি|গুরুত্বপূর্ণ আরবি শব্দ|শব্দে শব্দে মর্ম|আরবি বাক্যের ব্যাখ্যা|শব্দের সংক্ষিপ্ত ব্যাখ্যা|ভাষাগত ব্যাখ্যা)$/u.test(compact))canonicalMuwattaTitle='শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা';
+    else if(/^(?:মাযহাব ও ইমাম বুখারী \(রহ\.\)-এর মতামত|মাযহাবসমূহের মতামত ও ইমাম বুখারী \(রহ\.\)-এর বক্তব্য|মাযহাবসমূহের মতামত|মাযহাবের মতামত|চার মাযহাবের মতামত|চার মাযহাবের দৃষ্টিভঙ্গি|হানাফি মাযহাব|হানাফি মাযহাবের আলোকে|মালিকি মাযহাব|শাফেয়ি মাযহাব|হাম্বলি মাযহাব|অন্যান্য মাযহাব|ফিকহি আলোচনা|বিস্তারিত ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|বিষয়ভিত্তিক মাসআলা|মাযহাবভিত্তিক আলোচনা|ফিকহি মাসআলা|হানাফি অগ্রাধিকার ও তুলনামূলক আলোচনা|মাসআলা)$/u.test(compact))canonicalMuwattaTitle='মাযহাব ও ইমাম বুখারী (রহ.)-এর মতামত';
+    else if(/^(?:আমল ও শিক্ষা|শিক্ষা ও আমল|আমলগত শিক্ষা|আমাদের শিক্ষা ও করণীয়|আমল|শিক্ষা|করণীয়|করণীয়|ফজিলত|উপকারিতা|সতর্কতা|সাবধানতা)$/u.test(compact))canonicalMuwattaTitle='আমল ও শিক্ষা';
+    else if(/^(?:মুহাদ্দিসীনে কেরামের মতামত ও হাদীসের মান|মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম|মুহাদ্দিস|বর্ণনার ধরন|বর্ণনার পরিচয়|বর্ণনার পরিচয় ও সনদ|বর্ণনার সনদ|বর্ণনার পরিচয় ও শ্রেণিবিন্যাস|বর্ণনার পরিচয় ও স্তর|সনদ ও বর্ণনার মান|সনদ ও বর্ণনার ধরন|সনদ-তাহকীক ও বিকল্প বর্ণনা|সনদ|হাদীসের মান|রেওয়ায়েতের মান|রাবীদের পরিচয়|রাবী পরিচিতি|পাঠের স্তর|সমর্থক হাদীস|দলিল ও সমান্তরাল সূত্র|সমান্তরাল সূত্র|কুরআনের দলিল|কুরআনের সাধারণ দলিল|দলিল|দলিল ও সূত্র|সূত্র|রেফারেন্স|হাদীসের সমর্থক বর্ণনা|ফুলনোট ও অন্যান্য সূত্র|সূত্র ও অন্যান্য সূত্র)$/u.test(compact))canonicalMuwattaTitle='মুহাদ্দিসীনে কেরামের মতামত ও হাদীসের মান';
     // No other label (including a bare "মতামত", "ব্যাখ্যা", or a madhhab name)
     // is allowed to create a sixth numbered section in Muwatta notes.
     if(!canonicalMuwattaTitle){
@@ -5371,23 +5374,24 @@ function footnoteTextHtml(value){
   const heading=(block.match(/class="note-section-heading[^"]*"[^>]*>([\s\S]*?)<\/div>/u)||[])[1]||'';
   const title=heading.replace(/<[^>]*>/g,'').replace(/^[০-৯0-9]+[.)।]\s*/u,'').trim();
   let priority=10;
-  // Canonical five-heading Muwatta notes must always render in the agreed order.
+  // Canonical six-heading hadith notes render in the user's agreed reading order.
   if(/হাদীসের মূল বক্তব্য|মূল বক্তব্য/u.test(title))priority=1;
-  else if(/শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের|গুরুত্বপূর্ণ শব্দ/u.test(title))priority=2;
-  else if(/চার মাযহাবের মতামত|চার মাযহাবের দৃষ্টিভঙ্গি/u.test(title))priority=3;
-  else if(/মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম|মুহাদ্দিস/u.test(title))priority=4;
+  else if(/বাবের সঙ্গে হাদীসের মুনাসাবাত|বাবের মুনাসাবাত|অধ্যায়ের সঙ্গে হাদীসের সম্পর্ক|অধ্যায়ের সাথে হাদীসের সম্পর্ক|মুনাসাবাত/u.test(title))priority=2;
+  else if(/শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ|শব্দের|গুরুত্বপূর্ণ শব্দ/u.test(title))priority=3;
+  else if(/মাযহাব ও ইমাম বুখারী|মাযহাবসমূহের মতামত|মাযহাবের মতামত|চার মাযহাবের মতামত|চার মাযহাব/u.test(title))priority=4;
   else if(/আমল ও শিক্ষা|আমলগত শিক্ষা|আমাদের শিক্ষা/u.test(title))priority=5;
-  else priority=5; // Fold any legacy extra section into the fifth canonical section; never show a sixth heading.
+  else if(/মুহাদ্দিসীনে কেরামের মতামত|মুহাদ্দিসীনে কেরাম|মুহাদ্দিস/u.test(title))priority=6;
+  else priority=7; // Preserve unmatched material under its own heading; never misfile it.
   return {block,priority,index};
  });
  groups.sort((a,b)=>a.priority-b.priority||a.index-b.index);
  // Several legacy subheadings may map to the same one of the five canonical
  // sections. Merge their bodies so no repeated numbered heading is displayed.
- const canonicalTitles=['','হাদীসের মূল বক্তব্য','শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা','চার মাযহাবের মতামত','মুহাদ্দিসীনে কেরামের মতামত','আমল ও শিক্ষা'];
+ const canonicalTitles=['','হাদীসের মূল বক্তব্য','বাবের সঙ্গে হাদীসের মুনাসাবাত','শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা','মাযহাব ও ইমাম বুখারী (রহ.)-এর মতামত','আমল ও শিক্ষা','মুহাদ্দিসীনে কেরামের মতামত ও হাদীসের মান'];
  const mergedGroups=[];
  const mergedByKey=new Map();
  for(const item of groups){
-  const key=(isMuwattaNoteContext()&&item.priority>=1&&item.priority<=5)
+  const key=(isMuwattaNoteContext()&&item.priority>=1&&item.priority<=6)
    ?'muwatta-'+item.priority
    :'other-'+item.index;
   const headingMarkup=(item.block.match(/<div[^>]*class="note-section-heading[^"]*"[^>]*>[\s\S]*?<\/div>/u)||[])[0]||'';
@@ -5398,7 +5402,7 @@ function footnoteTextHtml(value){
   if(mergedByKey.has(key)){
    mergedByKey.get(key).bodies.push(body);
   }else{
-   const entry={priority:item.priority,index:item.index,key,headingMarkup,bodies:[body],title:(isMuwattaNoteContext()&&item.priority>=1&&item.priority<=5)?canonicalTitles[item.priority]:''};
+   const entry={priority:item.priority,index:item.index,key,headingMarkup,bodies:[body],title:(isMuwattaNoteContext()&&item.priority>=1&&item.priority<=6)?canonicalTitles[item.priority]:''};
    mergedByKey.set(key,entry);
    mergedGroups.push(entry);
   }
