@@ -6803,3 +6803,25 @@ body.in-reader #hadiths .hadith .hbn:not(.english-translation):not(.urdu-transla
   hyphens:none!important;
 }
 </style>
+
+
+<style id="bukhari-note-headings-single-line-v1">
+/* Keep long Bukhari full-note section titles on one line on narrow phone screens. */
+body.in-reader .hadith .footnote-text .note-section-heading,
+body.in-reader .hadith .footnote-text b.note-section-heading,
+body.in-reader .hadith .footnote-text strong.note-section-heading,
+body.muwatta-reader #hadiths .hadith .footnote-text .note-section-heading {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  overflow-x:auto!important;
+  text-overflow:clip!important;
+  font-size:clamp(10px,3.35vw,15px)!important;
+  line-height:1.6!important;
+  letter-spacing:0!important;
+}
+</style>
