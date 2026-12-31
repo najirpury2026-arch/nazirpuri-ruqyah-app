@@ -45,19 +45,7 @@ jobs:
         run: |
           base64 -d app/src/main/assets/SolaimanLipi.ttf.b64 > app/src/main/assets/SolaimanLipi.ttf
           rm app/src/main/assets/SolaimanLipi.ttf.b64
-      - name: Install SolaimanLipi for SVG rendering
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-noto-core librsvg2-bin fontconfig
-          sudo mkdir -p /usr/local/share/fonts/truetype/solaiman
-          sudo cp app/src/main/assets/SolaimanLipi.ttf /usr/local/share/fonts/truetype/solaiman/SolaimanLipi.ttf
-          sudo fc-cache -f
-          fc-match "Solaiman Lipi" | grep -qi "solaiman"
-      - name: Prepare launcher icon
-        run: |
-          mkdir -p app/src/main/res/drawable-nodpi
-          rsvg-convert -w 512 -h 512 app/src/main/assets/ic_launcher.svg -o app/src/main/res/drawable-nodpi/launcher_text.png
-          test -s app/src/main/res/drawable-nodpi/launcher_text.png
+      # The Gradle generateLauncherIcon task uses the bundled SolaimanLipi font directly; no apt/rsvg install is needed.
       - name: Restore stable signing key
         run: base64 -d debug.keystore.b64 > debug.keystore
       - name: Set up JDK 17
