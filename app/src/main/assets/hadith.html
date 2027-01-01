@@ -16,19 +16,19 @@
 *{box-sizing:border-box}html{scroll-behavior:auto;overflow-anchor:none}body{margin:0;background:linear-gradient(180deg,#c5e3dd 0%,#d9eee9 100%);color:var(--ink);font-family:SolaimanLipi,"Noto Sans Bengali",sans-serif}
 header{height:64px;background:linear-gradient(110deg,var(--deep),var(--deep2));color:#eafff8;display:flex;align-items:center;gap:12px;padding:0 15px;position:sticky;top:0;z-index:5;box-shadow:0 4px 14px #003c3530}
 header button{border:0;background:none;color:inherit;font-size:31px;min-width:36px;cursor:pointer}header h1{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;flex:1}
-header .global-search{display:flex;align-items:center;gap:5px;flex:1;min-width:0;max-width:650px;margin-left:auto}.global-search input{width:100%;min-width:0;border:1px solid #8dc7b7;border-radius:20px;background:#f3fffb;color:#173b36;padding:10px 13px;font:inherit;font-size:15px;outline:none}.global-search button{border:0;border-radius:50%;width:40px;height:40px;flex:0 0 40px;background:#d9f4eb;color:#07584e;font-size:24px}.global-search input::placeholder{color:#638c80}.global-search input.ar-query{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:20px!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:right!important;letter-spacing:0!important}body.in-reader header .global-search{display:none}
+header .global-search{display:flex;align-items:center;gap:5px;flex:1;min-width:0;max-width:650px;margin-left:auto}.global-search input{width:100%;min-width:0;border:1px solid #8dc7b7;border-radius:20px;background:#f3fffb;color:#173b36;padding:10px 13px;font:inherit;font-size:15px;outline:none}.global-search button{border:0;border-radius:50%;width:40px;height:40px;flex:0 0 40px;background:#d9f4eb;color:#07584e;font-size:24px}.global-search input::placeholder{color:#638c80}.global-search input.ar-query{font-family:'Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:20px!important;direction:rtl!important;unicode-bidi:plaintext!important;text-align:right!important;letter-spacing:0!important}body.in-reader header .global-search{display:none}
 body.in-reader header .global-search{display:none}body:not(.in-reader) header h1{display:none}
 .wrap{padding:14px 14px 34px;max-width:850px;margin:auto}
 /* Full-width book reader in Android WebView */
 html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader .wrap{width:100%;max-width:none;margin:0;padding:12px 12px 30px}body.in-reader #reader,body.in-reader #detailPanel,body.in-reader #chapters,body.in-reader #hadiths,body.in-reader #loading{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0}body.in-reader .detail{width:100%;padding-left:4px;padding-right:4px}body.in-reader .hadith{width:100%;max-width:100%;margin-left:0;margin-right:0}body.in-reader .chapter{width:100%}
 .global-word-suggestions{overflow-anchor:none;contain:layout style}.global-word-suggestions{background:#f3fffb;border:1px solid #9ccfc2;border-radius:15px;padding:10px;margin:0 0 12px;box-shadow:0 5px 16px #164c4320}
 .global-word-suggestions .suggest-title{font-size:14px;color:#527a71;margin:0 4px 7px}
-.saved-search-list{display:flex;flex-wrap:wrap;gap:7px}.saved-search-item{display:inline-flex;align-items:center;gap:3px;border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:3px 5px 3px 11px;font:inherit;font-size:15px}.saved-search-item .saved-open{border:0;background:transparent;color:inherit;padding:5px 3px;font:inherit;max-width:230px;overflow-wrap:anywhere}.saved-search-item .saved-open.ar-saved{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:22px!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;letter-spacing:0!important}.saved-search-item .saved-remove{border:0;background:#d2e9e2;color:#315d55;border-radius:50%;width:25px;height:25px;line-height:1;font-size:17px;padding:0;flex:0 0 25px}.saved-search-empty{font-size:13px;color:#638c80;padding:5px}
+.saved-search-list{display:flex;flex-wrap:wrap;gap:7px}.saved-search-item{display:inline-flex;align-items:center;gap:3px;border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:3px 5px 3px 11px;font:inherit;font-size:15px}.saved-search-item .saved-open{border:0;background:transparent;color:inherit;padding:5px 3px;font:inherit;max-width:230px;overflow-wrap:anywhere}.saved-search-item .saved-open.ar-saved{font-family:'Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:22px!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;letter-spacing:0!important}.saved-search-item .saved-remove{border:0;background:#d2e9e2;color:#315d55;border-radius:50%;width:25px;height:25px;line-height:1;font-size:17px;padding:0;flex:0 0 25px}.saved-search-empty{font-size:13px;color:#638c80;padding:5px}
 .suggest-spinner{display:inline-block;width:13px;height:13px;margin:0 7px 0 2px;vertical-align:-2px;border:2px solid #b6d9d1;border-top-color:#16765f;border-radius:50%;animation:suggestSpin .8s linear infinite}@keyframes suggestSpin{to{transform:rotate(360deg)}}
 .global-word-suggestions .suggest-list{display:flex;flex-wrap:wrap;gap:7px}
 .global-word-suggestions button{border:1px solid #b6d9d1;background:#e3f6f0;color:#164c43;border-radius:18px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
-.global-word-suggestions button.ar-suggest{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:normal!important;font-size:21px;direction:rtl;unicode-bidi:isolate}
-.global-search-term-ar{font-family:'NoorehudaHadith','Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:1.12em!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;text-align:right!important;letter-spacing:0!important}
+.global-word-suggestions button.ar-suggest{font-family:'Noorehuda'!important;font-style:normal!important;font-weight:normal!important;font-size:21px;direction:rtl;unicode-bidi:isolate}
+.global-search-term-ar{font-family:'Noorehuda'!important;font-style:normal!important;font-weight:400!important;font-size:1.12em!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;text-align:right!important;letter-spacing:0!important}
 .global-book-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin:12px 0}.global-book-count{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#e4f5f0;border:1px solid #b8ded7;border-radius:10px;padding:9px 11px;font-size:14px}.global-book-count strong{color:#07584e;white-space:nowrap}
 
 #books:not(.hidden){display:block;min-height:20px}#books:before{content:"হাদীসের নির্ভরযোগ্য কিতাবসমূহ";display:block;font-size:21px;font-weight:700;color:#164c43;padding:8px 4px 2px}#books:after{content:"কিতাব নির্বাচন করে অধ্যায় ও হাদীস পড়ুন";display:block;font-size:14px;color:#527a71;padding:0 4px 9px}
@@ -65,7 +65,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader
 .footnote-text .note-reference-item{display:block!important;margin:0!important;padding:0 2px!important;border:0!important;line-height:1.55!important;}
 .footnote-text .note-reference-item+.note-reference-item{margin-top:1px!important;}
 .footnote-text .note-reference-item .note-subpoint-text{line-height:1.55!important;}
-.footnote-text .note-ar{font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;font-size:1.08em!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;vertical-align:baseline!important;text-align:right!important;line-height:1.85!important;color:#234f46!important;}
+.footnote-text .note-ar{font-family:'Noorehuda','Noto Naskh Arabic',serif!important;font-size:1.08em!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;vertical-align:baseline!important;text-align:right!important;line-height:1.85!important;color:#234f46!important;}
 /* Standalone Arabic quotations in footnotes flow from the right edge. */
 .footnote-text .note-ar-line{display:block!important;width:100%!important;direction:rtl!important;unicode-bidi:embed!important;text-align:right!important;text-align-last:right!important;writing-mode:horizontal-tb!important;margin:5px 0 9px!important;padding:2px 4px!important;line-height:2!important;}
 .footnote-text .note-ar-line .note-ar{display:inline-block!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;}.bn-ref{font-size:.72em;vertical-align:super;color:#8b8b8b;margin-left:1px}.hadith-tabs{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;background:#e8f6f2;border:0;border-radius:28px;margin:12px 0 16px;padding:4px}.hadith-tab{border:1px solid transparent;background:transparent;color:#285d70;border-radius:24px;padding:9px 17px;font:inherit;font-size:15px;white-space:nowrap}.hadith-tab.active{background:#087565;color:#fff;border-color:#087565}.hadith-panel.hidden{display:none}.word-grid{display:flex;flex-direction:column;gap:7px;direction:ltr;align-items:stretch;padding:12px 0 16px}.word-item{display:flex;flex-direction:row;direction:ltr;align-items:baseline;justify-content:flex-start;gap:8px;min-width:0;min-height:0;text-align:left;background:linear-gradient(180deg,#fff 0%,#f8fcfa 100%);border:1px solid #d5e8e1;border-radius:12px;padding:8px 10px;box-shadow:0 2px 7px #174f4310;overflow:visible}.word-ar{display:inline-block;flex:0 0 auto;font-family:'Noorehuda','NoorehudaHadith','Noto Naskh Arabic',serif!important;font-size:22px;line-height:1.8;color:#173b36;direction:rtl;unicode-bidi:isolate;text-align:right;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;max-width:100%}.word-equals{flex:0 0 auto;color:#527a71;font-size:15px}.word-bn{display:inline-block;flex:1 1 auto;min-width:0;max-width:100%;font-family:'SolaimanLipi',sans-serif;font-size:15px;line-height:1.6;color:#145c50;background:transparent;border:0;border-radius:0;margin:0;padding:0;white-space:normal;overflow-wrap:anywhere}.word-empty{font-size:13px;color:#58766e;background:#f5faf8;border:1px solid #e0eee8;border-radius:12px;padding:12px;line-height:1.7;margin-top:5px}@media(max-width:360px){.word-grid{gap:6px}.word-item{gap:6px;padding:7px 8px}.word-ar{font-size:20px}.word-bn{font-size:14px}}
@@ -318,7 +318,7 @@ body.in-reader .hadith .footnote .footnote-text .note-heading-general{background
 .footnote .note-section>.note-line,.footnote .note-section>.note-pair{display:block!important;width:100%!important;box-sizing:border-box!important;margin:0 0 12px!important;padding:0 3px 7px!important;direction:rtl!important;text-align:justify!important;text-align-last:justify!important;line-height:2!important;color:#405e56!important;white-space:normal!important}
 .footnote .note-section>.note-pair{display:flex!important;flex-direction:row!important;direction:ltr!important;align-items:baseline!important;text-align:left!important;text-align-last:left!important}
 .footnote .note-section .note-bn{direction:rtl!important;text-align:justify!important;text-align-last:justify!important}
-.footnote .note-section .note-ar{font-family:'NoorehudaHadith','Noorehuda',serif!important}
+.footnote .note-section .note-ar{font-family:'Noorehuda',serif!important}
 .footnote .note-heading-kind{color:#176c68!important;background:#e7f5f3!important}
 .footnote .note-heading-main{color:#285d70!important;background:#eaf4f7!important}
 .footnote .note-heading-fiqh{color:#80501b!important;background:#fbf1df!important}
@@ -722,7 +722,7 @@ body.in-reader .hadith .footnote .footnote-text .note-pair .note-ar {
   direction:rtl!important;
   unicode-bidi:isolate!important;
   text-align:right!important;
-  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
 </style>
 
@@ -836,7 +836,7 @@ body.in-reader .hadith .footnote .note-pair .note-ar {
   unicode-bidi:isolate!important;
   text-align:left!important;
   text-align-last:left!important;
-  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
   line-height:1.9!important;
   white-space:normal!important;
   border:0!important;
@@ -939,7 +939,7 @@ body.in-reader .hadith .footnote [dir="rtl"].note-ar {
   text-align-last:right!important;
   writing-mode:horizontal-tb!important;
   display:inline-block!important;
-  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
 </style>
 
@@ -1048,7 +1048,7 @@ body.in-reader .hadith .footnote .note-pair .note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
   word-spacing:normal!important;
   letter-spacing:normal!important;
 }
@@ -1141,7 +1141,7 @@ body.in-reader .hadith .footnote .footnote-text bdi.note-ar {
   text-align-last:auto!important;
   white-space:normal!important;
   vertical-align:baseline!important;
-  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
 </style>
 
@@ -1423,7 +1423,7 @@ body.in-reader .hadith .footnote-text [lang="ar"]{
  unicode-bidi:isolate!important;
  text-align:right!important;
  text-align-last:right!important;
- font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+ font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
 body.in-reader .hadith .footnote-text .note-ar-line{
  display:block!important;
@@ -1463,7 +1463,7 @@ body.in-reader .hadith .footnote-text .note-pair .note-ar {
   max-width:100%!important;
   white-space:normal!important;
   vertical-align:baseline!important;
-  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+  font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
 body.in-reader .hadith .footnote-text .note-ar-line {
   display:block!important;
@@ -1542,7 +1542,7 @@ body.in-reader .hadith .chapter-fullnote .note-ar-line > .note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
   font-size:1.16em!important;
   font-style:normal!important;
   font-weight:400!important;
@@ -1580,7 +1580,7 @@ body.in-reader .hadith .chapter-fullnote .note-pair > .note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
   font-size:1.08em!important;
   line-height:1.95!important;
   white-space:normal!important;
@@ -1630,7 +1630,7 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
   font-style:normal!important;
   font-weight:400!important;
 }
@@ -1683,7 +1683,7 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
 :is(.footnote,.footnote-text,.chapter-fullnote) .note-ar-line > .note-ar {
  display:inline-block!important;width:auto!important;max-width:100%!important;margin:0 auto!important;
  direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;text-align-last:right!important;
- font-family:'NoorehudaHadith','Noorehuda',serif!important;font-style:normal!important;font-weight:400!important;
+ font-family:'Noorehuda',serif!important;font-style:normal!important;font-weight:400!important;
  font-size:1.16em!important;line-height:2.15!important;white-space:normal!important;
  overflow-wrap:anywhere!important;word-break:normal!important;
 }
@@ -1697,7 +1697,7 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
 :is(.footnote,.footnote-text,.chapter-fullnote) .note-pair > .note-ar {
  display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
  direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;text-align-last:right!important;
- font-family:'NoorehudaHadith','Noorehuda',serif!important;font-size:1.08em!important;line-height:1.95!important;
+ font-family:'Noorehuda',serif!important;font-size:1.08em!important;line-height:1.95!important;
  white-space:normal!important;overflow-wrap:anywhere!important;
 }
 :is(.footnote,.footnote-text,.chapter-fullnote) .note-pair > .note-equals {
@@ -1718,7 +1718,7 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
 }
 :is(.footnote,.footnote-text,.chapter-fullnote) bdi.note-ar {
  direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;text-align-last:right!important;
- font-family:'NoorehudaHadith','Noorehuda',serif!important;font-style:normal!important;font-weight:400!important;
+ font-family:'Noorehuda',serif!important;font-style:normal!important;font-weight:400!important;
 }
 </style>
 
@@ -1731,11 +1731,11 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
 .note-section-heading.note-heading-practice,.note-section-heading.note-heading-learning,.note-section-heading.note-bukhari-heading-5,.note-heading-practice,.note-heading-learning,.note-bukhari-heading-5{color:#8a531c!important;background:#fff1df!important;border:1px solid #f1ddc2!important;border-left:6px solid #d28a39!important;border-radius:10px!important;box-shadow:0 2px 8px #d28a3922!important;}
 .note-section-heading.note-heading-main,.note-section-heading.note-heading-context,.note-section-heading.note-heading-wordmeaning,.note-section-heading.note-heading-madhhab,.note-section-heading.note-heading-scholars,.note-section-heading.note-heading-fiqh,.note-section-heading.note-heading-practice,.note-section-heading.note-heading-learning,.note-section-heading.note-bukhari-heading-1,.note-section-heading.note-bukhari-heading-2,.note-section-heading.note-bukhari-heading-3,.note-section-heading.note-bukhari-heading-4,.note-section-heading.note-bukhari-heading-5{display:block!important;float:none!important;clear:both!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:14px 0 9px!important;padding:10px 13px!important;font-weight:800!important;font-size:clamp(13px,3.7vw,16px)!important;line-height:1.65!important;white-space:normal!important;direction:ltr!important;text-align:left!important;overflow-wrap:anywhere!important;}
 /* Ensure Arabic and Bengali runs keep independent writing directions in every note container. */
-.note-ar,.footnote-text .note-ar,.chapter-fullnote .note-ar{direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;font-family:'NoorehudaHadith','Noorehuda',serif!important;font-style:normal!important;font-weight:400!important;}
+.note-ar,.footnote-text .note-ar,.chapter-fullnote .note-ar{direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;font-family:'Noorehuda',serif!important;font-style:normal!important;font-weight:400!important;}
 .note-ar-line{display:block!important;width:100%!important;direction:ltr!important;text-align:center!important;text-align-last:center!important;}
-.note-ar-line>.note-ar{display:inline-block!important;direction:rtl!important;text-align:right!important;font-family:'NoorehudaHadith','Noorehuda',serif!important;}
+.note-ar-line>.note-ar{display:inline-block!important;direction:rtl!important;text-align:right!important;font-family:'Noorehuda',serif!important;}
 .note-pair{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;direction:rtl!important;unicode-bidi:isolate!important;justify-content:flex-start!important;align-items:baseline!important;width:100%!important;box-sizing:border-box!important;}
-.note-pair>.note-ar{direction:rtl!important;text-align:right!important;font-family:'NoorehudaHadith','Noorehuda',serif!important;white-space:normal!important;}
+.note-pair>.note-ar{direction:rtl!important;text-align:right!important;font-family:'Noorehuda',serif!important;white-space:normal!important;}
 .note-pair>.note-bn{direction:ltr!important;unicode-bidi:plaintext!important;text-align:left!important;text-align-last:left!important;font-family:'SolaimanLipi',sans-serif!important;min-width:0!important;}
 .note-line,.note-paragraph,.note-subpoint-text,.chapter-fullnote,.footnote-text{writing-mode:horizontal-tb!important;}
 .note-line,.note-paragraph,.note-subpoint-text{direction:ltr!important;unicode-bidi:plaintext!important;text-align:justify!important;text-align-last:left!important;-webkit-text-align-last:left!important;word-break:normal!important;overflow-wrap:anywhere!important;}
@@ -1883,7 +1883,7 @@ function renderGlobalWordSuggestions(){
   const word=words[i];
   if(/[\u0600-\u06FF]/.test(word)){
    b.classList.add('ar-suggest');b.setAttribute('lang','ar');
-   b.style.setProperty('font-family',"'NoorehudaHadith','Noorehuda'","important");
+   b.style.setProperty('font-family',"'Noorehuda'","important");
    b.style.setProperty('font-size','22px','important');
    b.style.setProperty('font-weight','normal','important');
    b.style.setProperty('direction','rtl','important');
@@ -2274,7 +2274,7 @@ $('globalHadithQ').addEventListener('input',()=>{
  const hasArabic=/[\u0600-\u06FF]/.test(input.value);
  input.classList.toggle('ar-query',hasArabic);
  input.setAttribute('dir',hasArabic?'rtl':'auto');
- if(hasArabic){input.style.setProperty('font-family',"'NoorehudaHadith','Noorehuda'","important");input.style.setProperty('direction','rtl','important');input.style.setProperty('text-align','right','important');if(document.fonts&&document.fonts.load)document.fonts.load('20px NoorehudaHadith',input.value).catch(()=>{});}
+ if(hasArabic){input.style.setProperty('font-family',"'Noorehuda'","important");input.style.setProperty('direction','rtl','important');input.style.setProperty('text-align','right','important');if(document.fonts&&document.fonts.load)document.fonts.load('20px NoorehudaHadith',input.value).catch(()=>{});}
  else{input.style.removeProperty('font-family');input.style.removeProperty('direction');input.style.removeProperty('text-align');}
  const value=normalizeHadithSearch(input.value);
  globalHadithSearchToken++;
@@ -2348,7 +2348,7 @@ function bukhariImanBabsMarkup(data,hadithId){
  const id=Number(hadithId);
  const matches=data.items.filter(item=>Number(item.beforeHadith)===id).map(item=>({label:bn(item.number)+'.',ar:item.ar,bn:item.bn}));
  (Array.isArray(data.supplementalBabs)?data.supplementalBabs:[]).filter(item=>Number(item.beforeHadith)===id).forEach(item=>matches.push({label:item.label||'',ar:item.ar,bn:item.bn}));
- return matches.map(item=>'<section class="bukhari-iman-bab-inline" style="margin:13px 0 8px;padding:9px 9px 10px;border:1px solid #c9ddd5;border-radius:10px;background:var(--card-bg,#fff)"><div style="font-size:12px;font-weight:700;color:#28745b;text-align:center;margin-bottom:2px">'+esc(item.label||'')+' باب</div><div style="font-family:NoorehudaHadith,Noorehuda,serif;font-size:23px;line-height:1.9;text-align:center;direction:rtl;unicode-bidi:isolate;color:#174b40">'+esc(item.ar||'')+'</div><div style="font-size:14px;line-height:1.8;text-align:center;color:var(--text-color,#263238);margin-top:3px">'+esc(item.bn||'')+'</div></section>').join('');
+ return matches.map(item=>'<section class="bukhari-iman-bab-inline" style="margin:13px 0 8px;padding:9px 9px 10px;border:1px solid #c9ddd5;border-radius:10px;background:var(--card-bg,#fff)"><div style="font-size:12px;font-weight:700;color:#28745b;text-align:center;margin-bottom:2px">'+esc(item.label||'')+' باب</div><div style="font-family:Noorehuda,serif;font-size:23px;line-height:1.9;text-align:center;direction:rtl;unicode-bidi:isolate;color:#174b40">'+esc(item.ar||'')+'</div><div style="font-size:14px;line-height:1.8;text-align:center;color:var(--text-color,#263238);margin-top:3px">'+esc(item.bn||'')+'</div></section>').join('');
 }
 let curatedBukhariNoteLoadPromise=null;
 // Arabic section headings for the 46 grouped chapters in this app's Tirmidhi dataset.
@@ -3787,12 +3787,12 @@ async function selectChapter(k){
      // Android WebView fallback: enforce the five Bukhari heading palettes on the
      // live nodes after insertion, so later legacy CSS cannot flatten their colors.
      list.querySelectorAll('.note-section-heading').forEach(node=>{
-      const title=(node.textContent||'').replace(/^[০-৯0-9]+[.)।]\\s*/u,'').trim();
+      const title=(node.textContent||'').replace(/^[০-৯0-9]+[.)।]\s*/u,'').trim();
       const palettes=[
        {re:/^হাদীসের মূল বক্তব্য$/u,cls:'note-bukhari-heading-1',bg:'#e8f2ff',fg:'#174f86',edge:'#2878c7',border:'#b9d4f2'},
-       {re:/^বাবের সঙ্গে হাদীসের মুনাসাবাত(?: \\(সম্পর্ক\\))?$/u,cls:'note-bukhari-heading-2',bg:'#e4f6f2',fg:'#12665d',edge:'#168c7d',border:'#b9e3d9'},
+       {re:/^বাবের সঙ্গে হাদীসের মুনাসাবাত(?: \(সম্পর্ক\))?$/u,cls:'note-bukhari-heading-2',bg:'#e4f6f2',fg:'#12665d',edge:'#168c7d',border:'#b9e3d9'},
        {re:/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা)$/u,cls:'note-bukhari-heading-3',bg:'#eff6df',fg:'#4e6b22',edge:'#819f31',border:'#d5e5b1'},
-       {re:/^মাযহাব ও ইমাম বুখারী \\(রহ\\.\\)-এর মতামত$/u,cls:'note-bukhari-heading-4',bg:'#f2eafb',fg:'#67458b',edge:'#9064b8',border:'#e1d1f0'},
+       {re:/^মাযহাব ও ইমাম বুখারী \(রহ\.\)-এর মতামত$/u,cls:'note-bukhari-heading-4',bg:'#f2eafb',fg:'#67458b',edge:'#9064b8',border:'#e1d1f0'},
        {re:/^আমল ও শিক্ষা$/u,cls:'note-bukhari-heading-5',bg:'#fff1df',fg:'#8a531c',edge:'#d28a39',border:'#f1ddc2'}
       ];
       const palette=palettes.find(item=>item.re.test(title));
@@ -5731,7 +5731,7 @@ function footnoteTextHtml(value){
   lines.splice(0,lines.length,...headings.flatMap((heading,index)=>[String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)])+'. '+heading+':',...(groups[index].length?groups[index]:[missingText[index]])]));
  }
  const isArabicLine=s=>/[\p{Script=Arabic}\p{M}\u0640]/u.test(s)&&!/[A-Za-z\u0980-\u09FF]/u.test(s);
- const pair=(term,meaning)=>'<div class="note-pair" dir="rtl" style="display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;direction:rtl!important;unicode-bidi:isolate!important;justify-content:flex-start!important;align-items:baseline!important;gap:5px 8px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;text-align:right!important;"><bdi class="note-ar" lang="ar" dir="rtl" style="display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;font-family:NoorehudaHadith,Noorehuda,serif!important;font-size:1.12em!important;line-height:2!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(term.trim())+'</bdi><span class="note-equals" style="flex:0 0 auto!important;direction:ltr!important;unicode-bidi:isolate!important;">=</span><span class="note-bn" dir="ltr" lang="bn" style="display:block!important;flex:1 1 55%!important;min-width:0!important;direction:ltr!important;unicode-bidi:plaintext!important;text-align:left!important;text-align-last:left!important;writing-mode:horizontal-tb!important;font-family:SolaimanLipi,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(meaning.trim())+'</span></div>';
+ const pair=(term,meaning)=>'<div class="note-pair" dir="rtl" style="display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;direction:rtl!important;unicode-bidi:isolate!important;justify-content:flex-start!important;align-items:baseline!important;gap:5px 8px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;text-align:right!important;"><bdi class="note-ar" lang="ar" dir="rtl" style="display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;font-family:Noorehuda,serif!important;font-size:1.12em!important;line-height:2!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(term.trim())+'</bdi><span class="note-equals" style="flex:0 0 auto!important;direction:ltr!important;unicode-bidi:isolate!important;">=</span><span class="note-bn" dir="ltr" lang="bn" style="display:block!important;flex:1 1 55%!important;min-width:0!important;direction:ltr!important;unicode-bidi:plaintext!important;text-align:left!important;text-align-last:left!important;writing-mode:horizontal-tb!important;font-family:SolaimanLipi,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(meaning.trim())+'</span></div>';
  const headingClass=title=>{
   const t=title.replace(/[০-৯0-9]+[.)।]\s*/u,'').trim();
   if(/হানাফি/u.test(t))return 'note-heading-hanafi';
@@ -5767,7 +5767,7 @@ function footnoteTextHtml(value){
    addContent(pair(line,meaning));i++;continue;
   }
   if(isArabicLine(line)){
-   addContent('<div class="note-ar-line" dir="ltr" lang="ar" style="display:block!important;width:100%!important;box-sizing:border-box!important;direction:ltr!important;unicode-bidi:normal!important;text-align:center!important;text-align-last:center!important;margin:9px auto 13px!important;padding:3px 2px!important;line-height:2.2!important;"><bdi class="note-ar" dir="rtl" style="display:inline-block!important;width:auto!important;max-width:100%!important;margin:0 auto!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;text-align-last:right!important;font-family:NoorehudaHadith,Noorehuda,serif!important;font-size:1.16em!important;line-height:2.2!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(line)+'</bdi></div>');
+   addContent('<div class="note-ar-line" dir="ltr" lang="ar" style="display:block!important;width:100%!important;box-sizing:border-box!important;direction:ltr!important;unicode-bidi:normal!important;text-align:center!important;text-align-last:center!important;margin:9px auto 13px!important;padding:3px 2px!important;line-height:2.2!important;"><bdi class="note-ar" dir="rtl" style="display:inline-block!important;width:auto!important;max-width:100%!important;margin:0 auto!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;text-align-last:right!important;font-family:Noorehuda,serif!important;font-size:1.16em!important;line-height:2.2!important;white-space:normal!important;overflow-wrap:anywhere!important;">'+esc(line)+'</bdi></div>');
    continue;
   }
   const inline=line.match(/^[‘’“”"']?([\p{Script=Arabic}\p{M}\u0640\s]+?)[‘’“”"']?\s+(?:(?:এখানে|অর্থ\s*[:：]?|=|—|–)\s*)(.+)$/u);
@@ -6524,7 +6524,7 @@ body.in-reader .hadith .chapter-fullnote .note-ar-line > .note-ar {
   margin:0!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
   white-space:normal!important;
   overflow-wrap:anywhere!important;
 }
@@ -6546,14 +6546,14 @@ body.in-reader .hadith .chapter-fullnote .note-pair > .note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   flex:0 1 auto!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
 }
 body.in-reader .hadith .footnote-text bdi.note-ar,
 body.in-reader .hadith .footnote bdi.note-ar,
 body.in-reader .hadith .chapter-fullnote bdi.note-ar {
   direction:rtl!important;
   unicode-bidi:isolate!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
 }
 </style>
 
@@ -6780,7 +6780,7 @@ body.in-reader .hadith .footnote .note-ar,
 body.in-reader .hadith .footnote-text .note-ar,
 body.in-reader .hadith .footnote bdi.note-ar,
 .word-grid .word-ar{
- font-family:'NoorehudaHadith','Noorehuda',serif!important;
+ font-family:'Noorehuda',serif!important;
  font-style:normal!important;
  font-weight:400!important;
  direction:rtl!important;
@@ -7090,7 +7090,7 @@ body.in-reader .hadith .chapter-fullnote [lang="ar"],
 body.in-reader .hadith .footnote bdi[dir="rtl"],
 body.in-reader .hadith .footnote-text bdi[dir="rtl"],
 body.in-reader .hadith .chapter-fullnote bdi[dir="rtl"] {
- font-family:'NoorehudaHadith','Noorehuda',serif!important;
+ font-family:'Noorehuda',serif!important;
  font-style:normal!important;
  font-weight:400!important;
  direction:rtl!important;
@@ -7330,7 +7330,7 @@ body.in-reader .hadith .footnote .note-ar,
 body.in-reader .hadith .footnote-text .note-ar,
 body.in-reader .hadith .footnote bdi.note-ar,
 .word-grid .word-ar{
- font-family:'NoorehudaHadith','Noorehuda',serif!important;
+ font-family:'Noorehuda',serif!important;
  font-style:normal!important;
  font-weight:400!important;
  direction:rtl!important;
@@ -7443,7 +7443,7 @@ body.in-reader .hadith .footnote-text .note-ar-line .note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
   white-space:normal!important;
   overflow-wrap:anywhere!important;
 }
@@ -7475,7 +7475,7 @@ body.in-reader .hadith .footnote-text .note-ar-line .note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
   white-space:normal!important;
   overflow-wrap:anywhere!important;
 }
@@ -7510,7 +7510,7 @@ body.in-reader .hadith .chapter-fullnote .note-ar-line > .note-ar {
   unicode-bidi:isolate!important;
   text-align:right!important;
   text-align-last:right!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
   white-space:normal!important;
   overflow-wrap:anywhere!important;
 }
@@ -7556,7 +7556,7 @@ body.in-reader .hadith .footnote-text bdi.note-ar,
 body.in-reader .hadith .chapter-fullnote bdi.note-ar {
   direction:rtl!important;
   unicode-bidi:isolate!important;
-  font-family:'NoorehudaHadith','Noorehuda',serif!important;
+  font-family:'Noorehuda',serif!important;
 }
 </style>
 
@@ -7589,4 +7589,54 @@ body.in-reader .hadith .footnote-text .note-pair > .note-bn {
   text-align-last:start!important;
   -webkit-text-align-last:start!important;
 }
+</style>
+
+
+<style id="bukhari-fullnote-final-font-and-five-heading-fix-v1">
+/* Full-note Arabic always uses the bundled Noorehuda font, independent of app-wide font selection. */
+body.in-reader .hadith .footnote .note-ar,
+body.in-reader .hadith .footnote-text .note-ar,
+body.in-reader .hadith .chapter-fullnote .note-ar,
+body.in-reader .hadith .footnote [lang="ar"],
+body.in-reader .hadith .footnote-text [lang="ar"],
+body.in-reader .hadith .chapter-fullnote [lang="ar"],
+body.in-reader .hadith .footnote bdi[dir="rtl"],
+body.in-reader .hadith .footnote-text bdi[dir="rtl"],
+body.in-reader .hadith .chapter-fullnote bdi[dir="rtl"],
+body.in-reader .hadith .footnote .nazirpuri-arabic-font-run,
+body.in-reader .hadith .footnote-text .nazirpuri-arabic-font-run,
+body.in-reader .hadith .chapter-fullnote .nazirpuri-arabic-font-run {
+  font-family:'Noorehuda',serif!important;
+  font-style:normal!important;
+  font-weight:400!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+}
+/* Five canonical Bukhari headings: distinct palette and robust styling in every note wrapper. */
+body.in-reader .hadith .footnote-text .note-section-heading.note-bukhari-heading-1,
+body.in-reader .hadith .footnote-text .note-section-heading.note-bukhari-heading-2,
+body.in-reader .hadith .footnote-text .note-section-heading.note-bukhari-heading-3,
+body.in-reader .hadith .footnote-text .note-section-heading.note-bukhari-heading-4,
+body.in-reader .hadith .footnote-text .note-section-heading.note-bukhari-heading-5,
+body.in-reader .hadith .footnote .note-section-heading.note-bukhari-heading-1,
+body.in-reader .hadith .footnote .note-section-heading.note-bukhari-heading-2,
+body.in-reader .hadith .footnote .note-section-heading.note-bukhari-heading-3,
+body.in-reader .hadith .footnote .note-section-heading.note-bukhari-heading-4,
+body.in-reader .hadith .footnote .note-section-heading.note-bukhari-heading-5,
+body.in-reader .hadith .chapter-fullnote .note-section-heading.note-bukhari-heading-1,
+body.in-reader .hadith .chapter-fullnote .note-section-heading.note-bukhari-heading-2,
+body.in-reader .hadith .chapter-fullnote .note-section-heading.note-bukhari-heading-3,
+body.in-reader .hadith .chapter-fullnote .note-section-heading.note-bukhari-heading-4,
+body.in-reader .hadith .chapter-fullnote .note-section-heading.note-bukhari-heading-5 {
+  display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  margin:14px 0 9px!important;padding:10px 13px!important;border-radius:10px!important;
+  font-family:'SolaimanLipi',sans-serif!important;font-weight:800!important;
+  font-size:clamp(12px,3.5vw,16px)!important;line-height:1.65!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;letter-spacing:0!important;
+}
+body.in-reader .hadith .note-section-heading.note-bukhari-heading-1{background:linear-gradient(110deg,#dcecff,#f4f8ff)!important;color:#174f86!important;border:1px solid #b9d4f2!important;border-left:7px solid #2878c7!important;box-shadow:0 3px 9px #397fc12b!important}
+body.in-reader .hadith .note-section-heading.note-bukhari-heading-2{background:linear-gradient(110deg,#d8f2eb,#f3fbf8)!important;color:#12665d!important;border:1px solid #b9e3d9!important;border-left:7px solid #168c7d!important;box-shadow:0 3px 9px #2699852b!important}
+body.in-reader .hadith .note-section-heading.note-bukhari-heading-3{background:linear-gradient(110deg,#eaf3d4,#f8fbed)!important;color:#4e6b22!important;border:1px solid #d5e5b1!important;border-left:7px solid #819f31!important;box-shadow:0 3px 9px #8ba83c2b!important}
+body.in-reader .hadith .note-section-heading.note-bukhari-heading-4{background:linear-gradient(110deg,#eee3fa,#faf7ff)!important;color:#67458b!important;border:1px solid #e1d1f0!important;border-left:7px solid #9064b8!important;box-shadow:0 3px 9px #9064b82b!important}
+body.in-reader .hadith .note-section-heading.note-bukhari-heading-5{background:linear-gradient(110deg,#ffe8ca,#fffbf4)!important;color:#8a531c!important;border:1px solid #f1ddc2!important;border-left:7px solid #d28a39!important;box-shadow:0 3px 9px #d28a392b!important}
 </style>
