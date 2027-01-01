@@ -3724,7 +3724,45 @@ async function selectChapter(k){
    $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
    $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,v.hadis_range)+'<div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
    const list=$('hadithList');
-   const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>(ilmBabData?bukhariIlmBabsMarkup(ilmBabData,item.hadith_id):'')+(imanBabData?bukhariImanBabsMarkup(imanBabData,item.hadith_id):'')+hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
+   // Bukhari is rendered by the chapter-API path, not the dataset paintBatch path.
+   // Apply the five heading palettes to the actual inserted WebView nodes here,
+   // after every chapter render/search repaint.
+   const applyBukhariFiveHeadingStyles=root=>{
+    if(!root)return;
+    const palettes=[
+     {re:/^হাদীসের মূল বক্তব্য$/u,bg:'#e8f2ff',fg:'#174f86',edge:'#2878c7',border:'#b9d4f2'},
+     {re:/^বাবের সঙ্গে হাদীসের মুনাসাবাত(?:\s*\(সম্পর্ক\))?$/u,bg:'#e4f6f2',fg:'#12665d',edge:'#168c7d',border:'#b9e3d9'},
+     {re:/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা)$/u,bg:'#eff6df',fg:'#4e6b22',edge:'#819f31',border:'#d5e5b1'},
+     {re:/^মাযহাব ও ইমাম বুখারী \(রহ\.\)-এর মতামত$/u,bg:'#f2eafb',fg:'#67458b',edge:'#9064b8',border:'#e1d1f0'},
+     {re:/^আমল ও শিক্ষা$/u,bg:'#fff1df',fg:'#8a531c',edge:'#d28a39',border:'#f1ddc2'}
+    ];
+    root.querySelectorAll('.note-section-heading').forEach(node=>{
+     const title=(node.textContent||'').replace(/^[০-৯0-9]+[.)।]\s*/u,'').trim();
+     const palette=palettes.find(item=>item.re.test(title));
+     if(!palette)return;
+     node.style.setProperty('display','block','important');
+     node.style.setProperty('box-sizing','border-box','important');
+     node.style.setProperty('width','100%','important');
+     node.style.setProperty('margin','14px 0 9px','important');
+     node.style.setProperty('padding','11px 14px','important');
+     node.style.setProperty('border','1px solid '+palette.border,'important');
+     node.style.setProperty('border-left','7px solid '+palette.edge,'important');
+     node.style.setProperty('border-radius','10px','important');
+     node.style.setProperty('background',palette.bg,'important');
+     node.style.setProperty('background-image','linear-gradient(110deg,'+palette.bg+',#ffffff)','important');
+     node.style.setProperty('color',palette.fg,'important');
+     node.style.setProperty('-webkit-text-fill-color',palette.fg,'important');
+     node.style.setProperty('font-weight','800','important');
+     node.style.setProperty('font-size','16px','important');
+     node.style.setProperty('line-height','1.65','important');
+     node.style.setProperty('white-space','normal','important');
+     node.style.setProperty('box-shadow','0 3px 9px '+palette.edge+'35','important');
+    });
+   };
+   const renderChapterRows=rows=>{
+    list.innerHTML=rows.map(item=>(ilmBabData?bukhariIlmBabsMarkup(ilmBabData,item.hadith_id):'')+(imanBabData?bukhariImanBabsMarkup(imanBabData,item.hadith_id):'')+hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';
+    applyBukhariFiveHeadingStyles(list);
+   };
    renderChapterRows(chapterRows);
    $('chapterBack').onclick=()=>{hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();window.scrollTo({top:0,behavior:'instant'});};
    const runChapterSearch=()=>{const query=normalizeHadithSearch($('hadithTextQ').value);renderChapterRows(query?chapterRows.filter(item=>normalizeHadithSearch([item.ar,item.bn,item.en,item.narrator].join(' ')).includes(query)):chapterRows);};
