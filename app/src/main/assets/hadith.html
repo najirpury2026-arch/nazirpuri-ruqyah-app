@@ -5903,7 +5903,7 @@ function footnoteTextHtml(value){
  }).join('');
  return prefix+ordered;
 }
-function renderBukhariFiveHeadingFallback(value){
+function renderBukhariFiveHeadingFallback(value){\n  // Always render section serials with Bengali numerals, including fallback output.
  const raw=String(value==null?'':value);
  const normalized=raw
   .replace(/<br\s*\/?\s*>/gi,'\n')
@@ -5950,7 +5950,7 @@ function renderBukhariFiveHeadingFallback(value){
  if(!found)return '';
  const html=parts.map(part=>{
   if(part.plain)return '<div class="note-line note-paragraph" dir="ltr" lang="bn">'+esc(part.plain)+'</div>';
-  const heading='<div class="note-section-heading note-bukhari-heading-'+part.n+'" dir="ltr" lang="bn" style="display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:14px 0 9px!important;padding:11px 14px!important;border-radius:10px!important;font-weight:800!important;font-size:16px!important;line-height:1.65!important;white-space:normal!important;'+themes[part.n]+'">'+part.n+'. '+part.title+'</div>';
+  const banglaSerial=String(part.n).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);\n   const heading='<div class="note-section-heading note-bukhari-heading-'+part.n+'" dir="ltr" lang="bn" style="display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:14px 0 9px!important;padding:11px 14px!important;border-radius:10px!important;font-weight:800!important;font-size:16px!important;line-height:1.65!important;white-space:normal!important;'+themes[part.n]+'">'+banglaSerial+'. '+part.title+'</div>';
   const body=part.body.map(line=>'<div class="note-line note-paragraph" dir="ltr" lang="bn" style="text-align:justify!important;overflow-wrap:anywhere!important;">'+esc(line)+'</div>').join('');
   return '<section class="note-section">'+heading+body+'</section>';
  }).join('');
