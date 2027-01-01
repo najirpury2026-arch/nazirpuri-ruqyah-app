@@ -5903,7 +5903,8 @@ function footnoteTextHtml(value){
  }).join('');
  return prefix+ordered;
 }
-function renderBukhariFiveHeadingFallback(value){\n  // Always render section serials with Bengali numerals, including fallback output.
+function renderBukhariFiveHeadingFallback(value){
+  // Always render section serials with Bengali numerals, including fallback output.
  const raw=String(value==null?'':value);
  const normalized=raw
   .replace(/<br\s*\/?\s*>/gi,'\n')
