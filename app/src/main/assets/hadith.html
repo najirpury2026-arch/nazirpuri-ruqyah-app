@@ -3636,7 +3636,7 @@ async function selectChapter(k){
    if(current.id==='bukhari'){
     try{
      if(!curatedBukhariNoteLoadPromise){
-      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading71';
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading72';
       curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
        if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
        curatedBukhariNoteData=data;
