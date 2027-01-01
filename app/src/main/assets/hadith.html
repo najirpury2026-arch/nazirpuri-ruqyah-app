@@ -5676,15 +5676,76 @@ function footnoteTextHtml(value){
  }).join('');
  return prefix+ordered;
 }
+function renderBukhariFiveHeadingFallback(value){
+ const raw=String(value==null?'':value);
+ const normalized=raw
+  .replace(/<br\\s*\\/?\\s*>/gi,'\\n')
+  .replace(/<\\/(?:p|div|li|h[1-6])\\s*>/gi,'\\n')
+  .replace(/<[^>]+>/g,' ')
+  .replace(/&nbsp;|&#160;/gi,' ')
+  .replace(/&lt;br\\s*\\/?&gt;/gi,'\\n')
+  .replace(/\\\\r\\\\n|\\\\n|\\\\r/g,'\\n')
+  .replace(/\\r\\n?/g,'\\n');
+ const aliases=[
+  {re:/^(?:হাদীসের মূল বক্তব্য|মূল বক্তব্য|বর্ণনার মূল বক্তব্য|বর্ণনার সারকথা)$/u,title:'হাদীসের মূল বক্তব্য',n:1},
+  {re:/^(?:বাবের সঙ্গে হাদীসের মুনাসাবাত(?:\\s*\\(সম্পর্ক\\))?|বাবের সাথে হাদীসের মুনাসাবাত(?:\\s*\\(সম্পর্ক\\))?|বাবের মুনাসাবাত|অধ্যায়ের সঙ্গে হাদীসের সম্পর্ক|অধ্যায়ের সাথে হাদীসের সম্পর্ক|মুনাসাবাত)$/u,title:'বাবের সঙ্গে হাদীসের মুনাসাবাত',n:2},
+  {re:/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা|শব্দার্থ ও ব্যাখ্যা|শব্দার্থ|শব্দের অর্থ|শব্দের ব্যাখ্যা)$/u,title:'শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা',n:3},
+  {re:/^(?:মাযহাব ও ইমাম বুখারী \\(রহ\\.\\)-এর মতামত|মাযহাবসমূহের মতামত|চার মাযহাবের মতামত|মাযহাবের মতামত|ফিকহি আলোচনা|ফিকহি ব্যাখ্যা|মুহাদ্দিসীনে কেরামের মতামত ও হাদীসের মান|মুহাদ্দিসীনে কেরামের মতামত)$/u,title:'মাযহাব ও ইমাম বুখারী (রহ.)-এর মতামত',n:4},
+  {re:/^(?:আমল ও শিক্ষা|শিক্ষা ও আমল|আমলগত শিক্ষা|আমাদের শিক্ষা ও করণীয়|আমল|শিক্ষা)$/u,title:'আমল ও শিক্ষা',n:5}
+ ];
+ const themes={
+  1:'background:#e8f2ff!important;background-image:linear-gradient(110deg,#dcecff,#f4f8ff)!important;color:#174f86!important;border:1px solid #b9d4f2!important;border-left:7px solid #2878c7!important;box-shadow:0 3px 9px #397fc12b!important;',
+  2:'background:#e4f6f2!important;background-image:linear-gradient(110deg,#d8f2eb,#f3fbf8)!important;color:#12665d!important;border:1px solid #b9e3d9!important;border-left:7px solid #168c7d!important;box-shadow:0 3px 9px #2699852b!important;',
+  3:'background:#eff6df!important;background-image:linear-gradient(110deg,#eaf3d4,#f8fbed)!important;color:#4e6b22!important;border:1px solid #d5e5b1!important;border-left:7px solid #819f31!important;box-shadow:0 3px 9px #8ba83c2b!important;',
+  4:'background:#f2eafb!important;background-image:linear-gradient(110deg,#eee3fa,#faf7ff)!important;color:#67458b!important;border:1px solid #e1d1f0!important;border-left:7px solid #9064b8!important;box-shadow:0 3px 9px #9064b82b!important;',
+  5:'background:#fff1df!important;background-image:linear-gradient(110deg,#ffe8ca,#fffbf4)!important;color:#8a531c!important;border:1px solid #f1ddc2!important;border-left:7px solid #d28a39!important;box-shadow:0 3px 9px #d28a392b!important;'
+ };
+ const lines=normalized.split(/\\n+/).map(x=>x.replace(/<[^>]*>/g,'').trim()).filter(Boolean);
+ const parts=[];let current=null,found=0;
+ const flush=()=>{if(current)parts.push(current);current=null;};
+ for(const line of lines){
+  const m=line.match(/^(?:[০-৯0-9]+[.)।]\\s*)?(.+?)\\s*[:：]?\\s*$/u);
+  const label=(m?m[1]:line).replace(/^[০-৯0-9]+[.)।]\\s*/u,'').replace(/[:：]+$/u,'').trim();
+  const alias=aliases.find(x=>x.re.test(label));
+  if(alias){
+   flush();current={...alias,body:[]};found++;continue;
+  }
+  // Legacy sixth-section material is retained inside the fourth section.
+  if(/^(?:মুহাদ্দিসীনে কেরামের মতামত ও হাদীসের মান|মুহাদ্দিসীনে কেরামের মতামত|হাদীসের মান|বর্ণনার ধরন|সনদ ও বর্ণনার মান)[:：]?$/u.test(label)){
+   if(current&&current.n!==4){flush();}
+   if(!current)current={title:'মাযহাব ও ইমাম বুখারী (রহ.)-এর মতামত',n:4,body:[]};
+   current.body.push(line);continue;
+  }
+  if(current)current.body.push(line);
+  else parts.push({plain:line});
+ }
+ flush();
+ if(!found)return '';
+ const html=parts.map(part=>{
+  if(part.plain)return '<div class="note-line note-paragraph" dir="ltr" lang="bn">'+esc(part.plain)+'</div>';
+  const heading='<div class="note-section-heading note-bukhari-heading-'+part.n+'" dir="ltr" lang="bn" style="display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:14px 0 9px!important;padding:11px 14px!important;border-radius:10px!important;font-weight:800!important;font-size:16px!important;line-height:1.65!important;white-space:normal!important;'+themes[part.n]+'">'+part.n+'. '+part.title+'</div>';
+  const body=part.body.map(line=>'<div class="note-line note-paragraph" dir="ltr" lang="bn" style="text-align:justify!important;overflow-wrap:anywhere!important;">'+esc(line)+'</div>').join('');
+  return '<section class="note-section">'+heading+body+'</section>';
+ }).join('');
+ return html;
+}
 function renderSavedMuwattaNoteHtml(value){
  const raw=String(value==null?'':value).trim();
  if(!raw)return '';
- // Keep the original formatter when it succeeds; never silently drop a saved note
- // if a malformed line or formatting edge case makes the rich formatter fail.
+ // Keep the original formatter when it succeeds. If it falls back to plain text,
+ // recover the five Bukhari headings explicitly so they cannot silently lose styling.
  try{
   const formatted=footnoteTextHtml(raw);
-  if(formatted&&String(formatted).trim())return formatted;
- }catch(error){console.warn('Muwatta saved-note formatter fallback:',error);}
+  if(formatted&&String(formatted).trim()){
+   if(isBukhariNoteContext()&&!/note-bukhari-heading-[1-5]/u.test(formatted)){
+    const recovered=renderBukhariFiveHeadingFallback(raw);
+    if(recovered)return recovered;
+   }
+   return formatted;
+  }
+ }catch(error){console.warn('Saved-note formatter fallback:',error);}
+ const bukhariFallback=isBukhariNoteContext()?renderBukhariFiveHeadingFallback(raw):'';
+ if(bukhariFallback)return bukhariFallback;
  return '<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">'+esc(cleanHadithDecorations(raw)).replace(/\\r\\n|\\n|\\r/g,'<br>')+'</div>';
 }
 function hadithCard(h,n){
