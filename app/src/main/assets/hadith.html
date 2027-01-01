@@ -5954,7 +5954,13 @@ function renderBukhariFiveHeadingFallback(value){
   if(part.plain)return '<div class="note-line note-paragraph" dir="ltr" lang="bn">'+esc(part.plain)+'</div>';
   const banglaSerial=String(part.n).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
   const heading='<div class="note-section-heading note-bukhari-heading-'+part.n+'" dir="ltr" lang="bn" style="display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:14px 0 9px!important;padding:11px 14px!important;border-radius:10px!important;font-weight:800!important;font-size:16px!important;line-height:1.65!important;white-space:normal!important;'+themes[part.n]+'">'+banglaSerial+'. '+part.title+'</div>';
-  const body=part.body.map(line=>'<div class="note-line note-paragraph" dir="ltr" lang="bn" style="text-align:justify!important;overflow-wrap:anywhere!important;">'+esc(line)+'</div>').join('');
+  const body=part.body.map(line=>{
+   const vocabulary=line.match(/^\s*(?:[•·▪◦‣*-]\s*)?[‘’“”"']?([\p{Script=Arabic}\p{M}\u0640\s]+?)[‘’“”"']?\s*(?:—|–|=|:)\s*(.+)$/u);
+   if(vocabulary&&/[\p{Script=Arabic}]/u.test(vocabulary[1])){
+    return '<div class="note-vocab-item" dir="ltr" style="display:block!important;width:100%!important;box-sizing:border-box!important;margin:5px 0 10px!important;padding:7px 9px!important;border:1px solid #dcebe5!important;border-radius:9px!important;background:#fbfefd!important;"><div class="note-vocab-ar" dir="rtl" lang="ar" style="display:block!important;width:100%!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;text-align-last:right!important;font-family:Noorehuda,serif!important;font-size:1.16em!important;line-height:2!important;color:#205b4c!important;"><bdi class="note-ar" dir="rtl" lang="ar" style="font-family:Noorehuda,serif!important;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;">'+esc(vocabulary[1].trim())+'</bdi></div><div class="note-vocab-bn" dir="ltr" lang="bn" style="display:block!important;width:100%!important;margin-top:2px!important;direction:ltr!important;unicode-bidi:plaintext!important;text-align:justify!important;text-align-last:start!important;-webkit-text-align-last:start!important;text-justify:inter-word!important;font-family:SolaimanLipi,sans-serif!important;font-size:1em!important;line-height:1.85!important;white-space:normal!important;overflow-wrap:break-word!important;color:#405e56!important;">'+esc(vocabulary[2].trim())+'</div></div>';
+   }
+   return '<div class="note-line note-paragraph" dir="ltr" lang="bn" style="text-align:justify!important;text-align-last:start!important;-webkit-text-align-last:start!important;overflow-wrap:anywhere!important;">'+esc(line)+'</div>';
+  }).join('');
   return '<section class="note-section">'+heading+body+'</section>';
  }).join('');
  return html;
