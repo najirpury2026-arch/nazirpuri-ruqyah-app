@@ -5902,7 +5902,29 @@ function footnoteTextHtml(value){
   }
   return '<section class="note-section">'+headingMarkup+item.bodies.join('')+'</section>';
  }).join('');
- return prefix+ordered;
+ let finalOrdered=ordered;
+ // Bukhari vocabulary is presented as a real two-column table in the live
+ // chapter renderer: Arabic on the left, concise meaning/explanation on the right.
+ if(isBukhariNoteContext()){
+  const vocabularySection=/<section class="note-section">(?:(?!<section class="note-section">)[\\s\\S])*?class="note-section-heading note-bukhari-heading-3"[\\s\\S]*?<\\/section>/u;
+  finalOrdered=finalOrdered.replace(vocabularySection,section=>{
+   const rows=[];
+   const linePattern=/<div class="note-line note-paragraph[^"]*"[^>]*>([\\s\\S]*?)<\\/div>/gu;
+   const transformed=section.replace(linePattern,(whole,inner)=>{
+    const plain=inner.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/\\s+/gu,' ').trim();
+    const item=plain.replace(/^[•·▪◦‣*-]\\s*/u,'').trim();
+    if(!/^[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/u.test(item))return whole;
+    const split=item.match(/^(.+?)\\s*(?:—|–|:| - )\\s*(.+)$/u);
+    if(!split)return whole;
+    rows.push({ar:split[1].trim(),meaning:split[2].trim()});
+    return '';
+   });
+   if(!rows.length)return section;
+   const table='<table class="bukhari-word-table" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0 14px;direction:ltr"><thead><tr><th scope="col" style="width:30%;padding:9px 7px;border:1px solid #b8c9d8;background:#e8f0f7;color:#244b68;text-align:center;font-weight:800">আরবি শব্দ</th><th scope="col" style="width:70%;padding:9px 9px;border:1px solid #b8c9d8;background:#e8f0f7;color:#244b68;text-align:center;font-weight:800">অর্থ ও ব্যাখ্যা</th></tr></thead><tbody>'+rows.map((row,index)=>'<tr style="background:'+(index%2?'#f8fafc':'#ffffff')+'"><td lang="ar" dir="rtl" style="width:30%;padding:10px 7px;border:1px solid #cbd5df;text-align:center;vertical-align:middle;font-family:Noorehuda,serif;font-size:19px;line-height:1.9;direction:rtl;unicode-bidi:plaintext;overflow-wrap:anywhere">'+esc(row.ar)+'</td><td lang="bn" dir="ltr" style="width:70%;padding:10px 9px;border:1px solid #cbd5df;text-align:justify;vertical-align:middle;font-family:SolaimanLipi,serif;font-size:14px;line-height:1.8;direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere">'+esc(row.meaning)+'</td></tr>').join('')+'</tbody></table>';
+   return transformed.replace(/(<div class="note-section-heading note-bukhari-heading-3"[\\s\\S]*?<\\/div>)/u,'$1'+table);
+  });
+ }
+ return prefix+finalOrdered;
 }
 function renderBukhariFiveHeadingFallback(value){
   // Always render section serials with Bengali numerals, including fallback output.
