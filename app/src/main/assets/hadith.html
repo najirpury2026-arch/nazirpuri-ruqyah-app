@@ -7081,3 +7081,34 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
   font-family:'NoorehudaHadith','Noorehuda',serif!important;
 }
 </style>
+
+
+<style id="bukhari-fullnote-bengali-justify-final-v1">
+/* Full-note Bengali prose: even left and right paragraph edges; keep Arabic isolated RTL. */
+body.in-reader .hadith .footnote .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote .footnote-text .note-line,
+body.in-reader .hadith .footnote .footnote-text .note-subpoint-text,
+body.in-reader .hadith .footnote .footnote-text .note-reference-item,
+body.in-reader .hadith .footnote .footnote-text .note-bn,
+body.in-reader .hadith .footnote-text .note-paragraph,
+body.in-reader .hadith .footnote-text .note-line,
+body.in-reader .hadith .footnote-text .note-subpoint-text,
+body.in-reader .hadith .footnote-text .note-reference-item,
+body.in-reader .hadith .footnote-text .note-bn {
+  direction:ltr!important;
+  unicode-bidi:plaintext!important;
+  text-align:justify!important;
+  text-align-last:start!important;
+  -webkit-text-align-last:start!important;
+  text-justify:inter-word!important;
+  word-break:normal!important;
+  overflow-wrap:break-word!important;
+  hyphens:none!important;
+}
+/* Vocabulary meanings are justified independently; Arabic terms retain RTL. */
+body.in-reader .hadith .footnote-text .note-pair > .note-bn {
+  text-align:justify!important;
+  text-align-last:start!important;
+  -webkit-text-align-last:start!important;
+}
+</style>
