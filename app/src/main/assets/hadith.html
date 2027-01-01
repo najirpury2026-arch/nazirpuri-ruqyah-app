@@ -7054,6 +7054,59 @@ body.muwatta-reader #hadiths .hadith .note-ar-line {
   font-family:'Noorehuda','Noto Naskh Arabic',serif!important;
 }
 </style>
+
+<style id="fullnote-font-family-enforcement-v1">
+/* Final font enforcement for every Bukhari/Muwatta full-note container. */
+@font-face{
+ font-family:'SolaimanLipi';
+ src:url('./SolaimanLipi.ttf') format('truetype');
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+}
+@font-face{
+ font-family:'NoorehudaHadith';
+ src:url('./Noorehuda.ttf') format('truetype');
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+}
+/* Bengali is the default font throughout full notes, including generated nested blocks. */
+body.in-reader .hadith .footnote,
+body.in-reader .hadith .footnote *,
+body.in-reader .hadith .footnote-text,
+body.in-reader .hadith .footnote-text *,
+body.in-reader .hadith .chapter-fullnote,
+body.in-reader .hadith .chapter-fullnote * {
+ font-family:'SolaimanLipi',sans-serif!important;
+}
+/* Every generated or authored Arabic run must override the Bengali default. */
+body.in-reader .hadith .footnote .note-ar,
+body.in-reader .hadith .footnote-text .note-ar,
+body.in-reader .hadith .chapter-fullnote .note-ar,
+body.in-reader .hadith .footnote [lang="ar"],
+body.in-reader .hadith .footnote-text [lang="ar"],
+body.in-reader .hadith .chapter-fullnote [lang="ar"],
+body.in-reader .hadith .footnote bdi[dir="rtl"],
+body.in-reader .hadith .footnote-text bdi[dir="rtl"],
+body.in-reader .hadith .chapter-fullnote bdi[dir="rtl"] {
+ font-family:'NoorehudaHadith','Noorehuda',serif!important;
+ font-style:normal!important;
+ font-weight:400!important;
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+}
+/* Preserve Bengali font inside all headings and paragraph descendants. */
+body.in-reader .hadith .footnote .note-section-heading,
+body.in-reader .hadith .footnote-text .note-section-heading,
+body.in-reader .hadith .chapter-fullnote .note-section-heading,
+body.in-reader .hadith .footnote .note-bn,
+body.in-reader .hadith .footnote-text .note-bn,
+body.in-reader .hadith .chapter-fullnote .note-bn {
+ font-family:'SolaimanLipi',sans-serif!important;
+}
+</style>
+
 </body></html>
 
 
