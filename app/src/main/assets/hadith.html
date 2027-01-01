@@ -2054,6 +2054,30 @@ $('globalHadithQ').addEventListener('input',()=>{
 const chapterApiCache={};
 let curatedBukhariNoteData=null;
 let bukhariImanBabsData=null,bukhariImanBabsPromise=null;
+let bukhariIlmBabsData=null,bukhariIlmBabsPromise=null;
+async function loadBukhariIlmBabs(){
+ if(bukhariIlmBabsData)return bukhariIlmBabsData;
+ if(!bukhariIlmBabsPromise){
+  const url='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-ilm-babs.json?v=bukhariIlmBabs50v1';
+  bukhariIlmBabsPromise=(async()=>{
+   let saved=null;
+   if(window.AndroidHadith){try{const raw=AndroidHadith.getCachedJson(url);if(raw)saved=JSON.parse(raw)}catch(e){}}
+   const data=saved||await fetchHadithJson(url);
+   if(!data||!Array.isArray(data.items)||data.items.length!==50)throw new Error('কিতাবুল ইলমের ৫০টি বাবের তালিকা সম্পূর্ণ পাওয়া যায়নি');
+   bukhariIlmBabsData=data;
+   if(!saved&&window.AndroidHadith){try{AndroidHadith.saveCachedJson(url,JSON.stringify(data))}catch(e){}}
+   return data;
+  })().catch(error=>{bukhariIlmBabsPromise=null;throw error;});
+ }
+ return bukhariIlmBabsPromise;
+}
+function bukhariIlmBabsMarkup(data,hadithId){
+ if(!data||!Array.isArray(data.items))return '';
+ const id=Number(hadithId);
+ const matches=data.items.filter(item=>Number(item.beforeHadith)===id).map(item=>({label:bn(item.number)+'.',ar:item.ar,bn:item.bn}));
+ (Array.isArray(data.supplementalBabs)?data.supplementalBabs:[]).filter(item=>Number(item.beforeHadith)===id).forEach(item=>matches.push({label:item.label||'',ar:item.ar,bn:item.bn}));
+ return matches.map(item=>'<section class="bukhari-iman-bab-inline" style="margin:13px 0 8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--soft);"><div dir="rtl" lang="ar" style="font-family:Noorehuda,serif;font-size:20px;text-align:right;direction:rtl;unicode-bidi:plaintext;">'+esc(item.ar)+'</div><div style="font-size:14px;line-height:1.65;margin-top:5px;text-align:justify;">'+esc((item.label?item.label+' ':'')+item.bn)+'</div></section>').join('');
+}
 async function loadBukhariImanBabs(){
  if(bukhariImanBabsData)return bukhariImanBabsData;
  if(!bukhariImanBabsPromise){
@@ -3632,6 +3656,11 @@ async function selectChapter(k){
      });
     }catch(noteError){console.warn('Bukhari curated note load:',noteError);}
    }
+   let ilmBabData=null;
+   if(current.id==='bukhari'&&String(k)==='3'){
+    try{ilmBabData=await loadBukhariIlmBabs();}
+    catch(ilmBabError){console.warn('Bukhari Ilm bab list:',ilmBabError);}
+   }
    let imanBabData=null;
    if(current.id==='bukhari'&&String(k)==='2'){
     try{imanBabData=await loadBukhariImanBabs();}
@@ -3641,7 +3670,7 @@ async function selectChapter(k){
    $('chapters').classList.add('hidden');$('detailPanel').classList.add('hidden');$('hadiths').classList.remove('hidden');
    $('hadiths').innerHTML='<div class="detail"><button class="go" id="chapterBack" type="button">‹ অধ্যায়সমূহে ফিরুন</button>'+chapterIntroMarkup(v,v.hadis_range)+'<div class="dmeta">মোট হাদীস: '+bn(chapterRows.length)+'টি</div><div class="searchrow"><input id="hadithTextQ" class="field" placeholder="এই অধ্যায়ে আরবি/বাংলা শব্দ খুঁজুন"><button class="go" id="hadithSearch" type="button">খুঁজুন</button></div></div><div id="hadithList"></div><div class="status" id="moreStatus">এই অধ্যায়ের সকল হাদীস দেখানো হয়েছে।</div>';
    const list=$('hadithList');
-   const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>(imanBabData?bukhariImanBabsMarkup(imanBabData,item.hadith_id):'')+hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
+   const renderChapterRows=rows=>{list.innerHTML=rows.map(item=>(ilmBabData?bukhariIlmBabsMarkup(ilmBabData,item.hadith_id):'')+(imanBabData?bukhariImanBabsMarkup(imanBabData,item.hadith_id):'')+hadithCard(item,item.hadith_id)).join('')||'<div class="status">কোনো হাদীস পাওয়া যায়নি।</div>';};
    renderChapterRows(chapterRows);
    $('chapterBack').onclick=()=>{hadithPageMode='book';$('hadiths').innerHTML='';$('chapters').classList.remove('hidden');$('detailPanel').classList.remove('hidden');renderChapters();window.scrollTo({top:0,behavior:'instant'});};
    const runChapterSearch=()=>{const query=normalizeHadithSearch($('hadithTextQ').value);renderChapterRows(query?chapterRows.filter(item=>normalizeHadithSearch([item.ar,item.bn,item.en,item.narrator].join(' ')).includes(query)):chapterRows);};
