@@ -1491,6 +1491,14 @@ body.in-reader .hadith .footnote-text .note-subpoint-text {
 }
 </style>
 
+<style id="bukhari-five-heading-colors-v1">
+/* Distinct, readable color themes for the five canonical Sahih al-Bukhari note headings. */
+.footnote .note-section>.note-section-heading.note-bukhari-heading-1{color:#174f86!important;background:linear-gradient(110deg,#e8f2ff 0%,#f5f9ff 100%)!important;border:1px solid #c8dcf5!important;border-left:6px solid #397fc1!important;box-shadow:0 3px 10px #397fc11c!important}
+.footnote .note-section>.note-section-heading.note-bukhari-heading-2{color:#12665d!important;background:linear-gradient(110deg,#e4f6f2 0%,#f4fbf9 100%)!important;border:1px solid #c8e8df!important;border-left:6px solid #269985!important;box-shadow:0 3px 10px #2699851c!important}
+.footnote .note-section>.note-section-heading.note-bukhari-heading-3{color:#4e6b22!important;background:linear-gradient(110deg,#eff6df 0%,#fafcf2 100%)!important;border:1px solid #dce8bd!important;border-left:6px solid #8ba83c!important;box-shadow:0 3px 10px #8ba83c1c!important}
+.footnote .note-section>.note-section-heading.note-bukhari-heading-4{color:#67458b!important;background:linear-gradient(110deg,#f2eafb 0%,#faf7ff 100%)!important;border:1px solid #e1d1f0!important;border-left:6px solid #9064b8!important;box-shadow:0 3px 10px #9064b81c!important}
+.footnote .note-section>.note-section-heading.note-bukhari-heading-5{color:#8a531c!important;background:linear-gradient(110deg,#fff1df 0%,#fffbf4 100%)!important;border:1px solid #f1ddc2!important;border-left:6px solid #d28a39!important;box-shadow:0 3px 10px #d28a391c!important}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
 <section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
@@ -5565,6 +5573,8 @@ function footnoteTextHtml(value){
   const serial=String(index+1).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
   let headingMarkup=item.headingMarkup;
   if(item.title){
+   const colorClass=['','note-bukhari-heading-1','note-bukhari-heading-2','note-bukhari-heading-3','note-bukhari-heading-4','note-bukhari-heading-5'][item.priority]||'';
+   headingMarkup=headingMarkup.replace(/class="([^"]*note-section-heading[^"]*)"/u,'class="$1 '+colorClass+'"');
    headingMarkup=headingMarkup.replace(/>([\s\S]*?)<\/div>$/u,'>'+serial+'. '+item.title+'</div>');
   }else{
    headingMarkup=headingMarkup.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\s*/u,'$1'+serial+'. ');
