@@ -3557,6 +3557,38 @@ async function selectChapter(k){
     try{
      for(;cursor<end;cursor++)html+=renderDatasetHadithSafely(activeRows[cursor]);
      if(html)list.insertAdjacentHTML('beforeend',html);
+     // Android WebView fallback: enforce the five Bukhari heading palettes on the
+     // live nodes after insertion, so later legacy CSS cannot flatten their colors.
+     list.querySelectorAll('.note-section-heading').forEach(node=>{
+      const title=(node.textContent||'').replace(/^[০-৯0-9]+[.)।]\\s*/u,'').trim();
+      const palettes=[
+       {re:/^হাদীসের মূল বক্তব্য$/u,cls:'note-bukhari-heading-1',bg:'#e8f2ff',fg:'#174f86',edge:'#2878c7',border:'#b9d4f2'},
+       {re:/^বাবের সঙ্গে হাদীসের মুনাসাবাত(?: \\(সম্পর্ক\\))?$/u,cls:'note-bukhari-heading-2',bg:'#e4f6f2',fg:'#12665d',edge:'#168c7d',border:'#b9e3d9'},
+       {re:/^(?:শব্দার্থ ও সংক্ষিপ্ত ব্যাখ্যা|শব্দের অর্থ বা সংক্ষিপ্ত ব্যাখ্যা)$/u,cls:'note-bukhari-heading-3',bg:'#eff6df',fg:'#4e6b22',edge:'#819f31',border:'#d5e5b1'},
+       {re:/^মাযহাব ও ইমাম বুখারী \\(রহ\\.\\)-এর মতামত$/u,cls:'note-bukhari-heading-4',bg:'#f2eafb',fg:'#67458b',edge:'#9064b8',border:'#e1d1f0'},
+       {re:/^আমল ও শিক্ষা$/u,cls:'note-bukhari-heading-5',bg:'#fff1df',fg:'#8a531c',edge:'#d28a39',border:'#f1ddc2'}
+      ];
+      const palette=palettes.find(item=>item.re.test(title));
+      if(!palette)return;
+      node.classList.add(palette.cls);
+      node.style.setProperty('display','block','important');
+      node.style.setProperty('box-sizing','border-box','important');
+      node.style.setProperty('width','100%','important');
+      node.style.setProperty('margin','14px 0 9px','important');
+      node.style.setProperty('padding','11px 14px','important');
+      node.style.setProperty('border','1px solid '+palette.border,'important');
+      node.style.setProperty('border-left','7px solid '+palette.edge,'important');
+      node.style.setProperty('border-radius','10px','important');
+      node.style.setProperty('background',palette.bg,'important');
+      node.style.setProperty('background-image','linear-gradient(110deg,'+palette.bg+',#ffffff)','important');
+      node.style.setProperty('color',palette.fg,'important');
+      node.style.setProperty('-webkit-text-fill-color',palette.fg,'important');
+      node.style.setProperty('font-weight','800','important');
+      node.style.setProperty('font-size','16px','important');
+      node.style.setProperty('line-height','1.65','important');
+      node.style.setProperty('white-space','normal','important');
+      node.style.setProperty('box-shadow','0 3px 9px '+palette.edge+'35','important');
+     });
     }catch(error){
      list.insertAdjacentHTML('beforeend','<div class="status">হাদীস প্রদর্শনে সমস্যা হয়েছে: '+esc(error?.message||'অজানা ত্রুটি')+'</div>');
      cursor=activeRows.length;
