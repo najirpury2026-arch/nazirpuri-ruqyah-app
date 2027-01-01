@@ -2076,7 +2076,7 @@ function bukhariIlmBabsMarkup(data,hadithId){
  const id=Number(hadithId);
  const matches=data.items.filter(item=>Number(item.beforeHadith)===id).map(item=>({label:bn(item.number)+'.',ar:item.ar,bn:item.bn}));
  (Array.isArray(data.supplementalBabs)?data.supplementalBabs:[]).filter(item=>Number(item.beforeHadith)===id).forEach(item=>matches.push({label:item.label||'',ar:item.ar,bn:item.bn}));
- return matches.map(item=>'<section class="bukhari-iman-bab-inline" style="margin:13px 0 8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--soft);"><div dir="rtl" lang="ar" style="font-family:Noorehuda,serif;font-size:20px;text-align:right;direction:rtl;unicode-bidi:plaintext;">'+esc(item.ar)+'</div><div style="font-size:14px;line-height:1.65;margin-top:5px;text-align:justify;">'+esc((item.label?item.label+' ':'')+item.bn)+'</div></section>').join('');
+ return matches.map(item=>'<section class="bukhari-ilm-bab-inline" style="display:block;width:100%;box-sizing:border-box;margin:13px auto 8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--soft);text-align:center;"><div dir="rtl" lang="ar" style="width:100%;font-family:Noorehuda,serif;font-size:20px;text-align:center;direction:rtl;unicode-bidi:plaintext;">'+esc(item.ar)+'</div><div dir="auto" style="width:100%;font-size:14px;line-height:1.65;margin-top:5px;text-align:center;">'+esc((item.label?item.label+' ':'')+item.bn)+'</div></section>').join('');
 }
 async function loadBukhariImanBabs(){
  if(bukhariImanBabsData)return bukhariImanBabsData;
