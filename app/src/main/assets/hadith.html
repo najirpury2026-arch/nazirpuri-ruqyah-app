@@ -5589,7 +5589,25 @@ function footnoteTextHtml(value){
   if(item.title){
    const colorClass=['','note-bukhari-heading-1','note-bukhari-heading-2','note-bukhari-heading-3','note-bukhari-heading-4','note-bukhari-heading-5'][item.priority]||'';
    headingMarkup=headingMarkup.replace(/class="([^"]*note-section-heading[^"]*)"/u,'class="$1 '+colorClass+'"');
-   headingMarkup=headingMarkup.replace(/>([\s\S]*?)<\/div>$/u,'>'+serial+'. '+item.title+'</div>');
+   // Apply the Bukhari palette inline so Android WebView cannot lose it to CSS cascade/cache.
+   const headingThemes={
+    1:'background:#e8f2ff!important;background-image:linear-gradient(110deg,#dcecff,#f4f8ff)!important;color:#174f86!important;border:1px solid #b9d4f2!important;border-left:7px solid #2878c7!important;box-shadow:0 3px 9px #397fc12b!important;',
+    2:'background:#e4f6f2!important;background-image:linear-gradient(110deg,#d8f2eb,#f3fbf8)!important;color:#12665d!important;border:1px solid #b9e3d9!important;border-left:7px solid #168c7d!important;box-shadow:0 3px 9px #2699852b!important;',
+    3:'background:#eff6df!important;background-image:linear-gradient(110deg,#eaf3d4,#f8fbed)!important;color:#4e6b22!important;border:1px solid #d5e5b1!important;border-left:7px solid #819f31!important;box-shadow:0 3px 9px #8ba83c2b!important;',
+    4:'background:#f2eafb!important;background-image:linear-gradient(110deg,#eee3fa,#faf7ff)!important;color:#67458b!important;border:1px solid #e1d1f0!important;border-left:7px solid #9064b8!important;box-shadow:0 3px 9px #9064b82b!important;',
+    5:'background:#fff1df!important;background-image:linear-gradient(110deg,#ffe8cc,#fffbf4)!important;color:#8a531c!important;border:1px solid #f1ddc2!important;border-left:7px solid #d28a39!important;box-shadow:0 3px 9px #d28a392b!important;'
+   };
+   const visualStyle='display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:14px 0 9px!important;padding:11px 14px!important;border-radius:10px!important;font-weight:800!important;font-size:clamp(12px,3.5vw,16px)!important;line-height:1.65!important;white-space:normal!important;'+(headingThemes[item.priority]||'');
+   if(headingMarkup){
+    headingMarkup=headingMarkup.replace(/<div([^>]*)>/u,(tag,attrs)=>{
+     const existing=(attrs.match(/\\sstyle="([^"]*)"/u)||[])[1]||'';
+     const withoutStyle=attrs.replace(/\\sstyle="[^"]*"/u,'');
+     return '<div'+withoutStyle+' style="'+existing+';'+visualStyle+'">';
+    });
+   }else{
+    headingMarkup='<div class="note-section-heading '+colorClass+'" style="'+visualStyle+'"></div>';
+   }
+   headingMarkup=headingMarkup.replace(/>([\\s\\S]*?)<\\/div>$/u,'>'+serial+'. '+item.title+'</div>');
   }else{
    headingMarkup=headingMarkup.replace(/(<div[^>]*class="note-section-heading[^"]*"[^>]*>)[০-৯0-9]+[.)।]\s*/u,'$1'+serial+'. ');
   }
