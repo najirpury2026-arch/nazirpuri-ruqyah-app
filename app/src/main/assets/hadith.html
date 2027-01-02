@@ -6125,6 +6125,12 @@ function renderBukhariTranslationHtml(value){
  for(const item of quran.blocks)body=body.replace(item.marker,'</p>'+item.html+'<p>');
  return body;
 }
+// Apply the bundled Noorehuda font to the specific Arabic variant word after
+// translation/note HTML sanitizers have finished removing source markup.
+function forceNoorehudaBawadir(value){
+ const html=String(value==null?'':value);
+ return html.replace(/بَوَادِرُهُ/gu,'<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,NoorehudaHadith,serif!important;font-weight:normal!important;direction:rtl;unicode-bidi:isolate">بَوَادِرُهُ</span>');
+}
 function hadithCard(h,n){
  // Never recover Muwatta Arabic from a neighboring local row number.
  // Hydration records the verified key; the published reference is the only fallback
