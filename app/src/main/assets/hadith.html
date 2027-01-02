@@ -6065,7 +6065,7 @@ function renderQuranCitationBlocks(source){
   const surahLabel=surahNumber===74?'আল-মুদ্দাসসির':'আল-কিয়ামাহ';
   const verseHtml=keys.map(key=>{
    const verse=ayahData[key],number=toBangla(key.split(':')[1]);
-   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+' (সূরা '+surahLabel+', আয়াত: '+number+')</div></div>';
+   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+' (সূরা '+surahLabel+', আয়াত নং - '+number+')</div></div>';
   }).join('');
   const block='<section class="quran-ayah-quote" dir="ltr">'+verseHtml+'</section>';
   const marker='__NAZIRPURI_QURAN_CITATION_'+(citationIndex++)+'__';
