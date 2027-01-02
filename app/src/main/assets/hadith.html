@@ -1744,11 +1744,10 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
 .note-line,.note-paragraph,.note-subpoint-text{direction:ltr!important;unicode-bidi:plaintext!important;text-align:justify!important;text-align-last:left!important;-webkit-text-align-last:left!important;word-break:normal!important;overflow-wrap:anywhere!important;}
 </style>
 <style id="bukhari-quran-ayah-blocks-v1">
-.quran-ayah-quote{display:block;margin:12px 0;padding:12px;border:1px solid #c9e1d8;border-right:4px solid #27866f;border-radius:10px;background:#f1f8f4;direction:ltr!important;text-align:left!important}
-.quran-ayah-title{font-size:15px;font-weight:800;color:#176b59;text-align:left;margin:0 0 9px}
-.quran-ayah-item{display:block;margin:0 0 10px}.quran-ayah-item:last-of-type{margin-bottom:0}
-.quran-ayah-ar{font-family:'Noorehuda','Noto Naskh Arabic',serif!important;font-size:23px;line-height:2;direction:rtl!important;unicode-bidi:isolate!important;text-align:right!important;color:#174b3f;margin:0 0 4px}
-.quran-ayah-bn{font-family:'SolaimanLipi',sans-serif!important;font-size:16px;line-height:1.8;direction:ltr!important;text-align:left!important;color:#244a44}
+.quran-ayah-quote{display:block;width:100%;margin:5px 0 9px;padding:0;border:0;border-radius:0;background:transparent;direction:ltr!important;text-align:left!important}
+.quran-ayah-item{display:block;margin:0 0 7px}.quran-ayah-item:last-of-type{margin-bottom:0}
+.quran-ayah-ar{display:block;width:100%;font-family:'Noorehuda','Noto Naskh Arabic',serif!important;font-size:23px;line-height:2;direction:rtl!important;unicode-bidi:isolate!important;text-align:center!important;color:#174b3f;margin:0 0 2px}
+.quran-ayah-bn{display:block;width:100%;font-family:'SolaimanLipi',sans-serif!important;font-size:16px;line-height:1.8;direction:ltr!important;text-align:left!important;color:#244a44}
 </style></head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
 <section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
@@ -6065,7 +6064,7 @@ function renderQuranCitationBlocks(source){
   if(!keys.every(key=>ayahData[key]))return whole;
   const verseHtml=keys.map(key=>{
    const verse=ayahData[key],number=toBangla(key.split(':')[1]);
-   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+' ۝ '+number+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div></div>';
+   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div></div>';
   }).join('');
   const block='<section class="quran-ayah-quote" dir="ltr">'+verseHtml+'</section>';
   const marker='__NAZIRPURI_QURAN_CITATION_'+(citationIndex++)+'__';
