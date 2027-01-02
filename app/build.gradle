@@ -97,7 +97,6 @@ tasks.register('prepareArabicFonts') {
             'Noorehuda.ttf': 'https://raw.githubusercontent.com/GlobalQuran/mushaf/master/noorehuda.ttf',
             'KFGQPCFresh.ttf': 'https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/main/hafs/font/hafs.18.ttf',
             'MeQuran.ttf': 'https://fonts.quran.ws/assets/fonts/me-quran.ttf',
-            'NotoNaskhArabic.ttf': 'https://raw.githubusercontent.com/google/fonts/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf'
         ]
         fonts.each { name, address ->
             def target = new File(assetsDir, name)
