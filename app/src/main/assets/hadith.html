@@ -6179,7 +6179,7 @@ function renderBukhariTranslationHtml(value){
  }
  // Keep the divine-revelation lead-in as its own paragraph, then place the
  // Quran ayah group as a separate block immediately after it.
- for(const item of quran.blocks)body=body.replace(item.marker,'</p>'+item.html+'<p>');
+ for(const item of quran.blocks)body=body.replace(item.marker,item.html);
  return body;
 }
 // Apply the bundled Noorehuda font to the specific Arabic variant word after
