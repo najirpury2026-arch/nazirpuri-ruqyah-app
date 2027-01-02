@@ -6127,7 +6127,7 @@ function renderQuranCitationBlocks(source){
  ];
  redundantVerseQuotes.forEach(meaning=>{
   // These exact Bengali phrases contain no regular-expression metacharacters.
-  const quotePattern=new RegExp("[‘“\\u0022\\u0027]?\\s*"+meaning+"\\s*[’”\\u0022\\u0027]?\\s*[—–-]?","gu");
+  const quotePattern=new RegExp("[‘“\\u0022\\u0027]?\\s*"+meaning+"\\s*[’”\\u0022\\u0027]?\\s*[।.!?]?\\s*[’”\\u0022\\u0027]?\\s*[—–-]?","gu");
   source=String(source||'').replace(quotePattern,'');
  });
  let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{
