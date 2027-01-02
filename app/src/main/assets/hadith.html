@@ -5341,6 +5341,8 @@ function cleanHadithTranslationSourceNotes(value){
  text=text.replace(/\s*\([^()\n]*(?:আধুনিক\s*প্রকাশনী|ইসলামিক\s*ফাউন্ডেশন|ইসলামী\s*ফাউন্ডেশন)[^()\n]*\)\s*$/u,'');
  // In Bengali sanad translations, distinguish Companions from other narrators.
  text=text.replace(/\(\s*রা\.\s*\)/gu,'(রাযি.)');
+ // Remove a stray Bengali danda that appears as the first visible character of a translation/note.
+ text=text.replace(/^[\\s\\u200B\\uFEFF]*।\\s*/u,'');
  return text.trim();
 }
 function cleanHadithDecorations(value){return String(value||'').normalize('NFC')
