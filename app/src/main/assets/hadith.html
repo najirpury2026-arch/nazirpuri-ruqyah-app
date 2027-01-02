@@ -1747,7 +1747,7 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
 @font-face{font-family:'NazirBanglaIndoPak';src:url('./Noorehuda.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:block}
 .quran-ayah-quote{display:block;width:100%;margin:5px 0 9px;padding:0;border:0;border-radius:0;background:transparent;direction:ltr!important;text-align:left!important}
 .quran-ayah-item{display:block;margin:0 0 10px;text-align:center!important}.quran-ayah-item:last-of-type{margin-bottom:0}
-.quran-ayah-ar{display:block;width:100%;font-family:'NazirBanglaIndoPak'!important;font-size:25px;line-height:2.15;direction:rtl!important;unicode-bidi:isolate!important;text-align:center!important;text-align-last:center!important;color:#174b3f;margin:0 0 3px;font-feature-settings:normal!important;font-variant-ligatures:normal!important;letter-spacing:normal!important}
+.quran-ayah-ar{display:block;width:100%;font-family:'Noorehuda',serif!important;font-size:25px;line-height:2.15;direction:rtl!important;unicode-bidi:isolate!important;text-align:center!important;text-align-last:center!important;color:#174b3f;margin:0 0 3px;font-feature-settings:normal!important;font-variant-ligatures:normal!important;letter-spacing:normal!important}
 .quran-ayah-bn{display:block;width:100%;font-family:'SolaimanLipi',sans-serif!important;font-size:16px;line-height:1.8;direction:ltr!important;text-align:center!important;text-align-last:center!important;color:#244a44;margin:0 0 2px}
 .quran-ayah-ref{display:block;width:100%;font-family:'SolaimanLipi',sans-serif!important;font-size:13px;line-height:1.6;direction:ltr!important;text-align:center!important;color:#65766e}
 </style></head><body>
@@ -6041,11 +6041,11 @@ function renderQuranCitationBlocks(source){
  const toAscii=value=>String(value||'').replace(/[٠-٩০-৯]/gu,ch=>digitMap[ch]||ch);
  const toBangla=value=>String(value).replace(/[0-9]/gu,ch=>'০১২৩৪৫৬৭৮৯'[Number(ch)]);
  const ayahData={
-  '74:1':{ar:'يَٰٓأَيُّهَا ٱلْمُدَّثِّرُ',bn:'হে বস্ত্রাচ্ছাদিত!'},
-  '74:2':{ar:'قُمۡ فَأَنذِرۡ',bn:'উঠুন, অতঃপর সতর্ক করুন।'},
-  '74:3':{ar:'وَرَبَّكَ فَكَبِّرۡ',bn:'আর আপনার রবের শ্রেষ্ঠত্ব ঘোষণা করুন।'},
-  '74:4':{ar:'وَثِيَابَكَ فَطَهِّرۡ',bn:'আর আপনার পোশাক পবিত্র করুন।'},
-  '74:5':{ar:'وَٱلرُّجۡزَ فَٱهْجُرۡ',bn:'আর শির্ক পরিহার করে চলুন।'},
+  '74:1':{ar:'يٰٓاَيُّـهَا الْمُدَّثِّر',bn:'হে বস্ত্রাচ্ছাদিত!'},
+  '74:2':{ar:'قُـمْ فَاَنْذِرْ',bn:'উঠুন, অতঃপর সতর্ক করুন।'},
+  '74:3':{ar:'وَرَبَّكَ فَكَبِّرْ',bn:'আর আপনার রবের শ্রেষ্ঠত্ব ঘোষণা করুন।'},
+  '74:4':{ar:'وَثِيَابَكَ فَطَهِّرْ',bn:'আর আপনার পোশাক পবিত্র করুন।'},
+  '74:5':{ar:'وَالرُّجْزَ فَاهْجُرْ',bn:'আর শির্ক পরিহার করে চলুন।'},
   '75:16':{ar:'لَا تُحَرِّكْ بِهِۦ لِسَانَكَ لِتَعْجَلَ بِهِۦٓ',bn:'আপনি কুরআন দ্রুত আয়ত্ত করার জন্য এর সঙ্গে আপনার জিহ্বা নাড়াবেন না।'},
   '75:17':{ar:'إِنَّ عَلَيْنَا جَمْعَهُۥ وَقُرْءَانَهُۥ',bn:'নিশ্চয়ই তা সংরক্ষণ করা এবং তা পাঠ করিয়ে দেওয়ার দায়িত্ব আমারই।'},
   '75:18':{ar:'فَإِذَا قَرَأْنَٰهُ فَٱتَّبِعْ قُرْءَانَهُۥ',bn:'অতঃপর যখন আমি তা পাঠ করি, তখন আপনি সেই পাঠ অনুসরণ করুন।'}
