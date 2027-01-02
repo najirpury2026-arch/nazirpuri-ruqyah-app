@@ -5942,7 +5942,15 @@ function footnoteTextHtml(value){
   });
  }
  preservedArabicSpans.forEach((html,index)=>{finalOrdered=finalOrdered.split('__PRESERVED_NOTE_AR_'+index+'__').join(html);});
- return prefix+finalOrdered;
+ // Final safeguard: the general full-note formatter may flatten inline HTML in some
+ // legacy paths. Re-wrap this verified Arabic variant word after all text transforms,
+ // so its bundled Noorehuda font is applied to the actual rendered glyphs.
+ let finalHtml=prefix+finalOrdered;
+ const noorehudaWord='<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-style:normal!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important">بَوَادِرُهُ</span>';
+ finalHtml=finalHtml.replace(/<span\\b[^>]*class=["'][^"']*\\bnote-ar\\b[^"']*["'][^>]*>\\s*بَوَادِرُهُ\\s*<\\/span>/giu,'__NOOREHUDA_BAWADIR_WORD__');
+ finalHtml=finalHtml.replace(/بَوَادِرُهُ/gu,'__NOOREHUDA_BAWADIR_WORD__');
+ finalHtml=finalHtml.replace(/__NOOREHUDA_BAWADIR_WORD__/g,noorehudaWord);
+ return finalHtml;
 }
 function renderBukhariFiveHeadingFallback(value){
   // Always render section serials with Bengali numerals, including fallback output.
