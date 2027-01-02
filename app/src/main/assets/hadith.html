@@ -1750,7 +1750,34 @@ body.in-reader .hadith .chapter-fullnote bdi.note-ar {
 .quran-ayah-ar{display:block;width:100%;font-family:'Noorehuda',serif!important;font-size:25px;line-height:2.15;direction:rtl!important;unicode-bidi:isolate!important;text-align:center!important;text-align-last:center!important;color:#174b3f;margin:0 0 3px;font-feature-settings:normal!important;font-variant-ligatures:normal!important;letter-spacing:normal!important}
 .quran-ayah-bn{display:block;width:100%;font-family:'SolaimanLipi',sans-serif!important;font-size:16px;line-height:1.8;direction:ltr!important;text-align:center!important;text-align-last:center!important;color:#244a44;margin:0 0 2px}
 .quran-ayah-ref{display:block;width:100%;font-family:'SolaimanLipi',sans-serif!important;font-size:13px;line-height:1.6;direction:ltr!important;text-align:center!important;color:#65766e}
-</style></head><body>
+</style>
+<style id="bukhari-bawadir-noorehuda-final-v3">
+/* Load the bundled Noorehuda font under a dedicated face and apply it after all full-note defaults. */
+@font-face{
+ font-family:'BawadirNoorehuda';
+ src:url('./Noorehuda.ttf') format('truetype');
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+}
+body.in-reader #hadiths .hadith .bukhari-noorehuda-word,
+body.in-reader #hadiths .hadith .bukhari-noorehuda-word *,
+body.in-reader .hadith .bukhari-noorehuda-word,
+body.in-reader .hadith .bukhari-noorehuda-word *,
+#hadiths .hadith .bukhari-noorehuda-word,
+#hadiths .hadith .bukhari-noorehuda-word *{
+ font-family:'BawadirNoorehuda',serif!important;
+ font-style:normal!important;
+ font-weight:400!important;
+ font-synthesis:none!important;
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+ display:inline-block!important;
+ text-align:right!important;
+ line-height:1.9!important;
+}
+</style>
+</head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
 <section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
 <main class="wrap">
@@ -6200,7 +6227,7 @@ function hadithCard(h,n){
  const refText=String(h.reference||'').trim();
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
  const footnotes=[crossRefHtml?'<div class="footnote-text cross-reference-list note-source-panel">'+crossRefHtml+'</div>':'',usefulRef?'<div class="footnote-text note-source-panel"><div class="note-source-label">গ্রন্থ-সূত্র</div>'+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text note-body-panel">'+forceNoorehudaBawadir(renderSavedMuwattaNoteHtml(noteText))+'</div>':'',h.footnote?'<div class="footnote-text note-extra-panel"><div class="note-source-label">অতিরিক্ত ফুলনোট</div>'+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text note-extra-panel">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text note-extra-panel">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
- const styledFootnotes=footnotes.replace(/بَوَادِرُهُ/gu,'<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate">بَوَادِرُهُ</span>');
+ const styledFootnotes=forceNoorehudaBawadir(footnotes);
  const footnote=styledFootnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুলনোট ও অন্যান্য সূত্র</div>'+styledFootnotes+'</div>':'';
  const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'আরবি ও বাংলা':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  // Keep the optional word-by-word formatter isolated. The combined panel and its footnotes
