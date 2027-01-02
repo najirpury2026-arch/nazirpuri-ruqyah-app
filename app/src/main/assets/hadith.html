@@ -6162,23 +6162,35 @@ function renderBukhariTranslationHtml(value){
  const quran=renderQuranCitationBlocks(source);
  source=quran.text;
  const split=splitHadithSanadAndMatn(source);
+ // Turn blank-line-separated paragraphs into controlled blocks. A single
+ // newline remains a line break; repeated blank lines never become stacks of <br>.
+ const renderPart=(value)=>{
+  const paragraphs=String(value||'').split(/\n\s*\n+/u);
+  const markers=quran.blocks.map(item=>item.marker);
+  const markerPattern=markers.length?new RegExp('('+markers.join('|')+')','g'):null;
+  return paragraphs.map(paragraph=>{
+   const trimmed=paragraph.trim();
+   if(!trimmed)return '';
+   const pieces=markerPattern?trimmed.split(markerPattern):[trimmed];
+   return pieces.map(piece=>{
+    if(!piece)return '';
+    const matchingBlock=quran.blocks.find(item=>item.marker===piece);
+    if(matchingBlock)return matchingBlock.marker;
+    const safe=highlightHadithTranslationText(piece).replace(/\n/g,'<br>');
+    if(!safe.trim())return '';
+    const isQuote=/^[‘“"']/.test(piece.trim());
+    return '<p'+(isQuote?' class="translation-quote"':'')+'>'+safe+'</p>';
+   }).join('');
+  }).join('');
+ };
  let body='';
  if(split){
-  const sanad=highlightHadithTranslationText(split.sanad).replace(/\n/g,'<br>');
-  const matn=highlightHadithTranslationText(split.matn).replace(/\n/g,'<br>');
-  body='<p class="hadith-translation-sanad">'+sanad+'</p><p class="hadith-translation-matn">'+matn+'</p>';
+  body='<div class="hadith-translation-sanad">'+renderPart(split.sanad)+'</div><div class="hadith-translation-matn">'+renderPart(split.matn)+'</div>';
  }else{
-  body=source.split(/\n\s*\n+/u).map(paragraph=>{
-   const trimmed=paragraph.trim();
-   const matchingBlock=quran.blocks.find(item=>item.marker===trimmed);
-   if(matchingBlock)return matchingBlock.marker;
-   const safe=highlightHadithTranslationText(paragraph).replace(/\n/g,'<br>');
-   const isQuote=/^[‘“"']/.test(trimmed);
-   return '<p'+(isQuote?' class="translation-quote"':'')+'>'+safe+'</p>';
-  }).join('');
+  body=renderPart(source);
  }
- // Keep the divine-revelation lead-in as its own paragraph, then place the
- // Quran ayah group as a separate block immediately after it.
+ // Replace each citation marker outside paragraph wrappers so the ayah group
+ // remains a clean, separate block directly after its Bengali lead-in.
  for(const item of quran.blocks)body=body.replace(item.marker,item.html);
  return body;
 }
@@ -7922,5 +7934,73 @@ body.in-reader #hadiths .hadith .hbn:not(.english-translation):not(.urdu-transla
   text-align:justify!important;
   text-align-last:left!important;
   -webkit-text-align-last:left!important;
+}
+</style>
+
+<style id="bukhari-quran-spacing-and-indopak-final-v1">
+/* Use the bundled Noorehuda South-Asian/Indo-Pak face explicitly for Quran quotations. */
+@font-face{
+ font-family:'BangladeshIndoPakQuran';
+ src:url('./Noorehuda.ttf') format('truetype');
+ font-style:normal;
+ font-weight:400;
+ font-display:block;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .quran-ayah-ar,
+#hadiths .hadith .hbn.bukhari-translation .quran-ayah-ar,
+.hadith .hbn.bukhari-translation .quran-ayah-ar{
+ font-family:'BangladeshIndoPakQuran','Noorehuda',serif!important;
+ font-style:normal!important;
+ font-weight:400!important;
+ font-synthesis:none!important;
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+ text-align:center!important;
+ font-size:25px!important;
+ line-height:1.75!important;
+ letter-spacing:normal!important;
+ font-feature-settings:'kern' 1,'liga' 1,'calt' 1!important;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .quran-ayah-quote,
+#hadiths .hadith .hbn.bukhari-translation .quran-ayah-quote{
+ display:block!important;width:100%!important;
+ margin:4px 0 6px!important;padding:0!important;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .quran-ayah-item,
+#hadiths .hadith .hbn.bukhari-translation .quran-ayah-item{
+ display:block!important;width:100%!important;
+ margin:0 0 5px!important;padding:0!important;
+ text-align:center!important;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .quran-ayah-bn,
+#hadiths .hadith .hbn.bukhari-translation .quran-ayah-bn{
+ line-height:1.6!important;margin:0 0 1px!important;
+ text-align:center!important;text-align-last:center!important;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .quran-ayah-ref,
+#hadiths .hadith .hbn.bukhari-translation .quran-ayah-ref{
+ display:block!important;width:100%!important;
+ margin:0 auto!important;padding:0!important;
+ text-align:center!important;text-align-last:center!important;
+ direction:ltr!important;unicode-bidi:plaintext!important;
+ line-height:1.45!important;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-sanad,
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-matn,
+#hadiths .hadith .hbn.bukhari-translation .hadith-translation-sanad,
+#hadiths .hadith .hbn.bukhari-translation .hadith-translation-matn{
+ margin:0 0 6px!important;padding:0!important;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-sanad p,
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-matn p,
+#hadiths .hadith .hbn.bukhari-translation .hadith-translation-sanad p,
+#hadiths .hadith .hbn.bukhari-translation .hadith-translation-matn p{
+ margin:0 0 4px!important;padding:0!important;line-height:1.82!important;
+}
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-sanad p:last-child,
+body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-matn p:last-child,
+#hadiths .hadith .hbn.bukhari-translation .hadith-translation-sanad p:last-child,
+#hadiths .hadith .hbn.bukhari-translation .hadith-translation-matn p:last-child{
+ margin-bottom:0!important;
 }
 </style>
