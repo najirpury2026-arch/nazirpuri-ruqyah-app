@@ -6092,13 +6092,16 @@ function renderBukhariTranslationHtml(value){
   body='<section class="hadith-translation-part sanad-part"><div class="hadith-translation-part-title">সনদের বর্ণনা</div><p>'+sanad+'</p></section><section class="hadith-translation-part matn-part"><div class="hadith-translation-part-title">মূল হাদীসের বর্ণনা</div><p>'+matn+'</p></section>';
  }else{
   body=source.split(/\n\s*\n+/u).map(paragraph=>{
+   const trimmed=paragraph.trim();
+   const matchingBlock=quran.blocks.find(item=>item.marker===trimmed);
+   if(matchingBlock)return matchingBlock.marker;
    const safe=highlightHadithSearchText(paragraph).replace(/\n/g,'<br>');
-   const isQuote=/^[‘“"']/.test(paragraph.trim());
+   const isQuote=/^[‘“"']/.test(trimmed);
    return '<p'+(isQuote?' class="translation-quote"':'')+'>'+safe+'</p>';
   }).join('');
  }
- // Insert each Quran block exactly where its citation occurs in the translation,
- // rather than prepending all cited verses before the whole translation.
+ // Keep the divine-revelation lead-in as its own paragraph, then place the
+ // Quran ayah group as a separate block immediately after it.
  for(const item of quran.blocks)body=body.replace(item.marker,item.html);
  return body;
 }
