@@ -8004,3 +8004,45 @@ body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-mat
  margin-bottom:0!important;
 }
 </style>
+
+<style id="hadith-word-meaning-arabic-cell-center-v1">
+/* Center each Arabic vocabulary item within its own column on every hadith card. */
+#hadiths .word-grid .word-item,
+.word-grid .word-item{
+ display:grid!important;
+ grid-template-columns:minmax(88px,38%) 18px minmax(0,1fr)!important;
+ align-items:center!important;
+ justify-content:stretch!important;
+ text-align:initial!important;
+}
+#hadiths .word-grid .word-item .word-ar,
+.word-grid .word-item .word-ar{
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:0 3px!important;
+ text-align:center!important;
+ text-align-last:center!important;
+ justify-self:stretch!important;
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+}
+#hadiths .word-grid .word-item .word-equals,
+.word-grid .word-item .word-equals{
+ justify-self:center!important;
+}
+#hadiths .word-grid .word-item .word-bn,
+.word-grid .word-item .word-bn{
+ min-width:0!important;
+ max-width:100%!important;
+}
+@media(max-width:360px){
+ #hadiths .word-grid .word-item,
+ .word-grid .word-item{
+  grid-template-columns:minmax(78px,36%) 16px minmax(0,1fr)!important;
+ }
+}
+</style>
