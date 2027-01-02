@@ -6120,6 +6120,16 @@ function renderQuranCitationBlocks(source){
  const renderedAyahs=new Set();
  const citedAyahs=new Set();
  const pattern=/\(\s*(সূরা\s+[^,()]+)\s*,\s*(?:(?:[٠-٩০-৯0-9]+)\s*:\s*)?(?:আয়াত\s*নং\s*[-–:]?\s*)?([٠-٩০-৯0-9]+)(?:\s*[–—-]\s*([٠-٩০-৯0-9]+))?\s*\)/giu;
+ // Remove only the two redundant quoted Bengali renderings requested for this hadith.
+ const redundantVerseQuotes=[
+  'আপনি কুরআন দ্রুত আয়ত্ত করার জন্য এর সঙ্গে আপনার জিহ্বা নাড়াবেন না',
+  'অতঃপর যখন আমি তা পাঠ করাই, তখন আপনি সেই পাঠ অনুসরণ করুন'
+ ];
+ redundantVerseQuotes.forEach(meaning=>{
+  const escaped=meaning.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\ let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{');
+  const quotePattern=new RegExp("[‘“\\u0022\\u0027]?\\s*"+escaped+"\\s*[’”\\u0022\\u0027]?\\s*[—–-]?","gu");
+  source=String(source||'').replace(quotePattern,'');
+ });
  let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{
   const surahName=String(surah||'').toLowerCase();
   let surahNumber=0;
