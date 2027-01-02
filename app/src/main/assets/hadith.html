@@ -44,7 +44,9 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}body.in-reader
 .chapter-search{margin:5px 0 12px}.chapter{display:flex;gap:13px;align-items:center;padding:13px 9px;border-bottom:1px solid #b7d9d2;cursor:pointer;min-height:82px;border-radius:13px;transition:background .15s}.chapter:active{background:#c1e4dc}.chapter.selected{background:#a8d0c8;border-left:5px solid var(--deep);border-radius:0 13px 13px 0}.chno{width:55px;height:55px;flex:0 0 55px;border-radius:15px;background:#e2f6f1;display:grid;place-items:center;color:#07584e;font-size:23px;font-weight:600}.chtitle{font-size:18px;font-weight:bold;color:#1b3532;line-height:1.45}.range{font-size:15px;color:var(--blue);margin-top:2px}
 .hadith{background:linear-gradient(145deg,#effbf8,#def3ee);border:1px solid #b8ded7;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 4px 12px #286c5d10}.search-hit{color:#d00000!important;font-weight:800;background:#ffe2e2;border-radius:3px;padding:0 1px}.hno{color:#287e6d;font-size:15px;font-weight:bold}.har{font-family:'Noorehuda','Noto Naskh Arabic',serif!important;direction:rtl;unicode-bidi:plaintext;text-align:justify;text-justify:inter-word;font-size:25px;line-height:2;margin:12px 0;color:#172f2d;word-spacing:normal;overflow-wrap:anywhere}
 /* Arabic hadith matn must consistently begin at the right edge, not inherit Bengali/LTR alignment. */
-.hadith .har{direction:rtl!important;unicode-bidi:embed!important;text-align:right!important;text-align-last:right!important;writing-mode:horizontal-tb!important;}.hbn{font-size:18px;line-height:1.9;color:#244a44;text-align:justify;text-justify:inter-word;overflow-wrap:anywhere}.english-translation{direction:ltr;text-align:left;font-family:Arial,sans-serif}.urdu-translation{direction:rtl;text-align:right;font-family:'Noorehuda','Noto Naskh Arabic',serif;font-size:21px;line-height:2}.translation-label{margin:10px 0 5px;color:#087565;font-size:12px;font-weight:700;direction:ltr;text-align:left}.hadith-topic-title{display:block;margin:7px 0 13px;padding:10px 13px;border:1px solid #d9c58a;border-left:5px solid #b78624;border-radius:12px;background:linear-gradient(115deg,#fff8df 0%,#f4fbf5 55%,#e5f4ef 100%);color:#176454;font-size:19px;font-weight:800;line-height:1.6;box-shadow:0 2px 7px #785c1912}.hadith-topic-kicker{display:block;margin:0 0 3px;color:#a16d13;font-size:12px;font-weight:800;letter-spacing:.2px}.footnote{margin-top:12px;padding-top:9px;border-top:1px solid #e9e9e9;color:#929292;font-size:13px;line-height:1.65}.footnote-label{display:none}.footnote-text{font-size:15px;color:#526b65;white-space:pre-wrap;line-height:1.85;direction:ltr!important;text-align:left!important;text-align-last:left!important}.footnote-text{word-break:normal!important;overflow-wrap:break-word!important;hyphens:none!important}
+.hadith .har{direction:rtl!important;unicode-bidi:embed!important;text-align:right!important;text-align-last:right!important;writing-mode:horizontal-tb!important;}.hbn{font-size:18px;line-height:1.9;color:#244a44;text-align:justify;text-justify:inter-word;overflow-wrap:anywhere}
+/* Bukhari translation: preserve paragraph breaks and visually separate quoted Qur'anic passages. */
+.hbn.bukhari-translation{white-space:normal!important;text-align:justify!important;line-height:1.95!important}.bukhari-translation p{display:block;margin:0 0 13px!important;padding:0!important;text-indent:0!important}.bukhari-translation p:last-child{margin-bottom:0!important}.bukhari-translation .translation-quote{display:block;margin:10px 0!important;padding:10px 12px!important;border-right:4px solid #27866f!important;border-radius:8px!important;background:#eef7f2!important;color:#185b4d!important;text-align:justify!important}.english-translation{direction:ltr;text-align:left;font-family:Arial,sans-serif}.urdu-translation{direction:rtl;text-align:right;font-family:'Noorehuda','Noto Naskh Arabic',serif;font-size:21px;line-height:2}.translation-label{margin:10px 0 5px;color:#087565;font-size:12px;font-weight:700;direction:ltr;text-align:left}.hadith-topic-title{display:block;margin:7px 0 13px;padding:10px 13px;border:1px solid #d9c58a;border-left:5px solid #b78624;border-radius:12px;background:linear-gradient(115deg,#fff8df 0%,#f4fbf5 55%,#e5f4ef 100%);color:#176454;font-size:19px;font-weight:800;line-height:1.6;box-shadow:0 2px 7px #785c1912}.hadith-topic-kicker{display:block;margin:0 0 3px;color:#a16d13;font-size:12px;font-weight:800;letter-spacing:.2px}.footnote{margin-top:12px;padding-top:9px;border-top:1px solid #e9e9e9;color:#929292;font-size:13px;line-height:1.65}.footnote-label{display:none}.footnote-text{font-size:15px;color:#526b65;white-space:pre-wrap;line-height:1.85;direction:ltr!important;text-align:left!important;text-align-last:left!important}.footnote-text{word-break:normal!important;overflow-wrap:break-word!important;hyphens:none!important}
 /* Footnote: strong visual separation between every heading and its paragraph. */
 .note-section-heading{display:block!important;clear:both;margin:16px 0 7px!important;padding:8px 11px!important;border-left:4px solid #398f7b!important;border-radius:7px!important;background:#edf7f3!important;color:#145c50!important;font-size:16px!important;font-weight:800!important;line-height:1.65!important}
 .note-section-heading:first-child{margin-top:2px!important}.note-section-heading{display:block!important;box-sizing:border-box!important;width:max-content!important;max-width:100%!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;font-size:clamp(12px,3.6vw,16px)!important;line-height:1.5!important;}
@@ -3918,7 +3920,7 @@ async function selectChapter(k){
    if(current.id==='bukhari'){
     try{
      if(!curatedBukhariNoteLoadPromise){
-      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading91';
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading92';
       curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
        if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
        curatedBukhariNoteData=data;
@@ -5993,6 +5995,12 @@ function renderBukhariFiveHeadingFallback(value){
 function renderSavedMuwattaNoteHtml(value){
  const raw=String(value==null?'':value).trim();
  if(!raw)return '';
+ // Bukhari notes have a fixed five-heading design and a two-column Arabic vocabulary table.
+ // Use their dedicated renderer directly instead of routing them through the legacy formatter.
+ if(isBukhariNoteContext()){
+  const bukhariHtml=renderBukhariFiveHeadingFallback(raw);
+  if(bukhariHtml)return bukhariHtml;
+ }
  // Keep the original formatter when it succeeds. If it falls back to plain text,
  // recover the five Bukhari headings explicitly so they cannot silently lose styling.
  try{
@@ -6008,6 +6016,15 @@ function renderSavedMuwattaNoteHtml(value){
  const bukhariFallback=isBukhariNoteContext()?renderBukhariFiveHeadingFallback(raw):'';
  if(bukhariFallback)return bukhariFallback;
  return '<div class="note-line note-paragraph" dir="ltr" lang="bn" style="direction:ltr!important;unicode-bidi:embed!important;text-align:justify!important;text-align-last:left!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:anywhere!important;white-space:normal!important;">'+esc(cleanHadithDecorations(raw)).replace(/\r\n|\n|\r/g,'<br>')+'</div>';
+}
+function renderBukhariTranslationHtml(value){
+ const source=String(value||'').replace(/\r\n?/g,'\n').trim();
+ if(!source)return '';
+ return source.split(/\n\s*\n+/u).map(paragraph=>{
+  const safe=highlightHadithSearchText(paragraph).replace(/\n/g,'<br>');
+  const isQuote=/^[‘“"']/.test(paragraph.trim());
+  return '<p'+(isQuote?' class="translation-quote"':'')+'>'+safe+'</p>';
+ }).join('');
 }
 function hadithCard(h,n){
  // Never recover Muwatta Arabic from a neighboring local row number.
@@ -6053,7 +6070,7 @@ function hadithCard(h,n){
  // do not hide the note merely because a second Arabic normalization pass differs.
  let noteText=isMuwattaBook?(directCuratedNote||( !h.ar && typeof h.note==='string'&&h.note.trim()?h.note:'')):(h.note||'');
  const isAutoBanglaBook=current&&banglaAutoBooks.has(current.id);
- const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">'+bnHtml+'</div>':'<div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(current&&current.id==='bukhari'?(bnText?'<div class="translation-label">বাংলা অনুবাদ</div><div class="hbn">'+bnHtml+'</div>':(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':'')):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>')))));
+ const translationHtml=isMuwattaBook?(bnText?'<div class="translation-label">বাংলা ভাবানুবাদ</div><div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">'+bnHtml+'</div>':'<div class="hbn'+(String(selectedChapter)==='1'?' muwatta-chapter-one-bn':'')+'">এই হাদীসের বাংলা ভাবানুবাদ এখনো যুক্ত হয়নি।</div>'):(current&&current.id==='bukhari'?(bnText?'<div class="translation-label">বাংলা অনুবাদ</div><div class="hbn bukhari-translation">'+renderBukhariTranslationHtml(bnText)+'</div>':(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':'')):(isAutoBanglaBook?(bnText?'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ · যাচাই করা হয়নি</div><div class="hbn">'+bnHtml+'</div>':'<div class="translation-label">বাংলা স্বয়ংক্রিয় ভাবানুবাদ</div><div class="hbn">এই অধ্যায়ের বাংলা ভাবানুবাদ প্রস্তুত হচ্ছে বা এখনো তৈরি হয়নি।</div>'):(enText?'<div class="translation-label">English Translation</div><div class="hbn english-translation">'+enHtml+'</div>':(englishOnlyBook?'<div class="translation-label">English Translation</div><div class="hbn english-translation">English translation is not available for this narration in the selected source.</div>':(urText?'<div class="translation-label">اردو ترجمہ</div><div class="hbn urdu-translation" dir="rtl">'+urHtml+'</div>':'<div class="hbn">'+bnHtml+'</div>')))));
  // Repeated parallel hadith-source lists are intentionally omitted from footnotes.
  // Keep the primary reference, curated explanatory notes, and important notes below.
  const crossRefHtml='';
