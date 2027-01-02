@@ -5348,6 +5348,12 @@ function footnoteTextHtml(value){
   const valid=new RegExp('^(?:[০-৯0-9]+[.)।]\\s*)?(?:'+savedHeadingNames+')$','u').test(title);
   return valid?'\n'+title+':\n':whole;
  });
+ const preservedArabicSpans=[];
+ source=source.replace(/<span\\s+class=["']note-ar["']\\s+lang=["']ar["']\\s+dir=["']rtl["']>([\\s\\S]*?)<\\/span>/giu,(whole,arabic)=>{
+  const token='__PRESERVED_NOTE_AR_'+preservedArabicSpans.length+'__';
+  preservedArabicSpans.push('<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate">'+arabic+'</span>');
+  return token;
+ });
  let clean=cleanHadithDecorations(source);
  // Normalize lexical explanation headings to the requested label.
  clean=clean.replace(/শব্দের[\s\u200B]+(?:ব্যাখ্যা|অর্থ)(?![\s\u200B]+বা[\s\u200B]+সংক্ষিপ্ত)/gu,'শব্দার্থ');
@@ -5935,6 +5941,7 @@ function footnoteTextHtml(value){
    return transformed.replace(/(<div class="note-section-heading note-bukhari-heading-3"[\s\S]*?<\/div>)/u,'$1'+table);
   });
  }
+ preservedArabicSpans.forEach((html,index)=>{finalOrdered=finalOrdered.split('__PRESERVED_NOTE_AR_'+index+'__').join(html);});
  return prefix+finalOrdered;
 }
 function renderBukhariFiveHeadingFallback(value){
@@ -6082,17 +6089,16 @@ function renderQuranCitationBlocks(source){
 }
 function highlightHadithTranslationText(value){
  const source=String(value||'');
- const tokenPattern=/<span\\s+class=[\"']note-ar[\"']\\s+lang=[\"']ar[\"']\\s+dir=[\"']rtl[\"']>([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\s]+)<\\/span>/giu;
+ const tokenPattern=/<span\\s+class=["']note-ar["']\\s+lang=["']ar["']\\s+dir=["']rtl["']>([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\s]+)<\\/span>/giu;
  let output='',last=0,match;
- while((match=tokenPattern.exec(source)){
+ while((match=tokenPattern.exec(source))){
   output+=highlightHadithSearchText(source.slice(last,match.index));
-  output+='<span class=\"note-ar\" lang=\"ar\" dir=\"rtl\" style=\"font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate\">'+esc(match[1])+'</span>';
+  output+='<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate">'+esc(match[1])+'</span>';
   last=tokenPattern.lastIndex;
  }
  output+=highlightHadithSearchText(source.slice(last));
  return output;
 }
-function forceNoorehudaBawadir(html){return String(html||'').replace(/بَوَادِرُهُ/g,'<bdi class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-style:normal!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important">بَوَادِرُهُ</bdi>');}
 function renderBukhariTranslationHtml(value){
  let source=String(value||'').replace(/\r\n?/g,'\n').trim();
  if(!source)return '';
