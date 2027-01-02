@@ -6118,7 +6118,7 @@ function renderQuranCitationBlocks(source){
  const blocks=[];
  let citationIndex=0;
  const renderedAyahs=new Set();
- const pattern=/\\(\\s*(সূরা\\s+[^,()]+)\\s*,\\s*(?:(?:[٠-٩০-৯0-9]+)\\s*:\\s*)?(?:আয়াত\\s*নং\\s*[-–:]?\\s*)?([٠-٩০-৯0-9]+)(?:\\s*[–—-]\\s*([٠-٩০-৯0-9]+))?\\s*\\)/giu;
+ const pattern=/\(\s*(সূরা\s+[^,()]+)\s*,\s*(?:(?:[٠-٩০-৯0-9]+)\s*:\s*)?(?:আয়াত\s*নং\s*[-–:]?\s*)?([٠-٩০-৯0-9]+)(?:\s*[–—-]\s*([٠-٩০-৯0-9]+))?\s*\)/giu;
  let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{
   const surahName=String(surah||'').toLowerCase();
   let surahNumber=0;
@@ -6130,33 +6130,28 @@ function renderQuranCitationBlocks(source){
   const keys=[];
   for(let n=first;n<=last;n++)keys.push(surahNumber+':'+n);
   if(!keys.every(key=>ayahData[key]))return whole;
-  // A verse is shown only once in one hadith translation, even if the source
-  // repeats the same citation later in a prose explanation.
   const newKeys=keys.filter(key=>!renderedAyahs.has(key));
   if(!newKeys.length)return '';
   newKeys.forEach(key=>renderedAyahs.add(key));
   const surahLabel=surahNumber===74?'আল-মুদ্দাসসির':'আল-কিয়ামাহ';
   const verseHtml=newKeys.map(key=>{
    const verse=ayahData[key],number=toBangla(key.split(':')[1]);
-   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl" style="font-family:\\'NazirBanglaIndoPak\\',\\'Noorehuda\\',serif!important;font-style:normal!important;font-weight:400!important;font-synthesis:none!important;direction:rtl!important;unicode-bidi:isolate!important;">'+verse.ar+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div><div class="quran-ayah-ref" lang="bn">সূরা '+surahLabel+', আয়াত নং - '+number+'</div></div>';
+   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl" style="font-family:\'NazirBanglaIndoPak\',\'Noorehuda\',serif!important;font-style:normal!important;font-weight:400!important;font-synthesis:none!important;direction:rtl!important;unicode-bidi:isolate!important;">'+verse.ar+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div><div class="quran-ayah-ref" lang="bn">সূরা '+surahLabel+', আয়াত নং - '+number+'</div></div>';
   }).join('');
   const block='<div class="quran-ayah-quote" dir="ltr">'+verseHtml+'</div>';
   const marker='__NAZIRPURI_QURAN_CITATION_'+(citationIndex++)+'__';
   blocks.push({marker,html:block,keys:newKeys});
   return marker;
  });
- // Remove a Bengali quotation only when it exactly duplicates an ayah meaning
- // that is rendered in the Arabic/translation/reference sequence below it.
  const renderedMeanings=blocks.flatMap(item=>item.keys).map(key=>ayahData[key].bn);
  if(renderedMeanings.length){
-  const escaped=renderedMeanings.map(value=>value.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&'));
-  const meaningPattern=new RegExp('([—–-]\\\\s*)[‘“"\\\\']?(?:'+escaped.join('|')+')[’”"\\\\']?\\\\s*[—–-]?\\\\s*(?=__NAZIRPURI_QURAN_CITATION_\\\\d+__)','gu');
+  const escaped=renderedMeanings.map(value=>value.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\$&'));
+  const meaningPattern=new RegExp('([—–-]\\s*)[‘“"\\']?(?:'+escaped.join('|')+')[’”"\\']?\\s*[—–-]?\\s*(?=__NAZIRPURI_QURAN_CITATION_\\d+__)','gu');
   text=text.replace(meaningPattern,'$1');
  }
- // Keep the existing special cleanup for the older al-Muddaththir citation.
  const hasMudaththirBlock=blocks.some(item=>item.html.includes('আল-মুদ্দাসসির'));
- if(hasMudaththirBlock)text=text.replace(/(:\\s*)[‘“"']?হে\\s+বস্ত্রাবৃত!\\s*উঠুন\\s+এবং\\s+সতর্ক\\s+করুন[’”"']?\\s*[—–-]\\s*[‘“"']?আর\\s+অপবিত্রতা\\s*\\/\\s*মূর্তি\\s+থেকে\\s+দূরে\\s+থাকুন[’”"']?\\s*পর্যন্ত/giu,'$1');
- return {text:inlineText,blocks};
+ if(hasMudaththirBlock)text=text.replace(/(:\s*)[‘“"']?হে\s+বস্ত্রাবৃত!\s*উঠুন\s+এবং\s+সতর্ক\s+করুন[’”"']?\s*[—–-]\s*[‘“"']?আর\s+অপবিত্রতা\s*\/\s*মূর্তি\s+থেকে\s+দূরে\s+থাকুন[’”"']?\s*পর্যন্ত/giu,'$1');
+ return {text,blocks};
 }
 function highlightHadithTranslationText(value){
  const source=String(value||'');
