@@ -6148,7 +6148,7 @@ function renderQuranCitationBlocks(source){
  const renderedMeanings=Array.from(citedAyahs).map(key=>ayahData[key].bn);
  if(renderedMeanings.length){
   const escaped=renderedMeanings.map(value=>value.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\$&'));
-  const meaningPattern=new RegExp('([—–-]\\s*)[‘“"\\']?(?:'+escaped.join('|')+')[’”"\\']?\\s*[—–-]?\\s*(?=__NAZIRPURI_QURAN_CITATION_\\d+__)','gu');
+  const meaningPattern=new RegExp("([—–-]\\s*)[‘“']?(?:"+escaped.join("|")+")[’”']?\\s*[—–-]?\\s*(?=__NAZIRPURI_QURAN_CITATION_\\d+__)","gu");
   text=text.replace(meaningPattern,'$1');
  }
  const hasMudaththirBlock=blocks.some(item=>item.html.includes('আল-মুদ্দাসসির'));
