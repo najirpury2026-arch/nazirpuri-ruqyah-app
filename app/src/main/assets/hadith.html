@@ -6224,6 +6224,7 @@ function renderBukhariTranslationHtml(value){
  // A source translation may retain a stray danda in the first rendered
  // paragraph even after the plain-text cleanup above. Remove only that
  // leading punctuation from the first paragraph; preserve all sentence marks.
+ body=body.replace(/(<p\b[^>]*>)\s*(?:।|&#2404;|&#x0964;|&#x964;)\s*(?=এরপর\s+ওহি\s+প্রবলভাবে)/giu,'$1');
  body=body.replace(/(<p\b[^>]*>)\s*।\s*/gu,'$1');
  return body;
 }
