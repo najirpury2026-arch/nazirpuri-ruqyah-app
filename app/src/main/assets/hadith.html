@@ -6147,13 +6147,10 @@ function renderQuranCitationBlocks(source){
  });
  const renderedMeanings=Array.from(citedAyahs).map(key=>ayahData[key].bn);
  if(renderedMeanings.length){
-  const escaped=renderedMeanings.map(value=>value.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\  const escaped=renderedMeanings.map(value=>value.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\$&'));
-  const meaningPattern=new RegExp("([—–-]\\s*)[‘“']?(?:"+escaped.join("|")+")[’”']?\\s*[—–-]?\\s*(?=__NAZIRPURI_QURAN_CITATION_\\d+__)","gu");
-  text=text.replace(meaningPattern,'$1');'));
-  // Remove the Bengali rendering of every cited ayah wherever it appears in
-  // the prose, not only when it is immediately before the citation marker.
-  // The canonical Bengali meaning is shown once, under the Arabic ayah block.
-  const meaningPattern=new RegExp("[‘“\\"']?\\s*(?:"+escaped.join("|")+")\\s*[’”\\"']?","gu");
+  const escaped=renderedMeanings.map(value=>value.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\$&'));
+  // Remove cited Bengali ayah meanings wherever they occur in prose. Their
+  // single canonical display is the Bengali line under the Arabic ayah block.
+  const meaningPattern=new RegExp("[‘“\\u0022\\u0027]?\\s*(?:"+escaped.join("|")+")\\s*[’”\\u0022\\u0027]?","gu");
   text=text.replace(meaningPattern,'');
   text=text.replace(/([—–-])\\s*[—–-]+/gu,'$1').replace(/[ \\t]+([,.;:])/gu,'$1');
  }
