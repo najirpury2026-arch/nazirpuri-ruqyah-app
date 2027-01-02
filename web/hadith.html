@@ -6006,3 +6006,70 @@ body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-madhhab{color:
 body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-scholars{color:#80521d!important;background:#fff4df!important;border-left-color:#c18a35!important}
 body.muwatta-reader #hadiths .hadith .footnote-text .note-heading-learning{color:#176c68!important;background:#e7f5f3!important;border-left-color:#278d86!important}
 </style>
+
+
+<style id="hadith-word-grid-two-column-rtl-final-v1">
+/* Two cards per row; RTL grid flow makes the first card begin at the right. */
+body.in-reader #hadiths .word-grid,
+#hadiths .word-grid,
+.word-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  direction:rtl!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+body.in-reader #hadiths .word-grid .word-item,
+#hadiths .word-grid .word-item,
+.word-grid .word-item{
+  display:flex!important;
+  flex-direction:column!important;
+  direction:rtl!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  gap:4px!important;
+  min-width:0!important;
+  width:100%!important;
+  min-height:88px!important;
+  padding:10px 7px!important;
+  box-sizing:border-box!important;
+}
+body.in-reader #hadiths .word-grid .word-item > .word-ar,
+#hadiths .word-grid .word-item > .word-ar,
+.word-grid .word-item > .word-ar{
+  display:block!important;
+  order:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  text-align-last:center!important;
+  direction:rtl!important;
+  unicode-bidi:isolate!important;
+}
+body.in-reader #hadiths .word-grid .word-item > .word-equals,
+#hadiths .word-grid .word-item > .word-equals,
+.word-grid .word-item > .word-equals{display:none!important}
+body.in-reader #hadiths .word-grid .word-item > .word-bn,
+#hadiths .word-grid .word-item > .word-bn,
+.word-grid .word-item > .word-bn{
+  display:block!important;
+  order:1!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  text-align:center!important;
+  text-align-last:center!important;
+  direction:ltr!important;
+  unicode-bidi:plaintext!important;
+}
+</style>
