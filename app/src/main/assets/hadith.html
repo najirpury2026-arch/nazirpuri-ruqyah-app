@@ -6080,6 +6080,18 @@ function renderQuranCitationBlocks(source){
   const inlineText=hasMudaththirBlock?text.replace(/(:\s*)[‘“"']?হে\s+বস্ত্রাবৃত!\s*উঠুন\s+এবং\s+সতর্ক\s+করুন[’”"']?\s*[—–-]\s*[‘“"']?আর\s+অপবিত্রতা\s*\/\s*মূর্তি\s+থেকে\s+দূরে\s+থাকুন[’”"']?\s*পর্যন্ত/giu,'$1'):text;
  return {text:inlineText,blocks};
 }
+function highlightHadithTranslationText(value){
+ const source=String(value||'');
+ const tokenPattern=/<span\\s+class=[\"']note-ar[\"']\\s+lang=[\"']ar[\"']\\s+dir=[\"']rtl[\"']>([\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\s]+)<\\/span>/giu;
+ let output='',last=0,match;
+ while((match=tokenPattern.exec(source)){
+  output+=highlightHadithSearchText(source.slice(last,match.index));
+  output+='<span class=\"note-ar\" lang=\"ar\" dir=\"rtl\" style=\"font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate\">'+esc(match[1])+'</span>';
+  last=tokenPattern.lastIndex;
+ }
+ output+=highlightHadithSearchText(source.slice(last));
+ return output;
+}
 function renderBukhariTranslationHtml(value){
  let source=String(value||'').replace(/\r\n?/g,'\n').trim();
  if(!source)return '';
@@ -6088,15 +6100,15 @@ function renderBukhariTranslationHtml(value){
  const split=splitHadithSanadAndMatn(source);
  let body='';
  if(split){
-  const sanad=highlightHadithSearchText(split.sanad).replace(/\n/g,'<br>');
-  const matn=highlightHadithSearchText(split.matn).replace(/\n/g,'<br>');
+  const sanad=highlightHadithTranslationText(split.sanad).replace(/\n/g,'<br>');
+  const matn=highlightHadithTranslationText(split.matn).replace(/\n/g,'<br>');
   body='<section class="hadith-translation-part sanad-part"><div class="hadith-translation-part-title">সনদের বর্ণনা</div><p>'+sanad+'</p></section><section class="hadith-translation-part matn-part"><div class="hadith-translation-part-title">মূল হাদীসের বর্ণনা</div><p>'+matn+'</p></section>';
  }else{
   body=source.split(/\n\s*\n+/u).map(paragraph=>{
    const trimmed=paragraph.trim();
    const matchingBlock=quran.blocks.find(item=>item.marker===trimmed);
    if(matchingBlock)return matchingBlock.marker;
-   const safe=highlightHadithSearchText(paragraph).replace(/\n/g,'<br>');
+   const safe=highlightHadithTranslationText(paragraph).replace(/\n/g,'<br>');
    const isQuote=/^[‘“"']/.test(trimmed);
    return '<p'+(isQuote?' class="translation-quote"':'')+'>'+safe+'</p>';
   }).join('');
@@ -6157,7 +6169,8 @@ function hadithCard(h,n){
  const refText=String(h.reference||'').trim();
  const usefulRef=refText&&!/USC-MSA|HadithsJSONFormat|data source|reference\s*:\s*book\s*\d+/i.test(refText)&&/(Riyad|Bukhari|Muslim|Abu Dawud|Abu Daud|Tirmidhi|Nasai|Nasa'i|Ibn Majah|Muwatta|Mishkat|Bulugh|Adab al-Mufrad|سنن|صحيح|موطأ|رياض الصالحين|مشکاة)/i.test(refText);
  const footnotes=[crossRefHtml?'<div class="footnote-text cross-reference-list note-source-panel">'+crossRefHtml+'</div>':'',usefulRef?'<div class="footnote-text note-source-panel"><div class="note-source-label">গ্রন্থ-সূত্র</div>'+footnoteTextHtml(refText)+'</div>':'',noteText?'<div class="footnote-text note-body-panel">'+renderSavedMuwattaNoteHtml(noteText)+'</div>':'',h.footnote?'<div class="footnote-text note-extra-panel"><div class="note-source-label">অতিরিক্ত ফুলনোট</div>'+footnoteTextHtml(h.footnote)+'</div>':'',h.importantNote?'<div class="footnote-text note-extra-panel">'+footnoteTextHtml('গুরুত্বপূর্ণ টিকা: '+h.importantNote)+'</div>':'',h.urduCredit?'<div class="footnote-text note-extra-panel">'+esc(h.urduCredit)+'</div>':''].filter(Boolean).join('');
- const footnote=footnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুলনোট ও অন্যান্য সূত্র</div>'+footnotes+'</div>':'';
+ const styledFootnotes=footnotes.replace(/بَوَادِرُهُ/gu,'<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate">بَوَادِرُهُ</span>');
+ const footnote=styledFootnotes?'<div class="footnote"><div class="note-section-heading note-heading-important" style="margin-top:2px!important">ফুলনোট ও অন্যান্য সূত্র</div>'+styledFootnotes+'</div>':'';
  const tabTitle=isAutoBanglaBook?'আরবি ও বাংলা':(enText?'আরবি ও বাংলা':(urText?'عربی اور اردو':'আরবি ও বাংলা'));
  // Keep the optional word-by-word formatter isolated. The combined panel and its footnotes
  // must render even if this secondary panel encounters malformed word data.
