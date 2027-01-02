@@ -6218,6 +6218,10 @@ function renderBukhariTranslationHtml(value){
  // Replace each citation marker outside paragraph wrappers so the ayah group
  // remains a clean, separate block directly after its Bengali lead-in.
  for(const item of quran.blocks)body=body.replace(item.marker,item.html);
+ // A source translation may retain a stray danda in the first rendered
+ // paragraph even after the plain-text cleanup above. Remove only that
+ // leading punctuation from the first paragraph; preserve all sentence marks.
+ body=body.replace(/(<p\\b[^>]*>)\\s*।\\s*/u,'$1');
  return body;
 }
 // Apply the bundled Noorehuda font to the specific Arabic variant word after
