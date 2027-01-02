@@ -6136,8 +6136,17 @@ function renderBukhariTranslationHtml(value){
 // Apply the bundled Noorehuda font to the specific Arabic variant word after
 // translation/note HTML sanitizers have finished removing source markup.
 function forceNoorehudaBawadir(value){
- const html=String(value==null?'':value);
- return html.replace(/بَوَادِرُهُ/gu,'<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,NoorehudaHadith,serif!important;font-weight:normal!important;direction:rtl;unicode-bidi:isolate">بَوَادِرُهُ</span>');
+ let html=String(value==null?'':value);
+ const word='بَوَادِرُهُ';
+ const token='__NAZIRPURI_BAWADIR_NOOREHUDA_WORD__';
+ // Upgrade existing Arabic spans without nesting another generic note span.
+ html=html.replace(/<span\b([^>]*)>([\s\S]*?)<\/span>/giu,(whole,attrs,inner)=>{
+  if(!inner.includes(word))return whole;
+  return '<span class="bukhari-noorehuda-word" lang="ar" dir="rtl">'+inner.split(word).join(token)+'</span>';
+ });
+ // Catch plain text after translation/note formatters have stripped source markup.
+ html=html.replace(/بَوَادِرُهُ/gu,'<span class="bukhari-noorehuda-word" lang="ar" dir="rtl">بَوَادِرُهُ</span>');
+ return html.split(token).join(word);
 }
 function hadithCard(h,n){
  // Never recover Muwatta Arabic from a neighboring local row number.
@@ -7294,6 +7303,19 @@ body.in-reader .hadith .chapter-fullnote .note-bn {
 }
 </style>
 
+
+<style id="bukhari-bawadir-noorehuda-hard-fix-v2">
+/* Force the bundled Noorehuda face on the Arabic variant word in both translation and full note. */
+body.in-reader .hadith .bukhari-noorehuda-word,
+body.in-reader .hadith .bukhari-noorehuda-word *,
+#hadiths .hadith .bukhari-noorehuda-word,
+#hadiths .hadith .bukhari-noorehuda-word * {
+ font-family:'NoorehudaHadith','Noorehuda',serif!important;
+ font-style:normal!important;font-weight:400!important;font-synthesis:none!important;
+ direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;
+ text-align:right!important;line-height:1.9!important;
+}
+</style>
 </body></html>
 
 
