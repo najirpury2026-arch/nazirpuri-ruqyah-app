@@ -1829,6 +1829,62 @@ body.in-reader .hadith .bukhari-noorehuda-word *,
  #hadiths .word-grid .word-item,.word-grid .word-item{grid-template-columns:minmax(78px,36%) 16px minmax(0,1fr)!important}
 }
 </style>
+
+<style id="hadith-word-grid-arabic-centered-final-v3">
+/* Final layout: reserve a fixed Arabic column and center the word inside it; keep Bengali meaning column unchanged. */
+body.in-reader #hadiths .word-grid .word-item,
+#hadiths .word-grid .word-item,
+.word-grid .word-item{
+ display:flex!important;
+ flex-direction:row!important;
+ direction:ltr!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:8px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+body.in-reader #hadiths .word-grid .word-item > .word-ar,
+#hadiths .word-grid .word-item > .word-ar,
+.word-grid .word-item > .word-ar{
+ display:flex!important;
+ flex:0 0 38%!important;
+ width:38%!important;
+ min-width:0!important;
+ max-width:38%!important;
+ box-sizing:border-box!important;
+ align-items:center!important;
+ justify-content:center!important;
+ margin:0!important;
+ padding:0 4px!important;
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+ text-align:center!important;
+ text-align-last:center!important;
+ white-space:normal!important;
+}
+body.in-reader #hadiths .word-grid .word-item > .word-equals,
+#hadiths .word-grid .word-item > .word-equals,
+.word-grid .word-item > .word-equals{
+ display:block!important;
+ flex:0 0 18px!important;
+ width:18px!important;
+ text-align:center!important;
+}
+body.in-reader #hadiths .word-grid .word-item > .word-bn,
+#hadiths .word-grid .word-item > .word-bn,
+.word-grid .word-item > .word-bn{
+ display:block!important;
+ flex:1 1 0!important;
+ min-width:0!important;
+ max-width:none!important;
+}
+@media(max-width:360px){
+ body.in-reader #hadiths .word-grid .word-item > .word-ar,
+ #hadiths .word-grid .word-item > .word-ar,
+ .word-grid .word-item > .word-ar{flex-basis:36%!important;width:36%!important;max-width:36%!important}
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
 <section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
