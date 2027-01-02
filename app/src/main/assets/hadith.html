@@ -1793,6 +1793,42 @@ body.in-reader .hadith .bukhari-noorehuda-word *,
  line-height:1.9!important;
 }
 </style>
+
+<style id="hadith-word-grid-arabic-cell-centered-v2">
+/* Keep the Arabic word centered in its own fixed vocabulary column; leave Bengali meanings untouched. */
+#hadiths .word-grid .word-item,
+.word-grid .word-item{
+ display:grid!important;
+ grid-template-columns:minmax(88px,38%) 18px minmax(0,1fr)!important;
+ align-items:center!important;
+}
+#hadiths .word-grid .word-item > .word-ar,
+.word-grid .word-item > .word-ar{
+ grid-column:1!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ justify-self:stretch!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:0 4px!important;
+ direction:rtl!important;
+ unicode-bidi:isolate!important;
+ text-align:center!important;
+ text-align-last:center!important;
+ white-space:normal!important;
+}
+#hadiths .word-grid .word-item > .word-equals,
+.word-grid .word-item > .word-equals{grid-column:2!important;justify-self:center!important}
+#hadiths .word-grid .word-item > .word-bn,
+.word-grid .word-item > .word-bn{grid-column:3!important;min-width:0!important;max-width:100%!important}
+@media(max-width:360px){
+ #hadiths .word-grid .word-item,.word-grid .word-item{grid-template-columns:minmax(78px,36%) 16px minmax(0,1fr)!important}
+}
+</style>
 </head><body>
 <header><button id="back" aria-label="ফিরে যান">‹</button><h1 id="headtitle">হাদীসের কিতাবসমূহ</h1></header>
 <section id="globalBookPicker" class="global-book-picker" aria-label="হাদীস অনুসন্ধান"><div class="global-search" id="globalSearchBar"><input id="globalHadithQ" type="search" placeholder="আরবি বা বাংলা শব্দ লিখে হাদীস খুঁজুন" autocomplete="off" aria-label="হাদীসে অনুসন্ধান"><button id="globalBookPickerToggle" class="global-book-picker-toggle-icon" type="button" aria-label="কিতাব নির্বাচন" aria-expanded="false">⌄</button></div><div id="globalBookPickerList" class="global-book-picker-list hidden" role="listbox" aria-label="হাদীসের কিতাবসমূহ"></div><div class="global-search-submit-wrap"><button id="globalHadithSearchSubmit" class="global-book-search-submit" type="button"><span aria-hidden="true">⌕</span> খুঁজুন</button></div></section>
