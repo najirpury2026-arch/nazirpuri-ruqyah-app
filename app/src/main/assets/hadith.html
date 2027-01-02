@@ -6126,7 +6126,11 @@ function renderQuranCitationBlocks(source){
   'অতঃপর যখন আমি তা পাঠ করাই, তখন আপনি সেই পাঠ অনুসরণ করুন'
  ];
  redundantVerseQuotes.forEach(meaning=>{
-  const escaped=meaning.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\ let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{');
+  // These exact Bengali phrases contain no regular-expression metacharacters.
+  const quotePattern=new RegExp("[‘“\\u0022\\u0027]?\\s*"+meaning+"\\s*[’”\\u0022\\u0027]?\\s*[—–-]?","gu");
+  source=String(source||'').replace(quotePattern,'');
+ });
+ let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{');
   const quotePattern=new RegExp("[‘“\\u0022\\u0027]?\\s*"+escaped+"\\s*[’”\\u0022\\u0027]?\\s*[—–-]?","gu");
   source=String(source||'').replace(quotePattern,'');
  });
