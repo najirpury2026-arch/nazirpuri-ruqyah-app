@@ -5349,7 +5349,7 @@ function footnoteTextHtml(value){
   return valid?'\n'+title+':\n':whole;
  });
  const preservedArabicSpans=[];
- source=source.replace(/<span\\s+class=["']note-ar["']\\s+lang=["']ar["']\\s+dir=["']rtl["']>([\\s\\S]*?)<\\/span>/giu,(whole,arabic)=>{
+ source=source.replace(/<span\s+class=["']note-ar["']\s+lang=["']ar["']\s+dir=["']rtl["']>([\s\S]*?)<\/span>/giu,(whole,arabic)=>{
   const token='__PRESERVED_NOTE_AR_'+preservedArabicSpans.length+'__';
   preservedArabicSpans.push('<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate">'+arabic+'</span>');
   return token;
@@ -6089,14 +6089,11 @@ function renderQuranCitationBlocks(source){
 }
 function highlightHadithTranslationText(value){
  const source=String(value||'');
- // Preserve Arabic word spans regardless of attribute order or optional inline styles.
- // Also recover the target word if an earlier sanitizer removed its span.
- const tokenPattern=/<span\\b[^>]*class=["'][^"']*\\bnote-ar\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>|بَوَادِرُهُ/giu;
+ const tokenPattern=/<span\s+class=["']note-ar["']\s+lang=["']ar["']\s+dir=["']rtl["']>([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u064B-\u065F\u0670\u06D6-\u06ED\s]+)<\/span>/giu;
  let output='',last=0,match;
  while((match=tokenPattern.exec(source))){
   output+=highlightHadithSearchText(source.slice(last,match.index));
-  const arabic=match[1]?match[1].replace(/<[^>]*>/g,''):match[0];
-  output+='<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate;display:inline-block"> '+esc(arabic)+' </span>';
+  output+='<span class="note-ar" lang="ar" dir="rtl" style="font-family:Noorehuda,serif!important;font-weight:normal;unicode-bidi:isolate">'+esc(match[1])+'</span>';
   last=tokenPattern.lastIndex;
  }
  output+=highlightHadithSearchText(source.slice(last));
