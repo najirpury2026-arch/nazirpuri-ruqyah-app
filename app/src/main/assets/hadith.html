@@ -6076,7 +6076,8 @@ function renderQuranCitationBlocks(source){
  });
  // Avoid repeating a Bengali paraphrase when the same quoted verses are rendered
  // immediately below in Arabic with their Bengali meanings.
- const inlineText=text.replace(/(:\s*)[‘“"']হে বস্ত্রাবৃত!\s*উঠুন এবং সতর্ক করুন[’”"']\s*[—–-]\s*[‘“"']আর অপবিত্রতা\s*\/\s*মূর্তি থেকে দূরে থাকুন[’”"']\s*পর্যন্ত\s*(?=\(সূরা\s+আল-মুদ্দাসসির)/giu,'$1');
+  const hasMudaththirBlock=blocks.some(item=>item.html.includes('আল-মুদ্দাসসির'));
+  const inlineText=hasMudaththirBlock?text.replace(/(:\s*)[‘“"']?হে\s+বস্ত্রাবৃত!\s*উঠুন\s+এবং\s+সতর্ক\s+করুন[’”"']?\s*[—–-]\s*[‘“"']?আর\s+অপবিত্রতা\s*\/\s*মূর্তি\s+থেকে\s+দূরে\s+থাকুন[’”"']?\s*পর্যন্ত/giu,'$1'):text;
  return {text:inlineText,blocks};
 }
 function renderBukhariTranslationHtml(value){
