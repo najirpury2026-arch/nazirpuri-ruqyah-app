@@ -6040,30 +6040,40 @@ function renderQuranCitationBlocks(source){
  const toAscii=value=>String(value||'').replace(/[٠-٩০-৯]/gu,ch=>digitMap[ch]||ch);
  const toBangla=value=>String(value).replace(/[0-9]/gu,ch=>'০১২৩৪৫৬৭৮৯'[Number(ch)]);
  const ayahData={
+  '74:1':{ar:'يَٰٓأَيُّهَا ٱلْمُدَّثِّرُ',bn:'হে বস্ত্রাচ্ছাদিত!'},
+  '74:2':{ar:'قُمۡ فَأَنذِرۡ',bn:'উঠুন, অতঃপর সতর্ক করুন।'},
+  '74:3':{ar:'وَرَبَّكَ فَكَبِّرۡ',bn:'আর আপনার রবের শ্রেষ্ঠত্ব ঘোষণা করুন।'},
+  '74:4':{ar:'وَثِيَابَكَ فَطَهِّرۡ',bn:'আর আপনার পোশাক পবিত্র করুন।'},
+  '74:5':{ar:'وَٱلرُّجۡزَ فَٱهْجُرۡ',bn:'আর শির্ক পরিহার করে চলুন।'},
   '75:16':{ar:'لَا تُحَرِّكْ بِهِۦ لِسَانَكَ لِتَعْجَلَ بِهِۦٓ',bn:'আপনি কুরআন দ্রুত আয়ত্ত করার জন্য এর সঙ্গে আপনার জিহ্বা নাড়াবেন না।'},
   '75:17':{ar:'إِنَّ عَلَيْنَا جَمْعَهُۥ وَقُرْءَانَهُۥ',bn:'নিশ্চয়ই তা সংরক্ষণ করা এবং তা পাঠ করিয়ে দেওয়ার দায়িত্ব আমারই।'},
   '75:18':{ar:'فَإِذَا قَرَأْنَٰهُ فَٱتَّبِعْ قُرْءَانَهُۥ',bn:'অতঃপর যখন আমি তা পাঠ করি, তখন আপনি সেই পাঠ অনুসরণ করুন।'}
  };
- const verses=new Set();
+ const blocks=[];
+ let citationIndex=0;
  const pattern=/\(\s*(সূরা\s+[^,()]+)\s*,\s*(?:(?:[٠-٩০-৯0-9]+)\s*:\s*)?(?:আয়াত\s*নং\s*[-–:]?\s*)?([٠-٩০-৯0-9]+)(?:\s*[–—-]\s*([٠-٩০-৯0-9]+))?\s*\)/giu;
  const text=String(source||'').replace(pattern,(whole,surah,start,end)=>{
   const surahName=String(surah||'').toLowerCase();
-  if(!/কিয়ামাহ|কিয়ামাহ|قيامة|qiyamah/u.test(surahName))return whole;
+  let surahNumber=0;
+  if(/কিয়ামাহ|কিয়ামাহ|قيامة|qiyamah/u.test(surahName))surahNumber=75;
+  else if(/মুদ্দাসসির|মুদ্দাস্সির|مدثر|mudaththir|muddaththir|muddassir/u.test(surahName))surahNumber=74;
+  if(!surahNumber)return whole;
   const first=Number(toAscii(start)),last=Number(toAscii(end||start));
   if(!Number.isFinite(first)||!Number.isFinite(last)||last<first||last-first>9)return whole;
   const keys=[];
-  for(let n=first;n<=last;n++)keys.push('75:'+n);
+  for(let n=first;n<=last;n++)keys.push(surahNumber+':'+n);
   if(!keys.every(key=>ayahData[key]))return whole;
-  keys.forEach(key=>verses.add(key));
+  const verseHtml=keys.map(key=>{
+   const verse=ayahData[key],number=toBangla(key.split(':')[1]);
+   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+' ۝ '+number+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div></div>';
+  }).join('');
+  const block='<section class="quran-ayah-quote" dir="ltr"><div class="quran-ayah-title">হাদীসে উদ্ধৃত কুরআনের আয়াত</div>'+verseHtml+'</section>';
+  const marker='__NAZIRPURI_QURAN_CITATION_'+(citationIndex++)+'__';
+  blocks.push({marker,html:block});
   const range=toBangla(start)+(end?'–'+toBangla(end):'');
-  return '(সূরা আল-কিয়ামাহ, আয়াত নং - '+range+')';
+  return '(সূরা '+(surahNumber===74?'আল-মুদ্দাসসির':'আল-কিয়ামাহ')+', আয়াত নং - '+range+') '+marker;
  });
- const html=Array.from(verses).map(key=>{
-  const verse=ayahData[key],number=toBangla(key.split(':')[1]);
-  return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+' ۝ '+number+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div></div>';
- }).join('');
- const block=html?'<section class="quran-ayah-quote" dir="ltr"><div class="quran-ayah-title">হাদীসে উদ্ধৃত কুরআনের আয়াত</div>'+html+'</section>':'';
- return {text,html:block};
+ return {text,blocks};
 }
 function renderBukhariTranslationHtml(value){
  let source=String(value||'').replace(/\r\n?/g,'\n').trim();
@@ -6083,7 +6093,10 @@ function renderBukhariTranslationHtml(value){
    return '<p'+(isQuote?' class="translation-quote"':'')+'>'+safe+'</p>';
   }).join('');
  }
- return quran.html+body;
+ // Insert each Quran block exactly where its citation occurs in the translation,
+ // rather than prepending all cited verses before the whole translation.
+ for(const item of quran.blocks)body=body.replace(item.marker,item.html);
+ return body;
 }
 function hadithCard(h,n){
  // Never recover Muwatta Arabic from a neighboring local row number.
