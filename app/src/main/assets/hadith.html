@@ -6130,10 +6130,6 @@ function renderQuranCitationBlocks(source){
   const quotePattern=new RegExp("[‘“\\u0022\\u0027]?\\s*"+meaning+"\\s*[’”\\u0022\\u0027]?\\s*[—–-]?","gu");
   source=String(source||'').replace(quotePattern,'');
  });
- let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{');
-  const quotePattern=new RegExp("[‘“\\u0022\\u0027]?\\s*"+escaped+"\\s*[’”\\u0022\\u0027]?\\s*[—–-]?","gu");
-  source=String(source||'').replace(quotePattern,'');
- });
  let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{
   const surahName=String(surah||'').toLowerCase();
   let surahNumber=0;
