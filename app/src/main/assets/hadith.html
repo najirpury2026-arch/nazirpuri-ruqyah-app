@@ -1,5 +1,14 @@
 <style id="muwatta-chapter-heading-bilingual-v1">.chapter-heading-ar{font-family:Noorehuda,serif;direction:rtl;text-align:center;font-size:23px;line-height:1.8;font-weight:700;color:#176b45;padding:2px 8px 0}.chapter-heading-bn{font-size:16px;font-weight:700;text-align:center;line-height:1.65;color:var(--text,#222);padding:0 8px 8px}.dtitle .chapter-heading-ar:empty{display:none}.chapter-heading-range{font-size:15px;font-weight:700;text-align:center;line-height:1.6;color:var(--blue,#176b9b);padding:2px 8px 10px}.chapter-intro{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 10px;padding:10px 8px 4px;border-bottom:1px solid #d7e6e1}.chapter-intro .chapter-heading-ar{width:100%}.chapter-intro .chapter-heading-bn{width:100%}.chapter>div:nth-child(2){flex:1;min-width:0;text-align:center}.chapter .chtitle:not(.chapter-heading-ar){text-align:center}.chapter .range{text-align:center}.chapter .chapter-heading-ar{width:100%;text-align:center}.chapter-overview{width:100%;margin:12px 0 4px;padding:12px 11px;background:var(--card,#f7faf8);border:1px solid var(--line,#d8e4df);border-radius:12px;text-align:left;box-sizing:border-box}.chapter-overview-heading{font-size:16px;font-weight:700;color:#176b45;margin:8px 0 6px;text-align:left}.chapter-overview-text{font-size:15px;line-height:1.85;color:var(--text,#222);white-space:normal;text-align:left}.chapter-fullnote{margin-top:4px}.chapter-overview-disclaimer{font-size:12px;color:var(--muted,#66736d);border-top:1px solid var(--line,#d8e4df);padding-top:7px;margin-top:10px}
 .chapter-overview-text .note-ar,.chapter-overview-text .note-ar *,.chapter-fullnote .note-ar,.chapter-fullnote .note-ar *{font-family:'Noorehuda',serif!important;font-style:normal!important;font-weight:normal!important;direction:rtl!important;unicode-bidi:isolate!important;}
+/* Ensure the exact Bukhari Arabic variant word uses the bundled Noorehuda font in every translation render path. */
+.hadith .hbn .translation-arabic-noorehuda,
+.hadith .hbn .translation-arabic-noorehuda *,
+.hadith .hbn .bukhari-noorehuda-word{
+ font-family:'NoorehudaHadith','Noorehuda',serif!important;
+ font-style:normal!important;font-weight:400!important;
+ direction:rtl!important;unicode-bidi:isolate!important;
+ display:inline-block!important;line-height:1.9!important;
+}
 /* Arabic variant word inside Bengali translation: render with the bundled Noorehuda face. */
 .hadith .hbn .translation-arabic-noorehuda{
  font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
@@ -6182,10 +6191,10 @@ function forceNoorehudaBawadir(value){
  // Upgrade existing Arabic spans without nesting another generic note span.
  html=html.replace(/<span\b([^>]*)>([\s\S]*?)<\/span>/giu,(whole,attrs,inner)=>{
   if(!inner.includes(word))return whole;
-  return '<span class="bukhari-noorehuda-word" lang="ar" dir="rtl" style="font-family:NoorehudaHadith,Noorehuda,serif!important;font-style:normal!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;">'+inner.split(word).join(token)+'</span>';
+  return '<span class="translation-arabic-noorehuda bukhari-noorehuda-word" lang="ar" dir="rtl" style="font-family:NoorehudaHadith,Noorehuda,serif!important;font-style:normal!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;">'+inner.split(word).join(token)+'</span>';
  });
  // Catch plain text after translation/note formatters have stripped source markup.
- html=html.replace(/بَوَادِرُهُ/gu,'<span class="bukhari-noorehuda-word" lang="ar" dir="rtl" style="font-family:NoorehudaHadith,Noorehuda,serif!important;font-style:normal!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;">بَوَادِرُهُ</span>');
+ html=html.replace(/بَوَادِرُهُ/gu,'<span class="translation-arabic-noorehuda bukhari-noorehuda-word" lang="ar" dir="rtl" style="font-family:NoorehudaHadith,Noorehuda,serif!important;font-style:normal!important;font-weight:400!important;direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;">بَوَادِرُهُ</span>');
  return html.split(token).join(word);
 }
 function hadithCard(h,n){
