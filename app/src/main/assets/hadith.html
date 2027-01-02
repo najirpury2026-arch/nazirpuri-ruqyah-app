@@ -1,5 +1,12 @@
 <style id="muwatta-chapter-heading-bilingual-v1">.chapter-heading-ar{font-family:Noorehuda,serif;direction:rtl;text-align:center;font-size:23px;line-height:1.8;font-weight:700;color:#176b45;padding:2px 8px 0}.chapter-heading-bn{font-size:16px;font-weight:700;text-align:center;line-height:1.65;color:var(--text,#222);padding:0 8px 8px}.dtitle .chapter-heading-ar:empty{display:none}.chapter-heading-range{font-size:15px;font-weight:700;text-align:center;line-height:1.6;color:var(--blue,#176b9b);padding:2px 8px 10px}.chapter-intro{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 10px;padding:10px 8px 4px;border-bottom:1px solid #d7e6e1}.chapter-intro .chapter-heading-ar{width:100%}.chapter-intro .chapter-heading-bn{width:100%}.chapter>div:nth-child(2){flex:1;min-width:0;text-align:center}.chapter .chtitle:not(.chapter-heading-ar){text-align:center}.chapter .range{text-align:center}.chapter .chapter-heading-ar{width:100%;text-align:center}.chapter-overview{width:100%;margin:12px 0 4px;padding:12px 11px;background:var(--card,#f7faf8);border:1px solid var(--line,#d8e4df);border-radius:12px;text-align:left;box-sizing:border-box}.chapter-overview-heading{font-size:16px;font-weight:700;color:#176b45;margin:8px 0 6px;text-align:left}.chapter-overview-text{font-size:15px;line-height:1.85;color:var(--text,#222);white-space:normal;text-align:left}.chapter-fullnote{margin-top:4px}.chapter-overview-disclaimer{font-size:12px;color:var(--muted,#66736d);border-top:1px solid var(--line,#d8e4df);padding-top:7px;margin-top:10px}
 .chapter-overview-text .note-ar,.chapter-overview-text .note-ar *,.chapter-fullnote .note-ar,.chapter-fullnote .note-ar *{font-family:'Noorehuda',serif!important;font-style:normal!important;font-weight:normal!important;direction:rtl!important;unicode-bidi:isolate!important;}
+/* Arabic variant word inside Bengali translation: render with the bundled Noorehuda face. */
+.hadith .hbn .translation-arabic-noorehuda{
+ font-family:'NoorehudaHadith','Noorehuda','Noto Naskh Arabic',serif!important;
+ font-style:normal!important;font-weight:400!important;font-size:1.08em!important;
+ direction:rtl!important;unicode-bidi:isolate!important;display:inline-block!important;
+ line-height:1.9!important;
+}
 /* Five standard full-note headings: distinct, readable colors; Arabic/RTL note content remains untouched. */
 .note-heading-main{color:#174f86!important;background:#eaf3ff!important;border-left-color:#397fc0!important}
 .note-heading-context{color:#17675b!important;background:#e6f5f0!important;border-left-color:#2a927c!important}
@@ -5357,6 +5364,12 @@ function highlightHadithSearchText(value){
  if(plain)out.push(esc(plain));
  return out.join('');
 }
+function highlightHadithTranslationText(value){
+ const arabicWord='بَوَادِرُهُ';
+ const parts=String(value||'').split(arabicWord);
+ if(parts.length<2)return highlightHadithSearchText(value);
+ return parts.map((part,index)=>highlightHadithSearchText(part)+(index<parts.length-1?'<span class="translation-arabic-noorehuda" lang="ar" dir="rtl">'+arabicWord+'</span>':'')).join('');
+}
 function isMuwattaNoteContext(){
  const book=current||{};
  return /muwatta|malik|মুয়াত্তা|موطأ/i.test([book.id||'',book.bn||'',book.ar||'',book.topicDir||'',book.name||'',book.title||'',book.englishName||''].join(' '));
@@ -6187,7 +6200,7 @@ function hadithCard(h,n){
  const ar=cleanHadithDecorations(h.ar||savedMuwattaArabic||(h.native&&h.native.arabic)||''),bnText=cleanHadithDecorations((isMuwattaBook||isBukhariNoteContext()?'':(h.narrator||''))+' '+cleanHadithTranslationSourceNotes(h.bn||'')),enText=cleanHadithDecorations(isMuwattaBook?'':(h.en||'')),urText=cleanHadithDecorations(h.ur||'');
  const topicHtml=h.topicTitle?'<div class="hadith-topic-title"><span class="hadith-topic-kicker">✦ বিষয়বস্তু</span>'+esc(h.topicTitle)+'</div>':'';
  const arHtml=highlightHadithSearchText(ar);
- const bnHtml=highlightHadithSearchText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
+ const bnHtml=highlightHadithTranslationText(bnText).replace(/\[([০-৯0-9]{1,3})\]/g,'<sup class="bn-ref">[$1]</sup>');
  const enHtml=highlightHadithSearchText(enText),urHtml=highlightHadithSearchText(urText);
  const englishOnlyBook=current&&['muwatta','riyad'].includes(current.id);
  // The visible Arabic matn is the authoritative identity for Muwatta notes.
