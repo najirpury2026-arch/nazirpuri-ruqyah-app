@@ -6226,6 +6226,8 @@ function renderBukhariTranslationHtml(value){
  // leading punctuation from the first paragraph; preserve all sentence marks.
  body=body.replace(/(<p\b[^>]*>)\s*(?:।|&#2404;|&#x0964;|&#x964;)\s*(?=এরপর\s+ওহি\s+প্রবলভাবে)/giu,'$1');
  body=body.replace(/(<p\b[^>]*>)\s*।\s*/gu,'$1');
+ // Remove the same stray danda even when it appears after inline markup or a quote boundary.
+ body=body.replace(/(?:।|&#2404;|&#x0964;|&#x964;)\s*(?=এরপর\s+ওহি\s+প্রবলভাবে)/giu,'');
  return body;
 }
 // Apply the bundled Noorehuda font to the specific Arabic variant word after
