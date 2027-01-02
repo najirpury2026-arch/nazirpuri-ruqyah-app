@@ -6062,15 +6062,15 @@ function renderQuranCitationBlocks(source){
   const keys=[];
   for(let n=first;n<=last;n++)keys.push(surahNumber+':'+n);
   if(!keys.every(key=>ayahData[key]))return whole;
+  const surahLabel=surahNumber===74?'আল-মুদ্দাসসির':'আল-কিয়ামাহ';
   const verseHtml=keys.map(key=>{
    const verse=ayahData[key],number=toBangla(key.split(':')[1]);
-   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div></div>';
+   return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+' (সূরা '+surahLabel+', আয়াত: '+number+')</div></div>';
   }).join('');
   const block='<section class="quran-ayah-quote" dir="ltr">'+verseHtml+'</section>';
   const marker='__NAZIRPURI_QURAN_CITATION_'+(citationIndex++)+'__';
   blocks.push({marker,html:block});
-  const range=toBangla(start)+(end?'–'+toBangla(end):'');
-  return '(সূরা '+(surahNumber===74?'আল-মুদ্দাসসির':'আল-কিয়ামাহ')+', আয়াত নং - '+range+') '+marker;
+  return marker;
  });
  // Avoid repeating a Bengali paraphrase when the same quoted verses are rendered
  // immediately below in Arabic with their Bengali meanings.
