@@ -4069,7 +4069,7 @@ async function selectChapter(k){
    if(current.id==='bukhari'){
     try{
      if(!curatedBukhariNoteLoadPromise){
-      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading95';
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading96';
       curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
        if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
        curatedBukhariNoteData=data;
@@ -8140,44 +8140,62 @@ body.in-reader #hadiths .hadith .hbn.bukhari-translation .hadith-translation-mat
 }
 </style>
 
-<style id="hadith-word-meaning-arabic-cell-center-v1">
-/* Center each Arabic vocabulary item within its own column on every hadith card. */
+<style id="hadith-word-meaning-arabic-cell-center-v2">
+/* Android WebView-safe flex layout: center Arabic text inside a reserved Arabic column. */
+body.in-reader #hadiths .word-grid .word-item,
 #hadiths .word-grid .word-item,
 .word-grid .word-item{
- display:grid!important;
- grid-template-columns:minmax(88px,38%) 18px minmax(0,1fr)!important;
+ display:flex!important;
+ flex-direction:row!important;
+ direction:ltr!important;
  align-items:center!important;
- justify-content:stretch!important;
- text-align:initial!important;
+ justify-content:flex-start!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ text-align:left!important;
 }
+body.in-reader #hadiths .word-grid .word-item .word-ar,
 #hadiths .word-grid .word-item .word-ar,
 .word-grid .word-item .word-ar{
  display:block!important;
- box-sizing:border-box!important;
- width:100%!important;
+ flex:0 0 38%!important;
+ width:38%!important;
  min-width:0!important;
- max-width:100%!important;
+ max-width:38%!important;
+ box-sizing:border-box!important;
  margin:0!important;
  padding:0 3px!important;
  text-align:center!important;
  text-align-last:center!important;
- justify-self:stretch!important;
  direction:rtl!important;
  unicode-bidi:isolate!important;
+ white-space:normal!important;
 }
+body.in-reader #hadiths .word-grid .word-item .word-equals,
 #hadiths .word-grid .word-item .word-equals,
 .word-grid .word-item .word-equals{
- justify-self:center!important;
+ display:block!important;
+ flex:0 0 18px!important;
+ width:18px!important;
+ min-width:18px!important;
+ text-align:center!important;
 }
+body.in-reader #hadiths .word-grid .word-item .word-bn,
 #hadiths .word-grid .word-item .word-bn,
 .word-grid .word-item .word-bn{
+ display:block!important;
+ flex:1 1 0!important;
+ width:auto!important;
  min-width:0!important;
- max-width:100%!important;
+ max-width:none!important;
 }
 @media(max-width:360px){
- #hadiths .word-grid .word-item,
- .word-grid .word-item{
-  grid-template-columns:minmax(78px,36%) 16px minmax(0,1fr)!important;
+ body.in-reader #hadiths .word-grid .word-item .word-ar,
+ #hadiths .word-grid .word-item .word-ar,
+ .word-grid .word-item .word-ar{
+  flex-basis:36%!important;width:36%!important;max-width:36%!important;
  }
 }
 </style>
