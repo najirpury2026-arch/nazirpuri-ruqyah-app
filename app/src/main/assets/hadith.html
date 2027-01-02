@@ -6118,6 +6118,7 @@ function renderQuranCitationBlocks(source){
  const blocks=[];
  let citationIndex=0;
  const renderedAyahs=new Set();
+ const citedAyahs=new Set();
  const pattern=/\(\s*(সূরা\s+[^,()]+)\s*,\s*(?:(?:[٠-٩০-৯0-9]+)\s*:\s*)?(?:আয়াত\s*নং\s*[-–:]?\s*)?([٠-٩০-৯0-9]+)(?:\s*[–—-]\s*([٠-٩০-৯0-9]+))?\s*\)/giu;
  let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{
   const surahName=String(surah||'').toLowerCase();
@@ -6130,6 +6131,7 @@ function renderQuranCitationBlocks(source){
   const keys=[];
   for(let n=first;n<=last;n++)keys.push(surahNumber+':'+n);
   if(!keys.every(key=>ayahData[key]))return whole;
+  keys.forEach(key=>citedAyahs.add(key));
   const newKeys=keys.filter(key=>!renderedAyahs.has(key));
   if(!newKeys.length)return '';
   newKeys.forEach(key=>renderedAyahs.add(key));
@@ -6143,7 +6145,7 @@ function renderQuranCitationBlocks(source){
   blocks.push({marker,html:block,keys:newKeys});
   return marker;
  });
- const renderedMeanings=blocks.flatMap(item=>item.keys).map(key=>ayahData[key].bn);
+ const renderedMeanings=Array.from(citedAyahs).map(key=>ayahData[key].bn);
  if(renderedMeanings.length){
   const escaped=renderedMeanings.map(value=>value.replace(/[-/\\^$*+?.()|[\]{}]/g,'\\$&'));
   const meaningPattern=new RegExp('([—–-]\\s*)[‘“"\\']?(?:'+escaped.join('|')+')[’”"\\']?\\s*[—–-]?\\s*(?=__NAZIRPURI_QURAN_CITATION_\\d+__)','gu');
