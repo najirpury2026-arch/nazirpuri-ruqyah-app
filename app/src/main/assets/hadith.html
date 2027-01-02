@@ -6195,7 +6195,8 @@ function renderBukhariTranslationHtml(value){
   const markers=quran.blocks.map(item=>item.marker);
   const markerPattern=markers.length?new RegExp('('+markers.join('|')+')','g'):null;
   return paragraphs.map(paragraph=>{
-   const trimmed=paragraph.trim();
+   // Remove a stray danda at the beginning of any rendered translation paragraph.
+   const trimmed=paragraph.trim().replace(/^।\s*/u,'');
    if(!trimmed)return '';
    const pieces=markerPattern?trimmed.split(markerPattern):[trimmed];
    return pieces.map(piece=>{
@@ -6221,7 +6222,7 @@ function renderBukhariTranslationHtml(value){
  // A source translation may retain a stray danda in the first rendered
  // paragraph even after the plain-text cleanup above. Remove only that
  // leading punctuation from the first paragraph; preserve all sentence marks.
- body=body.replace(/(<p\\b[^>]*>)\\s*।\\s*/u,'$1');
+ body=body.replace(/(<p\b[^>]*>)\s*।\s*/gu,'$1');
  return body;
 }
 // Apply the bundled Noorehuda font to the specific Arabic variant word after
