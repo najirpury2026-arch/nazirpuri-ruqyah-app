@@ -4308,7 +4308,7 @@ const HADITH_BN_WORDS={
  'رحمة':'রহমত / দয়া','مغفرة':'ক্ষমা','صدقة':'সদকা','وضوء':'অজু','طهارة':'পবিত্রতা',
  'هذا':'এটি / এই','هذه':'এটি / এই','ذلك':'সেটি / ওই','الذي':'যিনি / যে','التي':'যিনি / যে',
  'هو':'তিনি / সে','هي':'তিনি / সে','هم':'তারা','نحن':'আমরা','أنا':'আমি','أنت':'তুমি',
- 'إن':'নিশ্চয়ই','أن':'যে','لا':'না','نعم':'হ্যাঁ','في':'মধ্যে','على':'উপর',
+ 'إن':'নিশ্চয়ই','أن':'যে','لا':'না','نعم':'হ্যাঁ','في':'মধ্যে','على':'উপর', 'على المنبر':'মিম্বরের ওপর দাঁড়িয়ে',
  'إلى':'দিকে / পর্যন্ত','من':'থেকে / হতে','عن':'থেকে / সম্পর্কে','ثم':'অতঃপর',
  'إذا':'যখন','حتى':'যতক্ষণ / পর্যন্ত','قبل':'আগে','بعد':'পরে','كل':'প্রত্যেক / সব',
  'بعض':'কিছু / কতক','مع':'সঙ্গে','بين':'মধ্যে / মাঝে','كان':'ছিলেন / ছিল',
@@ -5463,6 +5463,11 @@ function hadithWordItems(words,provided){
     out.push({ar,bn:name.bn});i+=name.len;continue;
    }
   }else{
+   const phrase=hadithPhraseBn(words,i,4);
+   if(phrase){
+    const ar=words.slice(i,i+phrase.len).map(x=>typeof x==='string'?x:x.ar).join(' ');
+    out.push({ar,bn:phrase.bn});i+=phrase.len;continue;
+   }
    const name=hadithNameMatchAt(words,i,words.length);
    if(name&&name.len>1){
     const ar=words.slice(i,i+name.len).map(x=>typeof x==='string'?x:x.ar).join(' ');
@@ -5516,11 +5521,7 @@ function wordByWordHtml(h){
    merged=prefix.concat(phrases);
   }
  }
- const pending=merged.filter(w=>!String(w.bn||'').trim()).length;
- const status=pending
-  ? '<div class="word-empty">কিছু শব্দের বাংলা অর্থ এখনো নির্ভরযোগ্যভাবে মেলেনি। ভুল অর্থ না দেখিয়ে সেগুলো “অর্থ যাচাইাধীন” রাখা হয়েছে।</div>'
-  : '<div class="word-empty">প্রতিটি ঘরে আরবি শব্দ বা অর্থপূর্ণ শব্দগুচ্ছের নিচে বাংলা অর্থ দেখানো হয়েছে।</div>';
- return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><span class="word-ar" lang="ar" dir="rtl">'+esc(cleanHadithDecorations(w.ar))+'</span><span class="word-equals">=</span><span class="word-bn">'+(w.bn?esc(w.bn):'অর্থ যাচাইাধীন')+'</span></div>').join('')+'</div>'+status;
+ return '<div class="word-grid">'+merged.map(w=>'<div class="word-item"><span class="word-ar" lang="ar" dir="rtl">'+esc(cleanHadithDecorations(w.ar))+'</span><span class="word-equals">=</span><span class="word-bn">'+(w.bn?esc(w.bn):'')+'</span></div>').join('')+'</div>';
 }
 function cleanHadithTranslationSourceNotes(value){
  let text=String(value||'');
