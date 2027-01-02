@@ -5995,12 +5995,6 @@ function renderBukhariFiveHeadingFallback(value){
 function renderSavedMuwattaNoteHtml(value){
  const raw=String(value==null?'':value).trim();
  if(!raw)return '';
- // Bukhari notes have a fixed five-heading design and a two-column Arabic vocabulary table.
- // Use their dedicated renderer directly instead of routing them through the legacy formatter.
- if(isBukhariNoteContext()){
-  const bukhariHtml=renderBukhariFiveHeadingFallback(raw);
-  if(bukhariHtml)return bukhariHtml;
- }
  // Keep the original formatter when it succeeds. If it falls back to plain text,
  // recover the five Bukhari headings explicitly so they cannot silently lose styling.
  try{
