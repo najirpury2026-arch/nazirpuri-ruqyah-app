@@ -6067,13 +6067,16 @@ function renderQuranCitationBlocks(source){
    const verse=ayahData[key],number=toBangla(key.split(':')[1]);
    return '<div class="quran-ayah-item"><div class="quran-ayah-ar" lang="ar" dir="rtl">'+verse.ar+' ۝ '+number+'</div><div class="quran-ayah-bn" lang="bn" dir="ltr">'+verse.bn+'</div></div>';
   }).join('');
-  const block='<section class="quran-ayah-quote" dir="ltr"><div class="quran-ayah-title">হাদীসে উদ্ধৃত কুরআনের আয়াত</div>'+verseHtml+'</section>';
+  const block='<section class="quran-ayah-quote" dir="ltr">'+verseHtml+'</section>';
   const marker='__NAZIRPURI_QURAN_CITATION_'+(citationIndex++)+'__';
   blocks.push({marker,html:block});
   const range=toBangla(start)+(end?'–'+toBangla(end):'');
   return '(সূরা '+(surahNumber===74?'আল-মুদ্দাসসির':'আল-কিয়ামাহ')+', আয়াত নং - '+range+') '+marker;
  });
- return {text,blocks};
+ // Avoid repeating a Bengali paraphrase when the same quoted verses are rendered
+ // immediately below in Arabic with their Bengali meanings.
+ const inlineText=text.replace(/(:\\s*)[‘“"']হে বস্ত্রাবৃত!\\s*উঠুন এবং সতর্ক করুন[’”"']\\s*[—–-]\\s*[‘“"']আর অপবিত্রতা\\s*\\/\\s*মূর্তি থেকে দূরে থাকুন[’”"']\\s*পর্যন্ত\\s*(?=\\(সূরা\\s+আল-মুদ্দাসসির)/giu,'$1');
+ return {text:inlineText,blocks};
 }
 function renderBukhariTranslationHtml(value){
  let source=String(value||'').replace(/\r\n?/g,'\n').trim();
