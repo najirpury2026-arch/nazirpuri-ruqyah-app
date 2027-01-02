@@ -6131,7 +6131,7 @@ function renderQuranCitationBlocks(source){
   source=String(source||'').replace(quotePattern,'');
  });
  // Remove a leftover Bengali danda at the very beginning after the duplicate quote is deleted.
- source=String(source||'').replace(/^\\s*।\\s*/u,'');
+ source=String(source||'').replace(/^\s*।\s*/u,'');
  let text=String(source||'').replace(pattern,(whole,surah,start,end)=>{
   const surahName=String(surah||'').toLowerCase();
   let surahNumber=0;
