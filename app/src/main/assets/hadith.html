@@ -1830,31 +1830,34 @@ body.in-reader .hadith .bukhari-noorehuda-word *,
 }
 </style>
 
-<style id="hadith-word-grid-arabic-centered-final-v3">
-/* Final layout: reserve a fixed Arabic column and center the word inside it; keep Bengali meaning column unchanged. */
+<style id="hadith-word-grid-arabic-centered-final-v4">
+/* Final authoritative layout: three grid areas; center Arabic glyph within the entire Arabic column. */
 body.in-reader #hadiths .word-grid .word-item,
 #hadiths .word-grid .word-item,
 .word-grid .word-item{
- display:flex!important;
- flex-direction:row!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,38%) 18px minmax(0,1fr)!important;
+ grid-auto-flow:column!important;
  direction:ltr!important;
  align-items:center!important;
- justify-content:flex-start!important;
- gap:8px!important;
+ justify-content:stretch!important;
+ column-gap:8px!important;
  width:100%!important;
  box-sizing:border-box!important;
 }
 body.in-reader #hadiths .word-grid .word-item > .word-ar,
 #hadiths .word-grid .word-item > .word-ar,
 .word-grid .word-item > .word-ar{
+ grid-column:1!important;
  display:flex!important;
- flex:0 0 38%!important;
- width:38%!important;
+ flex:none!important;
+ width:100%!important;
  min-width:0!important;
- max-width:38%!important;
+ max-width:100%!important;
  box-sizing:border-box!important;
  align-items:center!important;
  justify-content:center!important;
+ justify-self:stretch!important;
  margin:0!important;
  padding:0 4px!important;
  direction:rtl!important;
@@ -1866,23 +1869,27 @@ body.in-reader #hadiths .word-grid .word-item > .word-ar,
 body.in-reader #hadiths .word-grid .word-item > .word-equals,
 #hadiths .word-grid .word-item > .word-equals,
 .word-grid .word-item > .word-equals{
+ grid-column:2!important;
  display:block!important;
- flex:0 0 18px!important;
  width:18px!important;
+ justify-self:center!important;
  text-align:center!important;
 }
 body.in-reader #hadiths .word-grid .word-item > .word-bn,
 #hadiths .word-grid .word-item > .word-bn,
 .word-grid .word-item > .word-bn{
+ grid-column:3!important;
  display:block!important;
- flex:1 1 0!important;
  min-width:0!important;
- max-width:none!important;
+ max-width:100%!important;
 }
 @media(max-width:360px){
- body.in-reader #hadiths .word-grid .word-item > .word-ar,
- #hadiths .word-grid .word-item > .word-ar,
- .word-grid .word-item > .word-ar{flex-basis:36%!important;width:36%!important;max-width:36%!important}
+ body.in-reader #hadiths .word-grid .word-item,
+ #hadiths .word-grid .word-item,
+ .word-grid .word-item{grid-template-columns:minmax(0,36%) 16px minmax(0,1fr)!important}
+ body.in-reader #hadiths .word-grid .word-item > .word-equals,
+ #hadiths .word-grid .word-item > .word-equals,
+ .word-grid .word-item > .word-equals{width:16px!important}
 }
 </style>
 </head><body>
@@ -4062,7 +4069,7 @@ async function selectChapter(k){
    if(current.id==='bukhari'){
     try{
      if(!curatedBukhariNoteLoadPromise){
-      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading94';
+      const noteUrl='https://raw.githubusercontent.com/najirpury2026-arch/nazirpuri-ruqyah-app/main/data/hadith/bukhari-five-heading-notes-01.json?v=bukhariFiveHeading95';
       curatedBukhariNoteLoadPromise=fetchHadithJson(noteUrl).then(data=>{
        if(!data||!data.entries||typeof data.entries!=='object')throw new Error('বুখারী ফুলনোট ডেটার কাঠামো সঠিক নয়');
        curatedBukhariNoteData=data;
